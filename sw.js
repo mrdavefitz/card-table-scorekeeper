@@ -11,7 +11,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-11-28-3";
+const APP_VERSION = "2026-11-28-4";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 
 const APP_FILES = [
