@@ -611,6 +611,13 @@
   .mini-card.ink-gold { color: #B7860B; }
   .mini-card.ink-purple { color: #7A4FA6; }
   .mini-card.ink-black { color: #1C211E; }
+  .mini-card.ink-orange { color: #D2691E; }
+  .mini-tile.ink-red { color: #F05A47; }
+  .mini-tile.ink-orange { color: #F59A3C; }
+  .mini-tile.ink-yellow { color: #F5D33A; }
+  .mini-tile.ink-green { color: #47C27A; }
+  .mini-tile.ink-blue { color: #5A9BEA; }
+  .mini-tile.ink-purple { color: #B07FE0; }
   .mini-token { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
   .mini-tile.is-long { font-size: 0.62rem; letter-spacing: -0.02em; }
   .mini-card.is-long { font-size: 0.68rem; letter-spacing: -0.02em; }
@@ -633,6 +640,8 @@
   .ex-grid { display: grid; gap: 4px; }
   .ex-note { align-self: center; font-weight: 600; }
   .mini-die { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; }
+  /* Dice beside a point value are smaller so a five-dice roll fits a phone row. */
+  .ex-faces .mini-die, .ex-list-row > .mini-die { width: 26px; height: 26px; border-radius: 6px; font-size: 0.8rem; }
   .mini-tile { width: 26px; height: 36px; border-radius: 5px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; font-size: 0.8rem; }
   .ex-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .ex-chip { background: var(--surface); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 0.92rem; }
@@ -1106,13 +1115,13 @@ const RULE_FIELD_DEFINITIONS = {
 };
 
 /*
-  Game library: card games people keep score for, with their usual scoring.
+  Game library: card, dice, word and board games people keep score for, with their usual scoring.
   Each entry fills in a scoring style and its numbers. Everything stays adjustable
   under "Adjust rules or name" except Phase 10, whose phases are fixed.
     title             shown in the list and used as the game's name
     aliases           other names the search also matches
     settings          values copied into the setup (modeKey plus that style's numbers)
-    roundLabelStyle   optional: "five-crowns" (shows the wild card), "holes", "mexican-train"
+    roundLabelStyle   optional: "five-crowns" (shows the wild card), "holes", "mexican-train", "quiddler" (shows the hand size)
     roundsPerPlayers  optional: number of rounds = this ÷ players (Wizard)
     note              optional: one scoring tip shown when the game is chosen
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
@@ -1359,6 +1368,92 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 10 },
     summary: "Win with 10 cards, then 9, then 8 · first to win with 1 card",
     note: "Enter 1 for the player who won the round and 0 for everyone else. Your total is the rounds you have won: next round, deal yourself 10 minus your total. Reaching 10 means you won a round with a single card, and that wins the game."
+  },
+  azul: {
+    title: "Azul",
+    aliases: ["azul tiles", "mosaic"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Per round plus end bonuses · highest wins",
+    note: "Each round is one Azul round: enter each player's wall points minus floor penalties (switch +/− to − if the floor cost more). Nobody's total drops below 0 in the real game, so stop at their total. Add the end bonuses to the last round."
+  },
+  boggle: {
+    title: "Boggle",
+    aliases: ["big boggle", "word search", "letter cubes"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "One shake per round · highest wins",
+    note: "Each round is one shake of the cubes. After crossing off words someone else also found, enter each player's points. Play as many rounds as you like, or set a target score under Adjust."
+  },
+  carcassonne: {
+    title: "Carcassonne",
+    aliases: ["carcasonne", "meeples", "tile laying"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Per turn plus final scoring · highest wins",
+    note: "Each round is one turn around the table: enter what each player scored that turn (0 if nothing finished). At the end, add one more round for unfinished roads, cities, monasteries and fields."
+  },
+  catan: {
+    title: "Catan",
+    aliases: ["settlers of catan", "settlers", "catan board game"],
+    settings: { modeKey: "target", targetScore: 10 },
+    summary: "First to 10 points",
+    note: "Each round is one turn around the table: enter points gained (settlement 1, city upgrade +1, Longest Road or Largest Army 2). When a player loses Longest Road or Largest Army, switch +/− to − and enter 2."
+  },
+  dominoesAllFives: {
+    title: "Dominoes (All Fives)",
+    aliases: ["dominoes", "dominos", "all fives", "muggins", "fives", "domino"],
+    settings: { modeKey: "target", targetScore: 250 },
+    targetByPlayers: { "2": 250, "3": 200, "4": 200 },
+    summary: "To 250 with 2 players, 200 with 3 or 4",
+    note: "Each round is one turn around the table: enter what each player scored with their tile (0 if the ends didn't add to 5, 10, 15 or 20). When a hand ends, add the leftover pips to the winner's next entry. Teams of 2 play as one player."
+  },
+  quiddler: {
+    title: "Quiddler",
+    aliases: ["quidler", "word cards", "letter cards"],
+    settings: { modeKey: "rounds", roundLimit: 8, winningRule: "highest" },
+    roundLabelStyle: "quiddler",
+    summary: "8 rounds, 3 to 10 cards · highest wins",
+    note: "Enter the points of the cards in your words, minus the cards left in your hand, plus 10 for the longest word and 10 for the most words. If the leftovers are worth more, switch +/− to −."
+  },
+  qwirkle: {
+    title: "Qwirkle",
+    aliases: ["quirkle", "shapes and colors", "shape tiles"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Per turn · highest wins",
+    note: "Each round is one turn around the table: enter each player's points for their turn, 0 for a trade. The player who goes out first, once the bag is empty, adds 6 to their last turn."
+  },
+  scattergories: {
+    title: "Scattergories",
+    aliases: ["scatergories", "categories", "list game"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
+    summary: "3 rounds · highest wins",
+    note: "Each round is one roll of the letter die. Enter each player's points: 1 for each answer nobody else wrote, plus 1 for each extra word that also starts with the letter."
+  },
+  splendor: {
+    title: "Splendor",
+    aliases: ["splender", "gems", "gem game"],
+    settings: { modeKey: "target", targetScore: 15 },
+    summary: "15 points, finish the round",
+    note: "Each round is one turn around the table: enter the points each player gained from cards bought and nobles visiting (0 if none). When someone reaches 15, finish the round so everyone has had the same number of turns."
+  },
+  ticketToRide: {
+    title: "Ticket to Ride",
+    aliases: ["ticket to ride", "ttr", "trains", "train game"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Final count · highest wins",
+    note: "Use the board's score track during the game. At the end, enter one round: each player's track score, plus tickets completed, minus tickets missed (switch +/− to − if that's below 0), plus 10 for the longest route."
+  },
+  upwords: {
+    title: "Upwords",
+    aliases: ["up words", "stacking words", "word stack"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Per turn · highest wins",
+    note: "Each round is one turn around the table: enter each player's score for their turn, 0 for a pass or trade. At the end, add one more round: switch +/− to − and enter 5 for every tile left on a player's rack."
+  },
+  yahtzee: {
+    title: "Yahtzee",
+    aliases: ["yatzy", "yacht", "poker dice"],
+    settings: { modeKey: "rounds", roundLimit: 13, winningRule: "highest" },
+    summary: "13 turns · highest wins",
+    note: "Each round is one turn each: enter what you wrote in the box you filled (0 if you scratched one). When a player's top section reaches 63, add 35 to that turn. Keep a Yahtzee score sheet to see which boxes are used."
   }
 };
 
@@ -1395,7 +1490,8 @@ function getGameBadgeText(title) {
 }
 
 /* Badge text for titles whose automatic badge would match another game's. */
-const BADGE_TEXT_OVERRIDES = { "Cabo": "Cb", "Racko": "Rk", "Rage": "Rg", "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc" };
+const BADGE_TEXT_OVERRIDES = { "Cabo": "Cb", "Racko": "Rk", "Rage": "Rg", "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc",
+  "Carcassonne": "Cc", "Catan": "Ct", "Splendor": "Sl", "Yahtzee": "Yz", "Scattergories": "Sg" };
 
 /* Phase 10's phases, from the Mattel instructions. */
 const PHASE_10_PHASES = [
@@ -2590,6 +2686,262 @@ const GAME_RULES = {
       "To see how many cards to deal yourself next round: 10 minus your total. A total of 3 means 7 cards, Ace to 7."
     ],
     end: "When a player is down to a single spot (the Ace) and fills it with an Ace or a Jack, they win the game. That is their tenth round won, so the app shows them reaching 10. For the shorter game (first to win with 6 cards), change the target to 5."
+  },
+  azul: {
+    players: "2 to 4 players.",
+    needs: "Azul: 100 tiles (20 each of 5 colors) and the bag, the round factory displays, a player board and score marker for each player, and the first player marker.",
+    goal: "Take tiles and build them into the wall on your board, scoring for every tile you place next to others.",
+    play: [
+      "Set out 5 factory displays for 2 players, 7 for 3, or 9 for 4. Each round, fill every display with 4 tiles drawn from the bag. Put the first player marker in the middle of the table.",
+      "Taking tiles: on your turn, either take all the tiles of one color from one display and push the rest of that display into the middle, or take all the tiles of one color from the middle. The first player to take from the middle each round also takes the first player marker and puts it on their floor line.",
+      "Put all the tiles you took onto one of the 5 rows on the left of your board. Row 1 holds 1 tile, row 5 holds 5. A row holds only one color, and you cannot use a color that is already on that row of your wall.",
+      "Tiles that don't fit, or that you don't want, go on your floor line at the bottom. They cost points.",
+      "Taking ends when every display and the middle are empty.",
+      "Then everyone tiles their wall: from top to bottom, each full row moves one tile to the matching color space on the same row of the wall, and the rest of that row goes in the box lid. Rows that aren't full stay for next round.",
+      "Score as below, clear your floor line, and refill the displays. Whoever has the first player marker starts the next round."
+    ],
+    scoring: [
+      "A tile with no tiles beside it scores 1.",
+      "Otherwise, count the unbroken line of tiles across that it is part of, and the unbroken line up and down that it is part of. Add both counts.",
+      "Floor line: the first 2 tiles cost 1 each, the next 3 cost 2 each, the last 2 cost 3 each (−14 when all 7 are full). A total never drops below 0.",
+      "End of game bonuses: 2 for each full row across, 7 for each full column, 10 for each color with all 5 tiles on the wall.",
+      "Each round here is one Azul round: enter wall points minus floor penalties for each player, and add the end bonuses to the last round."
+    ],
+    end: "The game ends after the round in which any player completes a full row across their wall. After the bonuses, highest total wins; a tie goes to the most full rows."
+  },
+  boggle: {
+    players: "2 or more players.",
+    needs: "A Boggle game: the 16 letter cubes, the tray with its lid, and the 3-minute sand timer. Each player needs paper and a pencil. Agree on a dictionary for challenges.",
+    goal: "Find more words in the grid of letters than anyone else, especially long words nobody else spots.",
+    play: [
+      "Put the lid on the tray and shake it until every cube drops into its own spot. Take the lid off and turn the timer over.",
+      "Everyone writes down words at the same time, on their own paper, until the sand runs out. Nobody touches the tray.",
+      "A word is a chain of letters where each one touches the one before it: up, down, sideways or corner to corner.",
+      "A word must be at least 3 letters long and cannot use the same cube twice. Names, abbreviations and words with hyphens do not count. Plurals and other forms of a word (CAT, CATS) both count.",
+      "Qu is one cube that counts as two letters.",
+      "When time is up, take turns reading your lists aloud. Any word that two or more players wrote is crossed off every list that has it.",
+      "Anyone can challenge a word; look it up in the agreed dictionary. A word that is not there is crossed off."
+    ],
+    scoring: [
+      "Score each word you have left: 3 or 4 letters 1 point, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more letters 11.",
+      "Qu counts as two letters, so QUIT is a 4-letter word.",
+      "Enter each player's points for the shake."
+    ],
+    end: "Play as many shakes as you like; highest total wins. Big Boggle (the 5 × 5 tray) does not allow 3-letter words."
+  },
+  carcassonne: {
+    players: "2 to 5 players.",
+    needs: "Carcassonne: 72 land tiles (including the start tile with the dark back), the score board, and 8 meeples (little people) of one color for each player: 7 to play and 1 to mark your score.",
+    goal: "Build the countryside one tile at a time and score by placing your meeples on roads, cities, monasteries and fields.",
+    play: [
+      "Put the start tile face up in the middle. Shuffle the rest face down in stacks. Each player takes 7 meeples and puts their eighth on 0 of the score board. The youngest player goes first; play goes left.",
+      "On your turn, draw a tile and add it to the countryside. It must touch at least one tile, and every edge must match the tiles beside it: road to road, city to city, field to field. If it truly fits nowhere, put it back in the box and draw another.",
+      "Then you may put one of your meeples on that tile, on one feature: a road (thief), a city section (knight), a monastery (monk) or a field (farmer, lying down).",
+      "You cannot place a meeple on a road, city or field that already has a meeple anywhere along it, even someone else's. Later tiles can join two claimed features, and then they share.",
+      "When a road, city or monastery is finished, score it right away and take back the meeples on it. Farmers stay in their fields until the end of the game.",
+      "If more than one player has meeples on a finished feature, the one with the most meeples there scores it all; a tie means each tied player scores it all.",
+      "The game ends after the last tile is placed."
+    ],
+    scoring: [
+      "Finished road: 1 point per tile. Finished city: 2 per tile, plus 2 per shield (pennant). A city of only 2 tiles still scores 2 per tile.",
+      "Finished monastery (a tile with 8 tiles all around it): 9.",
+      "At the end, unfinished things still score: road 1 per tile, city 1 per tile plus 1 per shield, monastery 1 plus 1 for each tile around it.",
+      "Fields at the end: each finished city a field touches scores 3 for the player with the most farmers in that field.",
+      "Each round here is one turn around the table: enter what each player scored that turn. Add one more round at the end for the final scoring."
+    ],
+    end: "After the last tile and the final scoring, the highest total wins."
+  },
+  catan: {
+    players: "3 to 4 players (5 or 6 with the extension).",
+    needs: "A Catan game: the 19 land hexes and the sea frame, the number tokens, the robber, 2 dice, the resource cards (brick, lumber, wool, grain, ore), the development cards, the building costs cards, the Longest Road and Largest Army cards, and a color of roads, settlements and cities for each player.",
+    goal: "Be the first to reach 10 victory points by building settlements and cities.",
+    play: [
+      "Build the island: lay out the land hexes inside the frame, put a number token on each one except the desert, and put the robber on the desert. The rulebook shows a starting layout for a first game.",
+      "Starting places: in turn, each player puts down 1 settlement and 1 road touching it. Then in reverse order, each puts down a second settlement and road. Settlements go on corners, and no settlement may sit right next to another one. Each player takes 1 resource for every hex touching their second settlement.",
+      "On your turn, first roll the 2 dice. Every hex with that number pays its resource to each settlement touching it (1 card) and each city (2 cards), for every player.",
+      "Rolled a 7: nobody collects. Anyone holding more than 7 cards gives back half (rounded down). Then move the robber to any hex; it stops that hex from paying, and you steal 1 random card from a player with a building there.",
+      "Then trade: swap cards with other players by agreement, or with the bank at 4 of one kind for 1 of any. A harbor where you have a building lets you trade 3 for 1, or 2 for 1 for its resource.",
+      "Then build as much as you can pay for: road (brick + lumber), settlement (brick + lumber + wool + grain; it must be at the end of your road and at least two corners from any other settlement), city (3 ore + 2 grain; replaces one of your settlements), development card (ore + wool + grain).",
+      "Development cards: knights move the robber (and steal), progress cards give a one-time help, and victory point cards are kept secret. Play at most one per turn, and not on the turn you bought it (victory points excepted)."
+    ],
+    scoring: [
+      "Settlement 1 point; city 2 points (so upgrading adds 1).",
+      "Longest Road: the first player with an unbroken road of 5 or more takes this card, worth 2. Someone with a longer road takes it from them.",
+      "Largest Army: the first player to play 3 knights takes this card, worth 2. Someone who plays more knights takes it from them.",
+      "Victory point cards are worth 1 each.",
+      "Each round here is one turn around the table: enter the points each player gained. When a player loses Longest Road or Largest Army, switch +/− to − and enter 2 for them."
+    ],
+    end: "The first player to reach 10 points on their own turn wins right away."
+  },
+  dominoesAllFives: {
+    players: "2 to 4 players. 4 players usually play as two teams of 2, partners sitting across.",
+    needs: "A double-six set of dominoes (28 tiles), and the app or paper to keep score.",
+    goal: "Score points by making the open ends of the line add up to 5, 10, 15 or 20.",
+    play: [
+      "Turn all the tiles face down and shuffle them. With 2 players each draws 7; with 3 or 4 each draws 5. Keep them hidden. The rest is the boneyard.",
+      "First hand: everyone draws a tile, the highest total goes first, and the tiles go back. Later hands: whoever won the last hand starts. The first player may put down any tile.",
+      "On your turn, play one tile so one of its ends matches an open end of the line: a 4 next to a 4. Doubles go crosswise.",
+      "The spinner: the first double played can be played on from all four sides, once both of its long sides have a tile on them.",
+      "If you cannot play, draw from the boneyard until you can, and play that tile. If the boneyard is empty, pass.",
+      "The hand ends when someone plays their last tile, or when nobody can play."
+    ],
+    scoring: [
+      "After you play, add up the open ends of the whole line. If the total is 5, 10, 15 or 20, you score it.",
+      "A double at an open end counts both halves: a crosswise 5-5 counts 10. The spinner counts both of its ends until both of its long sides have tiles on them.",
+      "Going out: the player who plays their last tile scores everyone else's leftover pips, rounded to the nearest 5 (13 rounds to 15, 12 to 10).",
+      "Blocked hand: the player with the fewest pips left scores everyone else's pips, rounded the same way. A tie for fewest scores nothing.",
+      "Each round here is one turn around the table: enter each player's points for that turn, 0 if they scored nothing. Add the going-out points to the winner's entry."
+    ],
+    end: "The first player to reach the target wins at once: 250 with 2 players, 200 with 3 or 4 (or set your own under Adjust)."
+  },
+  quiddler: {
+    players: "1 to 8 players.",
+    needs: "A Quiddler deck: 118 cards, each with a letter or a two-letter pair (QU, TH, ER, IN, CL) and its points printed on it. Agree on a dictionary for challenges.",
+    goal: "Over 8 rounds, use every card in your hand to spell words, scoring the points printed on the cards.",
+    play: [
+      "Round 1 deals 3 cards to each player; each round deals one more, up to 10 cards in round 8. Put the rest face down as the deck and turn the top card face up beside it as the discard pile. The player left of the dealer goes first.",
+      "On your turn, take the top card of the deck or the top face-up discard. Then discard one card face up, so you are back to the number you were dealt.",
+      "Going out: if, after drawing, you can use all but one of your cards in words, lay your words face up and discard the last card. Every word needs at least 2 cards.",
+      "Once someone goes out, every other player gets one last turn: draw, discard, and lay down as many words as they can. Cards they cannot use stay in their hand.",
+      "Names, abbreviations, words with hyphens, and prefixes or suffixes on their own do not count. You may not look in the dictionary on your own turn.",
+      "Anyone may challenge a word. If it is a real word, the challenger loses that word's points; if not, the player who laid it loses them.",
+      "Pass the deal to the left for the next round."
+    ],
+    scoring: [
+      "Add up the points printed on every card in your words.",
+      "Take away the points of every card still in your hand.",
+      "The player with the longest word (by letters) gets 10 more, and the player with the most words gets 10 more.",
+      "Enter that number. If the cards left in your hand are worth more than your words, switch +/− to − and enter the difference."
+    ],
+    end: "After round 8 (10-card hands), the highest total wins."
+  },
+  qwirkle: {
+    players: "2 to 4 players.",
+    needs: "A Qwirkle game: 108 wooden tiles (6 shapes in 6 colors, 3 of each tile) and the bag. No board: you play on the table.",
+    goal: "Score the most points by making lines of tiles that all share one color or one shape.",
+    play: [
+      "Put all the tiles in the bag. Each player draws 6 and stands them up so nobody else can see them.",
+      "Each player says the most tiles they could play at once (tiles that share a color or a shape, with no repeats). The highest number goes first and plays those tiles to start. Ties go to the oldest player. Play goes left.",
+      "On your turn, do one of two things. Play: put one or more tiles in one straight line, all of one color or all of one shape. Or trade: put any of your tiles back in the bag, draw that many, and score 0.",
+      "Every tile you play must touch a tile already on the table, and every line it touches must still follow the rule.",
+      "A line is either one color with all different shapes, or one shape with all different colors. It can never have the same tile twice, so a line is at most 6 tiles long.",
+      "After playing, draw back up to 6 tiles while the bag has any.",
+      "When the bag is empty, keep playing without drawing. The game ends as soon as one player uses their last tile."
+    ],
+    scoring: [
+      "Score 1 point for every tile in each line you made or added to this turn, counting the tiles already there.",
+      "A tile that is in two lines (one across and one down) counts in both.",
+      "Finishing a line of all 6 (a Qwirkle) scores 6 bonus points, so a Qwirkle is worth 12.",
+      "The player who goes out first, once the bag is empty, scores 6 more.",
+      "Each round here is one turn around the table: enter each player's points for their turn, 0 for a trade."
+    ],
+    end: "When someone plays their last tile, the highest total wins."
+  },
+  scattergories: {
+    players: "2 to 6 players, or teams.",
+    needs: "A Scattergories game: the 20-sided letter die, the timer, the category lists (12 categories on each), an answer pad and a folder for each player, and pencils.",
+    goal: "Think of an answer for every category that starts with the rolled letter, and that nobody else thought of.",
+    play: [
+      "Everyone slips the same category list into their folder and lines up a fresh answer sheet. Agree which list you are using, and use a new list each round.",
+      "One player rolls the letter die. That letter is the letter for this round.",
+      "Start the timer (3 minutes). Everyone quietly writes one answer for each of the 12 categories, and every answer must start with the letter. Example with S and “Things in a kitchen”: SPOON.",
+      "When the timer goes off, pencils down. Go through the categories in order; each player reads their answer aloud.",
+      "If anyone doubts an answer, the group votes on whether it fits; a tie goes to the player who wrote it.",
+      "Answers that match another player's answer score nothing for either of them. A, An and The at the start do not count as the letter."
+    ],
+    scoring: [
+      "Each answer nobody else wrote scores 1 point.",
+      "Alliteration: a proper noun or title with more than one word scores 1 point for every word that starts with the letter. Example with P: Peter Piper scores 2.",
+      "Matching answers, blank lines and answers voted out score 0.",
+      "Enter each player's points for the round."
+    ],
+    end: "After 3 rounds, the highest total wins. If tied, play one more round between the tied players."
+  },
+  splendor: {
+    players: "2 to 4 players.",
+    needs: "Splendor: 40 gem tokens (white, blue, green, red, black) and 5 gold jokers, 90 development cards in three levels, and 10 noble tiles.",
+    goal: "Buy gem mines and shops (development cards) to earn prestige points and attract nobles. Reach 15 points first.",
+    play: [
+      "Shuffle each level of cards separately and lay out 4 face up from each level in three rows. Turn up nobles equal to the number of players plus 1.",
+      "Gem tokens: with 4 players use all 7 of each color, with 3 players use 5 of each, with 2 players use 4 of each. Always all 5 gold.",
+      "The youngest player goes first; play goes left. On your turn, do exactly one thing:",
+      "Take 3 gems of different colors. Or take 2 gems of the same color, only if that pile has at least 4 before you take.",
+      "Or reserve a card: take any face-up card (or the top of a deck) into your hand and take 1 gold. You may hold at most 3 reserved cards. Gold can stand for any color later.",
+      "Or buy a card: pay the gems shown, from the table or one you reserved, and put it in front of you. Every card you own is a permanent discount: each one shows a gem that counts as one of that color on later buys.",
+      "You can never have more than 10 tokens; give back extras at the end of your turn.",
+      "At the end of your turn, if your cards' gems match a noble's requirement, that noble visits you. You cannot refuse one, and only one comes per turn."
+    ],
+    scoring: [
+      "Some cards show points in the corner. Each noble is worth 3.",
+      "Each round here is one turn around the table: enter the points each player gained that turn, 0 if they gained none."
+    ],
+    end: "When a player reaches 15 points, finish the current round so everyone has had the same number of turns. The highest total wins; a tie goes to the player who bought the fewest cards."
+  },
+  ticketToRide: {
+    players: "2 to 5 players.",
+    needs: "Ticket to Ride (the USA map is the original): the board, 45 plastic trains and a scoring marker per player, the train cards, the destination tickets, and the Longest Route bonus card.",
+    goal: "Claim train routes between cities to connect the cities on your secret destination tickets, and score the most points.",
+    play: [
+      "Each player takes 45 trains of one color and puts their marker at the start of the score track. Deal 4 train cards to each player, then turn 5 train cards face up beside the deck.",
+      "Deal each player 3 destination tickets. Keep at least 2 (you may keep all 3) and put any you don't want on the bottom of the ticket pile. Keep your tickets secret. The most experienced traveler goes first; play goes left.",
+      "On your turn, do exactly one of three things.",
+      "1. Draw train cards: take 2, each either one of the face-up cards or the top of the deck. Replace a face-up card as soon as you take it. A face-up locomotive (rainbow wild) counts as your whole draw.",
+      "2. Claim a route: play cards of the route's color, as many as it has spaces, and put your trains on every space. Gray routes take any one color. Locomotives match any color. Move your marker up by the route's points right away.",
+      "3. Draw tickets: take 3 more destination tickets and keep at least 1.",
+      "A double route (two tracks side by side) can be used once by each player; with 2 or 3 players only one of the two can be claimed.",
+      "When any player has 2 or fewer trains left after their turn, every player, including them, gets one last turn."
+    ],
+    scoring: [
+      "Routes score when claimed: 1 space 1 point, 2 spaces 2, 3 spaces 4, 4 spaces 7, 5 spaces 10, 6 spaces 15.",
+      "At the end, show your tickets. A ticket whose two cities are joined by your own trains adds its number; one that isn't subtracts it.",
+      "The player with the longest unbroken path of their own trains gets 10 (ties all get 10).",
+      "Enter one round with each player's final total: track score, plus completed tickets, minus missed ones, plus the Longest Route bonus. If it comes out below 0, switch +/− to −."
+    ],
+    end: "Highest total wins. A tie goes to the player who completed the most tickets."
+  },
+  upwords: {
+    players: "2 to 4 players.",
+    needs: "An Upwords game: the grid board (8 × 8 or 10 × 10, depending on your edition), the letter tiles in their bag (one Qu tile counts as a single tile), a tile rack for each player, and a dictionary everyone agrees on.",
+    goal: "Score the most points by building words on the board, including by stacking new letters on top of old ones to change words.",
+    play: [
+      "Each player draws one tile; the letter closest to A goes first. Put them back, then everyone draws 7 tiles onto their rack. Play goes left.",
+      "The first word must cover at least one of the four squares in the middle of the board. It cannot be stacked.",
+      "On your turn, place one or more tiles in one straight line, across (read left to right) or down (read top to bottom). They must join tiles already on the board, and every word they make or change must be a real word.",
+      "Stacking: you may put a tile on top of a tile already on the board to change a letter, like turning CAT into COT. A stack can be at most 5 tiles high. You cannot put a letter on the same letter, and you cannot cover every letter of a word in one turn: at least one letter must stay as it was.",
+      "Adding only an S to make a word plural does not count, unless that S also makes another new word in the same turn.",
+      "Instead of playing, you may trade one tile for a new one from the bag, or pass. Either way you score 0 that turn.",
+      "After you play, draw back up to 7 tiles.",
+      "Once the bag is empty, the game ends when one player uses all their tiles, or when everyone passes in a row."
+    ],
+    scoring: [
+      "Score every word you made or changed this turn.",
+      "A word with no stacks at all (every tile 1 high) scores 2 points per tile. Using the Qu tile in a word like that adds 2 more.",
+      "A word with any stacked letters scores 1 point for every tile in every stack under its letters. A letter on a stack 3 high counts 3.",
+      "Using all 7 of your tiles in one turn adds 20.",
+      "Each round here is one turn around the table: enter each player's score for their turn, 0 for a pass or trade.",
+      "At the end, add one more round: each player switches +/− to − and enters 5 for every tile still on their rack."
+    ],
+    end: "Highest total wins."
+  },
+  yahtzee: {
+    players: "1 or more players.",
+    needs: "5 dice, a dice cup, and a Yahtzee score sheet for each player. The sheet has 13 boxes: 6 in the top section and 7 in the bottom.",
+    goal: "Fill all 13 boxes on your score sheet with the best scores you can roll.",
+    play: [
+      "Each player rolls all 5 dice; the highest total goes first. Play goes left.",
+      "On your turn, roll all 5 dice. You may then set aside any dice you want to keep and roll the rest again, and do that once more: up to 3 rolls in all.",
+      "After your rolls, you must write a score in one empty box on your sheet. Each box is used once per game.",
+      "If your dice do not fit any box you want, write 0 in one empty box (scratch it).",
+      "Top section: Ones through Sixes. Write the total of just the dice showing that number. Rolling 4, 4, 4, 2, 6 into Fours scores 12.",
+      "Bottom section: 3 of a Kind and 4 of a Kind (at least that many dice the same: score the total of all 5 dice), Full House (3 of one number and 2 of another), Small Straight (4 in a row, like 2-3-4-5), Large Straight (5 in a row), Yahtzee (all 5 the same), and Chance (any roll: total of all 5).",
+      "Extra Yahtzees: if you already have 50 in your Yahtzee box and roll another, score a 100 bonus. Then fill its number's top box if it is empty; if not, you may use it as a Full House or Straight for full points, or another bottom box for its normal score."
+    ],
+    scoring: [
+      "Full House 25, Small Straight 30, Large Straight 40, Yahtzee 50. The other boxes score the dice as described.",
+      "If your 6 top boxes add up to 63 or more, you get a 35 bonus. (63 is three of each number.)",
+      "Each round here is one turn for each player: enter what you wrote in the box (0 for a scratch). Add 35 on the turn your top section reaches 63, and 100 for each extra Yahtzee."
+    ],
+    end: "After 13 turns every box is full. Highest total wins."
   }
 };
 
@@ -3997,6 +4349,304 @@ const GAME_EXPLAINERS = {
       { label: "Everyone else", points: "Enter 0" },
       { label: "Cards next round", points: "10 − your total" }
     ]
+  },
+  azul: {
+    setup: [
+      {
+        tiles: 4,
+        faces: [{ face: "", tone: "blue" }, { face: "", tone: "yellow" }, { face: "", tone: "red" }, { face: "", tone: "dark" }],
+        label: "4 tiles on each factory display"
+      },
+      {
+        tiles: 5,
+        faces: [{ face: "", tone: "blue" }, { face: "", tone: "yellow" }, { face: "", tone: "red" }, { face: "", tone: "dark" }, { face: "", tone: "sky" }],
+        label: "5 colors, 20 of each"
+      },
+      { tokens: 1, tone: "white", mark: "1", label: "First player marker" }
+    ],
+    turn: ["Take all of one color", "Put them on one row", "When all are taken: move full rows to the wall"],
+    special: [
+      { kind: "tile", face: "1", tone: "white", label: "First player marker: first to take from the middle; costs 1 on your floor" },
+      { kind: "tile", face: "✕", tone: "red", label: "Tiles that don't fit drop to the floor line and cost points" }
+    ],
+    values: [
+      { kind: "tile", faces: [{ face: "", tone: "blue" }], points: "Alone: 1" },
+      { kind: "tile", faces: [{ face: "", tone: "blue" }, { face: "", tone: "yellow" }, { face: "", tone: "red" }], points: "In a line of 3: 3" },
+      { label: "Floor: tiles 1–2 / 3–5 / 6–7", points: "−1 / −2 / −3 each" },
+      { label: "Full row across", points: "+2" },
+      { label: "Full column", points: "+7" },
+      { label: "All 5 of one color", points: "+10" }
+    ]
+  },
+  boggle: {
+    setup: [
+      { tiles: 7, faces: ["T", "R", "A", "E", "S", "Qu", "N"], label: "16 letter cubes in a 4 × 4 tray" },
+      { note: "Shake, take off the lid, turn the 3-minute timer" }
+    ],
+    turn: ["Shake the tray", "Everyone writes words for 3 minutes", "Read lists aloud; cross off shared words", "Score what's left"],
+    special: [
+      { kind: "tile", face: "T", tone: "yellow", label: "Each next letter touches the last: up, down, sideways or diagonal" },
+      { kind: "tile", face: "Qu", label: "Qu is one cube that counts as two letters" },
+      { kind: "tile", face: "✕", tone: "red", label: "Another player wrote it too: crossed off, 0 points" }
+    ],
+    values: [
+      { kind: "tile", faces: ["C", "A", "T"], points: "3 or 4 letters: 1" },
+      { label: "5 letters", points: "2" },
+      { label: "6 letters", points: "3" },
+      { label: "7 letters", points: "5" },
+      { label: "8 or more letters", points: "11" }
+    ]
+  },
+  carcassonne: {
+    setup: [
+      {
+        tiles: 5,
+        faces: [
+          { face: "", tone: "green" },
+          { face: "▤", tone: "brown" },
+          { face: "⛪", tone: "green" },
+          { face: "═", tone: "green" },
+          { face: "▤", tone: "brown" }
+        ],
+        label: "72 land tiles: start tile in the middle"
+      },
+      { tokens: 7, tone: "blue", label: "7 meeples each (an 8th marks your score)" }
+    ],
+    turn: ["Draw and place a tile; edges must match", "May place 1 meeple on it", "Score anything finished"],
+    special: [
+      { kind: "token", tone: "blue", label: "Meeple: on a road, city, monastery or lying in a field" },
+      { kind: "tile", face: "▤", tone: "brown", label: "City: a shield on a city tile adds 2 when finished" },
+      { kind: "tile", face: "⛪", tone: "green", label: "Monastery: finished when all 8 tiles around it are placed" }
+    ],
+    values: [
+      { label: "Road, finished", points: "1 a tile" },
+      { label: "City, finished", points: "2 a tile + 2 a shield" },
+      { label: "Monastery, finished", points: "9" },
+      { label: "Unfinished at the end", points: "1 a tile (+1 a shield)" },
+      { label: "Field, at the end", points: "3 a finished city it touches" }
+    ]
+  },
+  catan: {
+    setup: [
+      {
+        tiles: 6,
+        faces: [
+          { face: "6", tone: "brown" },
+          { face: "8", tone: "green" },
+          { face: "5", tone: "teal" },
+          { face: "9", tone: "yellow" },
+          { face: "4", tone: "silver" },
+          { face: "", tone: "white" }
+        ],
+        label: "19 land hexes, each with a number"
+      },
+      { tokens: 2, tone: "red", mark: "⌂", label: "2 settlements and 2 roads each to start" },
+      { dice: 2, faces: [3, 4], label: "Roll 2 dice each turn" }
+    ],
+    turn: ["Roll: hexes with that number pay", "Trade", "Build"],
+    special: [
+      { kind: "die", face: "7", label: "A 7: no one collects, more than 7 cards gives half back, move the robber and steal 1" },
+      { kind: "tile", face: "6", tone: "brown", label: "Brick (hills); lumber is forest, wool pasture, grain fields, ore mountains" },
+      { face: "⚔", tone: "purple", label: "Knight card: move the robber. Play 3 first for Largest Army." }
+    ],
+    values: [
+      { label: "Settlement", points: "1" },
+      { label: "City", points: "2" },
+      { label: "Longest Road (5+ in a row)", points: "2" },
+      { label: "Largest Army (3+ knights)", points: "2" },
+      { label: "Victory point card", points: "1" }
+    ]
+  },
+  dominoesAllFives: {
+    setup: [
+      { tiles: 7, faces: ["6|6", "5|0", "4|1", "3|2", "6|4", "2|2", "5|5"], label: "7 tiles each with 2 players, 5 with 3 or 4" },
+      { note: "The rest stay face down: the boneyard" }
+    ],
+    turn: ["Match an open end", "Can't? Draw until you can", "Ends add to 5, 10, 15, 20? Score it"],
+    special: [
+      { kind: "tile", face: "5|5", tone: "gold", label: "Doubles go crosswise and count both halves" },
+      { kind: "tile", face: "6|6", tone: "sky", label: "The first double is the spinner: it can grow in four directions" }
+    ],
+    values: [
+      { kind: "tile", faces: ["5|0", "…", "4|5"], points: "Ends 0 + 5: 5" },
+      { kind: "tile", faces: ["5|5", "…", "2|5"], points: "Ends 10 + 5: 15" },
+      { label: "Ends add to 7, 12, 13…", points: "0" },
+      { label: "Going out: everyone's leftover pips", points: "Rounded to 5" }
+    ]
+  },
+  quiddler: {
+    deck: [
+      { face: "A", tone: "white" },
+      { face: "QU", tone: "white" },
+      { face: "T", tone: "white" },
+      { face: "E", tone: "white" },
+      { face: "R", tone: "white" },
+      { face: "TH", tone: "white" },
+      { face: "S", tone: "white" },
+      { face: "Z", tone: "white" }
+    ],
+    setup: [
+      { hand: 3, up: true, label: "Round 1: 3 cards; one more each round, up to 10" },
+      { stack: 40, label: "Deck" },
+      { stack: 1, up: true, label: "Discard pile, top card face up" }
+    ],
+    turn: ["Draw from the deck or discard pile", "Discard one card", "Can you use all but one in words? Go out"],
+    special: [
+      { face: "QU", tone: "white", label: "Pair cards (QU, TH, ER, IN, CL) are two letters on one card" },
+      { face: "A", tone: "white", label: "Every word needs at least 2 cards" }
+    ],
+    values: [
+      { faces: [{ face: "A", tone: "white" }], points: "2" },
+      { faces: [{ face: "E", tone: "white" }], points: "2" },
+      { faces: [{ face: "Z", tone: "white" }], points: "14" },
+      { faces: [{ face: "Q", tone: "white" }], points: "15" },
+      { label: "Every other card", points: "Printed on it" },
+      { label: "Cards left in your hand", points: "− their points" },
+      { label: "Longest word / most words", points: "+10 each" }
+    ]
+  },
+  qwirkle: {
+    setup: [
+      {
+        tiles: 6,
+        faces: [
+          { face: "●", tone: "dark", ink: "red" },
+          { face: "■", tone: "dark", ink: "orange" },
+          { face: "◆", tone: "dark", ink: "yellow" },
+          { face: "✦", tone: "dark", ink: "green" },
+          { face: "✷", tone: "dark", ink: "blue" },
+          { face: "♣", tone: "dark", ink: "purple" }
+        ],
+        label: "6 tiles each, kept hidden"
+      },
+      { note: "No board: play on the table" }
+    ],
+    turn: ["Play tiles in one line, or trade", "Score every line you touched", "Draw back to 6"],
+    special: [
+      { kind: "tile", face: "●", tone: "dark", ink: "red", label: "A line is one color with different shapes…" },
+      { kind: "tile", face: "◆", tone: "dark", ink: "blue", label: "…or one shape in different colors. Never the same tile twice." },
+      { kind: "tile", face: "6", tone: "gold", label: "All 6 in a line is a Qwirkle: +6 bonus" }
+    ],
+    values: [
+      {
+        kind: "tile",
+        faces: [{ face: "●", tone: "dark", ink: "red" }, { face: "■", tone: "dark", ink: "red" }, { face: "◆", tone: "dark", ink: "red" }],
+        points: "3"
+      },
+      { label: "A tile in two lines", points: "Counts in both" },
+      { label: "Qwirkle: a line of 6", points: "6 + 6 = 12" },
+      { label: "First out when the bag is empty", points: "+6" },
+      { label: "Trade", points: "0" }
+    ]
+  },
+  scattergories: {
+    setup: [
+      { tiles: 1, faces: ["S"], label: "Roll the letter die" },
+      { tokens: 1, tone: "orange", mark: "3", label: "3-minute timer" },
+      { note: "12 categories on each list; same list for everyone" }
+    ],
+    turn: ["Roll the letter", "Start the timer; write 12 answers", "Read answers aloud", "Score the ones nobody matched"],
+    special: [
+      { kind: "tile", face: "S", tone: "yellow", label: "Every answer starts with the rolled letter" },
+      { kind: "tile", face: "✕", tone: "red", label: "Someone else wrote the same answer: 0 for both" },
+      { kind: "tile", face: "P", tone: "green", label: "Peter Piper with P: 2 points (one per word starting with P)" }
+    ],
+    values: [
+      { label: "Answer nobody else wrote", points: "1" },
+      { label: "Each extra word with the letter", points: "+1" },
+      { label: "Matched, blank or voted out", points: "0" }
+    ]
+  },
+  splendor: {
+    deck: [{ face: "1", tone: "white" }, { face: "◆", tone: "blue" }, { face: "2", tone: "green" }, { face: "◆", tone: "red" }, { face: "3", tone: "dark" }, { face: "◆", tone: "white" }, { face: "1", tone: "blue" }, { face: "◆", tone: "green" }, { face: "4", tone: "red" }, { face: "◆", tone: "dark" }, { face: "5", tone: "blue" }, { face: "◆", tone: "green" }],
+    setup: [
+      { grid: [3, 4], up: true, label: "4 face-up cards from each of 3 levels" },
+      { tokens: 6, tone: "gold", label: "Gems: 7 of each color with 4 players, 5 with 3, 4 with 2; 5 gold" },
+      { tiles: 3, faces: [{ face: "3", tone: "purple" }, { face: "3", tone: "purple" }, { face: "3", tone: "purple" }], label: "Nobles: players + 1" }
+    ],
+    turn: ["Take 3 different gems, or 2 the same", "or reserve a card and take 1 gold", "or buy a card", "Noble visits if you qualify"],
+    special: [
+      { kind: "token", tone: "gold", label: "Gold: a wild gem; you get one when you reserve a card" },
+      { face: "◆", tone: "green", label: "Each card you own counts as one gem of its color on every later buy" },
+      { kind: "tile", face: "3", tone: "purple", label: "Noble: visits when your cards match its gems; worth 3" }
+    ],
+    values: [
+      { faces: [{ face: "◆", tone: "blue" }], points: "No number: 0" },
+      { faces: [{ face: "2", tone: "green" }], points: "2" },
+      { label: "Noble", points: "3" },
+      { label: "Most tokens you can hold", points: "10" }
+    ]
+  },
+  ticketToRide: {
+    setup: [
+      { tokens: 8, tone: "blue", label: "45 trains each, one color" },
+      {
+        hand: 4,
+        faces: [{ face: "▬", tone: "red" }, { face: "▬", tone: "blue" }, { face: "▬", tone: "yellow" }, { face: "▬", tone: "green" }],
+        label: "4 train cards each"
+      },
+      {
+        row: 5,
+        up: true,
+        faces: [
+          { face: "▬", tone: "orange" },
+          { face: "▬", tone: "pink" },
+          { face: "★", tone: "silver" },
+          { face: "▬", tone: "dark" },
+          { face: "▬", tone: "white" }
+        ],
+        label: "5 face up"
+      },
+      { hand: 3, faces: [{ face: "8", tone: "sky" }, { face: "12", tone: "sky" }, { face: "21", tone: "sky" }], label: "3 tickets; keep at least 2" }
+    ],
+    turn: ["Draw 2 train cards", "or claim a route", "or draw 3 tickets, keep 1+"],
+    special: [
+      { face: "★", tone: "silver", label: "Locomotive: wild, matches any color. Taking one face up is your whole draw." },
+      { face: "12", tone: "sky", label: "Ticket: join its two cities with your trains for +12; miss it for −12" },
+      { face: "10", tone: "gold", label: "Longest unbroken path of your trains: +10" }
+    ],
+    values: [
+      { label: "Route of 1 / 2 / 3 spaces", points: "1 / 2 / 4" },
+      { label: "Route of 4 / 5 / 6 spaces", points: "7 / 10 / 15" },
+      { label: "Ticket completed", points: "+ its number" },
+      { label: "Ticket missed", points: "− its number" },
+      { label: "Longest Route", points: "+10" }
+    ]
+  },
+  upwords: {
+    setup: [{ tiles: 7, faces: ["C", "A", "T", "O", "R", "E", "Qu"], label: "7 tiles each" }, { note: "First word covers a middle square" }],
+    turn: ["Place tiles in one line, or stack on letters", "Score every word made or changed", "Draw back to 7"],
+    special: [
+      { kind: "tile", face: "O", tone: "yellow", label: "Stack a letter on top: CAT becomes COT" },
+      { kind: "tile", face: "5", tone: "orange", label: "Stacks go up to 5 tiles high" },
+      { kind: "tile", face: "Qu", label: "Qu is one tile; +2 in a word with no stacks" }
+    ],
+    values: [
+      { kind: "tile", faces: ["C", "A", "T"], points: "No stacks: 2 a tile = 6" },
+      { label: "COT with the O on a stack of 2", points: "1 + 2 + 1 = 4" },
+      { label: "All 7 tiles in one turn", points: "+20" },
+      { label: "Pass or trade", points: "0" },
+      { label: "Each tile left at the end", points: "−5" }
+    ]
+  },
+  yahtzee: {
+    setup: [{ dice: 5, faces: [3, 3, 3, 5, 5], label: "5 dice and a cup" }, { note: "One score sheet each: 13 boxes to fill" }],
+    turn: ["Roll all 5", "Keep some, reroll the rest (up to 3 rolls)", "Write a score in one empty box"],
+    special: [
+      { kind: "die", face: "6", label: "Top boxes: add up just the dice of that number" },
+      { kind: "tile", face: "0", label: "Nothing fits? Write 0 in one box (scratch it)" }
+    ],
+    values: [
+      { kind: "die", faces: [4, 4, 4, 2, 6], points: "Fours: 12" },
+      { kind: "die", faces: [5, 5, 5, 2, 6], points: "3 of a Kind: 23" },
+      { kind: "die", faces: [3, 3, 3, 5, 5], points: "Full House: 25" },
+      { kind: "die", faces: [1, 2, 3, 4, 6], points: "Small Straight: 30" },
+      { kind: "die", faces: [2, 3, 4, 5, 6], points: "Large Straight: 40" },
+      { kind: "die", faces: [6, 6, 6, 6, 6], points: "Yahtzee: 50" },
+      { label: "Chance: any roll", points: "Total of all 5" },
+      { label: "Top section 63 or more", points: "+35" },
+      { label: "Each extra Yahtzee", points: "+100" }
+    ]
   }
 };
 
@@ -5156,6 +5806,9 @@ function describeRoundNumber(game, roundNumber) {
     const startingDouble = 13 - roundNumber;
     return "Round " + roundNumber + " of 13 · double " + (startingDouble === 0 ? "blank" : startingDouble);
   }
+  if (rules.roundLabelStyle === "quiddler" && roundNumber <= 8) {
+    return "Round " + roundNumber + " of " + rules.roundLimit + " · " + (roundNumber + 2) + " cards";
+  }
   if (rules.roundLabelStyle === "five-crowns" && roundNumber <= 11) {
     return "Round " + roundNumber + " of " + rules.roundLimit + " · " + describeFiveCrownsWildCard(roundNumber);
   }
@@ -5645,10 +6298,16 @@ function facesForItem(item, count, startPosition) {
   return faces;
 }
 
-/** One tile (Rummikub, Scrabble, dominoes): a description like a card's, drawn as a tile. */
+/** One tile (Rummikub, Scrabble, dominoes, Qwirkle): a description like a card's, drawn as a tile. An ink colors the face, e.g. { face: "●", tone: "dark", ink: "orange" }. */
 function miniTileHtml(description) {
   const tile = readCardDescription(description);
-  return '<span class="mini-tile' + (tile.tone ? " tone-" + tile.tone : "") + (tile.face.length >= 3 ? " is-long" : "") + '" aria-hidden="true">' + escapeHtml(tile.face) + "</span>";
+  return '<span class="mini-tile' + (tile.tone ? " tone-" + tile.tone : "") + (tile.ink ? " ink-" + tile.ink : "") + (tile.face.length >= 3 ? " is-long" : "") +
+    '" aria-hidden="true">' + escapeHtml(tile.face) + "</span>";
+}
+
+/** One die showing a number. Dice with no faces given count 1, 2, 3... */
+function miniDieHtml(face) {
+  return '<span class="mini-die" aria-hidden="true">' + escapeHtml(String(face)) + "</span>";
 }
 
 /** One thing on the table from a game's setup list, drawn as a small picture with a caption. */
@@ -5685,9 +6344,12 @@ function setupItemHtml(item) {
     }
     return '<div class="ex-item"><div class="ex-grid" style="grid-template-columns: repeat(' + columns + ', auto)">' + cards + "</div>" + caption + "</div>";
   }
+  /* Dice: { dice: 5 } counts 1, 2, 3...; { dice: 5, faces: [5, 5, 5, 2, 2] } shows a real roll. */
   if (item.dice !== undefined) {
     let dice = "";
-    for (let index = 0; index < item.dice; index++) dice += '<span class="mini-die" aria-hidden="true">' + ((index % 6) + 1) + "</span>";
+    for (let index = 0; index < item.dice; index++) {
+      dice += miniDieHtml(Array.isArray(item.faces) && item.faces.length > 0 ? item.faces[index % item.faces.length] : (index % 6) + 1);
+    }
     return '<div class="ex-item"><div class="ex-row">' + dice + "</div>" + caption + "</div>";
   }
   if (item.tiles !== undefined) {
@@ -5722,6 +6384,7 @@ function specialCardsHtml(specialCards) {
   return '<div class="ex-list">' + specialCards.map(function (special) {
     const cardDescription = { face: special.face, tone: special.tone || "", ink: special.ink || "" };
     const picture = special.kind === "tile" ? miniTileHtml(cardDescription)
+      : special.kind === "die" ? miniDieHtml(special.face)
       : special.kind === "token" ? '<span class="mini-token' + (special.tone ? " tone-" + special.tone : "") + '" aria-hidden="true">' + escapeHtml(special.face || "") + "</span>"
       : miniCardHtml(cardDescription);
     return '<div class="ex-list-row">' + picture + '<span class="ex-list-text">' + escapeHtml(special.label) + "</span></div>";
@@ -5734,7 +6397,9 @@ function valuesHtml(values) {
     const left = value.faces
       ? '<span class="ex-faces">' + value.faces.map(function (face) {
           if (face === "…") return '<span class="ex-dots">…</span>';
-          return value.kind === "tile" ? miniTileHtml(face) : miniCardHtml(face);
+          if (value.kind === "tile") return miniTileHtml(face);
+          if (value.kind === "die") return miniDieHtml(face);
+          return miniCardHtml(face);
         }).join("") + "</span>"
       : '<span class="ex-list-text">' + escapeHtml(value.label) + "</span>";
     return '<div class="ex-list-row ex-value-row">' + left + '<span class="ex-points">' + escapeHtml(value.points) + "</span></div>";
