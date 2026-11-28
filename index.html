@@ -584,9 +584,35 @@
   }
   .mini-card.is-back { background: var(--game-color, var(--accent)); }
   .mini-card.is-red-suit { color: #C0392B; }
-  .mini-card.tone-red { background: #C0392B; color: #FFFFFF; }
-  .mini-card.tone-gold { background: #E3AC1E; color: #1C211E; }
-  .mini-card.tone-dark { background: #1C211E; color: #FFFFFF; }
+  /*
+    Card colors for the how-to-play pictures. Flat fills, each with text that reads on it.
+    A card face can be { face, tone } for a colored card (Uno, Phase 10, Skyjo) or { face, ink } for a
+    white card with colored print (suits). Tiles and tokens use the same tone names.
+  */
+  .tone-red    { --tone-fill: #C8402F; --tone-text: #FFFFFF; }
+  .tone-blue   { --tone-fill: #2F6DB5; --tone-text: #FFFFFF; }
+  .tone-green  { --tone-fill: #2E8A55; --tone-text: #FFFFFF; }
+  .tone-yellow { --tone-fill: #F0C02E; --tone-text: #1C211E; }
+  .tone-gold   { --tone-fill: #E3AC1E; --tone-text: #1C211E; }
+  .tone-orange { --tone-fill: #E2772A; --tone-text: #FFFFFF; }
+  .tone-purple { --tone-fill: #7A4FA6; --tone-text: #FFFFFF; }
+  .tone-pink   { --tone-fill: #D6558A; --tone-text: #FFFFFF; }
+  .tone-teal   { --tone-fill: #1E9690; --tone-text: #FFFFFF; }
+  .tone-navy   { --tone-fill: #1F3B6E; --tone-text: #FFFFFF; }
+  .tone-sky    { --tone-fill: #86C8EC; --tone-text: #1C211E; }
+  .tone-silver { --tone-fill: #BCC4CC; --tone-text: #1C211E; }
+  .tone-brown  { --tone-fill: #8A5A33; --tone-text: #FFFFFF; }
+  .tone-dark   { --tone-fill: #1C211E; --tone-text: #FFFFFF; }
+  .tone-white  { --tone-fill: #FFFFFF; --tone-text: #1C211E; }
+  .mini-card[class*="tone-"], .mini-tile[class*="tone-"], .mini-token[class*="tone-"] { background: var(--tone-fill); color: var(--tone-text); }
+  .mini-card.ink-red { color: #C0392B; }
+  .mini-card.ink-blue { color: #2F6DB5; }
+  .mini-card.ink-green { color: #2E8A55; }
+  .mini-card.ink-gold { color: #B7860B; }
+  .mini-card.ink-purple { color: #7A4FA6; }
+  .mini-card.ink-black { color: #1C211E; }
+  .mini-token { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .mini-tile.is-long { font-size: 0.62rem; letter-spacing: -0.02em; }
   .mini-card.is-long { font-size: 0.68rem; letter-spacing: -0.02em; }
   .ex-stage { display: flex; flex-wrap: wrap; gap: 22px 26px; align-items: flex-end; justify-content: center; }
   .ex-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -4475,16 +4501,55 @@ document.getElementById("see-standings-button").addEventListener("click", functi
 
 /* ---------- Visual how-to-play guide ---------- */
 
-/** One small playing card. An empty face draws the back (in the game's color). */
-function miniCardHtml(face, tone) {
-  if (!face) return '<span class="mini-card is-back" aria-hidden="true"></span>';
-  const isRedSuit = /[♥♦]/.test(face);
-  return '<span class="mini-card' + (tone ? " tone-" + tone : "") + (isRedSuit ? " is-red-suit" : "") + (face.length >= 3 ? " is-long" : "") +
-    '" aria-hidden="true">' + escapeHtml(face) + "</span>";
+/**
+ * Turns a card description into { face, tone, ink }. A description can be:
+ *   "7♥"                              a white card; hearts and diamonds print red, spades and clubs black
+ *   { face: "7", tone: "blue" }       a colored card (Uno, Phase 10, Skyjo...)
+ *   { face: "7★", ink: "gold" }       a white card printed in a color (Five Crowns suits)
+ */
+function readCardDescription(description) {
+  if (description && typeof description === "object") return { face: String(description.face || ""), tone: description.tone || "", ink: description.ink || "" };
+  return { face: String(description || ""), tone: "", ink: "" };
 }
 
-/* Sample faces for face-up cards in layouts, so a drawing reads as real cards. */
-const SAMPLE_FACES = ["7", "K", "3", "9", "Q", "5", "A", "10", "4", "J", "8", "2"];
+/** One small playing card. An empty face draws the back (in the game's color). The second argument is an older way to give a tone. */
+function miniCardHtml(description, toneFromOlderCall) {
+  const card = readCardDescription(description);
+  if (!card.face) return '<span class="mini-card is-back" aria-hidden="true"></span>';
+  const tone = card.tone || toneFromOlderCall || "";
+  let ink = card.ink;
+  if (!tone && !ink) ink = /[♥♦]/.test(card.face) ? "red" : /[♠♣]/.test(card.face) ? "black" : "";
+  /* Suits take room, so two characters plus a suit still fit; longer faces get the small type. */
+  const visibleLength = card.face.replace(/[♥♦♠♣★]/g, "").length;
+  return '<span class="mini-card' + (tone ? " tone-" + tone : "") + (ink ? " ink-" + ink : "") + (visibleLength >= 3 ? " is-long" : "") +
+    '" aria-hidden="true">' + escapeHtml(card.face) + "</span>";
+}
+
+/*
+  Sample faces for face-up cards in the pictures, so a drawing reads as real cards of that game.
+  A game's explainer can give its own list as "deck" (Uno colors, Skyjo values...); otherwise these
+  standard playing cards are used, with red hearts and diamonds and black spades and clubs.
+*/
+const STANDARD_DECK_FACES = ["7♠", "K♥", "3♣", "9♦", "Q♠", "5♥", "A♣", "10♦", "4♠", "J♥", "8♣", "2♦"];
+/** The game whose picture is being drawn (set by buildGuideSteps), so drawings use that game's own cards. */
+let guideSampleFaces = STANDARD_DECK_FACES;
+function sampleFace(position) {
+  return guideSampleFaces[((position % guideSampleFaces.length) + guideSampleFaces.length) % guideSampleFaces.length];
+}
+/** The faces for one drawing: the item's own list if it has one, otherwise the game's deck starting at a given place. */
+function facesForItem(item, count, startPosition) {
+  const faces = [];
+  for (let index = 0; index < count; index++) {
+    faces.push(Array.isArray(item.faces) && item.faces.length > 0 ? item.faces[index % item.faces.length] : sampleFace(startPosition + index));
+  }
+  return faces;
+}
+
+/** One tile (Rummikub, Scrabble, dominoes): a description like a card's, drawn as a tile. */
+function miniTileHtml(description) {
+  const tile = readCardDescription(description);
+  return '<span class="mini-tile' + (tile.tone ? " tone-" + tile.tone : "") + (tile.face.length >= 3 ? " is-long" : "") + '" aria-hidden="true">' + escapeHtml(tile.face) + "</span>";
+}
 
 /** One thing on the table from a game's setup list, drawn as a small picture with a caption. */
 function setupItemHtml(item) {
@@ -4495,26 +4560,28 @@ function setupItemHtml(item) {
     let cards = "";
     for (let index = 0; index < drawnCount; index++) {
       const angle = (index - (drawnCount - 1) / 2) * (drawnCount > 1 ? 8 : 0);
-      cards += '<span class="fan-slot" style="transform: rotate(' + angle + 'deg)">' + miniCardHtml(SAMPLE_FACES[index % SAMPLE_FACES.length]) + "</span>";
+      cards += '<span class="fan-slot" style="transform: rotate(' + angle + 'deg)">' + miniCardHtml(facesForItem(item, drawnCount, 0)[index]) + "</span>";
     }
     return '<div class="ex-item"><div class="ex-fan">' + cards + '</div><span class="ex-count">' + escapeHtml(String(item.hand)) + "</span>" + caption + "</div>";
   }
   if (item.stack !== undefined) {
-    const top = item.up ? miniCardHtml(SAMPLE_FACES[(item.stack + 2) % SAMPLE_FACES.length]) : miniCardHtml("");
+    const top = item.up ? miniCardHtml(facesForItem(item, 1, item.stack + 2)[0]) : miniCardHtml("");
     const layers = item.stack > 1 ? miniCardHtml("") + miniCardHtml("") : "";
     return '<div class="ex-item"><div class="ex-stack">' + layers + top + "</div>" +
       (item.stack > 1 ? '<span class="ex-count">' + escapeHtml(String(item.stack)) + "</span>" : "") + caption + "</div>";
   }
   if (item.row !== undefined) {
     let cards = "";
-    for (let index = 0; index < item.row; index++) cards += miniCardHtml(item.up ? SAMPLE_FACES[(index + 3) % SAMPLE_FACES.length] : "");
+    const rowFaces = facesForItem(item, item.row, 3);
+    for (let index = 0; index < item.row; index++) cards += miniCardHtml(item.up ? rowFaces[index] : "");
     return '<div class="ex-item"><div class="ex-row">' + cards + "</div>" + caption + "</div>";
   }
   if (item.grid !== undefined) {
     const rows = item.grid[0], columns = item.grid[1];
     let cards = "";
+    const gridFaces = facesForItem(item, rows * columns, 5);
     for (let index = 0; index < rows * columns; index++) {
-      cards += miniCardHtml(index < (item.up || 0) ? SAMPLE_FACES[(index + 5) % SAMPLE_FACES.length] : "");
+      cards += miniCardHtml(index < (item.up || 0) ? gridFaces[index] : "");
     }
     return '<div class="ex-item"><div class="ex-grid" style="grid-template-columns: repeat(' + columns + ', auto)">' + cards + "</div>" + caption + "</div>";
   }
@@ -4525,8 +4592,20 @@ function setupItemHtml(item) {
   }
   if (item.tiles !== undefined) {
     let tiles = "";
-    for (let index = 0; index < Math.min(item.tiles, 7); index++) tiles += '<span class="mini-tile" aria-hidden="true">' + ((index * 5 + 3) % 13 + 1) + "</span>";
+    for (let index = 0; index < Math.min(item.tiles, 7); index++) {
+      tiles += Array.isArray(item.faces) && item.faces.length > 0
+        ? miniTileHtml(item.faces[index % item.faces.length])
+        : '<span class="mini-tile" aria-hidden="true">' + ((index * 5 + 3) % 13 + 1) + "</span>";
+    }
     return '<div class="ex-item"><div class="ex-row">' + tiles + '</div><span class="ex-count">' + item.tiles + "</span>" + caption + "</div>";
+  }
+  /* Tokens, bags, darts, lives: colored circles with an optional mark, e.g. { tokens: 3, tone: "red", mark: "♥", label: "3 lives" }. */
+  if (item.tokens !== undefined) {
+    let tokens = "";
+    for (let index = 0; index < Math.min(item.tokens, 8); index++) {
+      tokens += '<span class="mini-token' + (item.tone ? " tone-" + item.tone : "") + '" aria-hidden="true">' + escapeHtml(item.mark || "") + "</span>";
+    }
+    return '<div class="ex-item"><div class="ex-row">' + tokens + "</div>" + (item.tokens > 8 ? '<span class="ex-count">' + item.tokens + "</span>" : "") + caption + "</div>";
   }
   return "";
 }
@@ -4541,7 +4620,11 @@ function turnFlowHtml(steps) {
 /** Special cards: the card, then what it does. */
 function specialCardsHtml(specialCards) {
   return '<div class="ex-list">' + specialCards.map(function (special) {
-    return '<div class="ex-list-row">' + miniCardHtml(special.face, special.tone) + '<span class="ex-list-text">' + escapeHtml(special.label) + "</span></div>";
+    const cardDescription = { face: special.face, tone: special.tone || "", ink: special.ink || "" };
+    const picture = special.kind === "tile" ? miniTileHtml(cardDescription)
+      : special.kind === "token" ? '<span class="mini-token' + (special.tone ? " tone-" + special.tone : "") + '" aria-hidden="true">' + escapeHtml(special.face || "") + "</span>"
+      : miniCardHtml(cardDescription);
+    return '<div class="ex-list-row">' + picture + '<span class="ex-list-text">' + escapeHtml(special.label) + "</span></div>";
   }).join("") + "</div>";
 }
 
@@ -4549,7 +4632,10 @@ function specialCardsHtml(specialCards) {
 function valuesHtml(values) {
   return '<div class="ex-list">' + values.map(function (value) {
     const left = value.faces
-      ? '<span class="ex-faces">' + value.faces.map(function (face) { return face === "…" ? '<span class="ex-dots">…</span>' : miniCardHtml(face); }).join("") + "</span>"
+      ? '<span class="ex-faces">' + value.faces.map(function (face) {
+          if (face === "…") return '<span class="ex-dots">…</span>';
+          return value.kind === "tile" ? miniTileHtml(face) : miniCardHtml(face);
+        }).join("") + "</span>"
       : '<span class="ex-list-text">' + escapeHtml(value.label) + "</span>";
     return '<div class="ex-list-row ex-value-row">' + left + '<span class="ex-points">' + escapeHtml(value.points) + "</span></div>";
   }).join("") + "</div>";
@@ -4623,6 +4709,8 @@ function buildGuideSteps(libraryKey, finishInfo) {
     ];
   }
 
+  /* Pictures use this game's own cards (its "deck"), or standard playing cards. */
+  guideSampleFaces = Array.isArray(explainer.deck) && explainer.deck.length > 0 ? explainer.deck : STANDARD_DECK_FACES;
   const badgeText = getGameBadgeText(libraryGame.title);
   const steps = [];
   steps.push({
