@@ -640,7 +640,8 @@
   .ex-arrow { font-weight: 800; color: var(--text-secondary); }
   .ex-list { display: flex; flex-direction: column; gap: 8px; }
   .ex-list-row { display: flex; align-items: center; gap: 12px; }
-  .ex-value-row { justify-content: space-between; background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 44px; }
+  /* Value rows sit on a soft gray, so white cards, tiles and dice stand out in both themes. */
+  .ex-value-row { justify-content: space-between; background: var(--surface-muted); border-radius: 10px; padding: 6px 10px; min-height: 44px; }
   .ex-faces { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .ex-faces .mini-card { width: 28px; height: 40px; font-size: 0.85rem; }
   .ex-dots { font-weight: 800; color: var(--text-secondary); padding: 0 2px; }
@@ -2619,16 +2620,36 @@ const GAME_RULES = {
 */
 const GAME_EXPLAINERS = {
   coverYourAssets: {
-    setup: [{ hand: 5, label: "5 cards each" }, { stack: 40, up: true, label: "Draw pile, top card flipped to start the discard pile" }],
+    deck: [
+      { face: "$", tone: "green" },
+      { face: "$", tone: "red" },
+      { face: "$", tone: "purple" },
+      { face: "$", tone: "orange" },
+      { face: "$", tone: "blue" },
+      { face: "$", tone: "pink" },
+      { face: "$", tone: "teal" },
+      { face: "$", tone: "brown" },
+      { face: "G", tone: "gold" },
+      { face: "S", tone: "silver" }
+    ],
+    setup: [
+      { hand: 5, label: "5 cards each" },
+      { stack: 40, up: true, faces: [{ face: "$", tone: "green" }], label: "Draw pile, top card flipped to start the discard pile" }
+    ],
     turn: ["Make a pair", "or steal a top pair", "or discard", "Draw back to 5"],
-    special: [{ face: "W", label: "Gold or Silver: wild, pairs with any asset (never with another wild)", tone: "gold" }],
+    special: [
+      { face: "G", tone: "gold", label: "Gold: wild, pairs with any asset (never with another wild)" },
+      { face: "S", tone: "silver", label: "Silver: wild, pairs with any asset (never with another wild)" }
+    ],
     values: [
-      { faces: ["$"], points: "Value printed on each card" },
+      { faces: [{ face: "$", tone: "red" }, { face: "$", tone: "red" }], points: "Printed values" },
+      { faces: [{ face: "G", tone: "gold" }, { face: "S", tone: "silver" }], points: "Count their value" },
       { label: "Top pair", points: "Can be stolen" },
       { label: "Bottom pair", points: "Always safe" }
     ]
   },
   canasta: {
+    deck: ["7♠", "K♥", "2♣", "9♦", "Q♠", "5♥", { face: "JK", ink: "red" }, "A♣", "10♦", "4♠", "J♥", "8♣", "6♦"],
     setup: [
       { hand: 11, label: "11 cards each" },
       { stack: 40, label: "Stock (draw pile)" },
@@ -2637,17 +2658,17 @@ const GAME_EXPLAINERS = {
     ],
     turn: ["Draw 1 (or take the pile)", "Meld", "Discard 1"],
     special: [
-      { face: "2", label: "Wild", tone: "gold" },
-      { face: "JK", label: "Wild", tone: "gold" },
-      { face: "3♥", label: "Red 3: lay it down for 100 and draw again", tone: "red" },
-      { face: "3♠", label: "Black 3: next player can't take the pile", tone: "dark" }
+      { face: "2♣", label: "Every 2 is wild" },
+      { face: "JK", ink: "red", label: "Jokers are wild" },
+      { face: "3♥", label: "Red 3: lay it down for 100 and draw again" },
+      { face: "3♠", label: "Black 3: next player can't take the pile" }
     ],
     values: [
-      { faces: ["JK"], points: "50" },
-      { faces: ["A", "2"], points: "20" },
-      { faces: ["8", "…", "K"], points: "10" },
-      { faces: ["4", "…", "7"], points: "5" },
-      { faces: ["3♠"], points: "5" },
+      { faces: [{ face: "JK", ink: "red" }], points: "50" },
+      { faces: ["A♥", "2♣"], points: "20" },
+      { faces: ["8♦", "…", "K♠"], points: "10" },
+      { faces: ["4♣", "…", "7♥"], points: "5" },
+      { faces: ["3♠", "3♣"], points: "5" },
       { label: "Natural canasta", points: "+500" },
       { label: "Mixed canasta", points: "+300" },
       { label: "Each red 3", points: "+100" },
@@ -2663,22 +2684,36 @@ const GAME_EXPLAINERS = {
     ],
     turn: ["Give 2 to the crib", "Turn the starter", "Play to 31", "Count hands, then the crib"],
     special: [
-      { face: "J", label: "Jack turned as the starter: dealer scores 2", tone: "gold" },
-      { face: "J", label: "Jack in hand of the starter's suit: 1" },
-      { face: "K", label: "Jacks, queens and kings count 10 toward 15 and 31" }
+      { face: "J♦", label: "Jack turned as the starter: dealer scores 2" },
+      { face: "J♠", label: "Jack in hand of the starter's suit: 1" },
+      { face: "K♥", label: "Jacks, queens and kings count 10 toward 15 and 31" }
     ],
     values: [
-      { label: "Makes 15", points: "2" },
-      { label: "Pair", points: "2" },
-      { label: "Three of a kind", points: "6" },
-      { label: "Four of a kind", points: "12" },
-      { label: "Run", points: "1 per card" },
+      { faces: ["7♥", "8♣"], points: "Makes 15: 2" },
+      { faces: ["5♥", "5♠"], points: "Pair: 2" },
+      { faces: ["9♣", "9♦", "9♠"], points: "Three of a kind: 6" },
+      { faces: ["Q♠", "Q♥", "Q♣", "Q♦"], points: "Four: 12" },
+      { faces: ["4♣", "5♦", "6♠"], points: "Run: 1 per card" },
       { label: "Exactly 31", points: "2" },
       { label: "Last card (go)", points: "1" },
-      { label: "Flush", points: "4 or 5" }
+      { faces: ["2♥", "6♥", "9♥", "J♥"], points: "Flush: 4 or 5" }
     ]
   },
   dutchBlitz: {
+    deck: [
+      { face: "1", tone: "red" },
+      { face: "6", tone: "blue" },
+      { face: "3", tone: "green" },
+      { face: "9", tone: "yellow" },
+      { face: "4", tone: "blue" },
+      { face: "7", tone: "red" },
+      { face: "2", tone: "yellow" },
+      { face: "10", tone: "green" },
+      { face: "5", tone: "red" },
+      { face: "8", tone: "blue" },
+      { face: "1", tone: "yellow" },
+      { face: "6", tone: "green" }
+    ],
     setup: [
       { row: 3, up: true, label: "Post piles (3 face up)" },
       { stack: 10, up: true, label: "Blitz pile (10, top card up)" },
@@ -2686,15 +2721,19 @@ const GAME_EXPLAINERS = {
       { note: "Everyone plays at the same time" }
     ],
     turn: ["Everyone plays at once", "Build Dutch piles 1 → 10 by color", "Flip Wood cards three at a time", "Shout “Blitz!”"],
-    special: [{ face: "1", label: "Starts a new Dutch pile in the middle", tone: "gold" }, { face: "10", label: "Finishes a Dutch pile" }],
+    special: [
+      { face: "1", tone: "red", label: "Any 1 starts a new Dutch pile in the middle" },
+      { face: "10", tone: "red", label: "A 10 of the same color finishes that Dutch pile" }
+    ],
     values: [{ label: "Your card in a Dutch pile", points: "+1" }, { label: "Card left in your Blitz pile", points: "−2" }]
   },
   euchre: {
+    deck: ["9♠", "K♥", "A♣", "10♦", "Q♠", "J♥", "9♣", "A♦", "K♠", "10♥", "Q♣", "J♦"],
     setup: [{ hand: 5, label: "5 cards each" }, { stack: 4, up: true, label: "Last 4 cards, top one turned up" }, { note: "Partners sit across" }],
     turn: ["Pick it up or pass", "Second round: name another suit", "Play 5 tricks"],
     special: [
-      { face: "J", label: "Right bower: jack of trump, highest card", tone: "gold" },
-      { face: "J", label: "Left bower: other jack of the same color, second highest, counts as trump", tone: "gold" }
+      { face: "J♥", label: "Right bower (hearts trump here): jack of trump, highest card" },
+      { face: "J♦", label: "Left bower: other jack of the same color, second highest, counts as trump" }
     ],
     values: [
       { label: "3 or 4 tricks", points: "1" },
@@ -2705,6 +2744,20 @@ const GAME_EXPLAINERS = {
     ]
   },
   fiveCrowns: {
+    deck: [
+      { face: "7★", ink: "gold" },
+      { face: "K♥", ink: "red" },
+      { face: "5♣", ink: "green" },
+      { face: "10♠", ink: "black" },
+      { face: "9♦", ink: "blue" },
+      { face: "J★", ink: "gold" },
+      { face: "4♥", ink: "red" },
+      { face: "Q♣", ink: "green" },
+      { face: "8♠", ink: "black" },
+      { face: "6♦", ink: "blue" },
+      { face: "JK", ink: "black" },
+      { face: "3★", ink: "gold" }
+    ],
     setup: [
       { hand: "3→13", label: "3 cards in round 1, one more each round" },
       { stack: 40, label: "Draw pile" },
@@ -2712,26 +2765,27 @@ const GAME_EXPLAINERS = {
     ],
     turn: ["Draw 1", "Discard 1", "Go out with books and runs", "Everyone else gets one last turn"],
     special: [
-      { face: "3", label: "Round wild = number of cards dealt (3s, 4s … kings)", tone: "gold" },
-      { face: "JK", label: "Joker: always wild", tone: "gold" }
+      { face: "3♦", ink: "blue", label: "Round wild = number of cards dealt (3s in round 1, 4s in round 2 … kings)" },
+      { face: "JK", ink: "black", label: "Joker: always wild" }
     ],
     values: [
       { label: "Player who went out", points: "0" },
-      { faces: ["3", "…", "10"], points: "Face value" },
-      { faces: ["J"], points: "11" },
-      { faces: ["Q"], points: "12" },
-      { faces: ["K"], points: "13" },
+      { faces: [{ face: "3★", ink: "gold" }, "…", { face: "10♥", ink: "red" }], points: "Face value" },
+      { faces: [{ face: "J♣", ink: "green" }], points: "11" },
+      { faces: [{ face: "Q♦", ink: "blue" }], points: "12" },
+      { faces: [{ face: "K♠", ink: "black" }], points: "13" },
       { label: "Round's wild card", points: "20" },
-      { faces: ["JK"], points: "50" }
+      { faces: [{ face: "JK", ink: "black" }], points: "50" }
     ]
   },
   fiveHundred: {
+    deck: ["7♠", "K♥", "5♣", "9♦", "Q♠", "4♥", "A♣", "10♦", "8♠", "J♥", "6♣", "4♦"],
     setup: [{ hand: 10, label: "10 cards each" }, { stack: 3, label: "Kitty (3 face down)" }, { note: "Partners sit across" }],
     turn: ["Bid 6 to 10 tricks and a suit", "Winner takes the kitty, discards 3", "Play 10 tricks"],
     special: [
-      { face: "JK", label: "Joker: highest trump", tone: "gold" },
-      { face: "J", label: "Right bower: jack of trump, second highest", tone: "gold" },
-      { face: "J", label: "Left bower: other jack of the same color, third highest, counts as trump", tone: "gold" }
+      { face: "JK", ink: "red", label: "Joker: highest trump" },
+      { face: "J♥", label: "Right bower (hearts trump here): jack of trump, second highest" },
+      { face: "J♦", label: "Left bower: other jack of the same color, third highest, counts as trump" }
     ],
     values: [
       { label: "6 spades", points: "40" },
@@ -2746,19 +2800,33 @@ const GAME_EXPLAINERS = {
     ]
   },
   flip7: {
+    deck: [
+      { face: "7", ink: "red" },
+      { face: "9", ink: "gold" },
+      { face: "6", ink: "purple" },
+      { face: "8", ink: "green" },
+      { face: "10", ink: "red" },
+      { face: "4", ink: "blue" },
+      { face: "+4", tone: "gold" },
+      { face: "3", ink: "red" },
+      { face: "5", ink: "green" },
+      { face: "11", ink: "blue" },
+      { face: "FR", tone: "sky" },
+      { face: "×2", tone: "gold" }
+    ],
     setup: [{ row: 1, up: true, label: "One card face up to each player" }, { stack: 40, label: "Shared deck" }],
     turn: ["Hit: take another card", "or Stay: keep your points", "Same number twice = bust"],
     special: [
-      { face: "FR", label: "Freeze: that player must stay now", tone: "dark" },
-      { face: "F3", label: "Flip Three: that player takes 3 more cards", tone: "red" },
-      { face: "2nd", label: "Second Chance: cancels one duplicate", tone: "gold" },
-      { face: "×2", label: "Doubles your number cards", tone: "gold" },
+      { face: "FR", tone: "sky", label: "Freeze: that player must stay now" },
+      { face: "F3", tone: "yellow", label: "Flip Three: that player takes 3 more cards" },
+      { face: "♥", tone: "red", label: "Second Chance: cancels one duplicate" },
+      { face: "×2", tone: "gold", label: "Doubles your number cards" },
       { face: "0", label: "Zero: worth nothing, but counts toward Flip 7" }
     ],
     values: [
-      { label: "Number cards", points: "Add them up" },
-      { label: "×2", points: "Doubles the numbers" },
-      { label: "Modifiers", points: "+2 to +10" },
+      { faces: [{ face: "3", ink: "red" }, { face: "8", ink: "green" }, { face: "11", ink: "blue" }], points: "Add them up" },
+      { faces: [{ face: "×2", tone: "gold" }], points: "Doubles the numbers" },
+      { faces: [{ face: "+2", tone: "gold" }, "…", { face: "+10", tone: "gold" }], points: "+2 to +10" },
       { label: "Seven different numbers", points: "+15" },
       { label: "Bust", points: "0" }
     ]
@@ -2768,9 +2836,9 @@ const GAME_EXPLAINERS = {
     turn: ["Draw 1", "Discard 1", "Knock at 10 or less"],
     special: [],
     values: [
-      { faces: ["A"], points: "1" },
-      { faces: ["2", "…", "10"], points: "Face value" },
-      { faces: ["J", "Q", "K"], points: "10" },
+      { faces: ["A♠"], points: "1" },
+      { faces: ["2♥", "…", "10♣"], points: "Face value" },
+      { faces: ["J♦", "Q♠", "K♥"], points: "10" },
       { label: "Knock", points: "Difference in deadwood" },
       { label: "Gin bonus", points: "20 + opponent's deadwood" },
       { label: "Undercut bonus", points: "10 + difference" }
@@ -2779,17 +2847,18 @@ const GAME_EXPLAINERS = {
   golf: {
     setup: [{ grid: [2, 3], up: 2, label: "6 cards face down, turn any 2 up" }, { stack: 30, label: "Stock" }, { stack: 1, up: true, label: "Discard pile" }],
     turn: ["Draw from the stock or discard pile", "Swap one in, or discard it", "All six up: everyone else gets one more turn"],
-    special: [{ face: "2", label: "Minus 2", tone: "gold" }, { face: "K", label: "Zero" }],
+    special: [{ face: "2♣", label: "Every 2 is minus 2" }, { face: "K♥", label: "Every king is zero" }],
     values: [
-      { faces: ["A"], points: "1" },
-      { faces: ["2"], points: "−2" },
-      { faces: ["3", "…", "10"], points: "Face value" },
-      { faces: ["J", "Q"], points: "10" },
-      { faces: ["K"], points: "0" },
+      { faces: ["A♦"], points: "1" },
+      { faces: ["2♠"], points: "−2" },
+      { faces: ["3♥", "…", "10♣"], points: "Face value" },
+      { faces: ["J♠", "Q♦"], points: "10" },
+      { faces: ["K♥"], points: "0" },
       { label: "Same rank in a column", points: "0" }
     ]
   },
   handAndFoot: {
+    deck: ["7♠", "K♥", "2♣", "9♦", "Q♠", "5♥", { face: "JK", ink: "red" }, "A♣", "10♦", "4♠", "J♥", "8♣", "6♦"],
     setup: [
       { hand: 11, label: "Hand: pick up and play first" },
       { stack: 11, label: "Foot: face down until your hand is gone" },
@@ -2799,21 +2868,21 @@ const GAME_EXPLAINERS = {
     ],
     turn: ["Draw 2 (or take 7 from the pile)", "Lay down melds", "Discard 1"],
     special: [
-      { face: "2", label: "Wild", tone: "gold" },
-      { face: "JK", label: "Wild", tone: "gold" },
-      { face: "3♥", label: "Red 3: lay it down at once for 100 and draw again", tone: "red" },
-      { face: "3♠", label: "Black 3: can't be melded; discard it to block the pile", tone: "dark" }
+      { face: "2♣", label: "Every 2 is wild" },
+      { face: "JK", ink: "red", label: "Jokers are wild" },
+      { face: "3♥", label: "Red 3: lay it down at once for 100 and draw again" },
+      { face: "3♠", label: "Black 3: can't be melded; discard it to block the pile" }
     ],
     values: [
       { label: "Clean book (7 cards, no wilds)", points: "500" },
       { label: "Dirty book (7 cards with wilds)", points: "300" },
       { label: "Each red 3 laid down", points: "100" },
       { label: "Going out", points: "100" },
-      { faces: ["JK"], points: "50" },
-      { faces: ["A", "2"], points: "20" },
-      { faces: ["8", "…", "K"], points: "10" },
-      { faces: ["4", "…", "7"], points: "5" },
-      { faces: ["3♠"], points: "5" },
+      { faces: [{ face: "JK", ink: "red" }], points: "50" },
+      { faces: ["A♥", "2♣"], points: "20" },
+      { faces: ["8♦", "…", "K♠"], points: "10" },
+      { faces: ["4♣", "…", "7♥"], points: "5" },
+      { faces: ["3♠", "3♣"], points: "5" },
       { label: "Cards left in hand and foot", points: "Subtract" }
     ]
   },
@@ -2822,30 +2891,36 @@ const GAME_EXPLAINERS = {
     turn: ["Follow the suit led", "Highest of that suit wins the trick", "Winner leads next"],
     special: [
       { face: "2♣", label: "Leads the first trick" },
-      { face: "Q♠", label: "13 points against whoever wins it", tone: "dark" },
-      { face: "♥", label: "1 point each; can't be led until one has been played", tone: "red" }
+      { face: "Q♠", label: "13 points against whoever wins it" },
+      { face: "♥", label: "Every heart: 1 point each; can't be led until one has been played" }
     ],
     values: [
-      { faces: ["♥"], points: "1 each" },
+      { faces: ["2♥", "…", "A♥"], points: "1 each" },
       { faces: ["Q♠"], points: "13" },
       { label: "Shoot the moon (all 26)", points: "0 for you, 26 to everyone else" }
     ]
   },
   mexicanTrain: {
     setup: [
-      { tiles: 15, label: "Dominoes each: 15 for 2 to 4 players, 12 for 5 or 6, 10 for 7 or 8" },
-      { stack: 1, up: true, label: "Starting double in the center" },
+      {
+        tiles: 15,
+        faces: ["12|5", "3|9", "6|6", "10|1", "4|0", "8|2", "11|7"],
+        label: "Dominoes each: 15 for 2 to 4 players, 12 for 5 or 6, 10 for 7 or 8"
+      },
+      { tiles: 1, faces: ["12|12"], label: "Starting double in the center" },
+      { tokens: 4, tone: "red", label: "A marker for each player and the Mexican Train (coins work)" },
       { note: "Leftover dominoes face down: the boneyard" }
     ],
     turn: ["Play 1 on your train", "or the Mexican Train", "or a marked train", "Stuck: draw 1, then mark your train"],
     special: [
-      { face: "12|12", label: "Round 1 double; one lower each round", tone: "gold" },
-      { face: "▮|▮", label: "A double: play one more domino; it must be covered before anything else", tone: "dark" }
+      { kind: "tile", face: "12|12", label: "Round 1 starting double; one lower each round" },
+      { kind: "tile", face: "5|5", label: "A double: play one more domino; it must be covered before anything else" },
+      { kind: "token", tone: "red", face: "", label: "Marker on a train: anyone may play on it" }
     ],
     values: [
-      { label: "Pips left in your hand", points: "Count them" },
+      { kind: "tile", faces: ["6|4", "9|2"], points: "Pips left: 10 + 11 = 21" },
       { label: "Went out", points: "0" },
-      { label: "Double blank (some groups)", points: "50" }
+      { kind: "tile", faces: ["0|0"], points: "Double blank: 50 (some groups)" }
     ]
   },
   nertz: {
@@ -2856,13 +2931,16 @@ const GAME_EXPLAINERS = {
       { note: "Every player has their own deck" }
     ],
     turn: ["Everyone plays at once", "Build aces up by suit in the middle", "Build work piles down, red on black", "Call “Nertz!”"],
-    special: [{ face: "A", label: "Starts a shared pile in the middle", tone: "gold" }, { face: "K", label: "Finishes a middle pile" }],
+    special: [{ face: "A♠", label: "Any ace starts a shared pile in the middle" }, { face: "K♠", label: "The king of that suit finishes the pile" }],
     values: [{ label: "Your card in the middle", points: "+1" }, { label: "Card left in your Nertz pile", points: "−2" }]
   },
   ohHell: {
-    setup: [{ hand: "10→1", label: "10 cards in hand 1, one fewer each hand" }, { stack: 1, up: true, label: "Turned-up card: its suit is trump" }],
+    setup: [
+      { hand: "10→1", label: "10 cards in hand 1, one fewer each hand" },
+      { stack: 1, up: true, faces: ["7♦"], label: "Turned-up card: its suit is trump" }
+    ],
     turn: ["Everyone bids their tricks", "Dealer can't make the bids add up", "Follow suit; trump beats other suits", "Score exact bids"],
-    special: [{ face: "7♦", label: "Example turned-up card: diamonds are trump this hand and beat every other suit", tone: "gold" }],
+    special: [{ face: "7♦", label: "Example turned-up card: diamonds are trump this hand and beat every other suit" }],
     values: [
       { label: "Each trick you win", points: "1" },
       { label: "Exactly your bid", points: "+10" },
@@ -2870,31 +2948,59 @@ const GAME_EXPLAINERS = {
     ]
   },
   phase10: {
+    deck: [
+      { face: "7", ink: "red" },
+      { face: "12", ink: "green" },
+      { face: "3", ink: "gold" },
+      { face: "9", ink: "blue" },
+      { face: "W", ink: "red" },
+      { face: "5", ink: "green" },
+      { face: "11", ink: "red" },
+      { face: "2", ink: "gold" },
+      { face: "S", ink: "blue" },
+      { face: "8", ink: "blue" },
+      { face: "4", ink: "red" },
+      { face: "10", ink: "green" }
+    ],
     setup: [{ hand: 10, label: "10 cards each" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard pile" }],
     turn: ["Draw 1 (deck or discard)", "Lay down your phase", "Hit on phases already down", "Discard 1"],
     special: [
-      { face: "W", label: "Wild: any number or any color", tone: "gold" },
-      { face: "S", label: "Skip: discard it to make a player lose their next turn; can't be picked up", tone: "dark" }
+      { face: "W", ink: "red", label: "Wild: any number or any color" },
+      { face: "S", ink: "blue", label: "Skip: discard it to make a player lose their next turn; can't be picked up" }
     ],
     values: [
       { label: "Went out", points: "0" },
-      { faces: ["1", "…", "9"], points: "5" },
-      { faces: ["10", "11", "12"], points: "10" },
-      { faces: ["S"], points: "15" },
-      { faces: ["W"], points: "25" }
+      { faces: [{ face: "1", ink: "red" }, "…", { face: "9", ink: "green" }], points: "5" },
+      { faces: [{ face: "10", ink: "blue" }, { face: "11", ink: "gold" }, { face: "12", ink: "red" }], points: "10" },
+      { faces: [{ face: "S", ink: "blue" }], points: "15" },
+      { faces: [{ face: "W", ink: "red" }], points: "25" }
     ]
   },
   playNine: {
+    deck: [
+      { face: "3", tone: "sky" },
+      { face: "7", tone: "sky" },
+      { face: "0", tone: "sky" },
+      { face: "12", tone: "sky" },
+      { face: "−5", tone: "sky" },
+      { face: "5", tone: "sky" },
+      { face: "9", tone: "sky" },
+      { face: "1", tone: "sky" },
+      { face: "11", tone: "sky" },
+      { face: "4", tone: "sky" },
+      { face: "8", tone: "sky" },
+      { face: "6", tone: "sky" }
+    ],
     setup: [
       { grid: [2, 4], up: 2, label: "8 cards face down in two rows; turn any 2 up" },
       { stack: 30, label: "Draw pile" },
       { stack: 1, up: true, label: "Discard pile" }
     ],
     turn: ["Take the discard or draw", "Replace a card, or discard and flip one", "All 8 up: one last turn for everyone else"],
-    special: [{ face: "−5", label: "Hole-in-One: minus 5", tone: "gold" }, { face: "0", label: "Mulligan: worth 0" }],
+    special: [{ face: "−5", tone: "sky", label: "Hole-in-One: minus 5" }, { face: "0", tone: "sky", label: "Mulligan: worth 0" }],
     values: [
-      { faces: ["0", "…", "12"], points: "Face value" },
-      { faces: ["−5"], points: "−5" },
+      { faces: [{ face: "0", tone: "sky" }, "…", { face: "12", tone: "sky" }], points: "Face value" },
+      { faces: [{ face: "−5", tone: "sky" }], points: "−5" },
       { label: "Matching pair in a column", points: "0" },
       { label: "Pair of Hole-in-One in a column", points: "−10" },
       { label: "2, 3 or 4 matched columns of one number", points: "−10, −15, −20 bonus" }
@@ -2903,23 +3009,42 @@ const GAME_EXPLAINERS = {
   rummy500: {
     setup: [{ hand: 7, label: "7 cards each (13 for two)" }, { stack: 30, label: "Stock" }, { row: 3, up: true, label: "Discards spread out so all show" }],
     turn: ["Draw 1, or dig into the discards", "Lay down sets, runs, or add to any meld", "Discard 1"],
-    special: [{ face: "A", label: "High (Q-K-A) or low (A-2-3), not both", tone: "gold" }],
+    special: [{ face: "A♠", label: "High (Q-K-A) or low (A-2-3), not both" }],
     values: [
-      { faces: ["A"], points: "15" },
-      { faces: ["10", "J", "Q", "K"], points: "10" },
-      { faces: ["2", "…", "9"], points: "5" },
+      { faces: ["A♥"], points: "15" },
+      { faces: ["10♣", "J♦", "Q♠", "K♥"], points: "10" },
+      { faces: ["2♦", "…", "9♣"], points: "5" },
       { label: "Your score", points: "Laid down − left in hand" }
     ]
   },
   skipBo: {
+    deck: [
+      { face: "3", ink: "blue" },
+      { face: "7", ink: "green" },
+      { face: "11", ink: "red" },
+      { face: "SB", ink: "black" },
+      { face: "1", ink: "blue" },
+      { face: "6", ink: "green" },
+      { face: "9", ink: "red" },
+      { face: "4", ink: "blue" },
+      { face: "12", ink: "red" },
+      { face: "5", ink: "green" },
+      { face: "2", ink: "blue" },
+      { face: "10", ink: "red" }
+    ],
     setup: [
       { stack: 30, up: true, label: "Stockpile: 30 each (20 for 5 or 6), top card face up" },
       { hand: 5, label: "Draw to 5 in hand" },
-      { row: 4, up: true, label: "Your 4 discard piles (start empty)" },
+      {
+        row: 4,
+        up: true,
+        faces: [{ face: "8", ink: "green" }, { face: "2", ink: "blue" }, { face: "12", ink: "red" }, { face: "5", ink: "green" }],
+        label: "Your 4 discard piles (empty at the start)"
+      },
       { note: "Up to 4 shared building piles in the middle, 1 up to 12" }
     ],
     turn: ["Draw to 5", "Build 1 → 12 from hand, stockpile or discards", "Discard 1 to end your turn"],
-    special: [{ face: "SB", label: "Skip-Bo: wild, plays as any number", tone: "gold" }, { face: "1", label: "Starts a building pile" }],
+    special: [{ face: "SB", ink: "black", label: "Skip-Bo: wild, plays as any number" }, { face: "1", ink: "blue", label: "Starts a building pile" }],
     values: [
       { label: "Winner of a game", points: "25" },
       { label: "Each card left in other stockpiles", points: "+5 to the winner" },
@@ -2927,39 +3052,73 @@ const GAME_EXPLAINERS = {
     ]
   },
   skullKing: {
+    deck: [
+      { face: "14", tone: "green" },
+      { face: "7", tone: "yellow" },
+      { face: "3", tone: "purple" },
+      { face: "12", tone: "dark" },
+      { face: "P", tone: "red" },
+      { face: "9", tone: "green" },
+      { face: "E", tone: "blue" },
+      { face: "5", tone: "yellow" },
+      { face: "11", tone: "purple" },
+      { face: "M", tone: "teal" },
+      { face: "2", tone: "dark" },
+      { face: "SK", tone: "dark" }
+    ],
     setup: [{ hand: "1→10", label: "Round 1 deals 1 card each, round 10 deals 10" }, { note: "Bid together: “Yo-ho-ho!” and show fingers" }],
     turn: ["Bid together", "Follow the color led if you can", "Strongest card wins the trick", "Score the bids"],
     special: [
-      { face: "SK", label: "Skull King: beats every Pirate (loses to a Mermaid)", tone: "dark" },
-      { face: "P", label: "Pirate: beats every numbered card and the Mermaids", tone: "red" },
-      { face: "M", label: "Mermaid: beats numbered cards and the Skull King", tone: "gold" },
-      { face: "T", label: "Tigress: you choose Pirate or Escape", tone: "red" },
-      { face: "E", label: "Escape: always loses" },
-      { face: "14", label: "Black numbered cards are trump: beat every other color", tone: "dark" }
+      { face: "SK", tone: "dark", label: "Skull King: beats every Pirate (loses to a Mermaid)" },
+      { face: "P", tone: "red", label: "Pirate: beats every numbered card and the Mermaids" },
+      { face: "M", tone: "teal", label: "Mermaid: beats numbered cards and the Skull King" },
+      { face: "T", tone: "red", label: "Tigress: you choose Pirate or Escape" },
+      { face: "E", tone: "blue", label: "Escape: always loses" },
+      { face: "14", tone: "dark", label: "Black numbered cards are trump: beat every other color" }
     ],
     values: [
       { label: "Exact bid", points: "20 per trick" },
       { label: "Missed bid", points: "−10 per trick off" },
       { label: "Bid zero, made", points: "+10 × cards dealt" },
       { label: "Bid zero, missed", points: "−10 × cards dealt" },
-      { label: "Yellow, purple or green 14 captured", points: "+10" },
-      { label: "Black 14 captured", points: "+20" },
+      { faces: [{ face: "14", tone: "yellow" }, { face: "14", tone: "purple" }, { face: "14", tone: "green" }], points: "+10 each" },
+      { faces: [{ face: "14", tone: "dark" }], points: "+20" },
       { label: "Mermaid taken by a Pirate", points: "+20" },
       { label: "Pirate taken by the Skull King", points: "+30" },
       { label: "Skull King taken by a Mermaid", points: "+40" }
     ]
   },
   skyjo: {
+    deck: [
+      { face: "−2", tone: "navy" },
+      { face: "5", tone: "yellow" },
+      { face: "0", tone: "sky" },
+      { face: "11", tone: "red" },
+      { face: "3", tone: "green" },
+      { face: "8", tone: "yellow" },
+      { face: "−1", tone: "navy" },
+      { face: "12", tone: "red" },
+      { face: "1", tone: "green" },
+      { face: "6", tone: "yellow" },
+      { face: "9", tone: "red" },
+      { face: "4", tone: "green" }
+    ],
     setup: [
-      { grid: [3, 4], up: 0, label: "12 cards face down: 4 columns of 3" },
-      { note: "Each player turns any 2 of their own cards face up" },
+      { grid: [3, 4], up: 2, label: "12 cards face down: 4 columns of 3. Turn any 2 face up" },
       { stack: 30, label: "Draw pile" },
       { stack: 1, up: true, label: "Discard pile" }
     ],
     turn: ["Take the discard, or draw", "Swap it in, or discard it and turn one up", "All 12 up: everyone else gets one last turn"],
-    special: [{ face: "−2", label: "Lowest card in the deck", tone: "gold" }, { face: "≡", label: "3 matching face-up cards in a column are discarded" }],
+    special: [
+      { face: "−2", tone: "navy", label: "Lowest card in the deck" },
+      { face: "7", tone: "yellow", label: "3 matching face-up cards in one column (like three 7s) are discarded" }
+    ],
     values: [
-      { faces: ["−2", "…", "12"], points: "Face value" },
+      { faces: [{ face: "−2", tone: "navy" }, { face: "−1", tone: "navy" }], points: "−2, −1" },
+      { faces: [{ face: "0", tone: "sky" }], points: "0" },
+      { faces: [{ face: "1", tone: "green" }, "…", { face: "4", tone: "green" }], points: "1 to 4" },
+      { faces: [{ face: "5", tone: "yellow" }, "…", { face: "8", tone: "yellow" }], points: "5 to 8" },
+      { faces: [{ face: "9", tone: "red" }, "…", { face: "12", tone: "red" }], points: "9 to 12" },
       { label: "Removed column", points: "0" },
       { label: "Ended the round but not lowest alone", points: "Doubled (if positive)" }
     ]
@@ -2968,8 +3127,8 @@ const GAME_EXPLAINERS = {
     setup: [{ hand: 13, label: "13 cards each" }, { note: "Partners sit across from each other" }],
     turn: ["Bid your tricks (or nil)", "Follow the suit led", "Highest spade, or highest of the suit led, wins"],
     special: [
-      { face: "♠", label: "Always trump. Can't be led until a spade has been played on another suit", tone: "dark" },
-      { face: "0", label: "Nil: promise to win no tricks", tone: "gold" }
+      { face: "♠", label: "Every spade is trump. Can't be led until a spade has been played on another suit" },
+      { kind: "token", tone: "silver", face: "0", label: "Nil bid: promise to win no tricks" }
     ],
     values: [
       { label: "Each trick bid (bid made)", points: "10" },
@@ -2981,80 +3140,107 @@ const GAME_EXPLAINERS = {
     ]
   },
   sushiGo: {
-    setup: [{ stack: 10, label: "Hand: 10 cards for 2 players, 9 for 3, 8 for 4, 7 for 5" }, { stack: 30, label: "Rest of the deck, for later rounds" }],
+    deck: [
+      { face: "M", tone: "red" },
+      { face: "T", tone: "purple" },
+      { face: "S", tone: "green" },
+      { face: "D", tone: "blue" },
+      { face: "N", tone: "yellow" },
+      { face: "W", tone: "gold" },
+      { face: "C", tone: "sky" },
+      { face: "P", tone: "pink" }
+    ],
+    setup: [{ hand: 10, label: "Hand: 10 cards for 2 players, 9 for 3, 8 for 4, 7 for 5" }, { stack: 30, label: "Rest of the deck, for later rounds" }],
     turn: ["Everyone picks 1 card", "Reveal together", "Pass your hand left"],
     special: [
-      { face: "CH", label: "Chopsticks: later, take 2 cards in one turn, then pass the chopsticks on", tone: "gold" },
-      { face: "WA", label: "Wasabi: the next nigiri you take scores triple", tone: "gold" },
-      { face: "PU", label: "Pudding: keep until the end of the game" }
+      { face: "C", tone: "sky", label: "Chopsticks: later, take 2 cards in one turn, then pass the chopsticks on" },
+      { face: "W", tone: "gold", label: "Wasabi: the next nigiri you take scores triple" },
+      { face: "P", tone: "pink", label: "Pudding: keep until the end of the game" }
     ],
     values: [
-      { label: "Tempura pair", points: "5" },
-      { label: "Sashimi set of three", points: "10" },
-      { label: "Dumplings", points: "1, 3, 6, 10, 15" },
-      { label: "Most maki rolls", points: "6 (second most 3)" },
-      { label: "Nigiri: squid, salmon, egg", points: "3, 2, 1 (triple on wasabi)" },
-      { label: "Pudding at the end: most / fewest", points: "+6 / −6" }
+      { faces: [{ face: "T", tone: "purple" }, { face: "T", tone: "purple" }], points: "Tempura pair: 5" },
+      { faces: [{ face: "S", tone: "green" }, { face: "S", tone: "green" }, { face: "S", tone: "green" }], points: "Three sashimi: 10" },
+      { faces: [{ face: "D", tone: "blue" }], points: "Dumplings: 1, 3, 6, 10, 15" },
+      { faces: [{ face: "M", tone: "red" }], points: "Maki: most 6, second 3" },
+      { faces: [{ face: "N", tone: "yellow" }], points: "Nigiri: 3, 2 or 1 (×3 on wasabi)" },
+      { faces: [{ face: "P", tone: "pink" }], points: "Pudding: most +6, fewest −6" }
     ]
   },
   swoop: {
+    deck: ["7♠", "K♥", "3♣", "9♦", "Q♠", "5♥", { face: "JK", ink: "red" }, "A♣", "10♦", "4♠", "J♥", "8♣", "2♦"],
     setup: [{ row: 4, label: "4 face down (don't look)" }, { row: 4, up: true, label: "4 face up on top of them" }, { hand: 11, label: "11 in your hand" }],
     turn: ["Play 1 to 4 of one rank", "Higher than the pile? Pick it up first", "Swoop clears the pile: go again"],
     special: [
-      { face: "10", label: "Swoop: play any time, clears the pile", tone: "gold" },
-      { face: "JK", label: "Swoop: play any time, clears the pile", tone: "gold" },
-      { face: "4×", label: "Top 4 cards the same rank: swoop" }
+      { face: "10♦", label: "Any 10 swoops: play any time, clears the pile" },
+      { face: "JK", ink: "red", label: "Joker swoops: play any time, clears the pile" },
+      { face: "7♣", label: "Top 4 cards the same rank (like four 7s): swoop" }
     ],
     values: [
-      { faces: ["A"], points: "1" },
-      { faces: ["2", "…", "9"], points: "Face value" },
-      { faces: ["J", "Q", "K"], points: "10" },
-      { faces: ["10", "JK"], points: "50" },
+      { faces: ["A♠"], points: "1" },
+      { faces: ["2♥", "…", "9♣"], points: "Face value" },
+      { faces: ["J♦", "Q♠", "K♥"], points: "10" },
+      { faces: ["10♣", { face: "JK", ink: "red" }], points: "50" },
       { label: "Went out", points: "0" }
     ]
   },
   uno: {
-    setup: [{ stack: 7, label: "7 cards each, kept in your hand" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard pile" }],
+    deck: [
+      { face: "7", tone: "red" },
+      { face: "3", tone: "blue" },
+      { face: "⊘", tone: "green" },
+      { face: "5", tone: "yellow" },
+      { face: "+2", tone: "red" },
+      { face: "9", tone: "green" },
+      { face: "⇄", tone: "blue" },
+      { face: "2", tone: "yellow" },
+      { face: "W", tone: "dark" },
+      { face: "8", tone: "blue" },
+      { face: "4", tone: "red" },
+      { face: "6", tone: "green" }
+    ],
+    setup: [{ hand: 7, label: "7 cards each" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard pile" }],
     turn: ["Match color, number or symbol", "or play a Wild", "or draw 1", "Say “Uno” at one card"],
     special: [
-      { face: "⦸", label: "Skip: next player loses their turn" },
-      { face: "⇄", label: "Reverse: play changes direction" },
-      { face: "+2", label: "Draw Two: next player draws 2 and loses their turn", tone: "red" },
-      { face: "W", label: "Wild: pick the next color", tone: "dark" },
-      { face: "W+4", label: "Wild Draw Four: pick the color, next player draws 4 and loses their turn", tone: "dark" }
+      { face: "⊘", tone: "green", label: "Skip: next player loses their turn" },
+      { face: "⇄", tone: "yellow", label: "Reverse: play changes direction" },
+      { face: "+2", tone: "red", label: "Draw Two: next player draws 2 and loses their turn" },
+      { face: "W", tone: "dark", label: "Wild: pick the next color" },
+      { face: "+4", tone: "dark", label: "Wild Draw Four: pick the color, next player draws 4 and loses their turn" }
     ],
     values: [
-      { faces: ["0", "…", "9"], points: "Face value" },
-      { label: "Skip, Reverse, Draw Two", points: "20" },
-      { label: "Wild, Wild Draw Four", points: "50" }
+      { faces: [{ face: "0", tone: "red" }, "…", { face: "9", tone: "blue" }], points: "Face value" },
+      { faces: [{ face: "⊘", tone: "green" }, { face: "⇄", tone: "yellow" }, { face: "+2", tone: "red" }], points: "20" },
+      { faces: [{ face: "W", tone: "dark" }, { face: "+4", tone: "dark" }], points: "50" }
     ]
   },
   wizard: {
+    deck: ["7♠", "K♥", "W", "3♣", "9♦", "Q♠", "N", "5♥", "A♣", "10♦", "4♠", "J♥"],
     setup: [
       { hand: "1, 2, 3…", label: "Round 1 deals 1 card each, round 2 deals 2, and so on" },
-      { stack: 1, up: true, label: "Next card turned up: its suit is trump" },
+      { stack: 1, up: true, faces: ["8♥"], label: "Next card turned up: its suit is trump" },
       { note: "Last round: no card left to turn up, so no trump" }
     ],
     turn: ["Bid your tricks", "Play tricks", "Score your bid"],
     special: [
-      { face: "W", label: "Wizard: wins the trick (the first Wizard played). Turned up: dealer picks trump", tone: "gold" },
-      { face: "N", label: "Jester: always loses. Turned up: no trump this round", tone: "dark" }
+      { face: "W", label: "Wizard: wins the trick (the first Wizard played). Turned up: dealer picks trump" },
+      { face: "N", label: "Jester: always loses. Turned up: no trump this round" }
     ],
     values: [{ label: "Exact bid", points: "20 + 10 per trick" }, { label: "Wrong bid", points: "−10 per trick off" }]
   },
   crazyEights: {
     setup: [{ hand: 5, label: "5 cards each (7 each for two players)" }, { stack: 30, label: "Stock" }, { stack: 1, up: true, label: "Discard pile" }],
     turn: ["Match suit or rank", "or play an 8", "or draw 1"],
-    special: [{ face: "8", label: "Wild: play on anything, name the next suit", tone: "gold" }],
+    special: [{ face: "8♠", label: "Every 8 is wild: play on anything, name the next suit" }],
     values: [
-      { faces: ["8"], points: "50" },
-      { faces: ["J", "Q", "K"], points: "10" },
-      { faces: ["A"], points: "1" },
-      { faces: ["2", "…", "10"], points: "Face value" },
+      { faces: ["8♥"], points: "50" },
+      { faces: ["J♣", "Q♦", "K♠"], points: "10" },
+      { faces: ["A♥"], points: "1" },
+      { faces: ["2♦", "…", "10♣"], points: "Face value" },
       { label: "Went out", points: "0" }
     ]
   },
   shanghaiRummy: {
+    deck: ["7♠", "K♥", "3♣", "9♦", "Q♠", "5♥", { face: "JK", ink: "red" }, "A♣", "10♦", "4♠", "J♥", "8♣", "2♦"],
     setup: [
       { hand: 11, label: "11 cards each" },
       { stack: 40, label: "Stock" },
@@ -3063,48 +3249,61 @@ const GAME_EXPLAINERS = {
     ],
     turn: ["Draw 1", "Lay down the contract when you can", "Add to melds", "Discard 1"],
     special: [
-      { face: "BUY", label: "“May I?”: take the discard plus 2 penalty cards, 2 times per round", tone: "gold" },
-      { face: "JK", label: "Wild: one joker per meld", tone: "gold" }
+      { face: "9♦", label: "“May I?”: out of turn, take a discard plus 2 penalty cards, 2 times per round" },
+      { face: "JK", ink: "red", label: "Wild: one joker per meld" }
     ],
     values: [
-      { faces: ["2", "…", "7"], points: "5" },
-      { faces: ["8", "…", "K"], points: "10" },
-      { faces: ["A"], points: "20" },
-      { faces: ["JK"], points: "50" },
+      { faces: ["2♣", "…", "7♥"], points: "5" },
+      { faces: ["8♠", "…", "K♦"], points: "10" },
+      { faces: ["A♠"], points: "20" },
+      { faces: [{ face: "JK", ink: "red" }], points: "50" },
       { label: "Went out", points: "0" }
     ]
   },
   pinochle: {
-    setup: [{ stack: 12, label: "12 cards each" }, { note: "Partners sit across from each other" }],
+    deck: ["9♠", "K♥", "A♣", "10♦", "Q♠", "J♥", "9♣", "A♦", "K♠", "10♥", "Q♣", "J♦"],
+    setup: [{ hand: 12, label: "12 cards each" }, { note: "Partners sit across from each other" }],
     turn: ["Bid", "Name trump", "Show melds", "Play 12 tricks"],
-    special: [
-      { face: "J♦Q♠", label: "Pinochle: 40", tone: "gold" },
-      { face: "KQ", label: "Marriage, same suit: 20 (40 in trump)" },
-      { face: "10", label: "Ranks second, just below the Ace" }
-    ],
+    special: [{ face: "Q♠", label: "Queen of spades + jack of diamonds: pinochle, 40" }, { face: "10♥", label: "Tens rank second, just below the ace" }],
     values: [
       { label: "Run in trump: A 10 K Q J", points: "150" },
-      { label: "Marriage in trump / other suit", points: "40 / 20" },
+      { faces: ["K♥", "Q♥"], points: "40 trump / 20" },
       { label: "Nine of trump", points: "10" },
-      { label: "Pinochle / double pinochle", points: "40 / 300" },
-      { label: "Aces / Kings / Queens / Jacks around", points: "100 / 80 / 60 / 40" },
-      { faces: ["A"], points: "11 in tricks" },
-      { faces: ["10"], points: "10" },
-      { faces: ["K"], points: "4" },
-      { faces: ["Q"], points: "3" },
-      { faces: ["J"], points: "2" },
-      { faces: ["9"], points: "0" },
+      { faces: ["J♦", "Q♠"], points: "40" },
+      { label: "Double pinochle", points: "300" },
+      { faces: ["A♠", "A♥", "A♣", "A♦"], points: "100" },
+      { label: "Kings / Queens / Jacks around", points: "80 / 60 / 40" },
+      { faces: ["A♦"], points: "11 in tricks" },
+      { faces: ["10♣"], points: "10" },
+      { faces: ["K♦"], points: "4" },
+      { faces: ["Q♣"], points: "3" },
+      { faces: ["J♥"], points: "2" },
+      { faces: ["9♦"], points: "0" },
       { label: "Last trick", points: "10" }
     ]
   },
   rook: {
-    setup: [{ stack: 9, label: "9 cards each" }, { stack: 5, label: "Nest (5 face down)" }, { note: "Partners sit across from each other" }],
+    deck: [
+      { face: "14", ink: "red" },
+      { face: "10", ink: "green" },
+      { face: "5", ink: "black" },
+      { face: "12", ink: "gold" },
+      { face: "R", ink: "blue" },
+      { face: "7", ink: "red" },
+      { face: "11", ink: "green" },
+      { face: "9", ink: "black" },
+      { face: "13", ink: "gold" },
+      { face: "8", ink: "red" },
+      { face: "6", ink: "green" },
+      { face: "14", ink: "black" }
+    ],
+    setup: [{ hand: 9, label: "9 cards each" }, { stack: 5, label: "Nest (5 face down)" }, { note: "Partners sit across from each other" }],
     turn: ["Bid 70 to 120", "Take the nest, put back 5, name trump", "Play 9 tricks"],
-    special: [{ face: "R", label: "Rook bird: highest trump, play any time, worth 20", tone: "dark" }],
+    special: [{ face: "R", ink: "blue", label: "Rook bird: highest trump, play any time, worth 20" }],
     values: [
-      { faces: ["5"], points: "5" },
-      { faces: ["10", "14"], points: "10" },
-      { faces: ["R"], points: "20" },
+      { faces: [{ face: "5", ink: "red" }, { face: "5", ink: "black" }], points: "5" },
+      { faces: [{ face: "10", ink: "green" }, { face: "14", ink: "gold" }], points: "10" },
+      { faces: [{ face: "R", ink: "blue" }], points: "20" },
       { label: "Last trick", points: "Takes the nest" }
     ]
   },
@@ -3112,25 +3311,39 @@ const GAME_EXPLAINERS = {
     setup: [{ hand: 6, label: "6 cards each, dealt 3 at a time" }, { stack: 30, label: "Rest of the deck: not used" }],
     turn: ["Bid 1 to 4 or pass", "Pitcher leads: that suit is trump", "Play 6 tricks", "Score High, Low, Jack, Game"],
     special: [
-      { face: "A", label: "Highest trump played: High point", tone: "gold" },
-      { face: "2", label: "Lowest trump played: Low point", tone: "gold" },
-      { face: "J", label: "Jack of trump: point for whoever wins it", tone: "red" },
-      { face: "10", label: "Ten: worth 10 toward the Game point", tone: "dark" }
+      { face: "A♥", label: "Highest trump played (hearts here): High point" },
+      { face: "2♥", label: "Lowest trump played: Low point" },
+      { face: "J♥", label: "Jack of trump: point for whoever wins it" },
+      { face: "10♣", label: "Every ten: worth 10 toward the Game point" }
     ],
     values: [
       { label: "High", points: "1" },
       { label: "Low", points: "1" },
       { label: "Jack of trump", points: "1" },
       { label: "Game (most card points)", points: "1" },
-      { faces: ["10"], points: "10 card points" },
-      { faces: ["A"], points: "4" },
-      { faces: ["K"], points: "3" },
-      { faces: ["Q"], points: "2" },
-      { faces: ["J"], points: "1" },
+      { faces: ["10♠"], points: "10 card points" },
+      { faces: ["A♦"], points: "4" },
+      { faces: ["K♣"], points: "3" },
+      { faces: ["Q♥"], points: "2" },
+      { faces: ["J♠"], points: "1" },
       { label: "Pitcher misses the bid", points: "− the bid" }
     ]
   },
   milleBornes: {
+    deck: [
+      "25",
+      { face: "!", tone: "red" },
+      "75",
+      { face: "GO", tone: "green" },
+      "50",
+      { face: "★", tone: "blue" },
+      "100",
+      { face: "+", tone: "green" },
+      "200",
+      { face: "50", tone: "red" },
+      "25",
+      { face: "!", tone: "red" }
+    ],
     setup: [
       { hand: 6, label: "6 cards each" },
       { stack: 40, label: "Draw pile" },
@@ -3139,18 +3352,19 @@ const GAME_EXPLAINERS = {
     ],
     turn: ["Draw 1", "Play distance, a hazard, a remedy or a safety", "or discard 1", "Keep 6 in hand"],
     special: [
-      { face: "GO", label: "Roll: needed before you can play miles", tone: "gold" },
-      { face: "!", label: "Stop, fixed by Roll", tone: "red" },
-      { face: "!", label: "Flat Tire, fixed by Spare Tire, then Roll", tone: "red" },
-      { face: "!", label: "Out of Gas, fixed by Gasoline, then Roll", tone: "red" },
-      { face: "!", label: "Accident, fixed by Repairs, then Roll", tone: "red" },
-      { face: "50", label: "Speed Limit: only 25s and 50s until End of Limit", tone: "red" },
-      { face: "★", label: "Safety: blocks one hazard for the rest of the hand, and you play again", tone: "dark" },
-      { face: "★", label: "Coup-fourré: play the safety right when its hazard hits you", tone: "dark" }
+      { face: "GO", tone: "green", label: "Roll: needed before you can play miles" },
+      { face: "!", tone: "red", label: "Stop, fixed by Roll" },
+      { face: "!", tone: "red", label: "Flat Tire, fixed by Spare Tire, then Roll" },
+      { face: "!", tone: "red", label: "Out of Gas, fixed by Gasoline, then Roll" },
+      { face: "!", tone: "red", label: "Accident, fixed by Repairs, then Roll" },
+      { face: "+", tone: "green", label: "Remedies (green): Roll, Spare Tire, Gasoline, Repairs, End of Limit" },
+      { face: "50", tone: "red", label: "Speed Limit: only 25s and 50s until End of Limit" },
+      { face: "★", tone: "blue", label: "Safety: blocks one hazard for the rest of the hand, and you play again" },
+      { face: "★", tone: "blue", label: "Coup-fourré: play the safety right when its hazard hits you" }
     ],
     values: [
-      { label: "Each mile", points: "1" },
-      { label: "Each safety", points: "100" },
+      { faces: ["25", "…", "200"], points: "1 per mile" },
+      { faces: [{ face: "★", tone: "blue" }], points: "Each safety: 100" },
       { label: "Each coup-fourré", points: "+300" },
       { label: "All four safeties", points: "+300" },
       { label: "Trip complete", points: "400" },
@@ -3161,18 +3375,19 @@ const GAME_EXPLAINERS = {
     ]
   },
   yaniv: {
+    deck: ["7♠", "K♥", "3♣", "9♦", "Q♠", "5♥", { face: "JK", ink: "red" }, "A♣", "10♦", "4♠", "J♥", "8♣", "2♦"],
     setup: [{ hand: 5, label: "5 cards each" }, { stack: 30, label: "Stock (face down)" }, { stack: 1, up: true, label: "Discard pile" }],
     turn: ["Call Yaniv at 5 or less, or…", "Discard a card, a set or a run", "Then draw 1 from the stock or the last discard"],
     special: [
-      { face: "JK", label: "Joker: worth 0, fills a gap in a run", tone: "gold" },
-      { face: "7♥", label: "Run: 3 or more in a row in one suit, thrown together" },
-      { face: "9", label: "Set: 2 or more of the same rank, thrown together" }
+      { face: "JK", ink: "red", label: "Joker: worth 0, fills a gap in a run" },
+      { face: "7♥", label: "Run: 3 or more in a row in one suit (6♥ 7♥ 8♥), thrown together" },
+      { face: "9♣", label: "Set: 2 or more of the same rank (9♣ 9♦), thrown together" }
     ],
     values: [
-      { faces: ["JK"], points: "0" },
-      { faces: ["A"], points: "1" },
-      { faces: ["2", "…", "10"], points: "Face value" },
-      { faces: ["J", "Q", "K"], points: "10" },
+      { faces: [{ face: "JK", ink: "red" }], points: "0" },
+      { faces: ["A♠"], points: "1" },
+      { faces: ["2♥", "…", "10♣"], points: "Face value" },
+      { faces: ["J♦", "Q♠", "K♥"], points: "10" },
       { label: "Caller is lowest", points: "0" },
       { label: "Caller is caught (Assaf)", points: "30 + hand" },
       { label: "Exactly 100", points: "Drops to 50" },
@@ -3183,55 +3398,85 @@ const GAME_EXPLAINERS = {
     setup: [{ dice: 6, label: "6 dice" }, { note: "Highest roll goes first" }],
     turn: ["Roll", "Set aside at least one scoring die", "Bank, or roll the rest"],
     special: [
-      { face: "✕", label: "No scoring dice: farkle, lose this turn's points", tone: "red" },
-      { face: "6", label: "Hot dice: all six scored, roll all six again", tone: "gold" }
+      { kind: "token", tone: "red", face: "✕", label: "No scoring dice in a roll: farkle, lose this turn's points" },
+      { kind: "token", tone: "green", face: "6", label: "Hot dice: all six scored, roll all six again" }
     ],
     values: [
-      { faces: ["1"], points: "100" },
-      { faces: ["5"], points: "50" },
-      { faces: ["1", "1", "1"], points: "1,000" },
-      { label: "Three of a kind (other)", points: "100 × number" },
-      { label: "Four of a kind", points: "1,000" },
+      { kind: "tile", faces: ["1"], points: "100" },
+      { kind: "tile", faces: ["5"], points: "50" },
+      { kind: "tile", faces: ["1", "1", "1"], points: "1,000" },
+      { kind: "tile", faces: ["4", "4", "4"], points: "100 × 4 = 400" },
+      { kind: "tile", faces: ["2", "2", "2", "2"], points: "Four of a kind: 1,000" },
       { label: "Five of a kind", points: "2,000" },
       { label: "Six of a kind", points: "3,000" },
-      { label: "Three pairs", points: "1,500" },
-      { label: "Straight 1 to 6", points: "2,500" }
+      { kind: "tile", faces: ["2", "2", "3", "3", "6", "6"], points: "1,500" },
+      { kind: "tile", faces: ["1", "2", "3", "4", "5", "6"], points: "2,500" }
     ]
   },
   rummikub: {
-    setup: [{ tiles: 14, label: "14 tiles each, on your rack" }, { note: "The rest stay face down: the pool" }],
+    setup: [
+      {
+        tiles: 14,
+        faces: [
+          { face: "4", tone: "red" },
+          { face: "9", tone: "blue" },
+          { face: "11", tone: "orange" },
+          { face: "2", tone: "dark" },
+          { face: "7", tone: "red" },
+          { face: "13", tone: "blue" },
+          { face: "JK", tone: "white" }
+        ],
+        label: "14 tiles each, on your rack"
+      },
+      { note: "The rest stay face down: the pool" }
+    ],
     turn: ["Play sets from your rack", "Rearrange the table if you like", "or draw 1 tile"],
     special: [
-      { face: "JK", label: "Joker: any tile; 30 if stuck with it", tone: "gold" },
-      { face: "4", label: "Run: 4, 5, 6 in one color", tone: "red" },
-      { face: "7", label: "Group: three or four 7s, all different colors", tone: "dark" },
-      { face: "30", label: "First play: at least 30 from your own rack" }
+      { kind: "tile", face: "JK", tone: "white", label: "Joker: any tile; 30 if stuck with it" },
+      { kind: "tile", face: "4", tone: "red", label: "Run: three or more in a row in one color, like red 4, 5, 6" },
+      { kind: "tile", face: "7", tone: "blue", label: "Group: three or four 7s, each a different color" },
+      { kind: "tile", face: "10", tone: "orange", label: "First play: sets adding up to at least 30, all from your own rack" }
     ],
     values: [
+      { kind: "tile", faces: [{ face: "4", tone: "red" }, { face: "5", tone: "red" }, { face: "6", tone: "red" }], points: "A run" },
+      { kind: "tile", faces: [{ face: "7", tone: "blue" }, { face: "7", tone: "orange" }, { face: "7", tone: "dark" }], points: "A group" },
       { label: "Winner", points: "+ everyone's leftovers" },
       { label: "Everyone else", points: "− own leftovers" },
-      { faces: ["JK"], points: "30 left on a rack" }
+      { kind: "tile", faces: [{ face: "JK", tone: "white" }], points: "30 left on a rack" }
     ]
   },
   loveLetter: {
+    deck: [
+      { face: "1", ink: "red" },
+      { face: "5", ink: "red" },
+      { face: "3", ink: "red" },
+      { face: "7", ink: "red" },
+      { face: "2", ink: "red" },
+      { face: "9", ink: "red" },
+      { face: "4", ink: "red" },
+      { face: "0", ink: "red" },
+      { face: "6", ink: "red" },
+      { face: "8", ink: "red" }
+    ],
     setup: [
       { hand: 1, label: "1 card each" },
       { stack: 1, label: "1 set aside, unseen" },
       { row: 3, up: true, label: "2 players only: 3 more set aside face up" },
-      { stack: 16, label: "Deck" }
+      { stack: 16, label: "Deck" },
+      { tokens: 3, tone: "red", label: "Tokens of affection" }
     ],
     turn: ["Draw 1", "Play 1 of your 2", "Do what it says"],
     special: [
-      { face: "0", label: "Spy: only Spy player left in gets +1 token", tone: "dark" },
-      { face: "1", label: "Guard: name a card (not Guard); if they hold it, they're out", tone: "red" },
-      { face: "2", label: "Priest: look at a hand" },
-      { face: "3", label: "Baron: compare hands; lower is out" },
-      { face: "4", label: "Handmaid: no one can choose you until your next turn" },
-      { face: "5", label: "Prince: a player (even you) discards and draws" },
-      { face: "6", label: "Chancellor: draw 2, keep 1, 2 to the bottom" },
-      { face: "7", label: "King: trade hands" },
-      { face: "8", label: "Countess: must play her if you hold the King or a Prince", tone: "gold" },
-      { face: "9", label: "Princess: play or discard her and you're out", tone: "gold" }
+      { face: "0", ink: "red", label: "Spy: only Spy player left in gets +1 token" },
+      { face: "1", ink: "red", label: "Guard: name a card (not Guard); if they hold it, they're out" },
+      { face: "2", ink: "red", label: "Priest: look at a hand" },
+      { face: "3", ink: "red", label: "Baron: compare hands; lower is out" },
+      { face: "4", ink: "red", label: "Handmaid: no one can choose you until your next turn" },
+      { face: "5", ink: "red", label: "Prince: a player (even you) discards and draws" },
+      { face: "6", ink: "red", label: "Chancellor: draw 2, keep 1, 2 to the bottom" },
+      { face: "7", ink: "red", label: "King: trade hands" },
+      { face: "8", ink: "red", label: "Countess: must play her if you hold the King or a Prince" },
+      { face: "9", ink: "red", label: "Princess: play or discard her and you're out" }
     ],
     values: [
       { label: "Win the round", points: "1 token" },
@@ -3240,17 +3485,23 @@ const GAME_EXPLAINERS = {
     ]
   },
   scrabble: {
-    setup: [{ tiles: 7, label: "7 tiles each" }, { note: "First word covers the center star" }],
+    setup: [{ tiles: 7, faces: ["W4", "O1", "R1", "D2", "S1", "C3", "A1"], label: "7 tiles each" }, { note: "First word covers the center star" }],
     turn: ["Place tiles in one line", "Score every word made", "Draw back to 7"],
     special: [
-      { face: "2L", label: "Double letter: that tile counts twice" },
-      { face: "3L", label: "Triple letter: that tile counts three times", tone: "dark" },
-      { face: "2W", label: "Double word (the center star is one)", tone: "gold" },
-      { face: "3W", label: "Triple word", tone: "red" },
-      { face: "?", label: "Blank: any letter you choose, worth 0" }
+      { kind: "tile", face: "2L", tone: "sky", label: "Double letter: that tile counts twice" },
+      { kind: "tile", face: "3L", tone: "blue", label: "Triple letter: that tile counts three times" },
+      { kind: "tile", face: "2W", tone: "pink", label: "Double word (the center star is one)" },
+      { kind: "tile", face: "3W", tone: "red", label: "Triple word" },
+      { kind: "tile", face: "", label: "Blank: any letter you choose, worth 0" }
     ],
     values: [
-      { label: "Letters", points: "Value on the tile" },
+      { kind: "tile", faces: ["E1", "A1", "S1"], points: "Most letters: 1" },
+      { kind: "tile", faces: ["D2", "G2"], points: "2" },
+      { kind: "tile", faces: ["B3", "C3", "M3", "P3"], points: "3" },
+      { kind: "tile", faces: ["F4", "H4", "W4", "Y4"], points: "4" },
+      { kind: "tile", faces: ["K5"], points: "5" },
+      { kind: "tile", faces: ["J8", "X8"], points: "8" },
+      { kind: "tile", faces: ["Q10", "Z10"], points: "10" },
       { label: "All 7 tiles in one turn", points: "+50" },
       { label: "Pass or trade", points: "0" },
       { label: "Tiles left at the end", points: "− their value" },
@@ -3258,7 +3509,11 @@ const GAME_EXPLAINERS = {
     ]
   },
   cornhole: {
-    setup: [{ row: 4, up: true, label: "4 bags each" }, { note: "Boards face each other, 27 feet apart" }],
+    setup: [
+      { tokens: 4, tone: "red", label: "4 bags for one side" },
+      { tokens: 4, tone: "blue", label: "4 bags for the other side" },
+      { note: "Boards face each other, 27 feet apart" }
+    ],
     turn: ["Take turns throwing, 1 bag each", "4 bags each per frame", "Only the difference scores"],
     special: [],
     values: [
@@ -3270,12 +3525,13 @@ const GAME_EXPLAINERS = {
     ]
   },
   darts501: {
-    setup: [{ row: 3, up: true, label: "3 darts a turn" }, { note: "Throw line 7 feet 9¼ inches from the board" }],
+    setup: [{ tokens: 3, tone: "blue", label: "3 darts a turn" }, { note: "Throw line 7 feet 9¼ inches from the board" }],
     turn: ["Throw 3", "Subtract the total", "Finish on a double"],
     special: [
-      { face: "×2", label: "Thin outer ring: double the number", tone: "gold" },
-      { face: "×3", label: "Thin inner ring: triple the number", tone: "red" },
-      { face: "50", label: "Bullseye: 50, and counts as a double for finishing", tone: "dark" }
+      { kind: "token", tone: "red", face: "×2", label: "Thin outer ring: double the number" },
+      { kind: "token", tone: "green", face: "×3", label: "Thin inner ring: triple the number" },
+      { kind: "token", tone: "green", face: "25", label: "Outer bull (green ring): 25" },
+      { kind: "token", tone: "red", face: "50", label: "Bullseye (red center): 50, and counts as a double for finishing" }
     ],
     values: [
       { label: "Slice", points: "Its number" },
@@ -3285,12 +3541,13 @@ const GAME_EXPLAINERS = {
     ]
   },
   darts301: {
-    setup: [{ row: 3, up: true, label: "3 darts a turn" }, { note: "Throw line 7 feet 9¼ inches from the board" }],
+    setup: [{ tokens: 3, tone: "blue", label: "3 darts a turn" }, { note: "Throw line 7 feet 9¼ inches from the board" }],
     turn: ["Throw 3", "Subtract the total", "Finish on a double"],
     special: [
-      { face: "×2", label: "Thin outer ring: double the number (and starts you, if playing double in)", tone: "gold" },
-      { face: "×3", label: "Thin inner ring: triple the number", tone: "red" },
-      { face: "50", label: "Bullseye: 50, and counts as a double", tone: "dark" }
+      { kind: "token", tone: "red", face: "×2", label: "Thin outer ring: double the number (and starts you, if playing double in)" },
+      { kind: "token", tone: "green", face: "×3", label: "Thin inner ring: triple the number" },
+      { kind: "token", tone: "green", face: "25", label: "Outer bull (green ring): 25" },
+      { kind: "token", tone: "red", face: "50", label: "Bullseye (red center): 50, and counts as a double" }
     ],
     values: [
       { label: "Slice", points: "Its number" },
@@ -5440,7 +5697,7 @@ function setupItemHtml(item) {
         ? miniTileHtml(item.faces[index % item.faces.length])
         : '<span class="mini-tile" aria-hidden="true">' + ((index * 5 + 3) % 13 + 1) + "</span>";
     }
-    return '<div class="ex-item"><div class="ex-row">' + tiles + '</div><span class="ex-count">' + item.tiles + "</span>" + caption + "</div>";
+    return '<div class="ex-item"><div class="ex-row">' + tiles + "</div>" + (item.tiles > 1 ? '<span class="ex-count">' + item.tiles + "</span>" : "") + caption + "</div>";
   }
   /* Tokens, bags, darts, lives: colored circles with an optional mark, e.g. { tokens: 3, tone: "red", mark: "♥", label: "3 lives" }. */
   if (item.tokens !== undefined) {
@@ -5573,7 +5830,11 @@ function buildGuideSteps(libraryKey, finishInfo) {
     textHtml: bulletList(guide.play.slice(1))
   });
   if (explainer.special && explainer.special.length > 0) {
-    steps.push({ title: "Cards to know", visualHtml: specialCardsHtml(explainer.special), textHtml: "" });
+    /* Games played without cards (darts, dice, tiles) call this step "Pieces to know". */
+    const usesCards = explainer.setup.some(function (item) {
+      return item.hand !== undefined || item.stack !== undefined || item.row !== undefined || item.grid !== undefined;
+    });
+    steps.push({ title: usesCards ? "Cards to know" : "Pieces to know", visualHtml: specialCardsHtml(explainer.special), textHtml: "" });
   }
   steps.push({
     title: "Scoring",
