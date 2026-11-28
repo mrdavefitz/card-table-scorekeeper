@@ -8,11 +8,17 @@
       copy is used.
     - Fonts and icons never change between versions, so they come from the cache first.
     - When APP_VERSION changes, the old cache is deleted.
+    - The word list for "Check a word" (dictionary/word-list.txt, about 2 MB) is not saved at
+      install. It is saved the first time it is used, in its own cache that survives app updates,
+      so it is downloaded only once. Raise WORD_LIST_CACHE_NAME when the list itself changes.
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-11-28-7";
+const APP_VERSION = "2026-11-28-8";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
+/* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
+const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
+const WORD_LIST_PATH = "/dictionary/word-list.txt";
 
 const APP_FILES = [
   "./",
@@ -48,7 +54,11 @@ self.addEventListener("activate", function (activateEvent) {
     caches.keys()
       .then(function (cacheNames) {
         return Promise.all(cacheNames
-          .filter(function (cacheName) { return cacheName.startsWith("card-table-scorekeeper-") && cacheName !== CACHE_NAME; })
+          .filter(function (cacheName) {
+            const isOldAppCache = cacheName.startsWith("card-table-scorekeeper-") && cacheName !== CACHE_NAME;
+            const isOldWordList = cacheName.startsWith("cts-word-list-") && cacheName !== WORD_LIST_CACHE_NAME;
+            return isOldAppCache || isOldWordList;
+          })
           .map(function (cacheName) { return caches.delete(cacheName); }));
       })
       .then(function () { return self.clients.claim(); })
@@ -73,6 +83,21 @@ self.addEventListener("fetch", function (fetchEvent) {
     return;
   }
 
+  /* The word list: saved copy first; the first time, download it and keep it in its own cache. */
+  if (new URL(request.url).pathname.endsWith(WORD_LIST_PATH)) {
+    fetchEvent.respondWith(
+      caches.open(WORD_LIST_CACHE_NAME).then(function (wordListCache) {
+        return wordListCache.match(request).then(function (cachedResponse) {
+          if (cachedResponse) return cachedResponse;
+          return fetch(request).then(function (networkResponse) {
+            if (networkResponse.ok) wordListCache.put(request, networkResponse.clone());
+            return networkResponse;
+          });
+        });
+      })
+    );
+    return;
+  }
   /* Everything else (fonts, icons, manifest): saved copy first, network if missing. */
   fetchEvent.respondWith(
     caches.match(request).then(function (cachedResponse) {

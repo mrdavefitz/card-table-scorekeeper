@@ -12,7 +12,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- interactive-widget=resizes-content: on Android the page shrinks to the space above the keyboard instead of sliding under it. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Card Table Scorekeeper</title>
 <meta name="description" content="Keep score for card and table games: 40 built-in games with rules, rounds you can fix, a podium and a trend chart.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -274,7 +275,19 @@
   .sign-toggle[data-sign="minus"] { background: color-mix(in srgb, var(--negative) 22%, var(--surface)); color: var(--negative); }
   /* border-box keeps the box's padding inside its column, so it never sticks out past the row. */
   .entry-row input { background: var(--surface); text-align: right; width: 100%; min-width: 0; box-sizing: border-box; font-size: 1.1rem; }
-  .entry-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  /*
+    The Next round button stays pinned to the bottom of the screen (or just above the keyboard)
+    while the boxes scroll, so it can always be tapped without closing the keyboard first.
+  */
+  .entry-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+    position: sticky; bottom: 0; z-index: 2; background: inherit;
+    margin-inline: -4px; padding: 8px 4px 4px;
+  }
+  /* A box that gets focus scrolls clear of the pinned button below it and the edge above it. */
+  .entry-row input { scroll-margin-top: 16px; scroll-margin-bottom: 84px; }
+  /* Setup boxes scroll clear of the Start game bar. */
+  #setup-screen input { scroll-margin-top: 16px; scroll-margin-bottom: 140px; }
   .entry-actions .primary { font-size: 1.05rem; padding-inline: 24px; }
   @media (max-width: 420px) {
     .entry-row { grid-template-columns: 6px minmax(0, 1fr) 52px 84px; }
@@ -432,6 +445,23 @@
   #game-search-input { width: 100%; font-size: 1.05rem; min-height: 48px; }
   .game-list { display: flex; flex-direction: column; gap: 6px; }
   .game-group-label { padding-top: 6px; }
+  /* A section heading in the full list: the name, then how many games it holds. */
+  .game-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 14px; }
+  .game-section-heading h3 { margin: 0; }
+  .game-section-heading .section-count { color: var(--text-secondary); font-size: 0.85rem; }
+  /* Section chips scroll sideways inside their own row; the page itself never scrolls sideways. */
+  .category-chips {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 2px;
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+  .category-chips::-webkit-scrollbar { display: none; }
+  .category-chips button {
+    flex: 0 0 auto; min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 0.92rem;
+    background: var(--surface-muted); color: var(--text-primary);
+  }
+  .category-chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
+  html.is-searching-games .category-chips { display: none; }
   .game-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
     text-align: left; padding: 10px 14px; min-height: 56px; font-weight: 400; background: var(--surface-muted);
@@ -502,7 +532,14 @@
 
   /* ---------- Play screen as a one-screen app: status, tabs, swipeable panels ---------- */
   html.play-mode, html.play-mode body { height: 100%; overflow: hidden; }
-  html.play-mode .page { height: 100%; display: flex; flex-direction: column; padding-block: 10px 0; }
+  /*
+    The play screen fills only what can be seen. --visible-height is the height above the keyboard,
+    kept up to date by updateKeyboardState(), so on iPhones (where the page does not shrink for the
+    keyboard) the Next round button and the boxes stay above it instead of underneath.
+  */
+  html.play-mode { height: var(--visible-height, 100%); }
+  html.is-keyboard-open { padding-bottom: 0; }
+  html.play-mode .page { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; padding-block: 10px 0; }
   #play-screen.play-app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
   .play-status { padding: 12px 14px; gap: 8px; border-radius: 16px; }
   .play-status h1 { font-size: 1.35rem; }
@@ -515,6 +552,8 @@
   .play-tabs button { background: transparent; min-height: 44px; font-size: 0.98rem; }
   /* Typing a score on a short screen (landscape, or a big keyboard): the header and tabs step aside so the boxes stay in view. */
   html.is-typing-short #play-hero, html.is-typing-short .play-tabs { display: none; }
+  /* Keyboard up while typing a score: the header and tabs step aside so the boxes and the Next round button fit above the keys. */
+  html.is-keyboard-open.is-typing-score #play-hero, html.is-keyboard-open.is-typing-score .play-tabs { display: none; }
   .play-tabs button[aria-selected="true"] { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
   .play-panels {
     flex: 1; min-height: 0; display: flex;
@@ -529,8 +568,14 @@
     flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; scroll-snap-stop: always;
     overflow-y: auto; overscroll-behavior-y: contain;
     display: flex; flex-direction: column; gap: 12px;
-    padding: 2px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    /*
+      No bottom padding here: a scrolling box's padding would stop the pinned Next round button
+      short of the bottom edge and let the rows peek out under it. The space at the end comes
+      from the spacer below instead.
+    */
+    padding: 2px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
   }
+  .play-panel::after { content: ""; flex: 0 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
 
   /* ---------- Favorites star beside each game ---------- */
   .game-row-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; }
@@ -565,6 +610,25 @@
   .rules-sheet-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; }
   .rules-sheet-header h2 { font-size: 1.25rem; }
   .rules-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ---------- Check a word ---------- */
+  .word-check-button { align-self: flex-start; min-height: 44px; background: var(--surface); }
+  /* The sheet is only as tall as what can be seen above the keyboard. */
+  .word-sheet { bottom: auto; height: var(--visible-height, 100%); }
+  .word-check-form { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+  .word-check-form input { font-size: 1.2rem; min-height: 52px; background: var(--surface); }
+  .word-check-results { display: flex; flex-direction: column; gap: 8px; }
+  .word-result { background: var(--surface); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .word-result-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .word-result-word { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: 0.04em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .word-verdict { border-radius: 999px; padding: 3px 10px; font-weight: 700; font-size: 0.9rem; }
+  .word-verdict.is-word { background: color-mix(in srgb, var(--positive) 22%, var(--surface)); color: var(--positive); }
+  .word-verdict.is-not-word { background: color-mix(in srgb, var(--negative) 22%, var(--surface)); color: var(--negative); }
+  .word-points { margin-left: auto; color: var(--text-secondary); font-weight: 600; }
+  .word-meaning-button { align-self: flex-start; min-height: 40px; background: var(--surface-muted); }
+  .word-meaning { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; max-width: 65ch; }
+  .word-meaning .part-of-speech { color: var(--text-secondary); font-style: italic; }
+  .word-check-about { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.45; max-width: 65ch; margin: 6px 0 0; }
 
   /* ---------- Visual how-to-play guide (flat drawings of cards, piles, turns and values) ---------- */
   .guide { display: flex; flex-direction: column; gap: 12px; }
@@ -774,6 +838,8 @@
           <button id="close-picker-button" type="button" hidden>Cancel</button>
         </div>
         <input id="game-search-input" type="search" placeholder="Search, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+        <!-- Section chips: show every section, or just one kind of game. Filled in by renderCategoryChips(). -->
+        <div id="game-category-chips" class="category-chips" role="group" aria-label="Kind of game"></div>
         <div id="game-list" class="game-list"></div>
       </div>
 
@@ -873,6 +939,9 @@
           </div>
         </div>
 
+        <!-- Word games only: settle a challenge without leaving the app. -->
+        <button id="open-word-check-button" type="button" class="word-check-button" hidden>Check a word</button>
+
         <!-- Score entry: one row per player. Also used to fix a saved round. -->
         <form id="entry-card" class="card entry-card" aria-label="Enter round scores" novalidate>
           <h2 id="entry-title">Round 1</h2>
@@ -941,6 +1010,19 @@
     <button id="close-rules-sheet" type="button">Close</button>
   </div>
   <div id="rules-sheet-body" class="rules-sheet-body"></div>
+</div>
+
+<!-- Check a word: is it in the word list, what is it worth in Scrabble, and what does it mean. -->
+<div id="word-sheet" class="rules-sheet word-sheet" role="dialog" aria-modal="true" aria-labelledby="word-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="word-sheet-title">Check a word</h2>
+    <button id="close-word-sheet" type="button">Close</button>
+  </div>
+  <form id="word-check-form" class="word-check-form" novalidate>
+    <label class="section-label" for="word-check-input">Type one word, or several with spaces between</label>
+    <input id="word-check-input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="200" placeholder="e.g. qi za quixotic">
+  </form>
+  <div id="word-check-results" class="rules-sheet-body word-check-results" aria-live="polite"></div>
 </div>
 
 <!-- Teach the table: the guide one step at a time, big, with Back and Next. -->
@@ -1123,6 +1205,7 @@ const RULE_FIELD_DEFINITIONS = {
     settings          values copied into the setup (modeKey plus that style's numbers)
     roundLabelStyle   optional: "five-crowns" (shows the wild card), "holes", "mexican-train", "quiddler" (shows the hand size)
     roundsPerPlayers  optional: number of rounds = this ÷ players (Wizard)
+    wordCheck         optional: "words" shows a Check a word button while playing; "scrabble" also shows Scrabble letter points
     note              optional: one scoring tip shown when the game is chosen
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
@@ -1249,7 +1332,7 @@ const GAME_LIBRARY = {
   farkle: { title: "Farkle", aliases: ["10000", "10,000", "zilch", "dice"],
     settings: { modeKey: "target", targetScore: 10000 },
     note: "Each round is one turn each. Enter 0 for a farkle." },
-  rummikub: { title: "Rummikub", aliases: ["rummy tiles", "rummycube", "tiles"],
+  rummikub: { title: "Rummikub", aliases: ["rummy tiles", "rummycube", "rummicube", "rummikube", "tiles"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Losers switch +/− to − and enter the tiles left on their rack (joker 30); the winner enters everyone else's total." },
   loveLetter: {
@@ -1261,7 +1344,7 @@ const GAME_LIBRARY = {
     summary: "Tokens to win by player count · highest wins",
     note: "Enter 1 for each round winner (2 if they also earned the Spy bonus), 0 for everyone else. The target follows the player count: 6 for 2, 5 for 3, 4 for 4, 3 for 5 or 6 (2019 edition)."
   },
-  scrabble: { title: "Scrabble", aliases: ["words", "word game"],
+  scrabble: { wordCheck: "scrabble", title: "Scrabble", aliases: ["words", "word game"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Each round is one turn around the table." },
   cornhole: { title: "Cornhole", aliases: ["bags", "bean bag toss", "corn hole"],
@@ -1374,9 +1457,9 @@ const GAME_LIBRARY = {
     aliases: ["azul tiles", "mosaic"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "Per round plus end bonuses · highest wins",
-    note: "Each round is one Azul round: enter each player's wall points minus floor penalties (switch +/− to − if the floor cost more). Nobody's total drops below 0 in the real game, so stop at their total. Add the end bonuses to the last round."
+    note: "Each round is one Azul round: enter each player's wall points minus floor penalties (switch +/− to − if the floor cost more). A total never drops below 0, so never take away more than a player has. Add the end bonuses to the last round."
   },
-  boggle: {
+  boggle: { wordCheck: "words",
     title: "Boggle",
     aliases: ["big boggle", "word search", "letter cubes"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
@@ -1395,7 +1478,7 @@ const GAME_LIBRARY = {
     aliases: ["settlers of catan", "settlers", "catan board game"],
     settings: { modeKey: "target", targetScore: 10 },
     summary: "First to 10 points",
-    note: "Each round is one turn around the table: enter points gained (settlement 1, city upgrade +1, Longest Road or Largest Army 2). When a player loses Longest Road or Largest Army, switch +/− to − and enter 2."
+    note: "In the first round, enter 2 for everyone (their two starting settlements). After that, each round is one turn around the table: enter points gained (settlement 1, city upgrade +1, Longest Road or Largest Army 2). When a player loses Longest Road or Largest Army, switch +/− to − and enter 2. Victory point cards stay secret: enter them when they are shown."
   },
   dominoesAllFives: {
     title: "Dominoes (All Fives)",
@@ -1403,29 +1486,29 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 250 },
     targetByPlayers: { "2": 250, "3": 200, "4": 200 },
     summary: "To 250 with 2 players, 200 with 3 or 4",
-    note: "Each round is one turn around the table: enter what each player scored with their tile (0 if the ends didn't add to 5, 10, 15 or 20). When a hand ends, add the leftover pips to the winner's next entry. Teams of 2 play as one player."
+    note: "Each round is one turn around the table: enter what each player scored with their tile (0 if the ends didn't add to 5, 10, 15 or 20). When a hand ends, add the leftover pips (rounded to 5) to the winner's entry for that turn. Teams of 2 play as one player."
   },
-  quiddler: {
+  quiddler: { wordCheck: "words",
     title: "Quiddler",
     aliases: ["quidler", "word cards", "letter cards"],
     settings: { modeKey: "rounds", roundLimit: 8, winningRule: "highest" },
     roundLabelStyle: "quiddler",
     summary: "8 rounds, 3 to 10 cards · highest wins",
-    note: "Enter the points of the cards in your words, minus the cards left in your hand, plus 10 for the longest word and 10 for the most words. If the leftovers are worth more, switch +/− to −."
+    note: "Enter the points of the cards in your words, minus the cards left in your hand (never below 0), plus 10 for the longest word and 10 for the most words. Only a lost challenge can make a round negative: then switch +/− to −."
   },
   qwirkle: {
     title: "Qwirkle",
     aliases: ["quirkle", "shapes and colors", "shape tiles"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "Per turn · highest wins",
-    note: "Each round is one turn around the table: enter each player's points for their turn, 0 for a trade. The player who goes out first, once the bag is empty, adds 6 to their last turn."
+    note: "Each round is one turn around the table: enter each player's points for their turn, 0 for a trade. The player who uses their last tile, once the bag is empty, adds 6 to that turn and the game ends."
   },
   scattergories: {
     title: "Scattergories",
     aliases: ["scatergories", "categories", "list game"],
     settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
     summary: "3 rounds · highest wins",
-    note: "Each round is one roll of the letter die. Enter each player's points: 1 for each answer nobody else wrote, plus 1 for each extra word that also starts with the letter."
+    note: "Each round is one roll of the letter die. Enter each player's points: 1 for each answer nobody else wrote. Newer boxes play 2 or 4 rounds; change it under Adjust."
   },
   splendor: {
     title: "Splendor",
@@ -1439,9 +1522,9 @@ const GAME_LIBRARY = {
     aliases: ["ticket to ride", "ttr", "trains", "train game"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "Final count · highest wins",
-    note: "Use the board's score track during the game. At the end, enter one round: each player's track score, plus tickets completed, minus tickets missed (switch +/− to − if that's below 0), plus 10 for the longest route."
+    note: "Use the board's score track during the game. At the end, enter one round: each player's track score, plus tickets completed, minus tickets missed (switch +/− to − if that's below 0), plus 10 for the longest path."
   },
-  upwords: {
+  upwords: { wordCheck: "words",
     title: "Upwords",
     aliases: ["up words", "stacking words", "word stack"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
@@ -1454,6 +1537,34 @@ const GAME_LIBRARY = {
     settings: { modeKey: "rounds", roundLimit: 13, winningRule: "highest" },
     summary: "13 turns · highest wins",
     note: "Each round is one turn each: enter what you wrote in the box you filled (0 if you scratched one). When a player's top section reaches 63, add 35 to that turn. Keep a Yahtzee score sheet to see which boxes are used."
+  },
+  bananagrams: { wordCheck: "words",
+    title: "Bananagrams",
+    aliases: ["banana grams", "bananas", "speed scrabble"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "1 per hand won · highest wins",
+    note: "Bananagrams has no points, just a winner each hand. Enter 1 for the player who called Bananas! with good words, 0 for everyone else. Play best of 3 or 5, or set a target under Adjust."
+  },
+  bunco: {
+    title: "Bunco",
+    aliases: ["bunko", "bonko", "bunco party", "dice party"],
+    settings: { modeKey: "rounds", roundLimit: 6, winningRule: "highest" },
+    summary: "6 rounds, ones to sixes · highest wins",
+    note: "Enter each player's (or team's) points for the round. At a Bunco party with tables that tallies wins instead, enter 1 for each player whose team won the round and 0 for the rest."
+  },
+  mancala: {
+    title: "Mancala",
+    aliases: ["kalah", "kalaha", "stones game", "oware"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Stones in your store · highest wins",
+    note: "One round is one game: count the stones in each player's store and enter them. Play several games and the totals add up."
+  },
+  taboo: {
+    title: "Taboo",
+    aliases: ["tabu", "forbidden words", "party words"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Teams · highest wins",
+    note: "Add the two teams as players. Each round is one turn for each team: enter the cards the clue team got. The other team gets 1 for every card the clue team passed on or broke a rule on."
   }
 };
 
@@ -1467,6 +1578,47 @@ const GAME_COLORS = ["#2F6FB2", "#C2572B", "#2E8B57", "#8E44AD", "#D4831F", "#C0
 const GAME_LIBRARY_KEYS_BY_TITLE = Object.keys(GAME_LIBRARY).sort(function (firstKey, secondKey) {
   return GAME_LIBRARY[firstKey].title.localeCompare(GAME_LIBRARY[secondKey].title);
 });
+
+/*
+  The game list is grouped into these sections, in this order. Every library game belongs to
+  exactly one section; a game left out would still show up, under "More games", and a warning
+  is written to the console so it gets added here.
+*/
+const GAME_CATEGORIES = [
+  { key: "playing-cards", label: "Playing cards", description: "Games for a regular deck of cards",
+    gameKeys: ["bigTwo", "canasta", "crazyEights", "cribbage", "euchre", "fiveHundred", "ginRummy", "goFish", "golf", "handAndFoot", "hearts",
+      "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
+      "tonk", "trash", "yaniv"] },
+  { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "phase10",
+      "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
+  { key: "word", label: "Word games", description: "Letters, words and talking",
+    gameKeys: ["bananagrams", "boggle", "quiddler", "scattergories", "scrabble", "taboo", "upwords"] },
+  { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
+    gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
+  { key: "dice", label: "Dice games", description: "Rolling dice",
+    gameKeys: ["bunco", "farkle", "yahtzee"] },
+  { key: "board", label: "Board games", description: "Games with a board",
+    gameKeys: ["azul", "carcassonne", "catan", "mancala", "splendor", "ticketToRide"] },
+  { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
+    gameKeys: ["cornhole", "darts301", "darts501"] }
+];
+
+/** The library games in one section, sorted by title. Games missing from every section go in a last "More games" section. */
+function getGameKeysInCategory(categoryKey) {
+  if (categoryKey === "more") {
+    return GAME_LIBRARY_KEYS_BY_TITLE.filter(function (gameKey) {
+      return !GAME_CATEGORIES.some(function (category) { return category.gameKeys.includes(gameKey); });
+    });
+  }
+  const category = GAME_CATEGORIES.find(function (candidate) { return candidate.key === categoryKey; });
+  if (!category) return [];
+  return GAME_LIBRARY_KEYS_BY_TITLE.filter(function (gameKey) { return category.gameKeys.includes(gameKey); });
+}
+(function warnAboutGamesWithoutASection() {
+  const ungrouped = getGameKeysInCategory("more");
+  if (ungrouped.length > 0) console.warn("Games not in any section of GAME_CATEGORIES:", ungrouped.join(", "));
+})();
 
 /** A library game's color, by its place in the title-sorted list. */
 function getLibraryGameColor(gameKey) {
@@ -2304,7 +2456,7 @@ const GAME_RULES = {
   },
   scrabble: {
     players: "2 to 4 players.",
-    needs: "A Scrabble board, 100 letter tiles (including 2 blanks) in a bag, a rack for each player, and a dictionary everyone agrees on.",
+    needs: "A Scrabble board, 100 letter tiles (including 2 blanks) in a bag, a rack for each player, and a dictionary everyone agrees on. While playing, the Check a word button on the Score screen settles challenges.",
     goal: "Score the most points by building words on the board.",
     play: [
       "Each player draws one tile; the letter closest to A goes first (a blank beats everything). Put them back. Each player draws 7 tiles onto their rack. Play goes left.",
@@ -2689,29 +2841,29 @@ const GAME_RULES = {
   },
   azul: {
     players: "2 to 4 players.",
-    needs: "Azul: 100 tiles (20 each of 5 colors) and the bag, the round factory displays, a player board and score marker for each player, and the first player marker.",
+    needs: "Azul: 100 tiles (20 each of 5 colors) and the bag, 9 round factory displays, a player board and score marker for each player, and the first player marker.",
     goal: "Take tiles and build them into the wall on your board, scoring for every tile you place next to others.",
     play: [
-      "Set out 5 factory displays for 2 players, 7 for 3, or 9 for 4. Each round, fill every display with 4 tiles drawn from the bag. Put the first player marker in the middle of the table.",
+      "Each player takes a board (colored wall side up) and puts their score marker on 0. Set out factory displays in a circle: 5 for 2 players, 7 for 3, or 9 for 4. Put all 100 tiles in the bag. The player who most recently visited Portugal takes the first player marker and fills every display with 4 tiles drawn from the bag. To start the round, that player puts the marker in the middle of the table and takes the first turn; play goes left.",
       "Taking tiles: on your turn, either take all the tiles of one color from one display and push the rest of that display into the middle, or take all the tiles of one color from the middle. The first player to take from the middle each round also takes the first player marker and puts it on their floor line.",
-      "Put all the tiles you took onto one of the 5 rows on the left of your board. Row 1 holds 1 tile, row 5 holds 5. A row holds only one color, and you cannot use a color that is already on that row of your wall.",
-      "Tiles that don't fit, or that you don't want, go on your floor line at the bottom. They cost points.",
+      "Put all the tiles you took onto one of the 5 rows on the left of your board, filling from the right. Row 1 holds 1 tile, row 5 holds 5. A row holds only one color, and you cannot use a color that is already on that row of your wall.",
+      "Tiles that don't fit, or that you don't want, go on your floor line at the bottom, left to right. They cost points. If the floor line is full, extra tiles go in the box lid at no cost.",
       "Taking ends when every display and the middle are empty.",
-      "Then everyone tiles their wall: from top to bottom, each full row moves one tile to the matching color space on the same row of the wall, and the rest of that row goes in the box lid. Rows that aren't full stay for next round.",
-      "Score as below, clear your floor line, and refill the displays. Whoever has the first player marker starts the next round."
+      "Then everyone tiles their wall: from top to bottom, each full row moves its rightmost tile to the matching color space on the same row of the wall and scores it right away. The rest of that row goes in the box lid. Rows that aren't full stay for next round.",
+      "Take away your floor penalties, then clear your floor line into the lid (keep the first player marker in front of you). Whoever has the marker refills the displays and starts the next round. If the bag runs out, refill it from the lid."
     ],
     scoring: [
-      "A tile with no tiles beside it scores 1.",
-      "Otherwise, count the unbroken line of tiles across that it is part of, and the unbroken line up and down that it is part of. Add both counts.",
-      "Floor line: the first 2 tiles cost 1 each, the next 3 cost 2 each, the last 2 cost 3 each (−14 when all 7 are full). A total never drops below 0.",
+      "A tile with no tiles beside it (left, right, above or below) scores 1.",
+      "Otherwise: if it touches tiles across, score the number of tiles in that unbroken line across, counting itself. If it touches tiles up or down, also score the number in that unbroken line up and down, counting itself. A tile touching tiles both ways scores both lines.",
+      "Floor line: the first 2 spaces cost 1 each, the next 3 cost 2 each, the last 2 cost 3 each (−14 when all 7 are full). The first player marker takes a space like a tile. A total never drops below 0.",
       "End of game bonuses: 2 for each full row across, 7 for each full column, 10 for each color with all 5 tiles on the wall.",
-      "Each round here is one Azul round: enter wall points minus floor penalties for each player, and add the end bonuses to the last round."
+      "Each round here is one Azul round: enter wall points minus floor penalties for each player, but never take away more than their total. Add the end bonuses to the last round."
     ],
-    end: "The game ends after the round in which any player completes a full row across their wall. After the bonuses, highest total wins; a tie goes to the most full rows."
+    end: "The game ends after the round in which any player completes a full row across their wall. After the bonuses, highest total wins; a tie goes to the most full rows across, and if still tied the win is shared."
   },
   boggle: {
     players: "2 or more players.",
-    needs: "A Boggle game: the 16 letter cubes, the tray with its lid, and the 3-minute sand timer. Each player needs paper and a pencil. Agree on a dictionary for challenges.",
+    needs: "A Boggle game: the 16 letter cubes, the tray with its lid, and the 3-minute sand timer. Each player needs paper and a pencil. Agree on a dictionary for challenges. While playing, the Check a word button on the Score screen settles challenges.",
     goal: "Find more words in the grid of letters than anyone else, especially long words nobody else spots.",
     play: [
       "Put the lid on the tray and shake it until every cube drops into its own spot. Take the lid off and turn the timer over.",
@@ -2731,15 +2883,15 @@ const GAME_RULES = {
   },
   carcassonne: {
     players: "2 to 5 players.",
-    needs: "Carcassonne: 72 land tiles (including the start tile with the dark back), the score board, and 8 meeples (little people) of one color for each player: 7 to play and 1 to mark your score.",
+    needs: "Carcassonne: 72 land tiles (including the start tile with the dark back), the score board, and 8 meeples (little people) of one color for each player: 7 to play and 1 to mark your score. Newer boxes also hold 12 river tiles (dark backs too) and a large abbot meeple per color; leave those in the box for the basic game.",
     goal: "Build the countryside one tile at a time and score by placing your meeples on roads, cities, monasteries and fields.",
     play: [
-      "Put the start tile face up in the middle. Shuffle the rest face down in stacks. Each player takes 7 meeples and puts their eighth on 0 of the score board. The youngest player goes first; play goes left.",
-      "On your turn, draw a tile and add it to the countryside. It must touch at least one tile, and every edge must match the tiles beside it: road to road, city to city, field to field. If it truly fits nowhere, put it back in the box and draw another.",
+      "Put the start tile face up in the middle. Shuffle the other 71 tiles face down in stacks. Each player takes 7 meeples and puts their eighth on 0 of the score board. The youngest player goes first; play goes left.",
+      "On your turn, draw a tile and add it to the countryside. It must touch at least one tile along a side (corners do not count), and every edge must match the tiles beside it: road to road, city to city, field to field. If it truly fits nowhere, put it back in the box and draw another.",
       "Then you may put one of your meeples on that tile, on one feature: a road (thief), a city section (knight), a monastery (monk) or a field (farmer, lying down).",
       "You cannot place a meeple on a road, city or field that already has a meeple anywhere along it, even someone else's. Later tiles can join two claimed features, and then they share.",
-      "When a road, city or monastery is finished, score it right away and take back the meeples on it. Farmers stay in their fields until the end of the game.",
-      "If more than one player has meeples on a finished feature, the one with the most meeples there scores it all; a tie means each tied player scores it all.",
+      "When a road (both ends closed or a loop), city (walls all the way around) or monastery is finished, score it right away and take back the meeples on it. Farmers stay in their fields until the end of the game.",
+      "If more than one player has meeples on a finished feature, the one with the most meeples there scores it all; a tie means each tied player scores it all. Fields at the end work the same way.",
       "The game ends after the last tile is placed."
     ],
     scoring: [
@@ -2753,65 +2905,63 @@ const GAME_RULES = {
   },
   catan: {
     players: "3 to 4 players (5 or 6 with the extension).",
-    needs: "A Catan game: the 19 land hexes and the sea frame, the number tokens, the robber, 2 dice, the resource cards (brick, lumber, wool, grain, ore), the development cards, the building costs cards, the Longest Road and Largest Army cards, and a color of roads, settlements and cities for each player.",
+    needs: "A Catan game: the 19 land hexes and the sea frame with harbors, the 18 number tokens, the robber, 2 dice, the resource cards (brick, lumber, wool, grain, ore), the development cards, the building costs cards, the Longest Road and Largest Army cards, and a color of roads, settlements and cities for each player.",
     goal: "Be the first to reach 10 victory points by building settlements and cities.",
     play: [
-      "Build the island: lay out the land hexes inside the frame, put a number token on each one except the desert, and put the robber on the desert. The rulebook shows a starting layout for a first game.",
-      "Starting places: in turn, each player puts down 1 settlement and 1 road touching it. Then in reverse order, each puts down a second settlement and road. Settlements go on corners, and no settlement may sit right next to another one. Each player takes 1 resource for every hex touching their second settlement.",
+      "Build the island: lay out the land hexes inside the frame, put a number token on each one except the desert, and put the robber on the desert (the rulebook shows a starting layout for a first game). Sort the resource cards into piles, shuffle the development cards face down, and give each player a building costs card and their pieces. Everyone rolls both dice; the highest roll starts. Starting places: going left from the starter, each player puts 1 settlement on a corner and 1 road along an edge touching it. Then going back the other way, so the starter goes last, each puts down a second settlement and road. No settlement may sit on a corner right next to another settlement. Each player takes 1 resource card for every hex touching their second settlement. The starter then takes the first turn.",
       "On your turn, first roll the 2 dice. Every hex with that number pays its resource to each settlement touching it (1 card) and each city (2 cards), for every player.",
-      "Rolled a 7: nobody collects. Anyone holding more than 7 cards gives back half (rounded down). Then move the robber to any hex; it stops that hex from paying, and you steal 1 random card from a player with a building there.",
-      "Then trade: swap cards with other players by agreement, or with the bank at 4 of one kind for 1 of any. A harbor where you have a building lets you trade 3 for 1, or 2 for 1 for its resource.",
-      "Then build as much as you can pay for: road (brick + lumber), settlement (brick + lumber + wool + grain; it must be at the end of your road and at least two corners from any other settlement), city (3 ore + 2 grain; replaces one of your settlements), development card (ore + wool + grain).",
-      "Development cards: knights move the robber (and steal), progress cards give a one-time help, and victory point cards are kept secret. Play at most one per turn, and not on the turn you bought it (victory points excepted)."
+      "Rolled a 7: nobody collects. Anyone holding more than 7 resource cards gives back half of them (rounded down). Then you move the robber to a different hex; it stops that hex from paying, and you steal 1 random card from a player with a building touching it.",
+      "Then trade: swap cards with other players by agreement, or with the bank at 4 of one kind for 1 of any. A harbor where you have a settlement or city lets you trade 3 for 1, or 2 for 1 for its resource.",
+      "Then build as much as you can pay for: road (brick + lumber; it must join your road, settlement or city), settlement (brick + lumber + wool + grain; it must be at the end of your road and at least two corners from any other settlement), city (3 ore + 2 grain; replaces one of your settlements), development card (ore + wool + grain).",
+      "Development cards: knights move the robber (and steal), progress cards give a one-time help, and victory point cards are kept secret until they win you the game. Play at most one per turn, at any time in your turn (even before rolling), and not on the turn you bought it (victory points excepted)."
     ],
     scoring: [
-      "Settlement 1 point; city 2 points (so upgrading adds 1).",
+      "Settlement 1 point; city 2 points (so upgrading adds 1). Everyone starts with 2 points from their two starting settlements.",
       "Longest Road: the first player with an unbroken road of 5 or more takes this card, worth 2. Someone with a longer road takes it from them.",
-      "Largest Army: the first player to play 3 knights takes this card, worth 2. Someone who plays more knights takes it from them.",
-      "Victory point cards are worth 1 each.",
-      "Each round here is one turn around the table: enter the points each player gained. When a player loses Longest Road or Largest Army, switch +/− to − and enter 2 for them."
+      "Largest Army: the first player to have played 3 knights takes this card, worth 2. Someone who has played more knights takes it from them.",
+      "Victory point cards are worth 1 each, but they stay secret until a player shows them to win (or until the game ends).",
+      "In the first round here, enter 2 for every player. After that, each round is one turn around the table: enter the points each player gained. When a player loses Longest Road or Largest Army, switch +/− to − and enter 2 for them. Enter victory point cards when they are shown."
     ],
     end: "The first player to reach 10 points on their own turn wins right away."
   },
   dominoesAllFives: {
-    players: "2 to 4 players. 4 players usually play as two teams of 2, partners sitting across.",
+    players: "2 to 4 players. 4 players usually play as two teams of 2, partners sitting across; set each team up as one player here.",
     needs: "A double-six set of dominoes (28 tiles), and the app or paper to keep score.",
     goal: "Score points by making the open ends of the line add up to 5, 10, 15 or 20.",
     play: [
-      "Turn all the tiles face down and shuffle them. With 2 players each draws 7; with 3 or 4 each draws 5. Keep them hidden. The rest is the boneyard.",
-      "First hand: everyone draws a tile, the highest total goes first, and the tiles go back. Later hands: whoever won the last hand starts. The first player may put down any tile.",
+      "Turn all the tiles face down and shuffle them. With 2 players each draws 7 (9 for a longer hand); with 3 players each draws 7; with 4 players each draws 5. Keep them hidden. The rest is the boneyard. First hand: everyone turns up one spare tile, the highest total goes first, and those tiles are shuffled back in before drawing. Later hands: whoever went out last hand starts; after a blocked hand, choose again the same way. The first player may put down any tile.",
       "On your turn, play one tile so one of its ends matches an open end of the line: a 4 next to a 4. Doubles go crosswise.",
-      "The spinner: the first double played can be played on from all four sides, once both of its long sides have a tile on them.",
-      "If you cannot play, draw from the boneyard until you can, and play that tile. If the boneyard is empty, pass.",
-      "The hand ends when someone plays their last tile, or when nobody can play."
+      "The spinner: only the first double played is the spinner. The first two tiles go against its two long sides; once both sides have a tile, new lines can also grow from its two ends, so the line can branch four ways.",
+      "If you can play, you must. If you cannot, draw from the boneyard until you can, and play that tile. If the boneyard is empty, pass.",
+      "The hand ends when someone plays their last tile, or when nobody can play (a blocked hand)."
     ],
     scoring: [
       "After you play, add up the open ends of the whole line. If the total is 5, 10, 15 or 20, you score it.",
-      "A double at an open end counts both halves: a crosswise 5-5 counts 10. The spinner counts both of its ends until both of its long sides have tiles on them.",
-      "Going out: the player who plays their last tile scores everyone else's leftover pips, rounded to the nearest 5 (13 rounds to 15, 12 to 10).",
-      "Blocked hand: the player with the fewest pips left scores everyone else's pips, rounded the same way. A tie for fewest scores nothing.",
-      "Each round here is one turn around the table: enter each player's points for that turn, 0 if they scored nothing. Add the going-out points to the winner's entry."
+      "A double at an open end counts both halves: a crosswise 5-5 counts 10. The spinner counts both of its ends until both of its long sides have tiles on them; after that it counts only where a line still ends at it.",
+      "Going out: the player who plays their last tile scores everyone else's leftover pips added together, rounded to the nearest 5 (13 rounds to 15, 12 to 10).",
+      "Blocked hand: the player with the fewest pips left scores everyone else's pips, rounded the same way. With 2 or 4, a tie for fewest scores nothing; with 3, the two tied players share the third player's pips.",
+      "Each round here is one turn around the table: enter each player's points for that turn, 0 if they scored nothing. Add the going-out or blocked-hand points to the winner's entry."
     ],
     end: "The first player to reach the target wins at once: 250 with 2 players, 200 with 3 or 4 (or set your own under Adjust)."
   },
   quiddler: {
     players: "1 to 8 players.",
-    needs: "A Quiddler deck: 118 cards, each with a letter or a two-letter pair (QU, TH, ER, IN, CL) and its points printed on it. Agree on a dictionary for challenges.",
+    needs: "A Quiddler deck: 118 cards, each with a letter or a two-letter pair (QU, TH, ER, IN, CL) and its points printed on it. Agree on a dictionary for challenges. While playing, the Check a word button on the Score screen settles challenges.",
     goal: "Over 8 rounds, use every card in your hand to spell words, scoring the points printed on the cards.",
     play: [
-      "Round 1 deals 3 cards to each player; each round deals one more, up to 10 cards in round 8. Put the rest face down as the deck and turn the top card face up beside it as the discard pile. The player left of the dealer goes first.",
-      "On your turn, take the top card of the deck or the top face-up discard. Then discard one card face up, so you are back to the number you were dealt.",
-      "Going out: if, after drawing, you can use all but one of your cards in words, lay your words face up and discard the last card. Every word needs at least 2 cards.",
-      "Once someone goes out, every other player gets one last turn: draw, discard, and lay down as many words as they can. Cards they cannot use stay in their hand.",
-      "Names, abbreviations, words with hyphens, and prefixes or suffixes on their own do not count. You may not look in the dictionary on your own turn.",
-      "Anyone may challenge a word. If it is a real word, the challenger loses that word's points; if not, the player who laid it loses them.",
+      "Shuffle. Round 1 deals 3 cards to each player, one at a time; each round deals one more, up to 10 cards in round 8. Put the rest face down as the deck and turn the top card face up beside it as the discard pile. The player left of the dealer goes first. With 2 players, agree now which one bonus you will use: longest word or most words.",
+      "On your turn, take the top card of the deck or the top face-up discard. Then discard one card face up, so you are back to the number you were dealt. Keep your cards hidden.",
+      "Going out: if, after drawing, you can use all but one of your cards in words, lay your words face up and discard the last card. Every word needs at least 2 cards. You can only go out on your own turn.",
+      "Once someone goes out, every other player gets one last turn: draw, lay down as many words as they can, and discard. Cards they cannot use stay in their hand. You cannot add to anyone else's words.",
+      "Names, abbreviations, words with hyphens, and prefixes or suffixes on their own do not count. You may look in the dictionary only on other players' turns.",
+      "Anyone may challenge a word right after it is laid down. If it is a real word, the challenger loses that word's points; if not, the player who laid it loses them and cannot rearrange the cards.",
       "Pass the deal to the left for the next round."
     ],
     scoring: [
       "Add up the points printed on every card in your words.",
-      "Take away the points of every card still in your hand.",
-      "The player with the longest word (by letters) gets 10 more, and the player with the most words gets 10 more.",
-      "Enter that number. If the cards left in your hand are worth more than your words, switch +/− to − and enter the difference."
+      "Take away the points of every card still in your hand, but not below 0: if the leftovers are worth more, your round is 0.",
+      "The player with the longest word (most letters, not most cards) gets 10 more, and the player with the most words gets 10 more. A tie for a bonus means nobody gets it. With 2 players, use only the one bonus you chose.",
+      "Enter that number. If you lost a challenge, take that word's points away too; this is the only way a round can go below 0, and then you switch +/− to −."
     ],
     end: "After round 8 (10-card hands), the highest total wins."
   },
@@ -2820,9 +2970,9 @@ const GAME_RULES = {
     needs: "A Qwirkle game: 108 wooden tiles (6 shapes in 6 colors, 3 of each tile) and the bag. No board: you play on the table.",
     goal: "Score the most points by making lines of tiles that all share one color or one shape.",
     play: [
-      "Put all the tiles in the bag. Each player draws 6 and stands them up so nobody else can see them.",
-      "Each player says the most tiles they could play at once (tiles that share a color or a shape, with no repeats). The highest number goes first and plays those tiles to start. Ties go to the oldest player. Play goes left.",
-      "On your turn, do one of two things. Play: put one or more tiles in one straight line, all of one color or all of one shape. Or trade: put any of your tiles back in the bag, draw that many, and score 0.",
+      "Put all the tiles in the bag. Each player draws 6 and stands them up so nobody else can see them. Then each player says the most tiles they could play at once (tiles that share one color or one shape, with no two the same). The highest number goes first and plays those tiles to start, scoring them. A tie goes to the oldest of the tied players. Play goes left.",
+      "On your turn, do one of two things. Play: put one or more tiles in one straight line, all sharing one color or one shape. Or trade: set aside any of your tiles, draw that many from the bag, then put the set-aside tiles in the bag and mix. A trade scores 0.",
+      "If you cannot play any tile, you must trade.",
       "Every tile you play must touch a tile already on the table, and every line it touches must still follow the rule.",
       "A line is either one color with all different shapes, or one shape with all different colors. It can never have the same tile twice, so a line is at most 6 tiles long.",
       "After playing, draw back up to 6 tiles while the bag has any.",
@@ -2832,91 +2982,91 @@ const GAME_RULES = {
       "Score 1 point for every tile in each line you made or added to this turn, counting the tiles already there.",
       "A tile that is in two lines (one across and one down) counts in both.",
       "Finishing a line of all 6 (a Qwirkle) scores 6 bonus points, so a Qwirkle is worth 12.",
-      "The player who goes out first, once the bag is empty, scores 6 more.",
+      "The player who uses their last tile, once the bag is empty, scores 6 more.",
       "Each round here is one turn around the table: enter each player's points for their turn, 0 for a trade."
     ],
     end: "When someone plays their last tile, the highest total wins."
   },
   scattergories: {
     players: "2 to 6 players, or teams.",
-    needs: "A Scattergories game: the 20-sided letter die, the timer, the category lists (12 categories on each), an answer pad and a folder for each player, and pencils.",
+    needs: "A Scattergories game: the 20-sided letter die, the 3-minute timer, the category lists (12 categories on each), an answer sheet and a folder for each player, and pencils.",
     goal: "Think of an answer for every category that starts with the rolled letter, and that nobody else thought of.",
     play: [
-      "Everyone slips the same category list into their folder and lines up a fresh answer sheet. Agree which list you are using, and use a new list each round.",
-      "One player rolls the letter die. That letter is the letter for this round.",
-      "Start the timer (3 minutes). Everyone quietly writes one answer for each of the 12 categories, and every answer must start with the letter. Example with S and “Things in a kitchen”: SPOON.",
-      "When the timer goes off, pencils down. Go through the categories in order; each player reads their answer aloud.",
-      "If anyone doubts an answer, the group votes on whether it fits; a tie goes to the player who wrote it.",
-      "Answers that match another player's answer score nothing for either of them. A, An and The at the start do not count as the letter."
+      "Agree on one category list number. Each player slips that list and an answer sheet into their folder. Each round you write in a fresh column of the sheet. Before each new round, agree whether to keep the same list or all switch to a new one. Optional: agree now whether to use the bonus for answers with more than one word starting with the letter (see scoring).",
+      "One player rolls the letter die in the box (it is heavy). That letter is the letter for this round. If a letter comes up again later in the game, roll again.",
+      "Start the 3-minute timer. Everyone quietly writes one answer for each of the 12 categories. The first word of every answer must start with the letter. Example with S and “Things in a kitchen”: SPOON.",
+      "A, An and The at the start do not count as the first word: The Hobbit counts for H. You cannot use the same answer for two categories in one round.",
+      "When the timer runs out, pencils down. Go through the categories in order; each player reads their answer aloud.",
+      "Anyone can challenge an answer. Everyone, even the player being challenged, votes on whether it fits; the majority decides. If the vote is tied, the challenged player's vote does not count.",
+      "Answers that match another player's answer score nothing for any of them."
     ],
     scoring: [
       "Each answer nobody else wrote scores 1 point.",
-      "Alliteration: a proper noun or title with more than one word scores 1 point for every word that starts with the letter. Example with P: Peter Piper scores 2.",
       "Matching answers, blank lines and answers voted out score 0.",
+      "Optional bonus, if you agreed to it: an answer with more than one word starting with the letter scores 1 point for each of those words. Example with P: Peter Piper scores 2.",
       "Enter each player's points for the round."
     ],
-    end: "After 3 rounds, the highest total wins. If tied, play one more round between the tied players."
+    end: "After the last round, the highest total wins. If tied, the tied players play one more round."
   },
   splendor: {
     players: "2 to 4 players.",
-    needs: "Splendor: 40 gem tokens (white, blue, green, red, black) and 5 gold jokers, 90 development cards in three levels, and 10 noble tiles.",
+    needs: "Splendor: 40 tokens (7 each of 5 gem colors: white, blue, green, red, black, plus 5 gold jokers), 90 development cards in three levels (40, 30 and 20), and 10 noble tiles.",
     goal: "Buy gem mines and shops (development cards) to earn prestige points and attract nobles. Reach 15 points first.",
     play: [
-      "Shuffle each level of cards separately and lay out 4 face up from each level in three rows. Turn up nobles equal to the number of players plus 1.",
-      "Gem tokens: with 4 players use all 7 of each color, with 3 players use 5 of each, with 2 players use 4 of each. Always all 5 gold.",
-      "The youngest player goes first; play goes left. On your turn, do exactly one thing:",
+      "Shuffle each level of cards separately, stack the decks face down in a column, and lay out 4 face up beside each deck. Shuffle the nobles and turn up the number of players plus 1; put the rest back in the box. Sort the tokens into 6 piles by color. With 4 players use all 7 of each gem color; with 3 players remove 2 of each (5 left); with 2 players remove 3 of each (4 left). Always use all 5 gold. The youngest player goes first; play goes left.",
+      "On your turn, do exactly one thing:",
       "Take 3 gems of different colors. Or take 2 gems of the same color, only if that pile has at least 4 before you take.",
-      "Or reserve a card: take any face-up card (or the top of a deck) into your hand and take 1 gold. You may hold at most 3 reserved cards. Gold can stand for any color later.",
-      "Or buy a card: pay the gems shown, from the table or one you reserved, and put it in front of you. Every card you own is a permanent discount: each one shows a gem that counts as one of that color on later buys.",
-      "You can never have more than 10 tokens; give back extras at the end of your turn.",
-      "At the end of your turn, if your cards' gems match a noble's requirement, that noble visits you. You cannot refuse one, and only one comes per turn."
+      "Or reserve a card: take any face-up card (or the top card of a deck, without showing it) into your hand and take 1 gold if any are left. You may hold at most 3 reserved cards, and the only way to get rid of one is to buy it. Gold can stand for any color later.",
+      "Or buy a card: pay the gems shown, for a face-up card or one you reserved, and put it in front of you. Spent tokens go back to their piles. Every card you own is a permanent discount: each one shows a gem that counts as one of that color on later buys.",
+      "Whenever a face-up card is bought or reserved, turn up a new one from the same level.",
+      "You can never end your turn with more than 10 tokens (gold included); give back extras.",
+      "At the end of your turn, if your cards' gems match a noble's requirement, that noble visits you. You cannot refuse one, and only one comes per turn; if you qualify for two, you choose."
     ],
     scoring: [
-      "Some cards show points in the corner. Each noble is worth 3.",
+      "Some cards show points in the corner; cards without a number are worth 0. Each noble is worth 3.",
       "Each round here is one turn around the table: enter the points each player gained that turn, 0 if they gained none."
     ],
     end: "When a player reaches 15 points, finish the current round so everyone has had the same number of turns. The highest total wins; a tie goes to the player who bought the fewest cards."
   },
   ticketToRide: {
     players: "2 to 5 players.",
-    needs: "Ticket to Ride (the USA map is the original): the board, 45 plastic trains and a scoring marker per player, the train cards, the destination tickets, and the Longest Route bonus card.",
+    needs: "Ticket to Ride (the USA map is the original): the board, 45 plastic trains and a scoring marker per player, the train cards, the destination tickets, and the Longest Path bonus card.",
     goal: "Claim train routes between cities to connect the cities on your secret destination tickets, and score the most points.",
     play: [
-      "Each player takes 45 trains of one color and puts their marker at the start of the score track. Deal 4 train cards to each player, then turn 5 train cards face up beside the deck.",
-      "Deal each player 3 destination tickets. Keep at least 2 (you may keep all 3) and put any you don't want on the bottom of the ticket pile. Keep your tickets secret. The most experienced traveler goes first; play goes left.",
+      "Each player takes 45 trains of one color and puts their marker at Start on the score track. Shuffle the train cards, deal 4 to each player, and turn 5 face up beside the deck. Put the Longest Path card by the board. Shuffle the destination tickets and deal 3 to each player: keep at least 2 (you may keep all 3), put the rest on the bottom of the ticket pile, and keep yours secret. The most experienced traveler goes first; play goes left.",
       "On your turn, do exactly one of three things.",
-      "1. Draw train cards: take 2, each either one of the face-up cards or the top of the deck. Replace a face-up card as soon as you take it. A face-up locomotive (rainbow wild) counts as your whole draw.",
-      "2. Claim a route: play cards of the route's color, as many as it has spaces, and put your trains on every space. Gray routes take any one color. Locomotives match any color. Move your marker up by the route's points right away.",
+      "1. Draw train cards: take 2, each either one of the face-up cards or the top of the deck. Replace a face-up card as soon as you take it. Taking a face-up locomotive (rainbow wild) is your whole draw, and you cannot take one as your second card. A locomotive drawn blind from the deck counts as just one card. If 3 of the 5 face-up cards are locomotives, discard all 5 and turn up 5 new ones.",
+      "2. Claim a route: play cards of the route's color, as many as it has spaces, and put your trains on every space. Gray routes take a set of any one color. Locomotives match any color. Move your marker up by the route's points right away. You claim at most one route a turn.",
       "3. Draw tickets: take 3 more destination tickets and keep at least 1.",
-      "A double route (two tracks side by side) can be used once by each player; with 2 or 3 players only one of the two can be claimed.",
+      "Double routes (two tracks side by side between the same cities): one player can never claim both. With 2 or 3 players, once one of the pair is claimed, the other is closed.",
       "When any player has 2 or fewer trains left after their turn, every player, including them, gets one last turn."
     ],
     scoring: [
       "Routes score when claimed: 1 space 1 point, 2 spaces 2, 3 spaces 4, 4 spaces 7, 5 spaces 10, 6 spaces 15.",
       "At the end, show your tickets. A ticket whose two cities are joined by your own trains adds its number; one that isn't subtracts it.",
-      "The player with the longest unbroken path of their own trains gets 10 (ties all get 10).",
-      "Enter one round with each player's final total: track score, plus completed tickets, minus missed ones, plus the Longest Route bonus. If it comes out below 0, switch +/− to −."
+      "The player with the longest unbroken path of their own trains gets 10 (ties all get 10). A path may loop and pass through a city more than once, but no train counts twice.",
+      "Enter one round with each player's final total: track score, plus completed tickets, minus missed ones, plus the Longest Path bonus. If it comes out below 0, switch +/− to −."
     ],
-    end: "Highest total wins. A tie goes to the player who completed the most tickets."
+    end: "Highest total wins. A tie goes to the player who completed the most tickets, then to whoever has the Longest Path card."
   },
   upwords: {
     players: "2 to 4 players.",
-    needs: "An Upwords game: the grid board (8 × 8 or 10 × 10, depending on your edition), the letter tiles in their bag (one Qu tile counts as a single tile), a tile rack for each player, and a dictionary everyone agrees on.",
+    needs: "An Upwords game: the board (10 × 10 squares with 100 letter tiles in most boxes; the original and travel boxes are 8 × 8 with 64 tiles), the tile bag, a tile rack for each player, and a dictionary everyone agrees on. The Qu tile is one tile. While playing, the Check a word button on the Score screen settles challenges.",
     goal: "Score the most points by building words on the board, including by stacking new letters on top of old ones to change words.",
     play: [
-      "Each player draws one tile; the letter closest to A goes first. Put them back, then everyone draws 7 tiles onto their rack. Play goes left.",
-      "The first word must cover at least one of the four squares in the middle of the board. It cannot be stacked.",
+      "Put all the tiles in the bag and mix them. Each player draws one tile; the letter closest to A goes first. Put those back and mix again, then everyone draws 7 tiles and stands them on their rack so nobody else can see them. Play goes left.",
+      "The first word must be at least 2 letters long and cover at least one of the four squares in the middle of the board. It cannot be stacked.",
       "On your turn, place one or more tiles in one straight line, across (read left to right) or down (read top to bottom). They must join tiles already on the board, and every word they make or change must be a real word.",
-      "Stacking: you may put a tile on top of a tile already on the board to change a letter, like turning CAT into COT. A stack can be at most 5 tiles high. You cannot put a letter on the same letter, and you cannot cover every letter of a word in one turn: at least one letter must stay as it was.",
-      "Adding only an S to make a word plural does not count, unless that S also makes another new word in the same turn.",
-      "Instead of playing, you may trade one tile for a new one from the bag, or pass. Either way you score 0 that turn.",
+      "Stacking: you may put a tile on top of a tile already on the board to change a letter, like turning CAT into COT. A stack can be at most 5 tiles high. You cannot put a letter on the same letter, you cannot put two tiles on the same stack in one turn, and you cannot cover every letter of a word: at least one letter must stay as it was.",
+      "Adding only an S to make a word plural does not count. It is allowed only if the S also makes another new word in the same turn; then you score both words.",
+      "Instead of playing, you may trade one tile: put it back in the bag, draw a new one, and your turn ends. Or you may pass. Either way you score 0 that turn.",
       "After you play, draw back up to 7 tiles.",
-      "Once the bag is empty, the game ends when one player uses all their tiles, or when everyone passes in a row."
+      "The game ends when the bag is empty and one player uses all their tiles, or when nobody can play, or when every player passes in a row."
     ],
     scoring: [
-      "Score every word you made or changed this turn.",
+      "Score every word you made or changed this turn. A letter that is in two words counts in both.",
       "A word with no stacks at all (every tile 1 high) scores 2 points per tile. Using the Qu tile in a word like that adds 2 more.",
-      "A word with any stacked letters scores 1 point for every tile in every stack under its letters. A letter on a stack 3 high counts 3.",
+      "A word with any stacked letters scores the height of each letter's stack, added up. A letter on a stack 3 high counts 3. Qu adds nothing in a stacked word.",
       "Using all 7 of your tiles in one turn adds 20.",
       "Each round here is one turn around the table: enter each player's score for their turn, 0 for a pass or trade.",
       "At the end, add one more round: each player switches +/− to − and enters 5 for every tile still on their rack."
@@ -2928,20 +3078,91 @@ const GAME_RULES = {
     needs: "5 dice, a dice cup, and a Yahtzee score sheet for each player. The sheet has 13 boxes: 6 in the top section and 7 in the bottom.",
     goal: "Fill all 13 boxes on your score sheet with the best scores you can roll.",
     play: [
-      "Each player rolls all 5 dice; the highest total goes first. Play goes left.",
-      "On your turn, roll all 5 dice. You may then set aside any dice you want to keep and roll the rest again, and do that once more: up to 3 rolls in all.",
+      "Give each player a score sheet and a pencil. Each player rolls all 5 dice; the highest total goes first. Play goes left.",
+      "On your turn, roll all 5 dice. You may then set aside any dice you want to keep and roll the rest again, and do that once more: up to 3 rolls in all. You may stop after 1 or 2 rolls.",
       "After your rolls, you must write a score in one empty box on your sheet. Each box is used once per game.",
       "If your dice do not fit any box you want, write 0 in one empty box (scratch it).",
       "Top section: Ones through Sixes. Write the total of just the dice showing that number. Rolling 4, 4, 4, 2, 6 into Fours scores 12.",
       "Bottom section: 3 of a Kind and 4 of a Kind (at least that many dice the same: score the total of all 5 dice), Full House (3 of one number and 2 of another), Small Straight (4 in a row, like 2-3-4-5), Large Straight (5 in a row), Yahtzee (all 5 the same), and Chance (any roll: total of all 5).",
-      "Extra Yahtzees: if you already have 50 in your Yahtzee box and roll another, score a 100 bonus. Then fill its number's top box if it is empty; if not, you may use it as a Full House or Straight for full points, or another bottom box for its normal score."
+      "Extra Yahtzees: if you roll another Yahtzee and already have 50 in your Yahtzee box, score a 100 bonus. (If your Yahtzee box has a 0, there is no bonus.) Either way, you must then fill a box: its number's top box if that is empty; if not, any empty bottom box, where Full House and the Straights score full points; if those are all full too, write 0 in any empty top box."
     ],
     scoring: [
       "Full House 25, Small Straight 30, Large Straight 40, Yahtzee 50. The other boxes score the dice as described.",
       "If your 6 top boxes add up to 63 or more, you get a 35 bonus. (63 is three of each number.)",
-      "Each round here is one turn for each player: enter what you wrote in the box (0 for a scratch). Add 35 on the turn your top section reaches 63, and 100 for each extra Yahtzee."
+      "Each round here is one turn for each player: enter what you wrote in the box (0 for a scratch). Add 35 on the turn your top section reaches 63, and 100 for each extra Yahtzee that earns the bonus."
     ],
     end: "After 13 turns every box is full. Highest total wins."
+  },
+  bananagrams: {
+    players: "1 to 8 players.",
+    needs: "A Bananagrams pouch: 144 letter tiles. No board, no pencil; play on any table. While playing, the Check a word button on the Score screen settles challenges.",
+    goal: "Be the first to use all your tiles in your own crossword grid once the pile in the middle runs low.",
+    play: [
+      "Put all 144 tiles face down in the middle: this is the Bunch. Each player takes 21 tiles with 2 to 4 players, 15 with 5 or 6, or 11 with 7 or 8, and keeps them face down. Anyone calls “Split!” and everyone turns their tiles over at the same moment.",
+      "Everyone races at once, no turns: build your own grid of connected words, like a crossword. Words read left to right or top to bottom. You may rearrange your grid any time.",
+      "Peel: when you have placed every tile you hold, call “Peel!” Every player, you included, takes 1 more tile from the Bunch.",
+      "Dump: whenever you like, put 1 tile you don't want back in the Bunch face down and take 3 instead. It does not affect anyone else.",
+      "When the Bunch has fewer tiles than there are players, the next player to use all their tiles calls “Bananas!”",
+      "Everyone checks that player's grid. A misspelled word, a name, or an abbreviation is a Rotten Banana: that player is out of this hand, their tiles go back in the Bunch face down, and everyone else keeps playing until someone calls Bananas! with a good grid.",
+      "Gentler versions: Banana Smoothie deals all the tiles out at the start with no peeling or dumping; Banana Café is 21 tiles each with dumping but no peeling."
+    ],
+    scoring: [
+      "There are no points in Bananagrams. The player who calls Bananas! with a good grid wins the hand.",
+      "Enter 1 for that player and 0 for everyone else."
+    ],
+    end: "Play best of 3 or 5 hands; the most hands won is the Top Banana."
+  },
+  bunco: {
+    players: "2 or more players. At parties: 12 players at 3 tables of 4, partners sitting across from each other.",
+    needs: "3 dice (one set per table), paper or the app for scores, and a bell for the head table at a party.",
+    goal: "Roll the round's number. Each round has its own target: ones in round 1, twos in round 2, up to sixes in round 6.",
+    play: [
+      "Sit around the table (in teams of 2 at a party, partners across). Anyone starts with the 3 dice; play goes left.",
+      "On your turn, roll all 3 dice. If the roll scores, roll again. Keep rolling until a roll scores nothing, then pass the dice left.",
+      "A round ends when a player (or team) reaches 21 points. At a party, the head table rings the bell when a team there reaches 21, and every table stops; players finish the roll they are on.",
+      "Then start the next round with the next number. After round 6 (sixes), the game is over.",
+      "Party table moves: after each round, the winners at the head table stay and the losers move down a table; the winners at the other tables move up. Change partners every round."
+    ],
+    scoring: [
+      "Each die showing the round's number scores 1. In round 3, rolling 3, 3, 5 scores 2.",
+      "All 3 dice showing the round's number is a Bunco: 21, which wins the round at once. Shout “Bunco!”",
+      "All 3 dice the same, but not the round's number, scores 5.",
+      "Enter each player's or team's points for the round."
+    ],
+    end: "After 6 rounds the highest total wins. At a party, everyone counts their round wins on a tally card; prizes usually go to most wins and most Buncos."
+  },
+  mancala: {
+    players: "2 players.",
+    needs: "A mancala board (two rows of 6 pits and a large store at each end) and 48 stones.",
+    goal: "Collect more stones in your store than your opponent.",
+    play: [
+      "Sit across from each other. The 6 pits on your side are yours, and so is the store on your right. Put 4 stones in each of the 12 pits; the stores start empty. Decide who goes first.",
+      "On your turn, pick up every stone from one of your pits. Moving counterclockwise (to the right), drop one stone in each pit after it, including your own store. Skip your opponent's store.",
+      "If your last stone lands in your own store, take another turn.",
+      "Capture: if your last stone lands in an empty pit on your side and the pit straight across has stones, take that stone and all the stones across into your store.",
+      "The game ends when all 6 pits on one side are empty. The other player puts every stone left on their side into their own store."
+    ],
+    scoring: ["Count the stones in your store. All 48 add up between the two players.", "Enter each player's count for the game."],
+    end: "More stones wins. Playing several games, the higher total wins."
+  },
+  taboo: {
+    players: "4 or more players in two teams.",
+    needs: "A Taboo game: the word cards, the card holder, the timer, and the buzzer.",
+    goal: "Get your team to say the word on the card without using the forbidden (taboo) words listed under it.",
+    play: [
+      "Split into two teams and sit alternating around the table, so every player sits between two players from the other team. Pick a team to start; it chooses its first clue giver.",
+      "The clue giver draws a card, keeping it hidden from their own team. A player from the other team sits beside them, watches the card and holds the buzzer, and someone starts the timer.",
+      "The clue giver talks to get their team to say the guess word at the top. They may not say any of the taboo words below it, or any part or form of them, and may not gesture, make sounds, say “sounds like” or “rhymes with,” or use initials. Singing is allowed.",
+      "When the team says the guess word, put the card aside as a point and draw the next. Teammates may guess as often as they like.",
+      "If the clue giver breaks a rule, the watcher buzzes and the card goes to the other team's pile. The clue giver may also pass on a hard card; it goes to the other team's pile too.",
+      "When the timer runs out, the turn ends. Teams take turns, and the clue giver moves to the next player on the team each time."
+    ],
+    scoring: [
+      "The clue team scores 1 for each card guessed.",
+      "The other team scores 1 for each card the clue team passed or got buzzed on.",
+      "Each round here is one turn for each team: enter both teams' points from both turns."
+    ],
+    end: "Stop when everyone has been clue giver the same number of times. The team with more points wins. Tied: each team sends one more clue giver, and the higher score wins."
   }
 };
 
@@ -4364,15 +4585,16 @@ const GAME_EXPLAINERS = {
       },
       { tokens: 1, tone: "white", mark: "1", label: "First player marker" }
     ],
-    turn: ["Take all of one color", "Put them on one row", "When all are taken: move full rows to the wall"],
+    turn: ["Take all of one color", "Put them on one row", "All taken: move full rows to the wall"],
     special: [
-      { kind: "tile", face: "1", tone: "white", label: "First player marker: first to take from the middle; costs 1 on your floor" },
+      { kind: "tile", face: "1", tone: "white", label: "First player marker: first to take from the middle; it takes a floor space" },
       { kind: "tile", face: "✕", tone: "red", label: "Tiles that don't fit drop to the floor line and cost points" }
     ],
     values: [
       { kind: "tile", faces: [{ face: "", tone: "blue" }], points: "Alone: 1" },
       { kind: "tile", faces: [{ face: "", tone: "blue" }, { face: "", tone: "yellow" }, { face: "", tone: "red" }], points: "In a line of 3: 3" },
-      { label: "Floor: tiles 1–2 / 3–5 / 6–7", points: "−1 / −2 / −3 each" },
+      { label: "Touches a line of 3 across and 2 down", points: "3 + 2 = 5" },
+      { label: "Floor: spaces 1–2 / 3–5 / 6–7", points: "−1 / −2 / −3 each" },
       { label: "Full row across", points: "+2" },
       { label: "Full column", points: "+7" },
       { label: "All 5 of one color", points: "+10" }
@@ -4459,13 +4681,13 @@ const GAME_EXPLAINERS = {
   },
   dominoesAllFives: {
     setup: [
-      { tiles: 7, faces: ["6|6", "5|0", "4|1", "3|2", "6|4", "2|2", "5|5"], label: "7 tiles each with 2 players, 5 with 3 or 4" },
+      { tiles: 7, faces: ["6|6", "5|0", "4|1", "3|2", "6|4", "2|2", "5|5"], label: "7 tiles each with 2 or 3 players, 5 with 4" },
       { note: "The rest stay face down: the boneyard" }
     ],
     turn: ["Match an open end", "Can't? Draw until you can", "Ends add to 5, 10, 15, 20? Score it"],
     special: [
       { kind: "tile", face: "5|5", tone: "gold", label: "Doubles go crosswise and count both halves" },
-      { kind: "tile", face: "6|6", tone: "sky", label: "The first double is the spinner: it can grow in four directions" }
+      { kind: "tile", face: "6|6", tone: "sky", label: "The first double is the spinner: once both sides are played, it grows four ways" }
     ],
     values: [
       { kind: "tile", faces: ["5|0", "…", "4|5"], points: "Ends 0 + 5: 5" },
@@ -4502,6 +4724,7 @@ const GAME_EXPLAINERS = {
       { faces: [{ face: "Q", tone: "white" }], points: "15" },
       { label: "Every other card", points: "Printed on it" },
       { label: "Cards left in your hand", points: "− their points" },
+      { label: "Lowest a round can be", points: "0" },
       { label: "Longest word / most words", points: "+10 each" }
     ]
   },
@@ -4535,7 +4758,7 @@ const GAME_EXPLAINERS = {
       },
       { label: "A tile in two lines", points: "Counts in both" },
       { label: "Qwirkle: a line of 6", points: "6 + 6 = 12" },
-      { label: "First out when the bag is empty", points: "+6" },
+      { label: "Last tile played, bag empty", points: "+6" },
       { label: "Trade", points: "0" }
     ]
   },
@@ -4549,16 +4772,29 @@ const GAME_EXPLAINERS = {
     special: [
       { kind: "tile", face: "S", tone: "yellow", label: "Every answer starts with the rolled letter" },
       { kind: "tile", face: "✕", tone: "red", label: "Someone else wrote the same answer: 0 for both" },
-      { kind: "tile", face: "P", tone: "green", label: "Peter Piper with P: 2 points (one per word starting with P)" }
+      { kind: "tile", face: "P", tone: "green", label: "Optional bonus: Peter Piper with P scores 2" }
     ],
     values: [
       { label: "Answer nobody else wrote", points: "1" },
-      { label: "Each extra word with the letter", points: "+1" },
+      { label: "Optional: each extra word with the letter", points: "+1" },
       { label: "Matched, blank or voted out", points: "0" }
     ]
   },
   splendor: {
-    deck: [{ face: "1", tone: "white" }, { face: "◆", tone: "blue" }, { face: "2", tone: "green" }, { face: "◆", tone: "red" }, { face: "3", tone: "dark" }, { face: "◆", tone: "white" }, { face: "1", tone: "blue" }, { face: "◆", tone: "green" }, { face: "4", tone: "red" }, { face: "◆", tone: "dark" }, { face: "5", tone: "blue" }, { face: "◆", tone: "green" }],
+    deck: [
+      { face: "1", tone: "white" },
+      { face: "◆", tone: "blue" },
+      { face: "2", tone: "green" },
+      { face: "◆", tone: "red" },
+      { face: "3", tone: "dark" },
+      { face: "◆", tone: "white" },
+      { face: "1", tone: "blue" },
+      { face: "◆", tone: "green" },
+      { face: "4", tone: "red" },
+      { face: "◆", tone: "dark" },
+      { face: "5", tone: "blue" },
+      { face: "◆", tone: "green" }
+    ],
     setup: [
       { grid: [3, 4], up: true, label: "4 face-up cards from each of 3 levels" },
       { tokens: 6, tone: "gold", label: "Gems: 7 of each color with 4 players, 5 with 3, 4 with 2; 5 gold" },
@@ -4610,15 +4846,15 @@ const GAME_EXPLAINERS = {
       { label: "Route of 4 / 5 / 6 spaces", points: "7 / 10 / 15" },
       { label: "Ticket completed", points: "+ its number" },
       { label: "Ticket missed", points: "− its number" },
-      { label: "Longest Route", points: "+10" }
+      { label: "Longest Path", points: "+10" }
     ]
   },
   upwords: {
-    setup: [{ tiles: 7, faces: ["C", "A", "T", "O", "R", "E", "Qu"], label: "7 tiles each" }, { note: "First word covers a middle square" }],
+    setup: [{ tiles: 7, faces: ["C", "A", "T", "O", "R", "E", "Qu"], label: "7 tiles each" }, { note: "First word: 2+ letters, covers a middle square" }],
     turn: ["Place tiles in one line, or stack on letters", "Score every word made or changed", "Draw back to 7"],
     special: [
       { kind: "tile", face: "O", tone: "yellow", label: "Stack a letter on top: CAT becomes COT" },
-      { kind: "tile", face: "5", tone: "orange", label: "Stacks go up to 5 tiles high" },
+      { kind: "tile", face: "5", tone: "orange", label: "Stacks go up to 5 tiles high; one new tile per stack a turn" },
       { kind: "tile", face: "Qu", label: "Qu is one tile; +2 in a word with no stacks" }
     ],
     values: [
@@ -4645,8 +4881,62 @@ const GAME_EXPLAINERS = {
       { kind: "die", faces: [6, 6, 6, 6, 6], points: "Yahtzee: 50" },
       { label: "Chance: any roll", points: "Total of all 5" },
       { label: "Top section 63 or more", points: "+35" },
-      { label: "Each extra Yahtzee", points: "+100" }
+      { label: "Each extra Yahtzee (50 already in its box)", points: "+100" }
     ]
+  },
+  bananagrams: {
+    setup: [
+      { tiles: 7, faces: ["B", "A", "N", "A", "N", "A", "S"], label: "21 tiles each (15 with 5–6, 11 with 7–8)" },
+      { note: "The rest stay face down in the middle: the Bunch" }
+    ],
+    turn: ["“Split!”: everyone flips and builds", "Used all your tiles? “Peel!”", "Stuck? Dump 1, take 3", "Bunch low and done? “Bananas!”"],
+    special: [
+      { kind: "tile", face: "+1", tone: "yellow", label: "Peel: every player takes 1 more tile" },
+      { kind: "tile", face: "1→3", tone: "orange", label: "Dump: put 1 tile back, take 3" },
+      { kind: "tile", face: "✕", tone: "red", label: "Rotten Banana: a bad word puts that player out of the hand" }
+    ],
+    values: [{ label: "Called Bananas! with good words", points: "1" }, { label: "Everyone else", points: "0" }]
+  },
+  bunco: {
+    setup: [{ dice: 3, faces: [3, 3, 3], label: "3 dice" }, { note: "Round 1 targets ones, round 2 twos… round 6 sixes" }],
+    turn: ["Roll all 3", "Scored? Roll again", "Nothing? Pass the dice"],
+    special: [
+      { kind: "die", face: "3", label: "Round 3: every 3 you roll scores" },
+      { kind: "token", tone: "gold", face: "21", label: "Someone reaches 21: the round ends" }
+    ],
+    values: [
+      { kind: "die", faces: [3, 5, 1], points: "One 3: 1" },
+      { kind: "die", faces: [3, 3, 5], points: "Two 3s: 2" },
+      { kind: "die", faces: [4, 4, 4], points: "3 of another number: 5" },
+      { kind: "die", faces: [3, 3, 3], points: "Bunco! 21" },
+      { kind: "die", faces: [1, 2, 6], points: "No 3s: 0, pass" }
+    ]
+  },
+  mancala: {
+    setup: [
+      { tokens: 6, tone: "brown", mark: "4", label: "6 pits each, 4 stones in every pit" },
+      { tokens: 1, tone: "dark", label: "Your store: on your right" }
+    ],
+    turn: ["Scoop one of your pits", "Drop one per pit, to the right", "Last in your store? Go again"],
+    special: [
+      { kind: "token", tone: "dark", label: "Your store: stones here are your points" },
+      { kind: "token", tone: "gold", face: "+", label: "Last stone lands in your empty pit: capture it and the stones across" }
+    ],
+    values: [{ label: "Each stone in your store", points: "1" }, { label: "Stones left when a side is empty", points: "Go to that side's owner" }]
+  },
+  taboo: {
+    deck: [{ face: "TABOO", tone: "purple" }],
+    setup: [
+      { tokens: 4, tone: "blue", label: "Team A" },
+      { tokens: 4, tone: "red", label: "Team B, seated between Team A" },
+      { stack: 40, label: "Taboo cards" }
+    ],
+    turn: ["Clue giver describes the word", "Team guesses: card scores", "Buzzed or passed: other team scores", "Timer ends the turn"],
+    special: [
+      { face: "BEE", tone: "purple", label: "Guess word on top; the 5 words under it are taboo" },
+      { kind: "token", tone: "red", face: "!", label: "Buzzer: a taboo word, gesture or rhyme gives the card away" }
+    ],
+    values: [{ label: "Card guessed", points: "+1 your team" }, { label: "Buzzed or passed", points: "+1 other team" }]
   }
 };
 
@@ -5572,10 +5862,25 @@ function renderGameList() {
   });
   const groupLabel = function (text) { return '<div class="section-label game-group-label">' + text + "</div>"; };
   let html = gameRowHtml("custom");
+  document.documentElement.classList.toggle("is-searching-games", isSearching);
+  renderCategoryChips();
   if (!isSearching) {
-    if (favoriteKeys.length > 0) html += groupLabel("Favorites") + favoriteKeys.map(gameRowHtml).join("");
-    if (recentKeys.length > 0) html += groupLabel("Recent") + recentKeys.map(gameRowHtml).join("");
-    html += groupLabel("All games · tap ☆ to pin a favorite") + GAME_LIBRARY_KEYS_BY_TITLE.map(gameRowHtml).join("");
+    if (chosenGameCategoryKey === "all") {
+      /* Everything: favorites and recent first, then each section with its own heading. */
+      if (favoriteKeys.length > 0) html += groupLabel("Favorites") + favoriteKeys.map(gameRowHtml).join("");
+      if (recentKeys.length > 0) html += groupLabel("Recent") + recentKeys.map(gameRowHtml).join("");
+      html += '<p class="section-label game-group-label">Tap ☆ to pin a favorite to the top</p>';
+      getCategoriesForList().forEach(function (category) {
+        const gameKeys = getGameKeysInCategory(category.key);
+        if (gameKeys.length === 0) return;
+        html += gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("");
+      });
+    } else {
+      /* One section only. */
+      const category = getCategoriesForList().find(function (candidate) { return candidate.key === chosenGameCategoryKey; });
+      const gameKeys = getGameKeysInCategory(chosenGameCategoryKey);
+      html += gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("");
+    }
   } else {
     const matches = findGames(searchText);
     if (matches.length === 0) {
@@ -5587,6 +5892,47 @@ function renderGameList() {
   document.getElementById("game-list").innerHTML = html;
   renderSavedGames();
 }
+
+/*
+  Which section of the game list is showing: "all" or a GAME_CATEGORIES key.
+  It is remembered on this phone so the list opens the way it was left.
+*/
+const GAME_CATEGORY_STORAGE_KEY = "card-table-scorekeeper-game-category";
+let chosenGameCategoryKey = "all";
+try {
+  const rememberedCategory = localStorage.getItem(GAME_CATEGORY_STORAGE_KEY);
+  if (rememberedCategory && GAME_CATEGORIES.some(function (category) { return category.key === rememberedCategory; })) chosenGameCategoryKey = rememberedCategory;
+} catch (storageError) { /* Private browsing: start with every section. */ }
+
+/** The sections, plus a "More games" section only if some game was left out of GAME_CATEGORIES. */
+function getCategoriesForList() {
+  const categories = GAME_CATEGORIES.slice();
+  if (getGameKeysInCategory("more").length > 0) categories.push({ key: "more", label: "More games", description: "" });
+  return categories;
+}
+
+function gameSectionHeadingHtml(category, gameCount) {
+  return '<div class="game-section-heading"><h3 class="section-label">' + escapeHtml(category.label) + "</h3>" +
+    '<span class="section-count">' + gameCount + (gameCount === 1 ? " game" : " games") + "</span></div>";
+}
+
+/** The chip row: All, then one chip per section. */
+function renderCategoryChips() {
+  const chips = [{ key: "all", label: "All" }].concat(getCategoriesForList());
+  document.getElementById("game-category-chips").innerHTML = chips.map(function (chip) {
+    return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' + escapeHtml(chip.label) + "</button>";
+  }).join("");
+}
+
+document.getElementById("game-category-chips").addEventListener("click", function (clickEvent) {
+  const chip = clickEvent.target.closest("[data-category]");
+  if (!chip) return;
+  chosenGameCategoryKey = chip.dataset.category;
+  try { localStorage.setItem(GAME_CATEGORY_STORAGE_KEY, chosenGameCategoryKey); } catch (storageError) { /* Not remembered; that's fine. */ }
+  renderGameList();
+  const pressedChip = document.querySelector('#game-category-chips [aria-pressed="true"]');
+  if (pressedChip) pressedChip.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
 
 /**
  * One line about where a kept game stands, for example
@@ -6587,6 +6933,162 @@ document.addEventListener("keydown", function (keyEvent) {
   if (keyEvent.key === "Escape") closeTeachMode();
 });
 
+/*
+  ---------------------------------------------------------------------------
+  Check a word
+  ---------------------------------------------------------------------------
+  For word games (GAME_LIBRARY entries with wordCheck). Settles a challenge at the table:
+    - whether each word is in the word list (dictionary/word-list.txt, the Wordnik Wordlist,
+      about 198,000 words; see dictionary/README.md). The list is downloaded the first time
+      and the service worker keeps it, so later checks work with no signal.
+    - in Scrabble, what the letters are worth before premium squares
+    - what the word means, fetched from the free Dictionary API when the phone is online
+  The word list is close to the official Scrabble dictionaries but is not the same list.
+*/
+const WORD_LIST_URL = "dictionary/word-list.txt";
+const DEFINITION_SERVICE_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+const SCRABBLE_LETTER_POINTS = {
+  a: 1, b: 3, c: 3, d: 2, e: 1, f: 4, g: 2, h: 4, i: 1, j: 8, k: 5, l: 1, m: 3,
+  n: 1, o: 1, p: 3, q: 10, r: 1, s: 1, t: 1, u: 1, v: 4, w: 4, x: 8, y: 4, z: 10
+};
+
+/** The words, once loaded: a Set for instant lookups. Null until the first check. */
+let knownWords = null;
+/** The download in progress, so opening the sheet twice doesn't download twice. */
+let knownWordsLoading = null;
+/** "loading", "ready" or "failed", shown at the bottom of the sheet. */
+let wordListStatus = "loading";
+
+function loadWordList() {
+  if (knownWords) return Promise.resolve(knownWords);
+  if (knownWordsLoading) return knownWordsLoading;
+  wordListStatus = "loading";
+  knownWordsLoading = fetch(WORD_LIST_URL)
+    .then(function (response) {
+      if (!response.ok) throw new Error("Word list answered " + response.status);
+      return response.text();
+    })
+    .then(function (text) {
+      knownWords = new Set(text.split("\n").map(function (line) { return line.trim(); }).filter(Boolean));
+      wordListStatus = "ready";
+      return knownWords;
+    })
+    .catch(function (loadError) {
+      console.warn("Could not load the word list:", loadError);
+      wordListStatus = "failed";
+      knownWordsLoading = null;
+      return null;
+    });
+  return knownWordsLoading;
+}
+
+/** The words typed, lowercased, letters only, without repeats: "Qi, ZA qi" → ["qi", "za"]. */
+function readTypedWords(text) {
+  const words = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  return words.filter(function (word, index) { return words.indexOf(word) === index; }).slice(0, 20);
+}
+
+function scrabblePointsFor(word) {
+  return word.split("").reduce(function (total, letter) { return total + (SCRABBLE_LETTER_POINTS[letter] || 0); }, 0);
+}
+
+/** Meanings already fetched, by word, so tapping Meaning again needs no signal. */
+const meaningsByWord = {};
+/** Which words have their meaning showing. */
+const meaningsOpen = new Set();
+
+function wordResultHtml(word, showScrabblePoints) {
+  const isWord = knownWords ? knownWords.has(word) : null;
+  const verdict = isWord === null ? ""
+    : isWord ? '<span class="word-verdict is-word">✓ In the word list</span>'
+    : '<span class="word-verdict is-not-word">✕ Not in the word list</span>';
+  const points = showScrabblePoints ? '<span class="word-points">' + scrabblePointsFor(word) + " points before bonus squares</span>" : "";
+  let meaning = "";
+  if (meaningsOpen.has(word)) {
+    const stored = meaningsByWord[word];
+    if (!stored) meaning = '<p class="rules-muted">Looking up the meaning…</p>';
+    else if (stored.error) meaning = '<p class="rules-muted">' + escapeHtml(stored.error) + "</p>";
+    else meaning = '<ol class="word-meaning">' + stored.meanings.map(function (entry) {
+      return '<li><span class="part-of-speech">' + escapeHtml(entry.partOfSpeech) + "</span> " + escapeHtml(entry.definition) + "</li>";
+    }).join("") + "</ol>";
+  }
+  return '<div class="word-result"><div class="word-result-top"><span class="word-result-word">' + escapeHtml(word) + "</span>" + verdict + points + "</div>" +
+    (meaningsOpen.has(word) ? meaning : '<button type="button" class="word-meaning-button" data-meaning="' + escapeHtml(word) + '">What does it mean?</button>') +
+    "</div>";
+}
+
+function renderWordCheck() {
+  const game = appState.game;
+  const libraryGame = game && game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const showScrabblePoints = Boolean(libraryGame && libraryGame.wordCheck === "scrabble");
+  const words = readTypedWords(document.getElementById("word-check-input").value);
+  let html = words.map(function (word) { return wordResultHtml(word, showScrabblePoints); }).join("");
+  if (wordListStatus === "loading") html += '<p class="word-check-about">Getting the word list ready (about 2 MB, only the first time)…</p>';
+  if (wordListStatus === "failed") html += '<p class="word-check-about">The word list couldn\u2019t be downloaded. Check that the phone is online and open this again; after one download it works offline.</p>';
+  html += '<p class="word-check-about">Word list: the open Wordnik word list for word games, about 198,000 words, kept on this phone. ' +
+    "It agrees with the official Scrabble dictionaries on nearly every word but is not the official list, so agree at the table which one settles a challenge. " +
+    "Meanings come from the free Dictionary API and need a signal.</p>";
+  document.getElementById("word-check-results").innerHTML = html;
+}
+
+function openWordSheet() {
+  document.getElementById("word-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+  const input = document.getElementById("word-check-input");
+  input.value = "";
+  renderWordCheck();
+  input.focus();
+  loadWordList().then(renderWordCheck);
+}
+function closeWordSheet() {
+  document.getElementById("word-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+}
+
+function fetchMeaning(word) {
+  if (meaningsByWord[word] && !meaningsByWord[word].error) return Promise.resolve();
+  delete meaningsByWord[word];
+  return fetch(DEFINITION_SERVICE_URL + encodeURIComponent(word))
+    .then(function (response) {
+      if (response.status === 404) return { error: "No meaning found for this word in the online dictionary." };
+      if (!response.ok) throw new Error("Dictionary answered " + response.status);
+      return response.json().then(function (entries) {
+        /* Keep the first two meanings of each part of speech, at most six in all. */
+        const meanings = [];
+        entries.forEach(function (entry) {
+          (entry.meanings || []).forEach(function (group) {
+            (group.definitions || []).slice(0, 2).forEach(function (definition) {
+              if (meanings.length < 6) meanings.push({ partOfSpeech: group.partOfSpeech || "", definition: definition.definition || "" });
+            });
+          });
+        });
+        return meanings.length > 0 ? { meanings: meanings } : { error: "No meaning found for this word in the online dictionary." };
+      });
+    })
+    .catch(function () { return { error: "Meanings need a signal. The ✓ or ✕ above works offline." }; })
+    .then(function (result) { meaningsByWord[word] = result; });
+}
+
+document.getElementById("open-word-check-button").addEventListener("click", openWordSheet);
+document.getElementById("close-word-sheet").addEventListener("click", closeWordSheet);
+document.getElementById("word-check-input").addEventListener("input", renderWordCheck);
+document.getElementById("word-check-form").addEventListener("submit", function (submitEvent) {
+  submitEvent.preventDefault();
+  /* Search on the keyboard closes the keyboard so every result can be seen. */
+  document.getElementById("word-check-input").blur();
+});
+document.getElementById("word-check-results").addEventListener("click", function (clickEvent) {
+  const meaningButton = clickEvent.target.closest("[data-meaning]");
+  if (!meaningButton) return;
+  const word = meaningButton.dataset.meaning;
+  meaningsOpen.add(word);
+  renderWordCheck();
+  fetchMeaning(word).then(renderWordCheck);
+});
+document.addEventListener("keydown", function (keyEvent) {
+  if (keyEvent.key === "Escape" && !document.getElementById("word-sheet").hidden) closeWordSheet();
+});
+
 /** Fills the Rules tab for the game being played. */
 function renderPlayRules(game) {
   document.getElementById("play-rules-body").innerHTML = buildGuideHtml(buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules)), "play");
@@ -6627,6 +7129,8 @@ function renderPlayScreen() {
   renderRoundTable(game, view);
   renderTrendChart(game, view);
   renderPlayRules(game);
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  document.getElementById("open-word-check-button").hidden = !(libraryGame && libraryGame.wordCheck);
 }
 
 function renderEverything() {
@@ -6911,6 +7415,63 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", upda
 window.addEventListener("resize", updateTypingOnShortScreen);
 
 /*
+  ---------------------------------------------------------------------------
+  The on-screen keyboard.
+  ---------------------------------------------------------------------------
+  Scores are typed with the phone's keyboard, which covers roughly the bottom
+  half of the screen. Phones handle this two ways:
+    Android (with interactive-widget=resizes-content above): the page shrinks
+      to the space above the keyboard.
+    iPhone: the page keeps its full height and the keyboard slides over it;
+      only window.visualViewport reports the smaller visible area.
+  To cover both, this keeps --visible-height set to the height that can really
+  be seen, and marks the page with these classes:
+    is-keyboard-open   the keyboard is up (the visible height dropped well below
+                       the tallest height seen in this orientation)
+    is-typing-score    a score box has focus
+  The play screen uses them to hide the header and tabs and keep the boxes and
+  the Next round button above the keys (see the styles).
+*/
+const KEYBOARD_HEIGHT_THRESHOLD = 120;
+let tallestVisibleHeightSeen = 0;
+let widthWhenTallestWasMeasured = 0;
+
+function updateKeyboardState() {
+  const visibleHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  /* Turning the phone changes the full height, so start measuring again when the width changes. */
+  if (window.innerWidth !== widthWhenTallestWasMeasured) {
+    widthWhenTallestWasMeasured = window.innerWidth;
+    tallestVisibleHeightSeen = 0;
+  }
+  tallestVisibleHeightSeen = Math.max(tallestVisibleHeightSeen, visibleHeight, window.innerHeight);
+
+  const focusedElement = document.activeElement;
+  const isTypingInABox = Boolean(focusedElement && (focusedElement.tagName === "INPUT" || focusedElement.tagName === "TEXTAREA"));
+  const isTypingAScore = isTypingInABox && entryRowsElement.contains(focusedElement);
+  const keyboardIsOpen = isTypingInABox && tallestVisibleHeightSeen - visibleHeight > KEYBOARD_HEIGHT_THRESHOLD;
+
+  document.documentElement.style.setProperty("--visible-height", Math.round(visibleHeight) + "px");
+  document.documentElement.classList.toggle("is-keyboard-open", keyboardIsOpen);
+  document.documentElement.classList.toggle("is-typing-score", isTypingAScore);
+
+  /* iPhone sometimes slides the whole page up to show a box; the play screen already fits, so slide it back. */
+  if (document.documentElement.classList.contains("play-mode") && window.scrollY !== 0) window.scrollTo(0, 0);
+
+  /* After the keyboard opens, make sure the box being typed in is still in view. */
+  if (keyboardIsOpen && focusedElement && typeof focusedElement.scrollIntoView === "function") {
+    focusedElement.scrollIntoView({ block: "nearest" });
+  }
+}
+document.addEventListener("focusin", function () { setTimeout(updateKeyboardState, 0); });
+document.addEventListener("focusout", function () { setTimeout(updateKeyboardState, 0); });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", updateKeyboardState);
+  window.visualViewport.addEventListener("scroll", updateKeyboardState);
+}
+window.addEventListener("resize", updateKeyboardState);
+updateKeyboardState();
+
+/*
   Tapping into a box that already has text selects it all, so typing replaces it.
   Without this, fixing "12" to "120" could end up as "12120". Applies to every text and number box.
 */
@@ -7029,6 +7590,7 @@ document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
 function goBackInsideApp() {
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
   if (!document.getElementById("rules-sheet").hidden) { closeRulesSheet(); return true; }
+  if (!document.getElementById("word-sheet").hidden) { closeWordSheet(); return true; }
   const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
   if (isOnPlayScreen) {
     if (isEditing()) { closeEditing(); renderPlayScreen(); return true; }
