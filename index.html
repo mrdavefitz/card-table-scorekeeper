@@ -282,6 +282,8 @@
   }
 
   .table-scroll { overflow-x: auto; }
+  .table-more-hint { margin: 4px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--accent); text-align: right; }
+  .color-palette { scroll-margin-bottom: 110px; }   /* scrolled into view above the sticky Start button */
   .round-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   .round-table th, .round-table td { padding: 8px 8px; text-align: right; white-space: nowrap; }
   .round-table th:first-child, .round-table td:first-child { text-align: left; }
@@ -661,6 +663,11 @@
   .setup-step.is-current > span { color: var(--text-primary); background: var(--surface); }
   .setup-step.is-current .setup-step-number { background: var(--accent); color: var(--accent-text-on); }
   .setup-step.is-done .setup-step-number { background: var(--accent-soft); color: var(--accent); }
+  /* Narrow phones with three steps (five list items counting the joiners): finished steps show only their check mark (the name stays as the button's label). */
+  @media (max-width: 400px) {
+    .setup-step-list:has(> li:nth-of-type(5)) .setup-step.is-done .setup-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .setup-step-list:has(> li:nth-of-type(5)) .setup-step.is-done > button { padding-right: 4px; }
+  }
   .setup-step-joiner { flex: 0 1 14px; min-width: 6px; height: 2px; background: var(--surface-muted); border-radius: 1px; }
   /* After the first step the welcome line steps aside to save room. */
   #setup-screen:not([data-step="game"]) .hero-lead { display: none; }
@@ -837,6 +844,7 @@
           <div class="table-scroll" id="round-table-scroll">
             <table id="round-table" class="round-table"></table>
           </div>
+          <p id="round-table-more" class="table-more-hint" hidden>Swipe the table sideways to see every player →</p>
         </section>
       </section>
 
@@ -1073,12 +1081,12 @@ const GAME_LIBRARY = {
     note: "Enter each player's asset total for the round." },
   canasta: { title: "Canasta", aliases: [],
     settings: { modeKey: "target", targetScore: 5000 },
-    note: "Add teams as players. Tap − for a negative hand." },
+    note: "Add teams as players. Switch +/− to − for a negative hand." },
   cribbage: { title: "Cribbage", aliases: ["crib"],
     settings: { modeKey: "target", targetScore: 121 } },
   dutchBlitz: { title: "Dutch Blitz", aliases: ["blitz"],
     settings: { modeKey: "target", targetScore: 75 },
-    note: "+1 per card played to the Dutch piles, −2 per card left in your Blitz pile. Tap − for a negative hand." },
+    note: "+1 per card played to the Dutch piles, −2 per card left in your Blitz pile. Switch +/− to − for a negative hand." },
   euchre: { title: "Euchre", aliases: [],
     settings: { modeKey: "target", targetScore: 10 },
     note: "Add teams as players." },
@@ -1087,7 +1095,7 @@ const GAME_LIBRARY = {
     note: "Each round shows its wild card: 3s in round 1 up to Kings in round 11." },
   fiveHundred: { title: "500 (Five Hundred)", aliases: ["five hundred", "500"],
     settings: { modeKey: "target", targetScore: 500 },
-    note: "Add teams as players. Tap − for a set bid." },
+    note: "Add teams as players. Switch +/− to − for a set bid." },
   flip7: { title: "Flip 7", aliases: ["flip seven", "flip7"],
     settings: { modeKey: "target", targetScore: 200 },
     note: "A bust scores 0 for that round." },
@@ -1095,10 +1103,10 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 100 } },
   golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
-    note: "Tap − for a negative hole." },
+    note: "Switch +/− to − for a negative hole." },
   handAndFoot: { title: "Hand and Foot", aliases: ["hand & foot", "hand n foot"],
     settings: { modeKey: "target", targetScore: 5000 },
-    note: "Add teams as players. Tap − for a negative hand. If your family plays a set number of hands instead, adjust the rules." },
+    note: "Add teams as players. Switch +/− to − for a negative hand. If your family plays a set number of hands instead, adjust the rules." },
   hearts: { title: "Hearts", aliases: ["black lady"],
     settings: { modeKey: "limit", limitScore: 100 },
     note: "Hearts are 1 each, the Queen of Spades 13. Shooting the moon: 26 to everyone else." },
@@ -1107,31 +1115,31 @@ const GAME_LIBRARY = {
     note: "Double-12 set: each round shows its starting double, from 12 down to blank." },
   nertz: { title: "Nertz", aliases: ["nerts", "pounce"],
     settings: { modeKey: "target", targetScore: 100 },
-    note: "Cards played to the middle, minus 2 for each card left in your Nertz pile. Tap − for a negative hand." },
+    note: "Cards played to the middle, minus 2 for each card left in your Nertz pile. Switch +/− to − for a negative hand." },
   ohHell: { title: "Oh Hell", aliases: ["up and down the river", "oh heck", "oh pshaw", "nomination whist"],
     settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
-    note: "Set the number of rounds to the hands you'll deal. Tap − for a missed bid if you score that way." },
+    note: "Set the number of rounds to the hands you'll deal. Switch +/− to − for a missed bid if you score that way." },
   phase10: { title: "Phase 10", aliases: ["phase ten", "phase10"],
     settings: { modeKey: "phases" }, fixedRules: true,
     note: "Points left in hand: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap \u201CMade it?\u201D for everyone who completed their phase." },
   playNine: { title: "Play Nine", aliases: ["play 9", "play9"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
-    note: "Tap − for a negative hole (Hole-in-One cards, matching bonuses)." },
+    note: "Switch +/− to − for a negative hole (Hole-in-One cards, matching bonuses)." },
   rummy500: { title: "Rummy 500", aliases: ["500 rum", "rummy", "pinochle rummy"],
     settings: { modeKey: "target", targetScore: 500 },
-    note: "Tap − when the cards left in hand outweigh the cards laid down." },
+    note: "Switch +/− to − when the cards left in hand outweigh the cards laid down." },
   skipBo: { title: "Skip-Bo", aliases: ["skip bo", "skipbo"],
     settings: { modeKey: "target", targetScore: 500 },
     note: "Whoever goes out scores 25 plus 5 for each card left in the other stockpiles. Everyone else gets 0." },
   skullKing: { title: "Skull King", aliases: [],
     settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
-    note: "Tap − for a missed bid." },
+    note: "Switch +/− to − for a missed bid." },
   skyjo: { title: "Skyjo", aliases: ["sky jo"],
     settings: { modeKey: "limit", limitScore: 100 },
-    note: "Tap − for a negative round. If the player who ended the round isn't lowest, double their positive score." },
+    note: "Switch +/− to − for a negative round. If the player who ended the round isn't lowest, double their positive score." },
   spades: { title: "Spades", aliases: [],
     settings: { modeKey: "target", targetScore: 500 },
-    note: "Add teams as players. Tap − for a set bid." },
+    note: "Add teams as players. Switch +/− to − for a set bid." },
   sushiGo: { title: "Sushi Go!", aliases: ["sushi go", "sushigo"],
     settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
     note: "Add pudding points after round 3." },
@@ -1143,7 +1151,7 @@ const GAME_LIBRARY = {
     note: "Whoever goes out scores the cards left in everyone else's hands: numbers face value, action cards 20, wilds 50. Everyone else gets 0." },
   wizard: { title: "Wizard", aliases: ["wizards"],
     settings: { modeKey: "rounds", winningRule: "highest" }, roundsPerPlayers: 60,
-    note: "Rounds = 60 ÷ players: 20 for 3, 15 for 4, 12 for 5, 10 for 6. Tap − for a missed bid." },
+    note: "Rounds = 60 ÷ players: 20 for 3, 15 for 4, 12 for 5, 10 for 6. Switch +/− to − for a missed bid." },
   crazyEights: { title: "Crazy Eights", aliases: ["crazy 8s", "crazy 8", "eights"],
     settings: { modeKey: "limit", limitScore: 100 },
     note: "Whoever goes out scores 0; everyone else adds their penalty cards." },
@@ -1152,13 +1160,13 @@ const GAME_LIBRARY = {
     note: "Each round has a harder contract. Whoever goes out scores 0." },
   pinochle: { title: "Pinochle", aliases: ["partnership pinochle"],
     settings: { modeKey: "target", targetScore: 1000 },
-    note: "Add teams as players. Tap − when a team is set." },
+    note: "Add teams as players. Switch +/− to − when a team is set." },
   rook: { title: "Rook", aliases: ["kentucky discard", "rook bird"],
     settings: { modeKey: "target", targetScore: 300 },
-    note: "Add teams as players. Tap − when the bidders are set." },
+    note: "Add teams as players. Switch +/− to − when the bidders are set." },
   pitch: { title: "Pitch", aliases: ["setback", "high low jack", "auction pitch"],
     settings: { modeKey: "target", targetScore: 11 },
-    note: "Tap − when the bidder is set back." },
+    note: "Switch +/− to − when the bidder is set back." },
   milleBornes: { title: "Mille Bornes", aliases: ["1000 miles", "mille"],
     settings: { modeKey: "target", targetScore: 5000 },
     note: "Enter each side's total for the hand: miles plus bonuses." },
@@ -1325,7 +1333,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "+1 for every one of your cards in the Dutch piles, −2 for every card left in your Blitz pile.",
-      "Tap − when a hand comes out negative."
+      "Switch +/− to − when a hand comes out negative."
     ],
     end: "Usually first to 75 points wins."
   },
@@ -1425,7 +1433,7 @@ const GAME_RULES = {
     scoring: [
       "Aces 1, 2s −2, 3–10 face value, jacks and queens 10, kings 0.",
       "A matching pair in the same column scores 0.",
-      "Tap − for a negative hole."
+      "Switch +/− to − for a negative hole."
     ],
     end: "Play 9 holes; the lowest total wins."
   },
@@ -1490,7 +1498,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "+1 for each of your cards in the middle, −2 for each card left in your Nertz pile.",
-      "Tap − when a hand comes out negative."
+      "Switch +/− to − when a hand comes out negative."
     ],
     end: "Usually first to 100 wins."
   },
@@ -1537,7 +1545,7 @@ const GAME_RULES = {
       "When someone has all eight cards face up, everyone else gets one more turn."
     ],
     scoring: [
-      "Add your face-up cards. Tap − for a negative hole.",
+      "Add your face-up cards. Switch +/− to − for a negative hole.",
       "Bonuses for matched pairs of the same number can take a hole well below zero."
     ],
     end: "Play 9 holes; the lowest total wins."
@@ -1601,7 +1609,7 @@ const GAME_RULES = {
       "When someone has all 12 cards face up, everyone else gets one last turn."
     ],
     scoring: [
-      "Add all your cards. Tap − for a negative round.",
+      "Add all your cards. Switch +/− to − for a negative round.",
       "If the player who ended the round doesn't have the lowest score, their positive score is doubled."
     ],
     end: "When anyone reaches 100, the lowest total wins."
@@ -1740,7 +1748,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Counting cards: each 5 is worth 5, each 10 and 14 is worth 10, the Rook bird 20.",
-      "If the bidders fall short they lose their bid; the other team still scores what it took. Tap − for a set."
+      "If the bidders fall short they lose their bid; the other team still scores what it took. Switch +/− to − for a set."
     ],
     end: "First team to 300 wins (some groups play to 500)."
   },
@@ -2198,7 +2206,7 @@ function createDefaultSetup() {
     limitScore: 100,
     roundLimit: 9,
     countdownStartingScore: 301,
-    playerNames: ["Player 1", "Player 2", "Player 3", "Player 4"],
+    playerNames: ["", "", "", ""],   // empty boxes show "Player 1" and so on as a grey hint
     playerColors: []
   };
 }
@@ -2230,6 +2238,12 @@ function loadState() {
 
 /** Upgrades a game saved by an earlier version of this page so nothing is lost. */
 function migrateSavedState(savedState) {
+  /* Earlier versions filled the name boxes with "Player 1" as real text, so typing added to it. Those become empty boxes. */
+  if (savedState.setup && Array.isArray(savedState.setup.playerNames)) {
+    savedState.setup.playerNames = savedState.setup.playerNames.map(function (playerName) {
+      return /^Player \d+$/.test(String(playerName || "").trim()) ? "" : playerName;
+    });
+  }
   const game = savedState.game;
   if (!game) return;
   giveGameAnIdentity(game);
@@ -2432,6 +2446,8 @@ let entryFormState = { newRoundDraft: {}, editDraft: null, editingRoundIndex: nu
 
 /* Which setup seat has its color palette open, or null. Not saved. */
 let openColorPaletteSeat = null;
+/* Names taken off by "fewer players", most recent last, so adding the seat back restores them (kept only while the page is open). */
+const namesRemovedFromSeats = [];
 
 /* ---------- Player colors in setup ---------- */
 
@@ -2972,7 +2988,7 @@ function getSetupSteps() {
 function goToSetupStep(step) {
   setupStep = step;
   if (step === "rules") rulesPanelOpen = true;
-  if (step === "players" && appState.setup.presetKey !== "custom") rulesPanelOpen = false;
+  if (step === "players") rulesPanelOpen = false;
   document.getElementById("game-search-input").value = "";
   renderSetupScreen();
   window.scrollTo(0, 0);
@@ -2988,7 +3004,7 @@ function renderSetupSteps() {
     : "";
   document.getElementById("setup-steps").innerHTML = backButton + '<ol class="setup-step-list">' + steps.map(function (step, index) {
     const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
-    const content = '<span class="setup-step-number">' + (state === "done" ? "✓" : index + 1) + "</span>" + labels[step];
+    const content = '<span class="setup-step-number">' + (state === "done" ? "✓" : index + 1) + "</span>" + '<span class="setup-step-label">' + labels[step] + "</span>";
     return '<li class="setup-step is-' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + ">" +
       (state === "done" ? '<button type="button" data-setup-step="' + step + '">' + content + "</button>" : "<span>" + content + "</span>") + "</li>";
   }).join('<li class="setup-step-joiner" aria-hidden="true"></li>') + "</ol>";
@@ -3209,7 +3225,9 @@ function renderGameCard() {
     renderGameList();
     return;
   }
-  document.getElementById("chosen-game-title").textContent = isCustom ? "Custom game" : libraryGame.title;
+  /* A name typed for the game shows as its title, so a custom game reads "Quick fifty", not "Custom game". */
+  const typedGameName = String(setup.gameName || "").trim();
+  document.getElementById("chosen-game-title").textContent = typedGameName !== "" ? typedGameName : (isCustom ? "Custom game" : libraryGame.title);
   /* The card, badge and tip take on the game's color. */
   const gameColor = getSetupGameColor();
   const gameCard = document.getElementById("game-card");
@@ -3225,9 +3243,9 @@ function renderGameCard() {
   noteElement.hidden = !(libraryGame && libraryGame.note);
 
   /* A custom game always shows its rules; a library game shows them on request. */
-  const panelIsOpen = isCustom || rulesPanelOpen;
+  const panelIsOpen = (isCustom && setupStep === "rules") || rulesPanelOpen;
   const adjustButton = document.getElementById("adjust-rules-button");
-  adjustButton.hidden = isCustom;
+  adjustButton.hidden = isCustom && setupStep === "rules";
   adjustButton.textContent = rulesPanelOpen ? "Hide rules" : (libraryGame && libraryGame.fixedRules ? "Name this game" : "Adjust rules or name");
   adjustButton.setAttribute("aria-expanded", String(rulesPanelOpen));
   document.getElementById("rules-panel").hidden = !panelIsOpen;
@@ -3442,8 +3460,8 @@ function renderEntryHint() {
     hintElement.classList.add("is-warning");
   } else {
     hintElement.textContent = appState.game.rules.modeKey === "phases"
-      ? "Tap \u201CMade it?\u201D for everyone who completed their phase, then type the points left in hand. Everyone needs a score, 0 included."
-      : "Tap + or − to add or subtract, then type the points. Everyone needs a score, 0 included.";
+      ? "Type the points left in each hand. Typing 0 (they went out) marks \u201CMade it\u201D for you. For anyone else who completed their phase, tap \u201CMade it?\u201D."
+      : "The +/− button switches between adding and subtracting. Type the points for everyone, 0 included.";
     hintElement.classList.remove("is-warning");
   }
 }
@@ -3477,7 +3495,7 @@ function renderEntryCard(game, view) {
     const isLastBox = player.identifier === lastPlayerIdentifier;
 
     /* Under the name: the score going in. Phase 10 also shows which phase and what it needs. */
-    let nameDetailsHtml = '<span class="tabular">Score ' + formatScore(scoresGoingIn[player.identifier]) + "</span>";
+    let nameDetailsHtml = '<span class="tabular">' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : "Score ") + formatScore(scoresGoingIn[player.identifier]) + "</span>";
     let middleControlHtml;
     if (isPhaseGame) {
       const phasesDone = phasesGoingIn[player.identifier];
@@ -3519,6 +3537,7 @@ function renderRoundTable(game, view) {
   const savedScrollLeft = scrollElement.scrollLeft;
   if (game.rounds.length === 0) {
     tableElement.innerHTML = '<tbody><tr><td class="empty-note">No rounds yet. Each round appears here after you tap Next round.</td></tr></tbody>';
+    document.getElementById("round-table-more").hidden = true;
     return;
   }
   const headerCells = game.players.map(function (player) {
@@ -3551,7 +3570,17 @@ function renderRoundTable(game, view) {
     '<tfoot><tr><td class="sticky-column">Total</td>' + totalCells + "</tr></tfoot>";
   /* Keep the sideways position the reader had, so redraws do not jump the table. */
   scrollElement.scrollLeft = savedScrollLeft;
+  updateRoundTableMoreHint();
 }
+
+/** Shows "Swipe the table sideways…" while some player columns are out of view to the right. */
+function updateRoundTableMoreHint() {
+  const scrollElement = document.getElementById("round-table-scroll");
+  const hiddenToTheRight = scrollElement.scrollWidth - scrollElement.clientWidth - scrollElement.scrollLeft > 4;
+  document.getElementById("round-table-more").hidden = !hiddenToTheRight;
+}
+document.getElementById("round-table-scroll").addEventListener("scroll", updateRoundTableMoreHint);
+window.addEventListener("resize", updateRoundTableMoreHint);
 
 /** Round numbers like 0, 10, 20 … that cover the range with about four steps. */
 function chooseAxisTicks(minimumValue, maximumValue) {
@@ -3706,7 +3735,7 @@ function renderPodium(game, view) {
       '<div class="podium-place" style="--player-color:' + player.color + ";--step-text:" + chooseTextColorFor(player.color) + '">' +
         '<span class="podium-name" title="' + escapeHtml(player.name) + '">' + escapeHtml(player.name) + "</span>" +
         '<span class="podium-score">' + formatScore(rankedEntry.score) + "</span>" +
-        '<div class="podium-step height-' + (positionInTopThree + 1) + '" aria-label="Place ' + rankedEntry.rank + '">' + rankedEntry.rank + "</div>" +
+        '<div class="podium-step height-' + Math.min(rankedEntry.rank, 3) + '" aria-label="Place ' + rankedEntry.rank + '">' + rankedEntry.rank + "</div>" +
       "</div>"
     );
   }).join("");
@@ -4200,6 +4229,8 @@ document.getElementById("name-grid").addEventListener("click", function (clickEv
     const seatIndex = Number(swatchButton.dataset.colorSeat);
     openColorPaletteSeat = openColorPaletteSeat === seatIndex ? null : seatIndex;
     renderPlayerNameInputs();
+    const openPalette = document.querySelector("#name-grid .color-palette");
+    if (openPalette) openPalette.scrollIntoView({ block: "nearest", behavior: "smooth" });
     return;
   }
   const colorChoice = clickEvent.target.closest("[data-pick-color]");
@@ -4214,7 +4245,8 @@ document.getElementById("name-grid").addEventListener("click", function (clickEv
 document.getElementById("more-players-button").addEventListener("click", function () {
   const playerNames = appState.setup.playerNames;
   if (playerNames.length >= MAXIMUM_PLAYER_COUNT) return;
-  playerNames.push("Player " + (playerNames.length + 1));
+  /* A name removed by "fewer players" comes back when the seat is added again. */
+  playerNames.push(namesRemovedFromSeats.length > 0 ? namesRemovedFromSeats.pop() : "");
   syncAutomaticRules();
   saveState();
   renderPlayerNameInputs();
@@ -4224,7 +4256,7 @@ document.getElementById("more-players-button").addEventListener("click", functio
 document.getElementById("fewer-players-button").addEventListener("click", function () {
   const playerNames = appState.setup.playerNames;
   if (playerNames.length <= MINIMUM_PLAYER_COUNT) return;
-  playerNames.pop();
+  namesRemovedFromSeats.push(playerNames.pop());
   if (Array.isArray(appState.setup.playerColors)) appState.setup.playerColors.length = playerNames.length;
   openColorPaletteSeat = null;
   syncAutomaticRules();
@@ -4332,6 +4364,28 @@ entryRowsElement.addEventListener("focusout", function () { setTimeout(updateTyp
 if (window.visualViewport) window.visualViewport.addEventListener("resize", updateTypingOnShortScreen);
 window.addEventListener("resize", updateTypingOnShortScreen);
 
+/*
+  Tapping into a box that already has text selects it all, so typing replaces it.
+  Without this, fixing "12" to "120" could end up as "12120". Applies to every text and number box.
+*/
+function selectWholeBox(box) {
+  try { box.setSelectionRange(0, box.value.length); } catch (selectionError) { box.select(); }
+}
+let boxJustFocusedByTap = null;
+document.addEventListener("focusin", function (focusEvent) {
+  const box = focusEvent.target;
+  if (box.tagName !== "INPUT" || box.type === "search" || box.type === "checkbox" || box.value === "") return;
+  boxJustFocusedByTap = box;
+  selectWholeBox(box);
+  /* Some phones move the cursor after focusing; select again once that has happened. */
+  setTimeout(function () { if (document.activeElement === box) selectWholeBox(box); }, 0);
+});
+/* The tap that focused the box ends with a click that places the cursor; select again after it (only for that first tap). */
+document.addEventListener("click", function (clickEvent) {
+  if (boxJustFocusedByTap && clickEvent.target === boxJustFocusedByTap) selectWholeBox(boxJustFocusedByTap);
+  boxJustFocusedByTap = null;
+});
+
 /* Sign and "Made it?" taps change the draft too, so save after them as well. */
 entryRowsElement.addEventListener("click", function () {
   if (appState.game && !isEditing()) saveState();
@@ -4419,6 +4473,41 @@ document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
     applyThemeChoice();
   });
 });
+
+/* ---------- Phone Back gesture or button ----------
+   Without this, Back leaves the app entirely. A "guard" history entry sits on top;
+   when Back removes it, the app steps back one place itself and puts the guard back.
+   Only on the first setup step, with nothing open, does Back leave the app. */
+
+/** Steps back one place inside the app. Returns false when there is nowhere further back. */
+function goBackInsideApp() {
+  if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
+  if (!document.getElementById("rules-sheet").hidden) { closeRulesSheet(); return true; }
+  const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
+  if (isOnPlayScreen) {
+    if (isEditing()) { closeEditing(); renderPlayScreen(); return true; }
+    if (activePlayTab !== 0) { showPlayTab(0); return true; }
+    openSetupScreen();
+    return true;
+  }
+  if (setupStep !== "game") {
+    const steps = getSetupSteps();
+    goToSetupStep(steps[Math.max(0, steps.indexOf(setupStep) - 1)]);
+    return true;
+  }
+  return false;
+}
+
+try {
+  history.replaceState({ scorekeeperPage: "base" }, "");
+  history.pushState({ scorekeeperPage: "guard" }, "");
+  window.addEventListener("popstate", function () {
+    if (goBackInsideApp()) history.pushState({ scorekeeperPage: "guard" }, "");
+    else history.back();
+  });
+} catch (historyError) {
+  /* Some embedded viewers refuse history changes; Back then simply behaves as the browser decides. */
+}
 
 applyThemeChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
