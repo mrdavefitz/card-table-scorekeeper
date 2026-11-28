@@ -527,6 +527,94 @@
   .rules-sheet-header h2 { font-size: 1.25rem; }
   .rules-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
+  /* ---------- Visual how-to-play guide (flat drawings of cards, piles, turns and values) ---------- */
+  .guide { display: flex; flex-direction: column; gap: 12px; }
+  button.teach-button { width: 100%; min-height: 52px; font-size: 1.02rem; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .guide-step h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-display); font-size: 1.1rem; }
+  .guide-step-number {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+    background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); font-family: var(--font-body); font-weight: 800; font-size: 0.95rem;
+  }
+  .guide-visual { background: color-mix(in srgb, var(--game-color, var(--accent)) 13%, var(--surface)); border-radius: 12px; padding: 16px 12px; overflow-x: auto; }
+  .guide-text { display: flex; flex-direction: column; gap: 8px; }
+  .guide-text p, .guide-text ul { margin: 0; line-height: 1.5; max-width: 65ch; }
+  .guide-text ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+  .mini-card {
+    width: 34px; height: 48px; border-radius: 6px; flex-shrink: 0; display: inline-grid; place-items: center;
+    background: #FFFFFF; color: #1C211E; font-family: var(--font-body); font-weight: 800; font-size: 0.95rem; line-height: 1;
+  }
+  .mini-card.is-back { background: var(--game-color, var(--accent)); }
+  .mini-card.is-red-suit { color: #C0392B; }
+  .mini-card.tone-red { background: #C0392B; color: #FFFFFF; }
+  .mini-card.tone-gold { background: #E3AC1E; color: #1C211E; }
+  .mini-card.tone-dark { background: #1C211E; color: #FFFFFF; }
+  .mini-card.is-long { font-size: 0.68rem; letter-spacing: -0.02em; }
+  .ex-stage { display: flex; flex-wrap: wrap; gap: 22px 26px; align-items: flex-end; justify-content: center; }
+  .ex-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .ex-caption { font-size: 0.82rem; font-weight: 600; text-align: center; max-width: 17ch; }
+  .ex-count {
+    position: absolute; top: -10px; right: -12px; z-index: 2; border-radius: 999px; padding: 2px 8px;
+    background: var(--text-primary); color: var(--page-background); font-weight: 800; font-size: 0.75rem; font-variant-numeric: tabular-nums;
+  }
+  .ex-fan { display: flex; align-items: flex-end; height: 64px; padding: 6px 12px 0; }
+  .fan-slot { display: inline-block; margin-left: -12px; transform-origin: 50% 200%; }
+  .fan-slot:first-child { margin-left: 0; }
+  .ex-stack { position: relative; width: 42px; height: 56px; }
+  .ex-stack .mini-card { position: absolute; }
+  .ex-stack .mini-card:nth-child(1):not(:only-child) { top: 0; left: 0; filter: brightness(0.85); }
+  .ex-stack .mini-card:nth-child(2) { top: 3px; left: 3px; filter: brightness(0.93); }
+  .ex-stack .mini-card:nth-child(3), .ex-stack .mini-card:only-child { top: 6px; left: 6px; }
+  .ex-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .ex-grid { display: grid; gap: 4px; }
+  .ex-note { align-self: center; font-weight: 600; }
+  .mini-die { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; }
+  .mini-tile { width: 26px; height: 36px; border-radius: 5px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; font-size: 0.8rem; }
+  .ex-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ex-chip { background: var(--surface); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 0.92rem; }
+  .ex-chip b { color: var(--game-color, var(--accent)); }
+  .ex-arrow { font-weight: 800; color: var(--text-secondary); }
+  .ex-list { display: flex; flex-direction: column; gap: 8px; }
+  .ex-list-row { display: flex; align-items: center; gap: 12px; }
+  .ex-value-row { justify-content: space-between; background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 44px; }
+  .ex-faces { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .ex-faces .mini-card { width: 28px; height: 40px; font-size: 0.85rem; }
+  .ex-dots { font-weight: 800; color: var(--text-secondary); padding: 0 2px; }
+  .ex-points { font-weight: 800; font-size: 1.02rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .ex-list-text { font-weight: 600; min-width: 0; }
+  .ex-bar { position: relative; height: 18px; margin-top: 26px; background: var(--surface); border-radius: 999px; }
+  .ex-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--game-color, var(--accent)); border-radius: 999px; }
+  .ex-bar-stop { position: absolute; right: 0; top: -6px; bottom: -6px; width: 5px; border-radius: 3px; background: #C0392B; }
+  .ex-bar-flag { position: absolute; right: 0; top: -24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ex-finish-line { margin: 10px 0 0; font-size: 1rem; }
+  .ex-rounds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ex-round-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-weight: 700; font-size: 0.85rem; }
+  .ex-round-dot:last-of-type { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .ex-hero { display: flex; align-items: center; gap: 14px; }
+  .ex-badge { width: 60px; height: 60px; border-radius: 16px; font-size: 1.15rem; flex-shrink: 0; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .ex-hero-title { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
+  .ex-hero-goal { margin-top: 2px; line-height: 1.4; }
+
+  /* Teach the table: full screen, one step at a time. */
+  .teach-mode {
+    position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--page-background);
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  }
+  .teach-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+  .teach-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .teach-title { margin: 0; font-size: 1.9rem; }
+  .teach-visual { padding: 22px 16px; }
+  .teach-visual .mini-card { width: 40px; height: 56px; font-size: 1.05rem; }
+  .teach-text { font-size: 1.12rem; }
+  .teach-nav {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 720px; width: 100%; margin: 0 auto;
+  }
+  .teach-nav button { min-height: 52px; font-size: 1.05rem; }
+  #teach-next { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  #teach-dots { display: flex; justify-content: center; gap: 6px; }
+  .teach-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-muted); }
+  .teach-dot.is-current { background: var(--game-color, var(--accent)); }
+
   /* No blue flash over buttons when tapped on a phone; the flat colors stay true. */
   button, input { -webkit-tap-highlight-color: transparent; }
 
@@ -742,6 +830,20 @@
     <button id="close-rules-sheet" type="button">Close</button>
   </div>
   <div id="rules-sheet-body" class="rules-sheet-body"></div>
+</div>
+
+<!-- Teach the table: the guide one step at a time, big, with Back and Next. -->
+<div id="teach-mode" class="teach-mode" role="dialog" aria-modal="true" aria-label="Teach the table" hidden>
+  <div class="teach-header">
+    <span id="teach-progress" class="section-label"></span>
+    <button id="teach-close" type="button">Close</button>
+  </div>
+  <div id="teach-body" class="teach-body"></div>
+  <div class="teach-nav">
+    <button id="teach-back" type="button">Back</button>
+    <div id="teach-dots" aria-hidden="true"></div>
+    <button id="teach-next" type="button">Next</button>
+  </div>
 </div>
 
 <script>
@@ -1731,6 +1833,289 @@ const GAME_RULES = {
       "Bust: if a turn would take you below zero, to exactly 1, or to zero without a double, it doesn't count. Enter 0."
     ],
     end: "First to reach exactly zero wins."
+  }
+};
+
+/*
+  ============================================================================
+  Visual explainers: the picture side of each game's rules.
+  ----------------------------------------------------------------------------
+  Each game lists a few simple drawing instructions. The explainer turns them
+  into flat illustrations (cards, piles, grids, dice, step arrows and value
+  tiles) and pairs them with the written rules in GAME_RULES, so one screen
+  per step covers everything: Overview, Setup, Your turn, Special cards,
+  Scoring and Winning. The Winning picture is drawn from the game's own
+  scoring settings, so it always matches what the scorekeeper does.
+
+  Drawing instructions
+    setup     list of things on the table. Each item is one of:
+                { hand: 10, label }                 a fanned hand of N cards (N may be text like "3→13")
+                { stack: 30, label, up }            a pile; up shows a face-up card on top
+                { row: 4, up, label }               N cards side by side (up = face up)
+                { grid: [rows, columns], up, label } a grid layout with "up" cards turned over
+                { dice: 6, label }                  dice
+                { tiles: 14, label }                tiles or dominoes
+                { note: "text" }                    a plain line of text
+    turn      the steps of a turn, drawn left to right with arrows
+    special   cards that do something: { face, label, tone } (tone: "red", "gold", "dark")
+    values    what things are worth: { faces: ["J","Q","K"], points } or { label, points }
+  ============================================================================
+*/
+const GAME_EXPLAINERS = {
+  coverYourAssets: {
+    setup: [{ hand: 5, label: "5 cards each" }, { stack: 40, up: true, label: "Draw pile and discard" }],
+    turn: ["Make a pair", "or steal a pair", "or discard", "Draw back to 5"],
+    special: [{ face: "W", label: "Wild: pairs with any asset (not with another wild)", tone: "gold" }],
+    values: [{ faces: ["$"], points: "Value printed on each asset" }, { label: "Bottom pair", points: "Safe from steals" }]
+  },
+  canasta: {
+    setup: [{ hand: 11, label: "11 cards each" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard pile" }],
+    turn: ["Draw 1 (or take the pile)", "Meld", "Discard 1"],
+    special: [{ face: "2", label: "Wild", tone: "gold" }, { face: "JK", label: "Wild", tone: "gold" },
+              { face: "3♥", label: "Red 3: lay down for 100", tone: "red" }, { face: "3♠", label: "Black 3: blocks the pile", tone: "dark" }],
+    values: [{ faces: ["JK"], points: "50" }, { faces: ["A", "2"], points: "20" }, { faces: ["8", "…", "K"], points: "10" }, { faces: ["4", "…", "7"], points: "5" },
+             { label: "Natural canasta", points: "+500" }, { label: "Mixed canasta", points: "+300" }, { label: "Going out", points: "+100" }]
+  },
+  cribbage: {
+    setup: [{ hand: 6, label: "6 cards each" }, { stack: 4, label: "2 each into the crib" }, { stack: 1, up: true, label: "Starter card" }],
+    turn: ["Give 2 to the crib", "Cut the starter", "Play to 31", "Count hands, then crib"],
+    special: [{ face: "J", label: "Jack turned as starter: dealer +2", tone: "gold" }, { face: "J", label: "Jack of the starter's suit in hand: +1" }],
+    values: [{ label: "Makes 15", points: "2" }, { label: "Pair", points: "2" }, { label: "Three of a kind", points: "6" }, { label: "Run", points: "1 per card" },
+             { label: "Exactly 31", points: "2" }, { label: "Last card", points: "1" }, { label: "Flush", points: "4 or 5" }]
+  },
+  dutchBlitz: {
+    setup: [{ stack: 10, up: true, label: "Blitz pile (10)" }, { row: 3, up: true, label: "Post piles" }, { stack: 27, label: "Wood pile" }],
+    turn: ["Everyone plays at once", "Build Dutch piles 1 → 10", "Shout “Blitz!”"],
+    special: [{ face: "1", label: "Starts a Dutch pile in the middle", tone: "gold" }],
+    values: [{ label: "Your card in a Dutch pile", points: "+1" }, { label: "Card left in your Blitz pile", points: "−2" }]
+  },
+  euchre: {
+    setup: [{ hand: 5, label: "5 cards each" }, { stack: 1, up: true, label: "Turned-up card" }, { note: "Partners sit across" }],
+    turn: ["Order up or pass", "Name trump", "Play 5 tricks"],
+    special: [{ face: "J", label: "Right bower: jack of trump, highest", tone: "gold" }, { face: "J", label: "Left bower: same-color jack, second", tone: "gold" }],
+    values: [{ label: "3 or 4 tricks", points: "1" }, { label: "All 5 tricks", points: "2" }, { label: "Alone, all 5", points: "4" }, { label: "Euchred", points: "2 to the other team" }]
+  },
+  fiveCrowns: {
+    setup: [{ hand: "3→13", label: "3 cards in round 1, one more each round" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Draw 1", "Discard 1", "Go out with books and runs"],
+    special: [{ face: "3", label: "Round wild = cards dealt (3s, 4s … Kings)", tone: "gold" }, { face: "JK", label: "Always wild", tone: "gold" }],
+    values: [{ faces: ["3", "…", "10"], points: "Face value" }, { faces: ["J"], points: "11" }, { faces: ["Q"], points: "12" }, { faces: ["K"], points: "13" },
+             { label: "Wild card", points: "20" }, { faces: ["JK"], points: "50" }]
+  },
+  fiveHundred: {
+    setup: [{ hand: 10, label: "10 cards each" }, { stack: 3, label: "Kitty (3)" }, { note: "Partners sit across" }],
+    turn: ["Bid 6–10 tricks + suit", "Winner takes the kitty", "Play 10 tricks"],
+    special: [{ face: "JK", label: "Joker: highest trump", tone: "gold" }],
+    values: [{ label: "Made bid", points: "40 to 520" }, { label: "Failed bid", points: "− the bid" }, { label: "Opponents, per trick", points: "10" }]
+  },
+  flip7: {
+    setup: [{ row: 3, up: true, label: "Flip cards into your own row" }, { stack: 40, label: "Shared deck" }],
+    turn: ["Hit: flip a card", "or Stay: bank it"],
+    special: [{ face: "FR", label: "Freeze: that player must stay", tone: "dark" }, { face: "F3", label: "Flip Three: take 3 more", tone: "red" },
+              { face: "2nd", label: "Second Chance: cancels one bust", tone: "gold" }, { face: "×2", label: "Doubles your numbers", tone: "gold" }],
+    values: [{ label: "Number cards", points: "Add them up" }, { label: "Modifiers", points: "+2 to +10" }, { label: "Seven different numbers", points: "+15" }, { label: "Bust", points: "0" }]
+  },
+  ginRummy: {
+    setup: [{ hand: 10, label: "10 cards each" }, { stack: 30, label: "Stock" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Draw 1", "Discard 1", "Knock at 10 or less"],
+    special: [],
+    values: [{ faces: ["A"], points: "1" }, { faces: ["2", "…", "10"], points: "Face value" }, { faces: ["J", "Q", "K"], points: "10" },
+             { label: "Gin bonus", points: "25" }, { label: "Undercut bonus", points: "25" }]
+  },
+  golf: {
+    setup: [{ grid: [2, 3], up: 2, label: "6 cards face down, turn 2 up" }, { stack: 30, label: "Stock" }],
+    turn: ["Draw", "Swap one in, or discard", "All face up ends the hole"],
+    special: [{ face: "2", label: "Minus 2", tone: "gold" }, { face: "K", label: "Zero" }],
+    values: [{ faces: ["A"], points: "1" }, { faces: ["2"], points: "−2" }, { faces: ["3", "…", "10"], points: "Face value" }, { faces: ["J", "Q"], points: "10" },
+             { faces: ["K"], points: "0" }, { label: "Pair in a column", points: "0" }]
+  },
+  handAndFoot: {
+    setup: [{ hand: 11, label: "Hand: play first" }, { stack: 11, label: "Foot: pick up after" }],
+    turn: ["Draw 2", "Meld", "Discard 1"],
+    special: [{ face: "2", label: "Wild", tone: "gold" }, { face: "JK", label: "Wild", tone: "gold" },
+              { face: "3♥", label: "Red 3: 100 bonus", tone: "red" }, { face: "3♠", label: "Black 3: can't meld", tone: "dark" }],
+    values: [{ label: "Clean book (7, no wilds)", points: "500" }, { label: "Dirty book", points: "300" }, { label: "Going out", points: "100" },
+             { faces: ["JK"], points: "50" }, { faces: ["A", "2"], points: "20" }, { faces: ["8", "…", "K"], points: "10" }, { faces: ["4", "…", "7"], points: "5" }]
+  },
+  hearts: {
+    setup: [{ hand: 13, label: "13 cards each" }, { stack: 3, label: "Pass 3: left, right, across, none" }],
+    turn: ["Follow suit", "High card takes it", "Dodge the points"],
+    special: [{ face: "2♣", label: "Leads the first trick" }, { face: "Q♠", label: "13 points", tone: "dark" }],
+    values: [{ faces: ["♥"], points: "1 each" }, { faces: ["Q♠"], points: "13" }, { label: "Shoot the moon", points: "26 to everyone else" }]
+  },
+  mexicanTrain: {
+    setup: [{ tiles: 15, label: "About 15 dominoes each (fewer with more players)" }, { stack: 1, up: true, label: "Starting double in the hub" }],
+    turn: ["Play on your train", "or the Mexican Train", "or draw; stuck = marker out"],
+    special: [{ face: "12|12", label: "Round 1 double; one lower each round", tone: "gold" }, { face: "▮|▮", label: "Doubles must be covered first", tone: "dark" }],
+    values: [{ label: "Pips left in hand", points: "Count them" }, { label: "Went out", points: "0" }]
+  },
+  nertz: {
+    setup: [{ stack: 13, up: true, label: "Nertz pile (13)" }, { row: 4, up: true, label: "Work piles" }, { stack: 30, label: "Stock" }],
+    turn: ["Everyone plays at once", "Build aces up in the middle", "Call “Nertz!”"],
+    special: [{ face: "A", label: "Starts a shared pile in the middle", tone: "gold" }],
+    values: [{ label: "Your card in the middle", points: "+1" }, { label: "Card left in your Nertz pile", points: "−2" }]
+  },
+  ohHell: {
+    setup: [{ hand: "7→1→7", label: "Fewer cards each round, then back up" }, { stack: 1, up: true, label: "Trump card" }],
+    turn: ["Bid your tricks", "Dealer can't make it add up", "Play tricks"],
+    special: [],
+    values: [{ label: "Each trick", points: "1" }, { label: "Exact bid", points: "+10" }]
+  },
+  phase10: {
+    setup: [{ hand: 10, label: "10 cards each" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Draw 1", "Lay down your phase, then hit", "Discard 1"],
+    special: [{ face: "W", label: "Wild", tone: "gold" }, { face: "S", label: "Skip the next player", tone: "dark" }],
+    values: [{ faces: ["1", "…", "9"], points: "5" }, { faces: ["10", "11", "12"], points: "10" }, { faces: ["S"], points: "15" }, { faces: ["W"], points: "25" }]
+  },
+  playNine: {
+    setup: [{ grid: [2, 4], up: 2, label: "8 cards face down, turn 2 up" }, { stack: 30, label: "Draw pile" }],
+    turn: ["Draw or take the discard", "Swap, or flip one", "All up: last turn for others"],
+    special: [{ face: "−5", label: "Hole-in-One", tone: "gold" }],
+    values: [{ faces: ["0", "…", "12"], points: "Face value" }, { faces: ["−5"], points: "−5" }, { label: "Matching pair in a column", points: "0" }]
+  },
+  rummy500: {
+    setup: [{ hand: 7, label: "7 cards each (13 for two)" }, { stack: 30, label: "Stock" }, { row: 3, up: true, label: "Spread-out discards" }],
+    turn: ["Draw (or dig into discards)", "Meld or lay off", "Discard 1"],
+    special: [],
+    values: [{ faces: ["A"], points: "15" }, { faces: ["10", "J", "Q", "K"], points: "10" }, { faces: ["2", "…", "9"], points: "5" }, { label: "Your score", points: "Melded − left in hand" }]
+  },
+  skipBo: {
+    setup: [{ stack: 30, up: true, label: "Stockpile: 30 (20 for 5–6)" }, { hand: 5, label: "5 in hand" }, { row: 4, label: "Up to 4 discard piles" }],
+    turn: ["Draw to 5", "Build 1 → 12", "Discard 1"],
+    special: [{ face: "SB", label: "Skip-Bo: wild", tone: "gold" }],
+    values: [{ label: "Winner", points: "25" }, { label: "Each card in others' stockpiles", points: "+5" }]
+  },
+  skullKing: {
+    setup: [{ hand: "1→10", label: "Round N deals N cards" }],
+    turn: ["Bid together", "Play tricks", "Score bids"],
+    special: [{ face: "SK", label: "Skull King: beats Pirates", tone: "dark" }, { face: "P", label: "Pirate: beats all numbers", tone: "red" },
+              { face: "M", label: "Mermaid: beats the Skull King", tone: "gold" }, { face: "E", label: "Escape: always loses" }],
+    values: [{ label: "Correct bid", points: "20 per trick" }, { label: "Missed bid", points: "−10 per trick off" }, { label: "Bid zero", points: "±10 × cards" }]
+  },
+  skyjo: {
+    setup: [{ grid: [3, 4], up: 2, label: "12 cards face down, turn 2 up" }, { stack: 30, label: "Draw pile" }],
+    turn: ["Draw or take the discard", "Swap, or flip one", "All up: last turn for others"],
+    special: [{ face: "−2", label: "Lowest card", tone: "gold" }, { face: "≡", label: "3 matching in a column vanish" }],
+    values: [{ faces: ["−2", "…", "12"], points: "Face value" }, { label: "Ended it but not lowest", points: "Doubled" }]
+  },
+  spades: {
+    setup: [{ hand: 13, label: "13 cards each" }, { note: "Partners sit across" }],
+    turn: ["Bid tricks (or nil)", "Follow suit", "Spades trump"],
+    special: [{ face: "♠", label: "Always trump; can't lead until broken", tone: "dark" }],
+    values: [{ label: "Each trick bid", points: "10" }, { label: "Extra trick (bag)", points: "1" }, { label: "Every 10 bags", points: "−100" },
+             { label: "Nil made / missed", points: "+100 / −100" }]
+  },
+  sushiGo: {
+    setup: [{ hand: "10–7", label: "10 cards for 2 players … 7 for 5" }],
+    turn: ["Pick 1", "Reveal together", "Pass left"],
+    special: [{ face: "CH", label: "Chopsticks: take 2 later", tone: "gold" }, { face: "WA", label: "Wasabi: triples the next nigiri", tone: "gold" }],
+    values: [{ label: "Tempura pair", points: "5" }, { label: "Sashimi three", points: "10" }, { label: "Dumplings", points: "1, 3, 6, 10, 15" },
+             { label: "Most maki", points: "6 (second 3)" }, { label: "Nigiri", points: "1–3" }, { label: "Pudding at the end", points: "+6 / −6" }]
+  },
+  swoop: {
+    setup: [{ row: 4, label: "4 face down" }, { row: 4, up: true, label: "4 face up on top" }, { hand: 11, label: "11 in hand" }],
+    turn: ["Play equal or lower", "or pick up the pile", "Swoop clears it, go again"],
+    special: [{ face: "10", label: "Swoop: clears the pile", tone: "gold" }, { face: "JK", label: "Swoop: clears the pile", tone: "gold" }, { face: "4×", label: "Four of a kind on top: Swoop" }],
+    values: [{ faces: ["A"], points: "1" }, { faces: ["2", "…", "9"], points: "Face value" }, { faces: ["J", "Q", "K"], points: "10" }, { faces: ["10", "JK"], points: "50" }]
+  },
+  uno: {
+    setup: [{ hand: 7, label: "7 cards each" }, { stack: 40, label: "Draw pile" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Match color, number or symbol", "or draw", "Say “Uno” at one card"],
+    special: [{ face: "+2", label: "Next player draws 2, loses turn", tone: "red" }, { face: "⇄", label: "Reverse" }, { face: "⦸", label: "Skip" },
+              { face: "W+4", label: "Wild: pick a color, next draws 4", tone: "dark" }],
+    values: [{ faces: ["0", "…", "9"], points: "Face value" }, { label: "Skip / Reverse / +2", points: "20" }, { label: "Wilds", points: "50" }]
+  },
+  wizard: {
+    setup: [{ hand: "1, 2, 3…", label: "Round N deals N cards" }, { stack: 1, up: true, label: "Trump card" }],
+    turn: ["Bid your tricks", "Play tricks", "Score bids"],
+    special: [{ face: "W", label: "Wizard: wins the trick", tone: "gold" }, { face: "N", label: "Jester: always loses", tone: "dark" }],
+    values: [{ label: "Exact bid", points: "20 + 10 per trick" }, { label: "Wrong bid", points: "−10 per trick off" }]
+  },
+  crazyEights: {
+    setup: [{ hand: 5, label: "5 cards each (7 for two)" }, { stack: 30, label: "Stock" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Match suit or rank", "or draw"],
+    special: [{ face: "8", label: "Wild: name the next suit", tone: "gold" }],
+    values: [{ faces: ["8"], points: "50" }, { faces: ["J", "Q", "K"], points: "10" }, { faces: ["A", "…", "10"], points: "Face value (A = 1)" }]
+  },
+  shanghaiRummy: {
+    setup: [{ hand: 11, label: "11 cards each" }, { stack: 40, label: "Stock" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Draw", "Meet the round's contract", "Discard"],
+    special: [{ face: "BUY", label: "Buy the discard + 1 extra card", tone: "gold" }, { face: "JK", label: "Wild", tone: "gold" }],
+    values: [{ faces: ["3", "…", "9"], points: "5" }, { faces: ["10", "…", "K"], points: "10" }, { faces: ["A"], points: "15" }, { faces: ["2"], points: "20" }, { faces: ["JK"], points: "25" }]
+  },
+  pinochle: {
+    setup: [{ hand: 12, label: "12 cards each" }, { note: "Partners sit across" }],
+    turn: ["Bid", "Show meld", "Play tricks"],
+    special: [{ face: "J♦Q♠", label: "Pinochle", tone: "gold" }, { face: "KQ", label: "Marriage (same suit)" }],
+    values: [{ faces: ["A"], points: "11" }, { faces: ["10"], points: "10" }, { faces: ["K"], points: "4" }, { faces: ["Q"], points: "3" }, { faces: ["J"], points: "2" }, { label: "Last trick", points: "10" }]
+  },
+  rook: {
+    setup: [{ hand: "all", label: "Deal out the deck" }, { stack: 5, label: "Nest (5)" }, { note: "Partners sit across" }],
+    turn: ["Bid 70–120", "Take the nest, name trump", "Play tricks"],
+    special: [{ face: "R", label: "Rook bird: trump, worth 20", tone: "dark" }],
+    values: [{ faces: ["5"], points: "5" }, { faces: ["10", "14"], points: "10" }, { faces: ["R"], points: "20" }]
+  },
+  pitch: {
+    setup: [{ hand: 6, label: "6 cards each" }],
+    turn: ["Bid 1–4", "First card led sets trump", "Play tricks"],
+    special: [],
+    values: [{ label: "High trump", points: "1" }, { label: "Low trump", points: "1" }, { label: "Jack of trump", points: "1" }, { label: "Game (most card points)", points: "1" }]
+  },
+  milleBornes: {
+    setup: [{ hand: 6, label: "6 cards each" }, { stack: 40, label: "Draw pile" }],
+    turn: ["Draw 1", "Play distance, hazard, remedy or safety", "or discard"],
+    special: [{ face: "GO", label: "Roll: needed to drive", tone: "gold" }, { face: "!", label: "Hazards stop others", tone: "red" }, { face: "★", label: "Safeties protect you", tone: "dark" }],
+    values: [{ label: "Each mile", points: "1" }, { label: "Each safety", points: "100" }, { label: "Coup-fourré", points: "300" }, { label: "Trip complete", points: "400" }]
+  },
+  yaniv: {
+    setup: [{ hand: 5, label: "5 cards each" }, { stack: 30, label: "Stock" }, { stack: 1, up: true, label: "Discard" }],
+    turn: ["Discard cards", "Draw 1", "Call Yaniv at 5 or less"],
+    special: [],
+    values: [{ faces: ["A"], points: "1" }, { faces: ["2", "…", "10"], points: "Face value" }, { faces: ["J", "Q", "K"], points: "10" },
+             { label: "Lowest caller", points: "0" }, { label: "Caught (Assaf)", points: "+30" }]
+  },
+  farkle: {
+    setup: [{ dice: 6, label: "6 dice" }],
+    turn: ["Roll", "Keep scoring dice", "Bank or roll again"],
+    special: [{ face: "✕", label: "No scorers: farkle, lose the turn", tone: "red" }],
+    values: [{ faces: ["1"], points: "100" }, { faces: ["5"], points: "50" }, { faces: ["1", "1", "1"], points: "1,000" }, { label: "Three of a kind", points: "100 × number" },
+             { label: "Three pairs", points: "1,500" }, { label: "Straight 1–6", points: "2,500" }]
+  },
+  rummikub: {
+    setup: [{ tiles: 14, label: "14 tiles each" }],
+    turn: ["Play runs or groups", "First play must total 30", "or draw 1"],
+    special: [{ face: "JK", label: "Joker: any tile, 30 if stuck with it", tone: "gold" }],
+    values: [{ label: "Winner", points: "+ everyone's leftovers" }, { label: "Everyone else", points: "− own leftovers" }]
+  },
+  loveLetter: {
+    setup: [{ hand: 1, label: "1 card each" }, { stack: 1, label: "1 set aside" }, { stack: 12, label: "Deck" }],
+    turn: ["Draw 1", "Play 1 of your 2", "Do what it says"],
+    special: [{ face: "8", label: "Princess: discard it and you're out", tone: "gold" }, { face: "1", label: "Guard: guess a hand to knock out", tone: "dark" }],
+    values: [{ label: "Win the round", points: "1 token" }]
+  },
+  scrabble: {
+    setup: [{ tiles: 7, label: "7 tiles each" }],
+    turn: ["Place a word", "Score it", "Draw back to 7"],
+    special: [{ face: "2L", label: "Double letter" }, { face: "3W", label: "Triple word", tone: "red" }],
+    values: [{ label: "Letters", points: "Value on the tile" }, { label: "All 7 tiles", points: "+50" }, { label: "Tiles left at the end", points: "− their value" }]
+  },
+  cornhole: {
+    setup: [{ row: 4, up: true, label: "4 bags each" }, { note: "Boards face each other" }],
+    turn: ["Alternate throws", "Count the inning", "Only the difference scores"],
+    special: [],
+    values: [{ label: "In the hole", points: "3" }, { label: "On the board", points: "1" }, { label: "Inning score", points: "Higher − lower" }]
+  },
+  darts501: {
+    setup: [{ row: 3, up: true, label: "3 darts a turn" }],
+    turn: ["Throw 3", "Subtract the total", "Finish on a double"],
+    special: [{ face: "×2", label: "Outer ring: double", tone: "gold" }, { face: "×3", label: "Inner ring: triple", tone: "red" }],
+    values: [{ label: "Outer bull", points: "25" }, { label: "Bullseye", points: "50" }, { label: "Bust", points: "0 for the turn" }]
+  },
+  darts301: {
+    setup: [{ row: 3, up: true, label: "3 darts a turn" }],
+    turn: ["Throw 3", "Subtract the total", "Finish on a double"],
+    special: [{ face: "×2", label: "Outer ring: double", tone: "gold" }, { face: "×3", label: "Inner ring: triple", tone: "red" }],
+    values: [{ label: "Outer bull", points: "25" }, { label: "Bullseye", points: "50" }, { label: "Bust", points: "0 for the turn" }]
   }
 };
 
@@ -2954,35 +3339,266 @@ window.addEventListener("resize", function () {
 
 document.getElementById("see-standings-button").addEventListener("click", function () { showPlayTab(2); });
 
-/**
- * The how-to-play guide for a game, as HTML: players and equipment, goal, steps,
- * scoring, and how it ends, plus the scorekeeper tip. Custom games describe their scoring style.
- */
-function buildRulesHtml(libraryKey, modeKey, rulesSummaryText) {
-  const guide = GAME_RULES[libraryKey];
-  const libraryGame = GAME_LIBRARY[libraryKey];
-  if (!guide) {
-    return '<div class="rules-guide"><section class="card"><h3>Custom game</h3><p>' + escapeHtml(CUSTOM_STYLE_RULES[modeKey] || "") + "</p>" +
-      (rulesSummaryText ? '<p class="rules-muted">' + escapeHtml(rulesSummaryText) + "</p>" : "") + "</section></div>";
+/* ---------- Visual how-to-play guide ---------- */
+
+/** One small playing card. An empty face draws the back (in the game's color). */
+function miniCardHtml(face, tone) {
+  if (!face) return '<span class="mini-card is-back" aria-hidden="true"></span>';
+  const isRedSuit = /[♥♦]/.test(face);
+  return '<span class="mini-card' + (tone ? " tone-" + tone : "") + (isRedSuit ? " is-red-suit" : "") + (face.length >= 3 ? " is-long" : "") +
+    '" aria-hidden="true">' + escapeHtml(face) + "</span>";
+}
+
+/* Sample faces for face-up cards in layouts, so a drawing reads as real cards. */
+const SAMPLE_FACES = ["7", "K", "3", "9", "Q", "5", "A", "10", "4", "J", "8", "2"];
+
+/** One thing on the table from a game's setup list, drawn as a small picture with a caption. */
+function setupItemHtml(item) {
+  const caption = item.label ? '<span class="ex-caption">' + escapeHtml(item.label) + "</span>" : "";
+  if (item.note) return '<div class="ex-item ex-note">' + escapeHtml(item.note) + "</div>";
+  if (item.hand !== undefined) {
+    const drawnCount = typeof item.hand === "number" ? Math.max(1, Math.min(item.hand, 5)) : 5;
+    let cards = "";
+    for (let index = 0; index < drawnCount; index++) {
+      const angle = (index - (drawnCount - 1) / 2) * (drawnCount > 1 ? 8 : 0);
+      cards += '<span class="fan-slot" style="transform: rotate(' + angle + 'deg)">' + miniCardHtml(SAMPLE_FACES[index % SAMPLE_FACES.length]) + "</span>";
+    }
+    return '<div class="ex-item"><div class="ex-fan">' + cards + '</div><span class="ex-count">' + escapeHtml(String(item.hand)) + "</span>" + caption + "</div>";
   }
-  const listHtml = function (items, ordered) {
-    const tag = ordered ? "ol" : "ul";
-    return "<" + tag + ">" + items.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</" + tag + ">";
-  };
-  return '<div class="rules-guide">' +
-    '<section class="card"><h3>' + escapeHtml(libraryGame.title) + "</h3>" +
-      '<p><strong>Goal:</strong> ' + escapeHtml(guide.goal) + "</p>" +
-      '<p class="rules-muted">' + escapeHtml(guide.players) + " " + escapeHtml(guide.needs) + "</p></section>" +
-    '<section class="card"><h3>How to play</h3>' + listHtml(guide.play, true) + "</section>" +
-    '<section class="card"><h3>Scoring</h3>' + listHtml(guide.scoring, false) + "</section>" +
-    '<section class="card"><h3>Winning</h3><p>' + escapeHtml(guide.end) + "</p>" +
-      (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "") + "</section>" +
+  if (item.stack !== undefined) {
+    const top = item.up ? miniCardHtml(SAMPLE_FACES[(item.stack + 2) % SAMPLE_FACES.length]) : miniCardHtml("");
+    const layers = item.stack > 1 ? miniCardHtml("") + miniCardHtml("") : "";
+    return '<div class="ex-item"><div class="ex-stack">' + layers + top + "</div>" +
+      (item.stack > 1 ? '<span class="ex-count">' + escapeHtml(String(item.stack)) + "</span>" : "") + caption + "</div>";
+  }
+  if (item.row !== undefined) {
+    let cards = "";
+    for (let index = 0; index < item.row; index++) cards += miniCardHtml(item.up ? SAMPLE_FACES[(index + 3) % SAMPLE_FACES.length] : "");
+    return '<div class="ex-item"><div class="ex-row">' + cards + "</div>" + caption + "</div>";
+  }
+  if (item.grid !== undefined) {
+    const rows = item.grid[0], columns = item.grid[1];
+    let cards = "";
+    for (let index = 0; index < rows * columns; index++) {
+      cards += miniCardHtml(index < (item.up || 0) ? SAMPLE_FACES[(index + 5) % SAMPLE_FACES.length] : "");
+    }
+    return '<div class="ex-item"><div class="ex-grid" style="grid-template-columns: repeat(' + columns + ', auto)">' + cards + "</div>" + caption + "</div>";
+  }
+  if (item.dice !== undefined) {
+    let dice = "";
+    for (let index = 0; index < item.dice; index++) dice += '<span class="mini-die" aria-hidden="true">' + ((index % 6) + 1) + "</span>";
+    return '<div class="ex-item"><div class="ex-row">' + dice + "</div>" + caption + "</div>";
+  }
+  if (item.tiles !== undefined) {
+    let tiles = "";
+    for (let index = 0; index < Math.min(item.tiles, 7); index++) tiles += '<span class="mini-tile" aria-hidden="true">' + ((index * 5 + 3) % 13 + 1) + "</span>";
+    return '<div class="ex-item"><div class="ex-row">' + tiles + '</div><span class="ex-count">' + item.tiles + "</span>" + caption + "</div>";
+  }
+  return "";
+}
+
+/** The steps of a turn as chips joined by arrows. */
+function turnFlowHtml(steps) {
+  return '<div class="ex-flow">' + steps.map(function (step, index) {
+    return (index > 0 ? '<span class="ex-arrow" aria-hidden="true">→</span>' : "") + '<span class="ex-chip"><b>' + (index + 1) + "</b> " + escapeHtml(step) + "</span>";
+  }).join("") + "</div>";
+}
+
+/** Special cards: the card, then what it does. */
+function specialCardsHtml(specialCards) {
+  return '<div class="ex-list">' + specialCards.map(function (special) {
+    return '<div class="ex-list-row">' + miniCardHtml(special.face, special.tone) + '<span class="ex-list-text">' + escapeHtml(special.label) + "</span></div>";
+  }).join("") + "</div>";
+}
+
+/** What things are worth: cards (or a label), then the points. */
+function valuesHtml(values) {
+  return '<div class="ex-list">' + values.map(function (value) {
+    const left = value.faces
+      ? '<span class="ex-faces">' + value.faces.map(function (face) { return face === "…" ? '<span class="ex-dots">…</span>' : miniCardHtml(face); }).join("") + "</span>"
+      : '<span class="ex-list-text">' + escapeHtml(value.label) + "</span>";
+    return '<div class="ex-list-row ex-value-row">' + left + '<span class="ex-points">' + escapeHtml(value.points) + "</span></div>";
+  }).join("") + "</div>";
+}
+
+/**
+ * How the game ends, drawn from the scoring settings in use:
+ * a bar to the target, a bar with a stop line at the limit, a row of rounds,
+ * a countdown bar, or the ten phases.
+ */
+function finishVisualHtml(finish) {
+  const mode = finish.modeKey;
+  if (mode === "target") {
+    return '<div class="ex-bar"><span class="ex-bar-fill" style="width: 72%"></span><span class="ex-bar-flag">' + formatScore(finish.target) + "</span></div>" +
+      '<p class="ex-finish-line">First to <b>' + formatScore(finish.target) + "</b> · highest wins</p>";
+  }
+  if (mode === "limit") {
+    return '<div class="ex-bar"><span class="ex-bar-fill" style="width: 72%"></span><span class="ex-bar-stop"></span><span class="ex-bar-flag">' + formatScore(finish.limit) + "</span></div>" +
+      '<p class="ex-finish-line">Someone reaches <b>' + formatScore(finish.limit) + "</b> → game over · <b>lowest</b> wins</p>";
+  }
+  if (mode === "countdown") {
+    return '<div class="ex-bar"><span class="ex-bar-fill is-countdown" style="width: 35%"></span><span class="ex-bar-flag">0</span></div>' +
+      '<p class="ex-finish-line">Start at <b>' + formatScore(finish.countdownStart) + "</b> · first to <b>0</b> wins</p>";
+  }
+  if (mode === "rounds") {
+    const shown = Math.min(finish.rounds, 13);
+    let dots = "";
+    for (let roundNumber = 1; roundNumber <= shown; roundNumber++) dots += '<span class="ex-round-dot">' + roundNumber + "</span>";
+    if (finish.rounds > shown) dots += '<span class="ex-dots">… ' + finish.rounds + "</span>";
+    return '<div class="ex-rounds">' + dots + "</div>" +
+      '<p class="ex-finish-line"><b>' + finish.rounds + " " + finish.roundWord + "s</b> · " + (finish.winningRule === "lowest" ? "lowest" : "highest") + " total wins</p>";
+  }
+  if (mode === "phases") {
+    let phases = "";
+    for (let phaseNumber = 1; phaseNumber <= PHASE_10_PHASES.length; phaseNumber++) phases += '<span class="ex-round-dot">' + phaseNumber + "</span>";
+    return '<div class="ex-rounds">' + phases + '</div><p class="ex-finish-line">First to finish <b>Phase 10</b> · tie → fewest points</p>';
+  }
+  return '<p class="ex-finish-line">No finish line · ' + (finish.winningRule === "lowest" ? "lowest" : "highest") + " total leads</p>";
+}
+
+/** The finish details from the setup screen (before a game starts). */
+function finishInfoFromSetup() {
+  const setup = appState.setup;
+  return { modeKey: setup.modeKey, target: setup.targetScore, limit: setup.limitScore, rounds: setup.roundLimit,
+           countdownStart: setup.countdownStartingScore, winningRule: setup.modeKey === "limit" || setup.modeKey === "phases" ? "lowest" : setup.winningRule,
+           roundWord: GAME_LIBRARY[setup.presetKey] && GAME_LIBRARY[setup.presetKey].roundLabelStyle === "holes" ? "hole" : "round" };
+}
+
+/** The finish details from a game in progress. */
+function finishInfoFromRules(rules) {
+  return { modeKey: rules.modeKey, target: rules.targetScore, limit: rules.limitScore, rounds: rules.roundLimit,
+           countdownStart: rules.startingScore, winningRule: rules.winningRule, roundWord: rules.roundLabelStyle === "holes" ? "hole" : "round" };
+}
+
+/**
+ * The guide as a list of steps. Every line of the written rules appears in one of them,
+ * so walking through the steps explains the whole game.
+ * @returns {Array<{title: string, visualHtml: string, textHtml: string}>}
+ */
+function buildGuideSteps(libraryKey, finishInfo) {
+  const libraryGame = GAME_LIBRARY[libraryKey];
+  const guide = GAME_RULES[libraryKey];
+  const explainer = GAME_EXPLAINERS[libraryKey];
+  const paragraph = function (text) { return "<p>" + escapeHtml(text) + "</p>"; };
+  const bulletList = function (items) { return items.length ? "<ul>" + items.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ul>" : ""; };
+
+  if (!guide || !explainer) {
+    return [
+      { title: "Custom game", visualHtml: "", textHtml: paragraph(CUSTOM_STYLE_RULES[finishInfo.modeKey] || "") },
+      { title: "Winning", visualHtml: finishVisualHtml(finishInfo), textHtml: "" }
+    ];
+  }
+
+  const badgeText = getGameBadgeText(libraryGame.title);
+  const steps = [];
+  steps.push({
+    title: "The game",
+    visualHtml: '<div class="ex-hero"><span class="game-badge ex-badge' + (badgeText.length >= 4 ? " is-long" : "") + '">' + escapeHtml(badgeText) + "</span>" +
+      '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(guide.goal) + "</div></div></div>",
+    textHtml: paragraph(guide.players) + paragraph(guide.needs)
+  });
+  steps.push({
+    title: "Set up",
+    visualHtml: '<div class="ex-stage">' + explainer.setup.map(setupItemHtml).join("") + "</div>",
+    textHtml: paragraph(guide.play[0])
+  });
+  steps.push({
+    title: "How a round goes",
+    visualHtml: turnFlowHtml(explainer.turn),
+    textHtml: bulletList(guide.play.slice(1))
+  });
+  if (explainer.special && explainer.special.length > 0) {
+    steps.push({ title: "Cards to know", visualHtml: specialCardsHtml(explainer.special), textHtml: "" });
+  }
+  steps.push({
+    title: "Scoring",
+    visualHtml: valuesHtml(explainer.values),
+    textHtml: bulletList(guide.scoring)
+  });
+  steps.push({
+    title: "Winning",
+    visualHtml: finishVisualHtml(finishInfo),
+    textHtml: paragraph(guide.end) + (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "")
+  });
+  return steps;
+}
+
+/* The last guide drawn in each place, so "Teach the table" can step through it. */
+const latestGuideSteps = { setup: [], play: [] };
+
+/** The guide as one scrolling page of numbered, illustrated steps, with a "Teach the table" button. */
+function buildGuideHtml(steps, place) {
+  latestGuideSteps[place] = steps;
+  return '<div class="guide">' +
+    '<button type="button" class="primary teach-button" data-teach="' + place + '">Teach the table · step by step</button>' +
+    steps.map(function (step, index) {
+      return '<section class="card guide-step"><h3><span class="guide-step-number">' + (index + 1) + "</span>" + escapeHtml(step.title) + "</h3>" +
+        (step.visualHtml ? '<div class="guide-visual">' + step.visualHtml + "</div>" : "") +
+        (step.textHtml ? '<div class="guide-text">' + step.textHtml + "</div>" : "") + "</section>";
+    }).join("") +
   "</div>";
 }
 
+/* ---------- Teach the table: one step at a time, full screen ---------- */
+
+let teachSteps = [];
+let teachIndex = 0;
+
+function renderTeachStep() {
+  const step = teachSteps[teachIndex];
+  document.getElementById("teach-progress").textContent = "Step " + (teachIndex + 1) + " of " + teachSteps.length;
+  document.getElementById("teach-body").innerHTML =
+    '<h2 class="teach-title">' + escapeHtml(step.title) + "</h2>" +
+    (step.visualHtml ? '<div class="guide-visual teach-visual">' + step.visualHtml + "</div>" : "") +
+    (step.textHtml ? '<div class="guide-text teach-text">' + step.textHtml + "</div>" : "");
+  document.getElementById("teach-body").scrollTop = 0;
+  document.getElementById("teach-back").disabled = teachIndex === 0;
+  document.getElementById("teach-next").textContent = teachIndex === teachSteps.length - 1 ? "Done" : "Next";
+  document.getElementById("teach-dots").innerHTML = teachSteps.map(function (unusedStep, index) {
+    return '<span class="teach-dot' + (index === teachIndex ? " is-current" : "") + '"></span>';
+  }).join("");
+}
+
+function openTeachMode(place) {
+  teachSteps = latestGuideSteps[place] || [];
+  if (teachSteps.length === 0) return;
+  teachIndex = 0;
+  const gameColor = place === "play" && appState.game ? (appState.game.color || GAME_MODES[appState.game.rules.modeKey].color) : getSetupGameColor();
+  const teachElement = document.getElementById("teach-mode");
+  teachElement.style.setProperty("--game-color", gameColor);
+  teachElement.style.setProperty("--game-text", chooseTextColorFor(gameColor));
+  teachElement.hidden = false;
+  document.documentElement.classList.add("sheet-open");
+  renderTeachStep();
+  document.getElementById("teach-next").focus();
+}
+
+function closeTeachMode() {
+  document.getElementById("teach-mode").hidden = true;
+  if (document.getElementById("rules-sheet").hidden) document.documentElement.classList.remove("sheet-open");
+}
+
+document.addEventListener("click", function (clickEvent) {
+  const teachButton = clickEvent.target.closest("[data-teach]");
+  if (teachButton) openTeachMode(teachButton.dataset.teach);
+});
+document.getElementById("teach-close").addEventListener("click", closeTeachMode);
+document.getElementById("teach-back").addEventListener("click", function () {
+  if (teachIndex > 0) { teachIndex--; renderTeachStep(); }
+});
+document.getElementById("teach-next").addEventListener("click", function () {
+  if (teachIndex < teachSteps.length - 1) { teachIndex++; renderTeachStep(); } else { closeTeachMode(); }
+});
+document.addEventListener("keydown", function (keyEvent) {
+  if (document.getElementById("teach-mode").hidden) return;
+  if (keyEvent.key === "ArrowRight") document.getElementById("teach-next").click();
+  if (keyEvent.key === "ArrowLeft") document.getElementById("teach-back").click();
+  if (keyEvent.key === "Escape") closeTeachMode();
+});
+
 /** Fills the Rules tab for the game being played. */
 function renderPlayRules(game) {
-  document.getElementById("play-rules-body").innerHTML = buildRulesHtml(game.libraryKey, game.rules.modeKey, describeModeForStatus(game.rules));
+  document.getElementById("play-rules-body").innerHTML = buildGuideHtml(buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules)), "play");
 }
 
 /* Setup screen: "How to play" opens a full-screen sheet for the chosen game. */
@@ -2990,7 +3606,10 @@ document.getElementById("how-to-play-button").addEventListener("click", function
   const setup = appState.setup;
   const libraryKey = GAME_LIBRARY[setup.presetKey] ? setup.presetKey : null;
   document.getElementById("rules-sheet-title").textContent = "How to play " + getSetupGameTitle();
-  document.getElementById("rules-sheet-body").innerHTML = buildRulesHtml(libraryKey, setup.modeKey, "");
+  document.getElementById("rules-sheet-body").innerHTML = buildGuideHtml(buildGuideSteps(libraryKey, finishInfoFromSetup()), "setup");
+  const sheetColor = getSetupGameColor();
+  document.getElementById("rules-sheet").style.setProperty("--game-color", sheetColor);
+  document.getElementById("rules-sheet").style.setProperty("--game-text", chooseTextColorFor(sheetColor));
   document.getElementById("rules-sheet").hidden = false;
   document.getElementById("rules-sheet-body").scrollTop = 0;
   document.documentElement.classList.add("sheet-open");
