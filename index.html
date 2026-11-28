@@ -1543,19 +1543,19 @@ const GAME_LIBRARY = {
     title: "Bananagrams",
     aliases: ["banana grams", "bananas", "speed scrabble"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
-    summary: "1 per hand won · highest wins",
+    summary: "1 per hand won · most hands wins",
     note: "Bananagrams has no points, just a winner each hand. Enter 1 for the player who called Bananas! with good words, 0 for everyone else. Play best of 3 or 5, or set a target under Adjust."
   },
   bunco: {
     title: "Bunco",
     aliases: ["bunko", "bonko", "bunco party", "dice party"],
     settings: { modeKey: "rounds", roundLimit: 6, winningRule: "highest" },
-    summary: "6 rounds, ones to sixes · highest wins",
-    note: "Enter each player's (or team's) points for the round. At a Bunco party with tables that tallies wins instead, enter 1 for each player whose team won the round and 0 for the rest."
+    summary: "1 per round won · 6 rounds · most wins",
+    note: "Bunco is won by winning rounds. Each round, enter 1 for every player on the team (or the player) that won the round and 0 for everyone else. One set is 6 rounds; a party usually plays 2 to 4 sets, so set 12, 18 or 24 rounds under Adjust."
   },
   mancala: {
     title: "Mancala",
-    aliases: ["kalah", "kalaha", "stones game", "oware"],
+    aliases: ["kalah", "kalaha", "stones game"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "Stones in your store · highest wins",
     note: "One round is one game: count the stones in each player's store and enter them. Play several games and the totals add up."
@@ -1565,7 +1565,7 @@ const GAME_LIBRARY = {
     aliases: ["tabu", "forbidden words", "party words"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "Teams · highest wins",
-    note: "Add the two teams as players. Each round is one turn for each team: enter the cards the clue team got. The other team gets 1 for every card the clue team passed on or broke a rule on."
+    note: "Add the two teams as players. Each round is one turn for each team. A team's number is the cards it guessed on its own turn plus the cards the other team skipped or got squeaked on during theirs."
   }
 };
 
@@ -3095,75 +3095,79 @@ const GAME_RULES = {
     end: "After 13 turns every box is full. Highest total wins."
   },
   bananagrams: {
-    players: "1 to 8 players.",
-    needs: "A Bananagrams pouch: 144 letter tiles. No board, no pencil; play on any table. While playing, the Check a word button on the Score screen settles challenges.",
-    goal: "Be the first to use all your tiles in your own crossword grid once the pile in the middle runs low.",
+    players: "2 to 8 players (one player can play Banana Solitaire against the clock, with nothing to score).",
+    needs: "A Bananagrams pouch: 144 letter tiles. No board and no pencil; play on any table.",
+    goal: "Be the first to use all your tiles in one connected crossword grid of your own once the pile in the middle runs low.",
     play: [
       "Put all 144 tiles face down in the middle: this is the Bunch. Each player takes 21 tiles with 2 to 4 players, 15 with 5 or 6, or 11 with 7 or 8, and keeps them face down. Anyone calls “Split!” and everyone turns their tiles over at the same moment.",
-      "Everyone races at once, no turns: build your own grid of connected words, like a crossword. Words read left to right or top to bottom. You may rearrange your grid any time.",
+      "Everyone races at once, with no turns: build your own grid of connected words, like a crossword. Words read left to right or top to bottom. You may rearrange your grid any time.",
       "Peel: when you have placed every tile you hold, call “Peel!” Every player, you included, takes 1 more tile from the Bunch.",
-      "Dump: whenever you like, put 1 tile you don't want back in the Bunch face down and take 3 instead. It does not affect anyone else.",
-      "When the Bunch has fewer tiles than there are players, the next player to use all their tiles calls “Bananas!”",
-      "Everyone checks that player's grid. A misspelled word, a name, or an abbreviation is a Rotten Banana: that player is out of this hand, their tiles go back in the Bunch face down, and everyone else keeps playing until someone calls Bananas! with a good grid.",
-      "Gentler versions: Banana Smoothie deals all the tiles out at the start with no peeling or dumping; Banana Café is 21 tiles each with dumping but no peeling."
+      "Dump: whenever you like, put 1 tile you don't want back in the Bunch face down and take 3 instead. You can dump as often as you like, and it does not affect anyone else.",
+      "When the Bunch has fewer tiles than there are players, nobody peels any more. The next player to use all their tiles in one connected grid calls “Bananas!”",
+      "Everyone checks that player's grid. A misspelled word, a name (proper noun) or an abbreviation is a Rotten Banana: that player is out of this hand, their tiles go back in the Bunch face down, and everyone else keeps playing until someone calls Bananas! with a good grid.",
+      "Gentler versions: Banana Smoothie deals all the tiles out evenly at the start, with no peeling or dumping (if everyone gets stuck, the longest word wins). Banana Café is 21 tiles each, with dumping but no peeling."
     ],
     scoring: [
       "There are no points in Bananagrams. The player who calls Bananas! with a good grid wins the hand.",
-      "Enter 1 for that player and 0 for everyone else."
+      "Not sure a word is real? Tap Check a word on the Score screen before you enter anything.",
+      "Enter 1 for the winner of the hand and 0 for everyone else."
     ],
-    end: "Play best of 3 or 5 hands; the most hands won is the Top Banana."
+    end: "Play best of 3 or 5 hands; the player who won the most hands is the Top Banana."
   },
   bunco: {
-    players: "2 or more players. At parties: 12 players at 3 tables of 4, partners sitting across from each other.",
-    needs: "3 dice (one set per table), paper or the app for scores, and a bell for the head table at a party.",
-    goal: "Roll the round's number. Each round has its own target: ones in round 1, twos in round 2, up to sixes in round 6.",
+    players: "2 or more players. Best with 4 at one table (2 teams of 2), or 12 at a party (3 tables of 4).",
+    needs: "3 dice for each table, a pencil and paper at each table for the round's points, and a bell for the head table at a party.",
+    goal: "Win the most rounds. Each round has its own target number: ones in round 1, twos in round 2, up to sixes in round 6.",
     play: [
-      "Sit around the table (in teams of 2 at a party, partners across). Anyone starts with the 3 dice; play goes left.",
-      "On your turn, roll all 3 dice. If the roll scores, roll again. Keep rolling until a roll scores nothing, then pass the dice left.",
-      "A round ends when a player (or team) reaches 21 points. At a party, the head table rings the bell when a team there reaches 21, and every table stops; players finish the roll they are on.",
-      "Then start the next round with the next number. After round 6 (sixes), the game is over.",
-      "Party table moves: after each round, the winners at the head table stay and the losers move down a table; the winners at the other tables move up. Change partners every round."
+      "Set up: put 3 dice and a sheet of paper on each table. With 4 at a table, play in 2 teams of 2 with partners sitting across from each other; with 2 or 3 players, everyone plays alone. Missing a player at a party? Add a pretend “ghost” player whose partner rolls for them. At a party, the first table is the head table and gets the bell. Pick one player at each table to keep that table's points. Anyone starts with the dice; play goes left.",
+      "On your turn, roll all 3 dice. If the roll scores any points, add them to your team's points for the round and roll again. Keep rolling until a roll scores nothing, then pass the dice left.",
+      "One table: the round ends as soon as a player (or team) reaches 21 points.",
+      "Party: only the head table ends rounds. When a team there reaches 21 points or rolls a Bunco, they ring the bell. Players at the other tables finish the turn they are on, then stop. A Bunco at another table scores 21 but does not end the round.",
+      "At each table, the team with more points wins the round. Tied? Each player rolls once more and the higher team total wins.",
+      "Start the next round with the next number. After sixes, start again at ones for the next set.",
+      "Party table moves after each round: at the head table the winners stay and the losers move down to the next table. At the other tables the winners move up a table and the losers move down; the losers at the last table stay. Split up so you have a new partner every round."
     ],
     scoring: [
-      "Each die showing the round's number scores 1. In round 3, rolling 3, 3, 5 scores 2.",
-      "All 3 dice showing the round's number is a Bunco: 21, which wins the round at once. Shout “Bunco!”",
-      "All 3 dice the same, but not the round's number, scores 5.",
-      "Enter each player's or team's points for the round."
+      "Points for the round (keep these on the table's paper): each die showing the round's number scores 1. In round 3, rolling 3, 3, 5 scores 2.",
+      "All 3 dice showing the round's number is a Bunco: 21 points. Shout “Bunco!”",
+      "All 3 dice the same, but not the round's number (a mini Bunco), scores 5.",
+      "In the app, enter 1 for each player on the team (or the player) that won the round, and 0 for everyone else."
     ],
-    end: "After 6 rounds the highest total wins. At a party, everyone counts their round wins on a tally card; prizes usually go to most wins and most Buncos."
+    end: "After the last round, the player with the most round wins is the winner. Tied: the tied players each roll the 3 dice and the higher total wins. Prizes at a party usually go to most wins, most Buncos and most losses, so tick your Buncos on paper as you roll them."
   },
   mancala: {
     players: "2 players.",
-    needs: "A mancala board (two rows of 6 pits and a large store at each end) and 48 stones.",
+    needs: "A mancala board (two rows of 6 pits and a large store at each end) and 48 stones. Stone colors don't matter.",
     goal: "Collect more stones in your store than your opponent.",
     play: [
-      "Sit across from each other. The 6 pits on your side are yours, and so is the store on your right. Put 4 stones in each of the 12 pits; the stores start empty. Decide who goes first.",
-      "On your turn, pick up every stone from one of your pits. Moving counterclockwise (to the right), drop one stone in each pit after it, including your own store. Skip your opponent's store.",
+      "Put the board between you, long sides facing you. The 6 pits nearest you are yours, and so is the store on your right. Put 4 stones in each of the 12 pits (48 in all); both stores start empty. Flip a coin to see who goes first.",
+      "On your turn, pick up every stone from one of your pits that has stones. Moving counterclockwise (to your right), drop one stone in each pit after it. When you reach your own store, drop one in it too, then keep going into your opponent's pits if you still have stones. Skip your opponent's store.",
       "If your last stone lands in your own store, take another turn.",
-      "Capture: if your last stone lands in an empty pit on your side and the pit straight across has stones, take that stone and all the stones across into your store.",
-      "The game ends when all 6 pits on one side are empty. The other player puts every stone left on their side into their own store."
+      "Capture: if your last stone lands in an empty pit on your side and the pit straight across has stones, put that last stone and all the stones across into your store. If the pit across is empty, nothing is captured.",
+      "Otherwise your turn ends where your last stone lands, and your opponent plays.",
+      "The game ends as soon as all 6 pits on one side are empty. The other player moves every stone left on their side into their own store. (A few boxes give those stones to the player who ran out instead; follow your box if it says so.)"
     ],
-    scoring: ["Count the stones in your store. All 48 add up between the two players.", "Enter each player's count for the game."],
-    end: "More stones wins. Playing several games, the higher total wins."
+    scoring: ["Count the stones in your store. The two counts always add up to 48.", "Enter each player's count for the game."],
+    end: "More stones wins the game; 24 each is a tie. Playing several games, the higher total wins."
   },
   taboo: {
     players: "4 or more players in two teams.",
-    needs: "A Taboo game: the word cards, the card holder, the timer, and the buzzer.",
-    goal: "Get your team to say the word on the card without using the forbidden (taboo) words listed under it.",
+    needs: "A Taboo game: the cards, the sand timer (about 1 minute) and the squeaker (some boxes have a buzzer). The Game-changer die is optional.",
+    goal: "Get your team to say the Guess word at the top of the card without saying any of the 5 Taboo words under it.",
     play: [
-      "Split into two teams and sit alternating around the table, so every player sits between two players from the other team. Pick a team to start; it chooses its first clue giver.",
-      "The clue giver draws a card, keeping it hidden from their own team. A player from the other team sits beside them, watches the card and holds the buzzer, and someone starts the timer.",
-      "The clue giver talks to get their team to say the guess word at the top. They may not say any of the taboo words below it, or any part or form of them, and may not gesture, make sounds, say “sounds like” or “rhymes with,” or use initials. Singing is allowed.",
-      "When the team says the guess word, put the card aside as a point and draw the next. Teammates may guess as often as they like.",
-      "If the clue giver breaks a rule, the watcher buzzes and the card goes to the other team's pile. The clue giver may also pass on a hard card; it goes to the other team's pile too.",
-      "When the timer runs out, the turn ends. Teams take turns, and the clue giver moves to the next player on the team each time."
+      "Split into two even teams and sit alternating around the table, so every player sits between two players from the other team. Each card has words in more than one color: pick one color to play this game. Turn all the cards the same way up and stack them with that color face down (or in the card tray, if your box has one). Pick a team to start.",
+      "On your team's turn, pick a describer and give them the cards; everyone else on your team guesses. A player from the other team holds the squeaker, looks over the describer's shoulder, and starts the timer.",
+      "The describer flips the top card and describes the Guess word in your chosen color. Teammates may guess as often as they like; wrong guesses cost nothing.",
+      "Squeak if the describer says any Taboo word, the Guess word, or any part of them (no “space” or “ship” for “spaceship”), uses a sneaky plural or an abbreviation (no “feet” for “foot,” no “TV”), gestures, makes noises, or says “sounds like,” “rhymes with” or “starts with the letter.” Singing is allowed.",
+      "When the team says the Guess word, put the card in your pile and flip the next. If you get squeaked, or the describer skips a card, it goes in the other team's pile. Keep going until the timer runs out; the card in play then goes back under the deck and counts for nobody.",
+      "Then the other team takes its turn. Each team uses a different describer every turn, so everyone gets a go.",
+      "Optional: roll the Game-changer die before the timer starts. One Guesser: only one teammate may guess. Double Time: turn the timer over once more (the other team does too on their next turn). Statue: sit still; the other team flips your cards. All Play: both teams may guess. Classic Play: no change."
     ],
     scoring: [
-      "The clue team scores 1 for each card guessed.",
-      "The other team scores 1 for each card the clue team passed or got buzzed on.",
-      "Each round here is one turn for each team: enter both teams' points from both turns."
+      "At the end of each turn: the describing team scores 1 for each card guessed, and the other team scores 1 for each card skipped or squeaked.",
+      "Each round in the app is one turn for each team. For each team, enter the cards it guessed on its own turn plus the cards the other team skipped or got squeaked on during their turn."
     ],
-    end: "Stop when everyone has been clue giver the same number of times. The team with more points wins. Tied: each team sends one more clue giver, and the higher score wins."
+    end: "Stop when every player has been describer the same number of times (with uneven teams, agree on how many rounds before you start). The team with more points wins. Tied: each team takes one more turn, then the higher total wins."
   }
 };
 
@@ -4899,11 +4903,12 @@ const GAME_EXPLAINERS = {
     values: [{ label: "Called Bananas! with good words", points: "1" }, { label: "Everyone else", points: "0" }]
   },
   bunco: {
-    setup: [{ dice: 3, faces: [3, 3, 3], label: "3 dice" }, { note: "Round 1 targets ones, round 2 twos… round 6 sixes" }],
-    turn: ["Roll all 3", "Scored? Roll again", "Nothing? Pass the dice"],
+    setup: [{ dice: 3, faces: [3, 3, 3], label: "3 dice per table" }, { note: "Round 1 targets ones, round 2 twos… round 6 sixes" }],
+    turn: ["Roll all 3", "Scored? Roll again", "Nothing? Pass the dice left", "21 points ends the round"],
     special: [
       { kind: "die", face: "3", label: "Round 3: every 3 you roll scores" },
-      { kind: "token", tone: "gold", face: "21", label: "Someone reaches 21: the round ends" }
+      { kind: "token", tone: "gold", face: "21", label: "A team reaches 21: the round ends (head table at a party)" },
+      { kind: "token", tone: "green", face: "W", label: "Won the round: enter 1 in the app" }
     ],
     values: [
       { kind: "die", faces: [3, 5, 1], points: "One 3: 1" },
@@ -4918,7 +4923,7 @@ const GAME_EXPLAINERS = {
       { tokens: 6, tone: "brown", mark: "4", label: "6 pits each, 4 stones in every pit" },
       { tokens: 1, tone: "dark", label: "Your store: on your right" }
     ],
-    turn: ["Scoop one of your pits", "Drop one per pit, to the right", "Last in your store? Go again"],
+    turn: ["Scoop one of your pits", "Drop one per pit, to the right", "Skip your opponent's store", "Last in your store? Go again"],
     special: [
       { kind: "token", tone: "dark", label: "Your store: stones here are your points" },
       { kind: "token", tone: "gold", face: "+", label: "Last stone lands in your empty pit: capture it and the stones across" }
@@ -4930,14 +4935,14 @@ const GAME_EXPLAINERS = {
     setup: [
       { tokens: 4, tone: "blue", label: "Team A" },
       { tokens: 4, tone: "red", label: "Team B, seated between Team A" },
-      { stack: 40, label: "Taboo cards" }
+      { stack: 40, label: "Cards, your chosen color face down" }
     ],
-    turn: ["Clue giver describes the word", "Team guesses: card scores", "Buzzed or passed: other team scores", "Timer ends the turn"],
+    turn: ["Describer gives clues, timer running", "Team says it: card is yours", "Squeaked or skipped: other team's", "Timer ends the turn"],
     special: [
       { face: "BEE", tone: "purple", label: "Guess word on top; the 5 words under it are taboo" },
-      { kind: "token", tone: "red", face: "!", label: "Buzzer: a taboo word, gesture or rhyme gives the card away" }
+      { kind: "token", tone: "red", face: "!", label: "Squeaker: a taboo word, gesture or rhyme gives the card away" }
     ],
-    values: [{ label: "Card guessed", points: "+1 your team" }, { label: "Buzzed or passed", points: "+1 other team" }]
+    values: [{ label: "Card guessed", points: "+1 your team" }, { label: "Squeaked or skipped", points: "+1 other team" }]
   }
 };
 
