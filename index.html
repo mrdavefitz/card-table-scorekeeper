@@ -1,0 +1,3356 @@
+<!doctype html>
+<!--
+  Card Table Scorekeeper
+  A scorekeeper for card, dice and table games, for up to 8 players.
+  Everything is in this one file (styles, markup and script) plus:
+    manifest.webmanifest  install details (name, icons, colors)
+    sw.js                 offline support (keeps a copy of the app on the device)
+    fonts/                Inter and Space Grotesk, served from here so the app works offline
+    icons/                home screen icons
+  Scores are stored on each device in the browser's local storage.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Table Scorekeeper</title>
+<meta name="description" content="Keep score for card and table games: 40 built-in games with rules, rounds you can fix, a podium and a trend chart.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#F3F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151917" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scorekeeper">
+<style>
+  /* Fonts are bundled with the app (fonts/ folder) so it looks the same offline. */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/inter-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+
+  /* Page basics: keep content clear of the phone's status bar and home indicator. */
+  html { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<style>
+  /*
+    Layout concept: two screens.
+      1. Setup screen: pick a game type, set its rules, name the players, start.
+      2. Play screen: status line, leaderboard, one panel per player, history.
+    Flat colors only: no gradients, no outlines, no motion.
+  */
+  :root {
+    --page-background: #F3F4F1;
+    --surface: #FFFFFF;
+    --surface-muted: #E6E8E3;
+    --text-primary: #1C211E;
+    --text-secondary: #5C655F;
+    --accent: #1F6F4A;            /* card-table green */
+    --accent-text-on: #FFFFFF;
+    --accent-soft: #DCEBE2;
+    --positive: #1F6F4A;
+    --negative: #B23A2E;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page-background: #151917;
+      --surface: #1F2421;
+      --surface-muted: #2B312D;
+      --text-primary: #ECEFEA;
+      --text-secondary: #9AA39D;
+      --accent: #3FA273;
+      --accent-text-on: #0E1411;
+      --accent-soft: #233B2E;
+      --positive: #5CC08F;
+      --negative: #E2705F;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page-background: #151917;
+    --surface: #1F2421;
+    --surface-muted: #2B312D;
+    --text-primary: #ECEFEA;
+    --text-secondary: #9AA39D;
+    --accent: #3FA273;
+    --accent-text-on: #0E1411;
+    --accent-soft: #233B2E;
+    --positive: #5CC08F;
+    --negative: #E2705F;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    -webkit-text-size-adjust: 100%;
+    background: var(--page-background);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 48px;
+  }
+  .screen { display: flex; flex-direction: column; gap: 20px; }
+  h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+  h1 { font-size: 1.6rem; font-weight: 700; }
+  h2 { font-size: 1.05rem; font-weight: 700; }
+  .section-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-secondary);
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .card { background: var(--surface); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* ---------- Controls: flat fills, no borders ---------- */
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 8px;
+    cursor: pointer; background: var(--surface-muted); color: var(--text-primary);
+    padding: 10px 14px; min-height: 44px;
+  }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: var(--accent-text-on); }
+  button.danger { background: var(--negative); color: #FFFFFF; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  input {
+    font: inherit; border: 0; border-radius: 8px; background: var(--surface-muted);
+    color: var(--text-primary); padding: 10px 12px; min-height: 44px; min-width: 0;
+  }
+  .header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+
+  /* ---------- Setup screen ---------- */
+  .step-heading { display: flex; gap: 10px; align-items: baseline; }
+  .step-number { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+  .mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .mode-option {
+    text-align: left; display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+    padding: 12px 14px; background: var(--surface-muted); font-weight: 400;
+  }
+  .mode-option .mode-title { font-weight: 600; font-size: 0.98rem; }
+  .mode-option .mode-summary { font-size: 0.85rem; color: var(--text-secondary); }
+  .mode-option .mode-example { font-size: 0.78rem; color: var(--text-secondary); }
+  .mode-option[aria-checked="true"] { background: var(--accent); color: var(--accent-text-on); }
+  .mode-option[aria-checked="true"] .mode-summary,
+  .mode-option[aria-checked="true"] .mode-example { color: var(--accent-text-on); opacity: 0.85; }
+  .rule-fields { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field input { width: 130px; }
+  .segmented { display: flex; gap: 4px; background: var(--surface-muted); border-radius: 10px; padding: 4px; }
+  .segmented button { background: transparent; min-height: 36px; padding: 6px 12px; }
+  .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
+  .rule-explanation { color: var(--text-secondary); font-size: 0.9rem; max-width: 65ch; margin: 0; }
+  .stepper { display: flex; align-items: center; gap: 4px; background: var(--surface-muted); border-radius: 10px; padding: 4px; }
+  .stepper button { background: var(--surface); min-width: 44px; padding: 6px; }
+  .stepper .stepper-value { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-width: 2.2rem; text-align: center; }
+  .name-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .name-entry { display: grid; grid-template-columns: 10px 1fr; gap: 10px; align-items: center; }
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .start-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .start-row .primary { font-size: 1.05rem; padding-inline: 28px; }
+
+  /* ---------- Play screen ---------- */
+  .status-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    background: var(--surface-muted); border-radius: 999px; padding: 4px 12px;
+    font-size: 0.85rem; font-weight: 600;
+  }
+  .chip.accent { background: var(--accent-soft); color: var(--accent); }
+  .result-banner { background: var(--accent); color: var(--accent-text-on); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .result-banner h2 { font-size: 1.4rem; }
+  .result-banner p { margin: 0; opacity: 0.9; }
+  .result-banner button { background: var(--accent-text-on); color: var(--accent); }
+  .result-banner button.quiet { background: transparent; color: var(--accent-text-on); }
+
+  .leaderboard-rows { display: flex; flex-direction: column; gap: 6px; }
+  .leaderboard-row {
+    display: grid; grid-template-columns: 2.2rem 10px 1fr auto auto;
+    gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px;
+  }
+  .leaderboard-row.is-leader { background: var(--surface-muted); }
+  .rank { font-family: var(--font-display); font-weight: 700; color: var(--text-secondary); }
+  .is-leader .rank { color: var(--accent); }
+  .leaderboard-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .leaderboard-detail { color: var(--text-secondary); font-size: 0.85rem; text-align: right; }
+  .leaderboard-score { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-width: 3.5rem; text-align: right; }
+
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  @media (max-width: 400px) { .players { grid-template-columns: 1fr; } }
+  .player-panel { background: var(--surface); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .player-top { display: grid; grid-template-columns: 6px 1fr; gap: 10px; align-items: center; }
+  .color-bar { align-self: stretch; border-radius: 3px; }
+  .player-name { font-weight: 600; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-left: 16px; }
+  .player-score { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; }
+  .round-total { font-size: 0.85rem; color: var(--text-secondary); }
+  .quick-buttons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .quick-buttons button { padding: 8px 0; }
+  .quick-buttons .minus { color: var(--negative); }
+  .quick-buttons .plus { color: var(--positive); }
+  .custom-entry { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+  .custom-entry .subtract { background: var(--negative); color: #FFFFFF; }
+
+  .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; }
+  .history-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 0.9rem; }
+  .history-list li.round-divider { color: var(--text-secondary); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 10px; }
+  .amount-positive { color: var(--positive); font-weight: 600; }
+  .amount-negative { color: var(--negative); font-weight: 600; }
+  .empty-note { color: var(--text-secondary); font-size: 0.9rem; }
+
+  /* ---------- Color coding ----------
+     Each game type carries --mode-color and each player carries --player-color
+     (set inline from GAME_MODES and PLAYER_COLORS). Tints are flat mixes of that
+     color with the theme surface, so they work in both light and dark themes. */
+  .mode-option { background: color-mix(in srgb, var(--mode-color) 14%, var(--surface)); }
+  .mode-option .mode-title { color: var(--mode-color); }
+  .mode-option[aria-checked="true"] { background: var(--mode-color); color: #FFFFFF; }
+  .mode-option[aria-checked="true"] .mode-title,
+  .mode-option[aria-checked="true"] .mode-summary,
+  .mode-option[aria-checked="true"] .mode-example { color: #FFFFFF; }
+  .rules-card { background: color-mix(in srgb, var(--mode-color) 8%, var(--surface)); }
+  .rules-card .step-number { color: var(--mode-color); }
+  .rules-card .segmented button[aria-pressed="true"] { background: var(--mode-color); color: #FFFFFF; }
+  .name-entry input { background: color-mix(in srgb, var(--player-color) 14%, var(--surface-muted)); }
+  .chip.mode { background: var(--mode-color); color: #FFFFFF; }
+  .player-panel { background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); }
+  .player-name { color: var(--player-color); }
+  .color-bar { background: var(--player-color); }
+  .leaderboard-row { background: color-mix(in srgb, var(--player-color) 7%, transparent); }
+  .leaderboard-row.is-leader { background: color-mix(in srgb, var(--player-color) 22%, var(--surface)); }
+  .quick-buttons .minus { background: color-mix(in srgb, var(--negative) 16%, var(--surface)); }
+  .quick-buttons .plus { background: color-mix(in srgb, var(--positive) 16%, var(--surface)); }
+  .custom-entry input { background: var(--surface); }
+  button.round { background: #2F6FB2; color: #FFFFFF; }
+  .history-list li { padding-left: 10px; border-radius: 6px; }
+  .history-list li.score-entry { background: color-mix(in srgb, var(--player-color) 7%, transparent); padding-right: 10px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<style>
+  /* ---------- Play screen: round entry, editing, round table ---------- */
+  [hidden] { display: none !important; }
+  .notice {
+    background: color-mix(in srgb, var(--mode-color, var(--accent)) 16%, var(--surface));
+    border-radius: 12px; padding: 12px 16px; font-weight: 500;
+  }
+  .entry-card.is-editing { background: color-mix(in srgb, #C9A227 14%, var(--surface)); }
+  .entry-hint { color: var(--text-secondary); font-size: 0.88rem; margin: 0; max-width: 65ch; }
+  .entry-hint.is-warning { color: var(--negative); font-weight: 600; }
+  .entry-rows { display: flex; flex-direction: column; gap: 8px; }
+  .entry-row {
+    display: grid; grid-template-columns: 6px minmax(0, 1fr) auto 52px 96px; gap: 10px; align-items: center;
+    background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); border-radius: 10px; padding: 8px 10px 8px 8px;
+  }
+  .entry-row.is-missing { background: color-mix(in srgb, var(--negative) 14%, var(--surface)); }
+  .entry-row .color-bar { align-self: stretch; border-radius: 3px; background: var(--player-color); }
+  .entry-name { display: flex; flex-direction: column; min-width: 0; }
+  .entry-name strong { color: var(--player-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry-name span { font-size: 0.8rem; color: var(--text-secondary); }
+  .entry-current { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; text-align: right; min-width: 3ch; }
+  .sign-toggle { min-width: 52px; font-size: 1.3rem; padding: 6px 0; }
+  .sign-toggle[data-sign="plus"] { background: color-mix(in srgb, var(--positive) 22%, var(--surface)); color: var(--positive); }
+  .sign-toggle[data-sign="minus"] { background: color-mix(in srgb, var(--negative) 22%, var(--surface)); color: var(--negative); }
+  .entry-row input { background: var(--surface); text-align: right; width: 100%; font-size: 1.1rem; }
+  .entry-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .entry-actions .primary { font-size: 1.05rem; padding-inline: 24px; }
+  @media (max-width: 420px) {
+    .entry-row { grid-template-columns: 6px minmax(0, 1fr) 52px 84px; }
+    .entry-current { display: none; }
+  }
+
+  .table-scroll { overflow-x: auto; }
+  .round-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .round-table th, .round-table td { padding: 8px 8px; text-align: right; white-space: nowrap; }
+  .round-table th:first-child, .round-table td:first-child { text-align: left; }
+  .round-table thead th { font-size: 0.78rem; font-weight: 600; color: var(--player-color, var(--text-secondary)); }
+  .round-table tbody tr:nth-child(odd) { background: var(--surface-muted); }
+  .round-table tbody tr.is-being-edited { background: color-mix(in srgb, #C9A227 22%, var(--surface)); }
+  .round-table tfoot td { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+  .round-table .edit-round-button { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
+  .points-negative { color: var(--negative); }
+
+  /* ---------- Readable numbers ----------
+     Numbers use Inter with fixed-width digits at heavier weights and larger sizes,
+     because Space Grotesk's narrow 1 and 7 are hard to read at a glance across a table. */
+  .leaderboard-score, .entry-current, .player-score, .rank, .round-table td, .entry-row input, .stepper-value {
+    font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums;
+  }
+  .leaderboard-row { padding: 10px 12px; }
+  .leaderboard-score { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; min-width: 4ch; }
+  .rank { font-size: 1.15rem; font-weight: 700; }
+  .leaderboard-detail { font-size: 0.9rem; }
+  .entry-name span { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
+  .entry-current { font-size: 1.6rem; font-weight: 700; }
+  .entry-row input { font-size: 1.5rem; font-weight: 700; min-height: 52px; }
+  .entry-row input::placeholder { color: var(--text-secondary); font-weight: 500; opacity: 0.6; }
+  .sign-toggle { font-size: 1.6rem; min-height: 52px; }
+  .round-table td { font-size: 1.1rem; font-weight: 600; padding-block: 10px; }
+  .round-table tfoot td { font-family: var(--font-body); font-size: 1.3rem; font-weight: 800; }
+  .round-table th, .round-table td { padding-inline: 6px; }
+  /* Leaderboard: name with its detail line underneath, so long names and big scores both fit. */
+  .leaderboard-row { grid-template-columns: 2rem 10px minmax(0, 1fr) auto; }
+  .leaderboard-name-block { display: flex; flex-direction: column; min-width: 0; }
+  .leaderboard-name-block .leaderboard-detail { text-align: left; }
+  .round-table td:first-child { color: var(--text-secondary); }
+
+  /* ---------- Player color picker and theme switch ---------- */
+  .name-entry { grid-template-columns: 44px minmax(0, 1fr); }
+  .color-swatch-button { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--player-color); }
+  .color-palette {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 10px; background: var(--surface-muted); border-radius: 10px;
+  }
+  .palette-swatch {
+    width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%;
+    background: var(--swatch-color); color: #FFFFFF; font-size: 1.1rem; font-weight: 700;
+  }
+  .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+  .theme-switch button { min-height: 36px; padding: 4px 10px; font-size: 0.85rem; }
+</style>
+
+<style>
+  /* ---------- Phone review fixes (overrides earlier rules) ---------- */
+
+  /* Names are always in the normal text color; the player color lives on the bar, dot and swatch. */
+  .entry-name strong, .player-name, .round-entry-field label { color: var(--text-primary); }
+  .mode-option .mode-title { color: var(--text-primary); }
+  .entry-name strong { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; word-break: normal; line-height: 1.25; }
+
+  /* Entry rows: bar, name + current score, sign toggle, box. No duplicate big score column. */
+  .entry-row { grid-template-columns: 6px minmax(0, 1fr) 52px 96px; }
+  .entry-current { display: none !important; }
+  .entry-row input::placeholder { color: transparent; }
+  .needs-score { display: none; font-size: 0.82rem; font-weight: 700; color: var(--negative); }
+  .entry-row.is-missing { background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); }
+  .entry-row.is-missing .needs-score { display: block; }
+  .entry-row.is-missing input { background: color-mix(in srgb, var(--negative) 22%, var(--surface)); }
+  .entry-row.is-missing .entry-name span.tabular { display: none; }
+
+  /* Touch targets: 44px minimum everywhere. */
+  .segmented button, .theme-switch button { min-height: 44px; }
+  .palette-swatch { width: 44px; height: 44px; min-height: 44px; }
+  .round-table .edit-round-button { min-height: 44px; min-width: 44px; }
+
+  /* Setup: players listed one per line so a color palette opens right under its own player. */
+  .name-grid { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Setup: Start game stays reachable at the bottom of the screen. */
+  .start-bar {
+    position: sticky; bottom: 0; z-index: 5;
+    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    background: var(--page-background);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .start-bar .primary { width: 100%; font-size: 1.1rem; min-height: 52px; }
+  .confirm-replace { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .confirm-replace .row button { flex: 1 1 140px; }
+
+  /* Rounds table: the round column stays put while you swipe across players, and it holds the Edit button. */
+  .round-table th, .round-table td { padding: 6px 8px; }
+  .round-table thead th { color: var(--text-primary); max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; }
+  .round-table thead .header-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--player-color); margin-right: 5px; vertical-align: middle; }
+  .round-table .sticky-column { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; }
+  .round-table tbody tr:nth-child(odd) .sticky-column { background: var(--surface-muted); }
+  .round-table tbody tr.is-being-edited .sticky-column { background: color-mix(in srgb, #C9A227 22%, var(--surface)); }
+  .round-table .edit-round-button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 0.95rem; background: var(--surface); }
+  .round-table tbody tr:nth-child(even) .edit-round-button { background: var(--surface-muted); }
+  .round-table .edit-round-button .edit-word { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
+  .round-table td.empty-note { white-space: normal; text-align: left; font-size: 0.9rem; font-weight: 400; }
+  .round-table tbody tr:has(td.empty-note) { background: transparent; }
+  .clamped-note { display: block; font-size: 0.72rem; font-weight: 500; color: var(--text-secondary); }
+
+  /* Podium (top three) at the top of the leaderboard: 2nd, 1st, 3rd on flat steps in each player's color. */
+  .podium { display: grid; grid-template-columns: repeat(var(--podium-columns, 3), minmax(0, 1fr)); gap: 8px; align-items: end; padding-top: 4px; }
+  .podium-place { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+  .podium-name { font-weight: 700; font-size: 0.98rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium-score { font-family: var(--font-body); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums lining-nums; line-height: 1.2; }
+  .podium-step {
+    width: 100%; border-radius: 10px 10px 0 0; background: var(--player-color); color: var(--step-text);
+    display: flex; justify-content: center; padding-top: 8px; margin-top: 6px;
+    font-family: var(--font-body); font-weight: 800; font-size: 1.9rem; font-variant-numeric: lining-nums;
+  }
+  .podium-step.height-1 { height: 112px; }
+  .podium-step.height-2 { height: 80px; }
+  .podium-step.height-3 { height: 56px; }
+
+  /* ---------- Game picker (search + list) ---------- */
+  #game-picker, #chosen-game { display: flex; flex-direction: column; gap: 10px; }
+  #game-search-input { width: 100%; font-size: 1.05rem; min-height: 48px; }
+  .game-list { display: flex; flex-direction: column; gap: 6px; }
+  .game-group-label { padding-top: 6px; }
+  .game-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    text-align: left; padding: 10px 14px; min-height: 56px; font-weight: 400; background: var(--surface-muted);
+  }
+  .game-row .game-title { display: block; font-weight: 700; font-size: 1rem; }
+  .game-row .game-summary { display: block; font-size: 0.85rem; color: var(--text-secondary); }
+  .game-row .game-check { font-weight: 800; font-size: 1.1rem; }
+  .game-row[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
+  .game-row[aria-pressed="true"] .game-summary { color: var(--accent-text-on); opacity: 0.85; }
+  .game-row.is-custom { background: transparent; box-shadow: inset 0 0 0 2px var(--surface-muted); }
+  .no-results { margin: 0; color: var(--text-secondary); }
+  .chosen-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .chosen-top h2 { font-size: 1.25rem; overflow-wrap: break-word; }
+  .chosen-text { min-width: 0; }
+  .game-note { margin: 0; font-size: 0.9rem; background: var(--surface-muted); border-radius: 8px; padding: 10px 12px; max-width: 65ch; }
+  .link-button { align-self: flex-start; background: transparent; color: var(--accent); padding: 10px 0; }
+  .rules-panel { display: flex; flex-direction: column; gap: 14px; }
+  .rules-panel .field input { width: 100%; max-width: 420px; }
+
+  /* ---------- Phase 10: made-phase toggle in each entry row ---------- */
+  .entry-row.has-phase { grid-template-columns: 6px minmax(0, 1fr) 92px 80px; }
+  .phase-toggle { min-height: 52px; padding: 4px 6px; font-size: 0.9rem; line-height: 1.15; background: var(--surface); color: var(--text-secondary); }
+  .phase-toggle[aria-pressed="true"] { background: var(--positive); color: #FFFFFF; }
+  .entry-name .phase-description { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
+
+  /* ---------- Inviting look: colored header bands, game badges, stronger tints (all flat) ---------- */
+  .card { border-radius: 16px; }
+  .hero {
+    background: var(--hero-color, var(--accent)); color: var(--hero-text, #FFFFFF);
+    border-radius: 18px; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .setup-hero { --hero-color: var(--accent); --hero-text: var(--accent-text-on); }
+  .hero h1 { font-size: 1.9rem; line-height: 1.1; color: inherit; overflow-wrap: break-word; }
+  .hero-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .hero-lead { margin: 6px 0 0; font-size: 1rem; opacity: 0.9; max-width: 40ch; }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .hero button { background: rgba(255, 255, 255, 0.22); color: inherit; flex-shrink: 0; }
+  .hero .chip, .hero .chip.mode, .hero .chip.accent { background: rgba(255, 255, 255, 0.22); color: inherit; }
+
+  /* Game list: each game has its own color badge. */
+  .game-row {
+    grid-template-columns: 44px minmax(0, 1fr) auto; padding: 8px 12px 8px 8px;
+    background: color-mix(in srgb, var(--game-color) 9%, var(--surface));
+  }
+  .game-badge {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--game-color); color: var(--game-text);
+    font-family: var(--font-body); font-weight: 800; font-size: 0.92rem; letter-spacing: -0.02em;
+  }
+  .game-row[aria-pressed="true"] { background: color-mix(in srgb, var(--game-color) 24%, var(--surface)); color: var(--text-primary); }
+  .game-row[aria-pressed="true"] .game-summary { color: var(--text-secondary); opacity: 1; }
+  .game-row .game-check { color: var(--game-color); font-size: 1.3rem; }
+  .game-row.is-custom { box-shadow: none; background: var(--surface-muted); }
+
+  /* Chosen game card takes on the game's color. */
+  #game-card.has-game { background: color-mix(in srgb, var(--game-color) 12%, var(--surface)); }
+  .chosen-top { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; }
+  .chosen-top .game-badge { width: 56px; height: 56px; border-radius: 14px; font-size: 1.1rem; }
+  .game-note { background: color-mix(in srgb, var(--game-color) 14%, var(--surface)); }
+  #game-card .link-button { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Stronger player tints so each player's color reads at a glance. */
+  .leaderboard-row { background: color-mix(in srgb, var(--player-color) 14%, var(--surface)); }
+  .leaderboard-row.is-leader { background: color-mix(in srgb, var(--player-color) 28%, var(--surface)); }
+  .entry-row, .entry-row.is-missing { background: color-mix(in srgb, var(--player-color) 14%, var(--surface)); }
+  .name-entry input { background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); }
+  .setup-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- Play screen as a one-screen app: status, tabs, swipeable panels ---------- */
+  html.play-mode, html.play-mode body { height: 100%; overflow: hidden; }
+  html.play-mode .page { height: 100%; display: flex; flex-direction: column; padding-block: 10px 0; }
+  #play-screen.play-app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .play-status { padding: 12px 14px; gap: 8px; border-radius: 16px; }
+  .play-status h1 { font-size: 1.35rem; }
+  .play-status .status-line { gap: 6px; }
+  .play-status .chip { font-size: 0.85rem; }
+  .play-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: var(--surface-muted); border-radius: 12px; padding: 4px;
+  }
+  .play-tabs button { background: transparent; min-height: 44px; font-size: 0.98rem; }
+  .play-tabs button[aria-selected="true"] { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .play-panels {
+    flex: 1; min-height: 0; display: flex;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  }
+  .play-panels::-webkit-scrollbar { display: none; }
+  .play-panel {
+    box-sizing: border-box;   /* padding stays inside the panel, so each panel is exactly one screen wide */
+    flex: 0 0 100%; min-width: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+    overflow-y: auto; overscroll-behavior-y: contain;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 2px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  /* ---------- Favorites star beside each game ---------- */
+  .game-row-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; }
+  .game-row-wrap.is-custom { grid-template-columns: minmax(0, 1fr); }
+  .favorite-toggle {
+    min-height: 56px; padding: 0; font-size: 1.5rem; line-height: 1;
+    background: color-mix(in srgb, var(--game-color) 9%, var(--surface)); color: var(--text-secondary);
+  }
+  .favorite-toggle[aria-pressed="true"] { color: #D4A017; }
+  .game-badge.is-long { font-size: 0.72rem; letter-spacing: -0.03em; }
+
+  /* ---------- Four tabs ---------- */
+  .play-tabs { grid-template-columns: repeat(4, 1fr); }
+  .play-tabs button { font-size: 0.9rem; padding-inline: 4px; }
+
+  /* ---------- How to play ---------- */
+  .chosen-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .how-to-play-button { background: var(--game-color); color: var(--game-text); }
+  .rules-guide { display: flex; flex-direction: column; gap: 12px; }
+  .rules-guide h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; }
+  .rules-guide p { margin: 0; line-height: 1.5; max-width: 65ch; }
+  .rules-guide ol, .rules-guide ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; max-width: 65ch; }
+  .rules-guide .card { gap: 10px; }
+  .rules-muted { color: var(--text-secondary); }
+  .rules-tip { background: var(--surface-muted); border-radius: 8px; padding: 10px 12px; }
+  html.sheet-open, html.sheet-open body { overflow: hidden; }
+  .rules-sheet {
+    position: fixed; inset: 0; z-index: 50; background: var(--page-background);
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  }
+  .rules-sheet-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; }
+  .rules-sheet-header h2 { font-size: 1.25rem; }
+  .rules-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+  /* No blue flash over buttons when tapped on a phone; the flat colors stay true. */
+  button, input { -webkit-tap-highlight-color: transparent; }
+
+  /* Quick start presets on the setup screen. */
+  .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+
+  /* Trend chart: one flat line per player, totals after each round. */
+  .trend-chart { width: 100%; display: block; }
+  .trend-chart .grid-line { stroke: var(--surface-muted); stroke-width: 1; }
+  .trend-chart .axis-text { fill: var(--text-secondary); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+  .trend-chart .end-label { font-size: 12px; font-weight: 700; font-family: var(--font-body); font-variant-numeric: tabular-nums; fill: var(--text-primary); }
+  .trend-chart .goal-line { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .trend-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; font-weight: 600; }
+  .trend-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .trend-legend i { width: 14px; height: 4px; border-radius: 2px; background: var(--player-color); display: inline-block; }
+
+  /* Play screen footer with the light/dark switch. */
+  .play-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+</style>
+
+<div class="page">
+
+  <!-- ===================== SETUP SCREEN ===================== -->
+  <section id="setup-screen" class="screen" aria-label="Game setup">
+    <header class="hero setup-hero">
+      <div class="hero-top">
+        <div style="min-width:0;">
+          <div class="hero-kicker">Card Table Scorekeeper</div>
+          <h1>Game night</h1>
+          <p class="hero-lead">Pick a game, add who's playing, and start keeping score.</p>
+        </div>
+        <button id="back-to-game-button" type="button" hidden>Back to game</button>
+      </div>
+    </header>
+
+    <div id="game-card" class="card">
+      <!-- Picker: search box and game list. Shown until a game is chosen, or after "Change game". -->
+      <div id="game-picker">
+        <div class="header">
+          <h2>What are we playing?</h2>
+          <button id="close-picker-button" type="button" hidden>Cancel</button>
+        </div>
+        <input id="game-search-input" type="search" placeholder="Search, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+        <div id="game-list" class="game-list"></div>
+      </div>
+
+      <!-- The chosen game: its rules in one sentence, an optional tip, and rules you can adjust. -->
+      <div id="chosen-game" hidden>
+        <div class="chosen-top">
+          <span id="chosen-game-badge" class="game-badge" aria-hidden="true"></span>
+          <div class="chosen-text">
+            <div class="section-label">Game</div>
+            <h2 id="chosen-game-title"></h2>
+          </div>
+          <button id="change-game-button" type="button">Change game</button>
+        </div>
+        <p id="rule-explanation" class="rule-explanation"></p>
+        <p id="game-note" class="game-note" hidden></p>
+        <div class="chosen-actions">
+          <button id="how-to-play-button" type="button" class="how-to-play-button">How to play</button>
+          <button id="adjust-rules-button" type="button" class="link-button" aria-expanded="false">Adjust rules or name</button>
+        </div>
+        <div id="rules-panel" class="rules-panel" hidden>
+          <div id="mode-grid-wrap" class="field">
+            <span class="section-label">Scoring style</span>
+            <div id="mode-grid" class="mode-grid" role="radiogroup" aria-label="Scoring style"></div>
+          </div>
+          <div id="rules-card"><div id="rule-fields" class="rule-fields"></div></div>
+          <div class="field">
+            <label class="section-label" for="game-name-input">Name this game (optional)</label>
+            <input id="game-name-input" type="text" maxlength="40" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="header">
+        <h2>Who's playing?</h2>
+        <div class="stepper" aria-label="Number of players">
+          <button id="fewer-players-button" type="button" aria-label="Remove a player">−</button>
+          <span id="player-count-value" class="stepper-value tabular">4</span>
+          <button id="more-players-button" type="button" aria-label="Add a player">+</button>
+        </div>
+      </div>
+      <div id="name-grid" class="name-grid"></div>
+    </div>
+
+    <div class="setup-footer">
+      <span class="section-label">Display</span>
+      <div class="segmented theme-switch" role="group" aria-label="Light or dark">
+        <button type="button" data-theme-choice="light">Light</button>
+        <button type="button" data-theme-choice="dark">Dark</button>
+        <button type="button" data-theme-choice="auto">Auto</button>
+      </div>
+    </div>
+
+    <div class="start-bar">
+      <div id="confirm-replace" class="confirm-replace" hidden>
+        <span id="confirm-replace-text"></span>
+        <div class="row">
+          <button id="confirm-replace-cancel" type="button">Keep current game</button>
+          <button id="confirm-replace-yes" type="button" class="danger">Start new game</button>
+        </div>
+      </div>
+      <button id="start-game-button" type="button" class="primary">Start game</button>
+    </div>
+  </section>
+
+  <!-- ===================== PLAY SCREEN =====================
+       One screen, no long scroll: a compact status bar, a tab bar, and three panels
+       side by side that you swipe between (or tap a tab). Each panel scrolls on its own. -->
+  <section id="play-screen" class="screen play-app" aria-label="Game in progress" hidden>
+    <header id="play-hero" class="hero play-status">
+      <div class="hero-top">
+        <div style="min-width:0;">
+          <div id="play-mode-label" class="hero-kicker" hidden></div>
+          <h1 id="play-game-name">Card Table Scorekeeper</h1>
+        </div>
+        <button id="open-setup-button" type="button">New game</button>
+      </div>
+      <div id="status-line" class="status-line"></div>
+    </header>
+
+    <nav class="play-tabs" role="tablist" aria-label="Game views">
+      <button type="button" role="tab" id="tab-score" data-tab-index="0" aria-controls="panel-score">Score</button>
+      <button type="button" role="tab" id="tab-rounds" data-tab-index="1" aria-controls="panel-rounds">Rounds</button>
+      <button type="button" role="tab" id="tab-standings" data-tab-index="2" aria-controls="panel-standings">Standings</button>
+      <button type="button" role="tab" id="tab-rules" data-tab-index="3" aria-controls="panel-rules">Rules</button>
+    </nav>
+
+    <div id="play-panels" class="play-panels">
+
+      <!-- Panel 1: enter this round's scores (or the result when the game is over). -->
+      <section id="panel-score" class="play-panel" role="tabpanel" aria-labelledby="tab-score">
+        <div id="game-notice" class="notice" hidden></div>
+
+        <div id="result-banner" class="result-banner" hidden>
+          <h2 id="result-title"></h2>
+          <p id="result-reason"></p>
+          <div class="row">
+            <button id="see-standings-button" type="button">See standings</button>
+            <button id="rematch-button" type="button">Rematch, same players</button>
+            <button id="change-setup-button" type="button">Change setup</button>
+            <button id="keep-playing-button" type="button" class="quiet">Keep playing</button>
+          </div>
+        </div>
+
+        <!-- Score entry: one row per player. Also used to fix a saved round. -->
+        <form id="entry-card" class="card entry-card" aria-label="Enter round scores" novalidate>
+          <h2 id="entry-title">Round 1</h2>
+          <p id="entry-hint" class="entry-hint"></p>
+          <div id="entry-rows" class="entry-rows"></div>
+          <div class="entry-actions">
+            <button id="cancel-edit-button" type="button" hidden>Cancel</button>
+            <button id="submit-entry-button" type="submit" class="primary">Next round</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Panel 2: every round's scores, tap a round number to fix it. -->
+      <section id="panel-rounds" class="play-panel" role="tabpanel" aria-labelledby="tab-rounds">
+        <section class="card" aria-label="Rounds">
+          <div class="header">
+            <h2>Rounds</h2>
+            <span class="section-label">Tap a round number to fix it</span>
+          </div>
+          <div class="table-scroll" id="round-table-scroll">
+            <table id="round-table" class="round-table"></table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Panel 3: podium, leaderboard and trend chart. -->
+      <section id="panel-standings" class="play-panel" role="tabpanel" aria-labelledby="tab-standings">
+        <section class="card" aria-label="Leaderboard">
+          <h2>Leaderboard</h2>
+          <div id="podium" class="podium" hidden></div>
+          <div id="leaderboard-rows" class="leaderboard-rows"></div>
+        </section>
+
+        <section id="trend-card" class="card" aria-label="Trend" hidden>
+          <div class="header">
+            <h2>Trend</h2>
+            <span id="trend-caption" class="section-label"></span>
+          </div>
+          <div id="trend-chart-holder"></div>
+          <div id="trend-legend" class="trend-legend"></div>
+        </section>
+
+        <div class="play-footer">
+          <span class="section-label">Display</span>
+          <div class="segmented theme-switch" role="group" aria-label="Light or dark">
+            <button type="button" data-theme-choice="light">Light</button>
+            <button type="button" data-theme-choice="dark">Dark</button>
+            <button type="button" data-theme-choice="auto">Auto</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 4: how to play this game. -->
+      <section id="panel-rules" class="play-panel" role="tabpanel" aria-labelledby="tab-rules">
+        <div id="play-rules-body"></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<!-- How-to-play sheet for the chosen game (setup screen). -->
+<div id="rules-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="rules-sheet-title">How to play</h2>
+    <button id="close-rules-sheet" type="button">Close</button>
+  </div>
+  <div id="rules-sheet-body" class="rules-sheet-body"></div>
+</div>
+
+<script>
+/*
+  ============================================================================
+  Card Table Scorekeeper
+  ----------------------------------------------------------------------------
+  Flow
+    1. Setup screen: game name, game type, rules, players (names and colors).
+    2. Play screen: every round, each player's row shows their current score,
+       a + or − toggle and a number box. "Next round" only saves once EVERY
+       player has a number (0 is a valid entry). Any saved round can be fixed
+       by tapping its number in the Rounds table.
+
+  How the engine works (single source of truth)
+    The game stores only its name, rules, players and a list of rounds. Each
+    round is { pointsByPlayer: { playerIdentifier: signed whole number } },
+    exactly as typed. Every number on screen (totals, the round number, who
+    leads, whether the game is over and who won) is recalculated from that
+    list by calculateGameView(). Editing a round replaces that round's points
+    and everything after it recalculates.
+
+  When a game finishes (checked after each round, in order)
+      target     A round ends with anyone at the target or more: highest wins.
+      limit      A round ends with anyone at the limit or more: lowest wins.
+      rounds     The last round is entered: ranked by the chosen direction.
+      countdown  A round ends with anyone at zero: lowest wins. Scores never
+                 go below zero; the Rounds table shows what was actually taken off.
+      free       Never finishes on its own.
+    Once finished, new rounds are locked unless you choose Keep playing.
+    "Keep playing" remembers WHICH finish was set aside. If an edit moves the
+    finish to a different round, the new result is announced again.
+
+  Everything is saved in this browser (localStorage). Each person who opens
+  the link has their own copy.
+  ============================================================================
+*/
+
+/* ---------- Constants ---------- */
+
+const MAXIMUM_PLAYER_COUNT = 8;
+const MINIMUM_PLAYER_COUNT = 1;
+const MAXIMUM_POINT_DIGITS = 6;          // longest number one box accepts (999999)
+const MAXIMUM_PLAYER_NAME_LENGTH = 30;
+const STORAGE_KEY = "card-table-scorekeeper-state-v4";
+
+/* Flat palette for players. Names are shown in the normal text color, so any of these is readable. */
+const PLAYER_COLORS = [
+  "#2F6FB2", /* blue   */ "#C2572B", /* orange */ "#2E8B57", /* green  */ "#8E44AD", /* purple */
+  "#C9A227", /* gold   */ "#C0392B", /* red    */ "#16A2A2", /* teal   */ "#6B7A86", /* slate  */
+  "#C2477F", /* pink   */ "#4B5BC4", /* indigo */ "#6E9F1E", /* lime   */ "#8B5E3C", /* brown  */
+  "#E2674A", /* coral  */ "#3A9AD9", /* sky    */ "#2BAE8A", /* mint   */ "#6D3B8C", /* plum   */
+  "#E39A1C", /* amber  */ "#2C3E73"  /* navy   */
+];
+const PLAYER_COLOR_NAMES = ["blue", "orange", "green", "purple", "gold", "red", "teal", "slate", "pink", "indigo", "lime", "brown", "coral", "sky", "mint", "plum", "amber", "navy"];
+
+/*
+  Each game type describes:
+    title, color, summary, example  - shown on the setup card
+    ruleFields                      - which rule inputs the setup screen shows
+    defaultSign                     - which way the +/− toggle starts each round
+    explain(setup)                  - one plain sentence describing the rules
+*/
+const GAME_MODES = {
+  free: {
+    title: "Free play",
+    color: "#4F6475",
+    summary: "Keep score with no finish line.",
+    example: "Any game",
+    ruleFields: ["winningRule", "startingScore"],
+    defaultSign: "plus",
+    explain: function (setup) {
+      return "Scores are tracked until you stop. The " + (setup.winningRule === "highest" ? "highest" : "lowest") +
+        " score leads. Everyone starts at " + setup.startingScore + ".";
+    }
+  },
+  target: {
+    title: "First to a score",
+    color: "#1F7A4D",
+    summary: "Reach the target to end the game. Highest wins.",
+    example: "Rummy 500, Cribbage to 121",
+    ruleFields: ["targetScore"],
+    defaultSign: "plus",
+    explain: function (setup) {
+      return "Everyone starts at 0. When a round ends with anyone at " + setup.targetScore +
+        " or more, the game is over and the highest score wins.";
+    }
+  },
+  limit: {
+    title: "Play to a limit",
+    color: "#B5532A",
+    summary: "When someone hits the limit, lowest score wins.",
+    example: "Hearts to 100",
+    ruleFields: ["limitScore"],
+    defaultSign: "plus",
+    explain: function (setup) {
+      return "Everyone starts at 0. When a round ends with anyone at " + setup.limitScore +
+        " or more, the game is over and the lowest score wins.";
+    }
+  },
+  rounds: {
+    title: "Set number of rounds",
+    color: "#7A4A9E",
+    summary: "Play a fixed number of rounds, then rank.",
+    example: "Golf, 9 rounds, lowest wins",
+    ruleFields: ["roundLimit", "winningRule"],
+    defaultSign: "plus",
+    explain: function (setup) {
+      return "Everyone starts at 0. After round " + setup.roundLimit + " is entered, the " +
+        (setup.winningRule === "highest" ? "highest" : "lowest") + " score wins.";
+    }
+  },
+  countdown: {
+    title: "Count down to zero",
+    color: "#2F6FB2",
+    summary: "Start high and subtract. First to zero wins.",
+    example: "Start at 301 or 501",
+    ruleFields: ["countdownStartingScore"],
+    defaultSign: "minus",
+    explain: function (setup) {
+      return "Everyone starts at " + setup.countdownStartingScore +
+        ". Scores stop at 0. When a round ends with anyone at 0, they win.";
+    }
+  }
+};
+/* Phase 10 style: only offered through the game library, not as a custom scoring style. */
+GAME_MODES.phases = {
+  title: "Phase 10",
+  color: "#B03A6E",
+  summary: "Complete 10 phases in order.",
+  example: "Phase 10",
+  ruleFields: [],
+  defaultSign: "plus",
+  explain: function () {
+    return "Everyone starts on Phase 1. Each round, mark who made their phase and enter the points left in hand. " +
+      "The first to finish Phase 10 wins; if more than one does in the same round, the fewest points wins.";
+  }
+};
+
+const GAME_MODE_ORDER = ["free", "target", "limit", "rounds", "countdown"];
+
+/*
+  Numeric rule inputs on the setup screen.
+  allowsNegative: the starting score can be negative, so its box must not force a digits-only keypad.
+*/
+const RULE_FIELD_DEFINITIONS = {
+  startingScore:          { label: "Starting score",   minimum: -100000, allowsNegative: true },
+  targetScore:            { label: "Target score",     minimum: 1 },
+  limitScore:             { label: "Limit",            minimum: 1 },
+  roundLimit:             { label: "Number of rounds", minimum: 1 },
+  countdownStartingScore: { label: "Starting score",   minimum: 1 }
+};
+
+/*
+  Game library: card games people keep score for, with their usual scoring.
+  Each entry fills in a scoring style and its numbers. Everything stays adjustable
+  under "Adjust rules or name" except Phase 10, whose phases are fixed.
+    title             shown in the list and used as the game's name
+    aliases           other names the search also matches
+    settings          values copied into the setup (modeKey plus that style's numbers)
+    roundLabelStyle   optional: "five-crowns" (shows the wild card), "holes", "mexican-train"
+    roundsPerPlayers  optional: number of rounds = this ÷ players (Wizard)
+    note              optional: one scoring tip shown when the game is chosen
+  Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
+*/
+const GAME_LIBRARY = {
+  coverYourAssets: { title: "Cover Your Assets", aliases: ["cya"],
+    settings: { modeKey: "target", targetScore: 1000000 },
+    note: "Enter each player's asset total for the round." },
+  canasta: { title: "Canasta", aliases: [],
+    settings: { modeKey: "target", targetScore: 5000 },
+    note: "Add teams as players. Tap − for a negative hand." },
+  cribbage: { title: "Cribbage", aliases: ["crib"],
+    settings: { modeKey: "target", targetScore: 121 } },
+  dutchBlitz: { title: "Dutch Blitz", aliases: ["blitz"],
+    settings: { modeKey: "target", targetScore: 75 },
+    note: "+1 per card played to the Dutch piles, −2 per card left in your Blitz pile. Tap − for a negative hand." },
+  euchre: { title: "Euchre", aliases: [],
+    settings: { modeKey: "target", targetScore: 10 },
+    note: "Add teams as players." },
+  fiveCrowns: { title: "Five Crowns", aliases: ["5 crowns", "crowns"],
+    settings: { modeKey: "rounds", roundLimit: 11, winningRule: "lowest" }, roundLabelStyle: "five-crowns",
+    note: "Each round shows its wild card: 3s in round 1 up to Kings in round 11." },
+  fiveHundred: { title: "500 (Five Hundred)", aliases: ["five hundred", "500"],
+    settings: { modeKey: "target", targetScore: 500 },
+    note: "Add teams as players. Tap − for a set bid." },
+  flip7: { title: "Flip 7", aliases: ["flip seven", "flip7"],
+    settings: { modeKey: "target", targetScore: 200 },
+    note: "A bust scores 0 for that round." },
+  ginRummy: { title: "Gin Rummy", aliases: ["gin"],
+    settings: { modeKey: "target", targetScore: 100 } },
+  golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf"],
+    settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
+    note: "Tap − for a negative hole." },
+  handAndFoot: { title: "Hand and Foot", aliases: ["hand & foot", "hand n foot"],
+    settings: { modeKey: "target", targetScore: 5000 },
+    note: "Add teams as players. Tap − for a negative hand. If your family plays a set number of hands instead, adjust the rules." },
+  hearts: { title: "Hearts", aliases: ["black lady"],
+    settings: { modeKey: "limit", limitScore: 100 },
+    note: "Hearts are 1 each, the Queen of Spades 13. Shooting the moon: 26 to everyone else." },
+  mexicanTrain: { title: "Mexican Train (dominoes)", aliases: ["mexican train", "dominoes", "train dominoes"],
+    settings: { modeKey: "rounds", roundLimit: 13, winningRule: "lowest" }, roundLabelStyle: "mexican-train",
+    note: "Double-12 set: each round shows its starting double, from 12 down to blank." },
+  nertz: { title: "Nertz", aliases: ["nerts", "pounce"],
+    settings: { modeKey: "target", targetScore: 100 },
+    note: "Cards played to the middle, minus 2 for each card left in your Nertz pile. Tap − for a negative hand." },
+  ohHell: { title: "Oh Hell", aliases: ["up and down the river", "oh heck", "oh pshaw", "nomination whist"],
+    settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
+    note: "Set the number of rounds to the hands you'll deal. Tap − for a missed bid if you score that way." },
+  phase10: { title: "Phase 10", aliases: ["phase ten", "phase10"],
+    settings: { modeKey: "phases" }, fixedRules: true,
+    note: "Points left in hand: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap \u201CMade it?\u201D for everyone who completed their phase." },
+  playNine: { title: "Play Nine", aliases: ["play 9", "play9"],
+    settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
+    note: "Tap − for a negative hole (Hole-in-One cards, matching bonuses)." },
+  rummy500: { title: "Rummy 500", aliases: ["500 rum", "rummy", "pinochle rummy"],
+    settings: { modeKey: "target", targetScore: 500 },
+    note: "Tap − when the cards left in hand outweigh the cards laid down." },
+  skipBo: { title: "Skip-Bo", aliases: ["skip bo", "skipbo"],
+    settings: { modeKey: "target", targetScore: 500 },
+    note: "Whoever goes out scores 25 plus 5 for each card left in the other stockpiles. Everyone else gets 0." },
+  skullKing: { title: "Skull King", aliases: [],
+    settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
+    note: "Tap − for a missed bid." },
+  skyjo: { title: "Skyjo", aliases: ["sky jo"],
+    settings: { modeKey: "limit", limitScore: 100 },
+    note: "Tap − for a negative round. If the player who ended the round isn't lowest, double their positive score." },
+  spades: { title: "Spades", aliases: [],
+    settings: { modeKey: "target", targetScore: 500 },
+    note: "Add teams as players. Tap − for a set bid." },
+  sushiGo: { title: "Sushi Go!", aliases: ["sushi go", "sushigo"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
+    note: "Add pudding points after round 3." },
+  swoop: { title: "Swoop", aliases: [],
+    settings: { modeKey: "limit", limitScore: 500 },
+    note: "Enter the cards left in hand: Aces 1, 2–9 face value, J Q K 10, 10s and Jokers 50." },
+  uno: { title: "Uno", aliases: ["uno flip"],
+    settings: { modeKey: "target", targetScore: 500 },
+    note: "Whoever goes out scores the cards left in everyone else's hands: numbers face value, action cards 20, wilds 50. Everyone else gets 0." },
+  wizard: { title: "Wizard", aliases: ["wizards"],
+    settings: { modeKey: "rounds", winningRule: "highest" }, roundsPerPlayers: 60,
+    note: "Rounds = 60 ÷ players: 20 for 3, 15 for 4, 12 for 5, 10 for 6. Tap − for a missed bid." },
+  crazyEights: { title: "Crazy Eights", aliases: ["crazy 8s", "crazy 8", "eights"],
+    settings: { modeKey: "limit", limitScore: 100 },
+    note: "Whoever goes out scores 0; everyone else adds their penalty cards." },
+  shanghaiRummy: { title: "Shanghai Rummy", aliases: ["shanghai", "contract rummy", "shanghai rum"],
+    settings: { modeKey: "rounds", roundLimit: 10, winningRule: "lowest" },
+    note: "Each round has a harder contract. Whoever goes out scores 0." },
+  pinochle: { title: "Pinochle", aliases: ["partnership pinochle"],
+    settings: { modeKey: "target", targetScore: 1000 },
+    note: "Add teams as players. Tap − when a team is set." },
+  rook: { title: "Rook", aliases: ["kentucky discard", "rook bird"],
+    settings: { modeKey: "target", targetScore: 300 },
+    note: "Add teams as players. Tap − when the bidders are set." },
+  pitch: { title: "Pitch", aliases: ["setback", "high low jack", "auction pitch"],
+    settings: { modeKey: "target", targetScore: 11 },
+    note: "Tap − when the bidder is set back." },
+  milleBornes: { title: "Mille Bornes", aliases: ["1000 miles", "mille"],
+    settings: { modeKey: "target", targetScore: 5000 },
+    note: "Enter each side's total for the hand: miles plus bonuses." },
+  yaniv: { title: "Yaniv", aliases: ["jhyap", "dhumbal"],
+    settings: { modeKey: "limit", limitScore: 200 },
+    note: "Exactly 100 drops to 50 and exactly 200 drops to 100: tap − to enter the drop." },
+  farkle: { title: "Farkle", aliases: ["10000", "10,000", "zilch", "dice"],
+    settings: { modeKey: "target", targetScore: 10000 },
+    note: "Each round is one turn each. Enter 0 for a farkle." },
+  rummikub: { title: "Rummikub", aliases: ["rummy tiles", "rummycube", "tiles"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    note: "Losers tap − and enter the tiles left on their rack (joker 30); the winner enters everyone else's total." },
+  loveLetter: { title: "Love Letter", aliases: ["loveletter"],
+    settings: { modeKey: "target", targetScore: 4 }, targetByPlayers: { 2: 7, 3: 5 }, summary: "Tokens to win by player count · highest wins",
+    note: "Enter 1 for the round winner, 0 for everyone else. The target follows the player count: 7 for 2, 5 for 3, 4 for 4 or more." },
+  scrabble: { title: "Scrabble", aliases: ["words", "word game"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    note: "Each round is one turn around the table." },
+  cornhole: { title: "Cornhole", aliases: ["bags", "bean bag toss", "corn hole"],
+    settings: { modeKey: "target", targetScore: 21 },
+    note: "Cancellation scoring: enter the difference for the side that won the inning, 0 for the other." },
+  darts501: { title: "Darts 501", aliases: ["501", "darts"],
+    settings: { modeKey: "countdown", countdownStartingScore: 501 },
+    note: "Type each turn's total; it's subtracted. Enter 0 for a bust." },
+  darts301: { title: "Darts 301", aliases: ["301", "darts"],
+    settings: { modeKey: "countdown", countdownStartingScore: 301 },
+    note: "Type each turn's total; it's subtracted. Enter 0 for a bust." }
+};
+
+/*
+  Flat colors for game badges and header bands. Games are given colors in title order,
+  so neighbors in the list never share a color.
+*/
+const GAME_COLORS = ["#2F6FB2", "#C2572B", "#2E8B57", "#8E44AD", "#D4831F", "#C0392B", "#16A2A2", "#C2477F", "#4B5BC4", "#1F7A4D", "#B03A6E", "#3A8FBF"];
+
+/** The library keys sorted by title, for the "All games" list. */
+const GAME_LIBRARY_KEYS_BY_TITLE = Object.keys(GAME_LIBRARY).sort(function (firstKey, secondKey) {
+  return GAME_LIBRARY[firstKey].title.localeCompare(GAME_LIBRARY[secondKey].title);
+});
+
+/** A library game's color, by its place in the title-sorted list. */
+function getLibraryGameColor(gameKey) {
+  return GAME_COLORS[GAME_LIBRARY_KEYS_BY_TITLE.indexOf(gameKey) % GAME_COLORS.length];
+}
+
+/**
+ * Short badge text from a title: a leading number stays ("500"), otherwise the first letters
+ * of up to three words plus any number ("Phase 10" → P10, "Skip-Bo" → SB, "Cover Your Assets" → CYA).
+ */
+function getGameBadgeText(title) {
+  const cleanTitle = title.replace(/\(.*?\)/g, " ").replace(/[!]/g, "");
+  const words = cleanTitle.split(/[\s-]+/).filter(Boolean);
+  if (/^\d/.test(words[0])) return words[0];
+  const letters = words.filter(function (word) { return !/^\d+$/.test(word); }).slice(0, 3).map(function (word) { return word[0].toUpperCase(); }).join("");
+  const numberWord = words.find(function (word) { return /^\d+$/.test(word); });
+  if (BADGE_TEXT_OVERRIDES[title]) return BADGE_TEXT_OVERRIDES[title];
+  /* One-word titles get two letters ("Ca" for Canasta) so badges are easier to tell apart. */
+  if (!numberWord && letters.length === 1) return words[0].slice(0, 1).toUpperCase() + words[0].slice(1, 2).toLowerCase();
+  return letters.slice(0, numberWord ? 1 : 3) + (numberWord || "");
+}
+
+/* Badge text for titles whose automatic badge would match another game's. */
+const BADGE_TEXT_OVERRIDES = { "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc" };
+
+/* Phase 10's phases, from the Mattel instructions. */
+const PHASE_10_PHASES = [
+  "2 sets of 3", "1 set of 3 + 1 run of 4", "1 set of 4 + 1 run of 4", "1 run of 7", "1 run of 8",
+  "1 run of 9", "2 sets of 4", "7 cards of 1 color", "1 set of 5 + 1 set of 2", "1 set of 5 + 1 set of 3"
+];
+
+/** Five Crowns: round N deals N + 2 cards, and that rank is wild (3s … 10s, then Jacks, Queens, Kings). */
+function describeFiveCrownsWildCard(roundNumber) {
+  const cardsDealt = roundNumber + 2;
+  if (cardsDealt <= 10) return cardsDealt + "s wild";
+  return ["Jacks", "Queens", "Kings"][cardsDealt - 11] + " wild";
+}
+
+/** "round" or "hole", depending on the game. */
+function getRoundWord(game) {
+  return game.rules.roundLabelStyle === "holes" ? "hole" : "round";
+}
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/*
+  ============================================================================
+  Rules reference for every game in the library.
+  ----------------------------------------------------------------------------
+  Short how-to-play guides, written in plain words from the published rules
+  (pagat.com, Wikipedia, officialgamerules.org, the publishers' rule sheets).
+  Each guide has the same parts so the Rules view can lay them out the same way:
+    players   who can play
+    needs     what you need on the table
+    goal      what you are trying to do
+    play      how a round works, step by step
+    scoring   how to work out the number you type in each round
+    end       how the game ends and who wins
+  House rules vary for many of these games; the note on each game and the
+  "Adjust rules" panel cover the most common differences.
+  ============================================================================
+*/
+const GAME_RULES = {
+  coverYourAssets: {
+    players: "2 to 6 players.",
+    needs: "A Cover Your Assets deck.",
+    goal: "Build the most valuable stack of assets and be first to $1,000,000.",
+    play: [
+      "Deal each player a hand (5 cards in the classic rules) and turn one card up to start the discard pile.",
+      "On your turn do one thing: make a pair from two matching cards (or one card and the top discard, or one card and a wild) and place it on your stack, steal, or discard.",
+      "To steal, play a matching card or a wild against another player's top pair. They can defend with a match or wild; whoever plays last takes all the cards played.",
+      "Your bottom pair can never be stolen. Draw back up to your hand size at the end of your turn.",
+      "When the draw pile and every hand are empty, the round ends."
+    ],
+    scoring: [
+      "Each player totals the dollar values in their stack and enters that total for the round."
+    ],
+    end: "First player to $1,000,000 wins. On a tie, the player who made more pairs that round wins."
+  },
+  canasta: {
+    players: "4 players in two partnerships (2 to 6 with variations).",
+    needs: "Two 52-card decks plus 4 jokers (108 cards).",
+    goal: "Make melds of the same rank, especially canastas of seven or more cards.",
+    play: [
+      "Deal 11 cards each. Each turn draw one card from the stock (or take the whole discard pile if you can meld its top card), meld if you can, then discard one.",
+      "Red 3s are bonus cards: lay them out right away and draw a replacement. Black 3s block the discard pile and can only be melded when going out.",
+      "2s and jokers are wild. A meld needs at least two natural cards and no more than three wilds.",
+      "Your team's first meld must reach a minimum count: 50 (score 0–1,495), 90 (1,500–2,995), 120 (3,000+), 15 if your score is negative.",
+      "To go out you need at least one canasta."
+    ],
+    scoring: [
+      "Card values: jokers 50, aces and 2s 20, 8 through king 10, 4 through 7 (and black 3s) 5.",
+      "Bonuses: natural canasta 500, mixed canasta 300, each red 3 100 (all four 800), going out 100 (concealed 200).",
+      "Team score for the hand = melded cards + bonuses − cards left in hand. Tap − if it comes out negative."
+    ],
+    end: "First team to 5,000 wins."
+  },
+  cribbage: {
+    players: "2 players (3 or 4 with variations).",
+    needs: "A 52-card deck and a cribbage board (or this scorekeeper).",
+    goal: "Be first to 121 points.",
+    play: [
+      "Deal 6 cards each. Each player puts 2 into the dealer's crib.",
+      "Non-dealer cuts; dealer turns the starter card. A jack turned up gives the dealer 2 (his heels).",
+      "The play: take turns laying cards and saying the running total, up to 31. Score 2 for reaching 15, 2 for a pair, 6 for three of a kind, 12 for four, 1 per card in a run, 1 for the last card (2 for exactly 31). Say “go” when you can't play.",
+      "The show: non-dealer counts their hand with the starter first, then the dealer counts their hand, then the crib."
+    ],
+    scoring: [
+      "Hand counts: 2 per combination making 15, 2 per pair, 1 per card in each run, 4 for a four-card flush (5 with the starter), 1 for the jack of the starter's suit (his nobs).",
+      "The crib only scores a flush if all five cards match.",
+      "Enter each player's total points for the deal (pegging + hand + crib)."
+    ],
+    end: "First to 121 wins, the moment they reach it."
+  },
+  dutchBlitz: {
+    players: "2 to 4 players (up to 8 with an expansion).",
+    needs: "A Dutch Blitz deck: each player has their own 40-card set.",
+    goal: "Empty your Blitz pile first while getting as many cards as possible into the shared Dutch piles.",
+    play: [
+      "Lay out a 10-card Blitz pile, 3 Post piles face up (5 with two players), and hold the rest as your Wood pile.",
+      "Everyone plays at once, no turns. Dutch piles in the middle start with a 1 and build up to 10 in one color.",
+      "Post piles build down, alternating boy and girl cards. Flip your Wood pile three cards at a time to find plays.",
+      "The first player to empty their Blitz pile shouts “Blitz!” and the hand ends."
+    ],
+    scoring: [
+      "+1 for every one of your cards in the Dutch piles, −2 for every card left in your Blitz pile.",
+      "Tap − when a hand comes out negative."
+    ],
+    end: "Usually first to 75 points wins."
+  },
+  euchre: {
+    players: "4 players in two partnerships.",
+    needs: "24 cards: 9, 10, J, Q, K, A of each suit.",
+    goal: "Win at least 3 of the 5 tricks when your team names trump.",
+    play: [
+      "Deal 5 cards each and turn the next card face up.",
+      "Going around, each player may order up that card's suit as trump (the dealer picks it up and discards) or pass. If all pass, each may name a different suit or pass.",
+      "The jack of trump (right bower) is highest, then the other jack of the same color (left bower), then A, K, Q, 10, 9 of trump.",
+      "Follow suit if you can; the highest trump wins, otherwise the highest card of the suit led. A player may go alone without their partner."
+    ],
+    scoring: [
+      "Making team: 3 or 4 tricks scores 1, all 5 tricks scores 2. Going alone and taking all 5 scores 4.",
+      "If the makers take fewer than 3 tricks they are euchred: the other team scores 2.",
+      "Add teams as players and enter each team's points for the hand."
+    ],
+    end: "First team to 10 wins (some groups play to 5 or 7)."
+  },
+  fiveCrowns: {
+    players: "2 to 7 players.",
+    needs: "Five Crowns deck: two decks with five suits (116 cards).",
+    goal: "Lay all your cards in books and runs so you score as few points as possible.",
+    play: [
+      "Round 1 deals 3 cards each, round 2 deals 4, up to 13 cards in round 11.",
+      "The wild card is the number of cards dealt: 3s in round 1, up to 10s, then jacks, queens, kings. Jokers are always wild.",
+      "Each turn take the top card of the draw pile or the discard pile, then discard one.",
+      "Books are 3+ of the same value; runs are 3+ in a row of one suit.",
+      "When someone lays out their whole hand, everyone else gets one last turn."
+    ],
+    scoring: [
+      "Unmatched cards count against you: number cards face value, jacks 11, queens 12, kings 13, wild cards 20, jokers 50.",
+      "Anyone who goes out on that last turn scores 0."
+    ],
+    end: "Lowest total after all 11 rounds wins. The round header shows each round's wild card."
+  },
+  fiveHundred: {
+    players: "4 players in two partnerships (other counts with variations).",
+    needs: "A 43-card deck: remove 2s, 3s and the black 4s, add one joker.",
+    goal: "Win the auction and take at least the number of tricks you bid.",
+    play: [
+      "Deal 10 cards each and 3 to a face-down kitty.",
+      "Bid a number of tricks from 6 to 10 and a suit or no-trumps (misère is a special bid to take no tricks).",
+      "The highest bidder takes the kitty, discards 3, and leads. Follow suit if you can; the joker is the highest trump."
+    ],
+    scoring: [
+      "Bidders who make their bid score its value from the scoring table, from 40 (6 spades) up to 520 (10 no-trumps).",
+      "Bidders who fail lose that value. Opponents score 10 for each trick they take.",
+      "Add teams as players and tap − for a set bid."
+    ],
+    end: "First team to 500 wins; a team at −500 or below loses."
+  },
+  flip7: {
+    players: "3 or more players.",
+    needs: "A Flip 7 deck (94 cards).",
+    goal: "Push your luck to collect high number cards without drawing a duplicate.",
+    play: [
+      "On your turn, hit (flip another card into your row) or stay (bank your cards and sit out the rest of the round).",
+      "Drawing a number you already have busts you for the round, unless a Second Chance card saves you.",
+      "Action cards: Freeze makes a player stay, Flip Three forces three flips, Second Chance cancels one duplicate.",
+      "Seven different number cards ends the round at once and earns a bonus."
+    ],
+    scoring: [
+      "Add your number cards, double them with ×2, then add +2 to +10 modifiers. Flip 7 adds 15.",
+      "A bust scores 0 for the round."
+    ],
+    end: "First to 200 at the end of a round wins; the highest total wins if several pass 200."
+  },
+  ginRummy: {
+    players: "2 players.",
+    needs: "A 52-card deck.",
+    goal: "Form melds and get your unmatched (deadwood) cards as low as possible.",
+    play: [
+      "Deal 10 cards each and turn one up to start the discard pile.",
+      "Each turn draw from the stock or the discard pile, then discard.",
+      "Melds are sets of 3–4 of a rank or runs of 3+ in a suit. Aces are low.",
+      "Knock when your deadwood is 10 or less, or go gin with no deadwood. The defender may lay off cards on the knocker's melds (not after gin)."
+    ],
+    scoring: [
+      "Card values: aces 1, face cards 10, others face value.",
+      "Knocker scores the difference in deadwood. Gin scores 25 plus the opponent's deadwood.",
+      "If the defender's deadwood is equal or lower, they undercut: 25 plus the difference.",
+      "Enter the points for whoever scored and 0 for the other player."
+    ],
+    end: "First to 100 wins. Many players add 100 for winning the game and 25 for each hand won."
+  },
+  golf: {
+    players: "2 to 6 players.",
+    needs: "A 52-card deck (two decks for 5 or more).",
+    goal: "Have the lowest total in your six-card layout.",
+    play: [
+      "Deal 6 cards face down to each player in two rows of three. Turn two of them up.",
+      "Each turn draw from the stock or the discard pile, then swap it for one of your cards (which goes face up) or discard it.",
+      "The hole ends when one player has all six cards face up; everyone else gets one more turn."
+    ],
+    scoring: [
+      "Aces 1, 2s −2, 3–10 face value, jacks and queens 10, kings 0.",
+      "A matching pair in the same column scores 0.",
+      "Tap − for a negative hole."
+    ],
+    end: "Play 9 holes; the lowest total wins."
+  },
+  handAndFoot: {
+    players: "4 or 6 players in partnerships (also played 2 or 3 solo).",
+    needs: "Five or more 52-card decks with jokers.",
+    goal: "Make books of seven cards and play through both your hand and your foot.",
+    play: [
+      "Each player gets two 11-card piles: the hand (play it first) and the foot (pick it up when the hand is used).",
+      "Each turn draw 2 from the stock and discard 1. You may take the discard pile if you can use its top card.",
+      "Melds are 3+ cards of one rank; 2s and jokers are wild. Seven cards make a book: clean (no wilds) or dirty.",
+      "Red 3s are bonus points; black 3s can't be melded. To go out, your team needs the number of clean and dirty books your house rules ask for."
+    ],
+    scoring: [
+      "Clean book 500, dirty book 300, going out 100, red 3s 100 each.",
+      "Card values: jokers 50, aces and 2s 20, 8 through king 10, 4 through 7 5.",
+      "Team score = melded cards + bonuses − cards left in hand and foot. Tap − if negative."
+    ],
+    end: "First team to 5,000 wins, or highest after the number of hands you agree on."
+  },
+  hearts: {
+    players: "4 players (3 to 6 with variations).",
+    needs: "A 52-card deck.",
+    goal: "Avoid taking hearts and the queen of spades.",
+    play: [
+      "Deal 13 cards each. Pass 3 cards: left, then right, then across, then no pass, repeating.",
+      "The 2 of clubs leads the first trick. Follow suit if you can; the highest card of the suit led wins.",
+      "No points on the first trick. Hearts can't be led until a heart has been played."
+    ],
+    scoring: [
+      "Each heart taken is 1 point; the queen of spades is 13.",
+      "Shooting the moon (taking all 13 hearts and the queen): enter 0 for yourself and 26 for everyone else."
+    ],
+    end: "When anyone reaches 100, the lowest score wins."
+  },
+  mexicanTrain: {
+    players: "2 to 8 players.",
+    needs: "A double-twelve domino set and a train hub (optional).",
+    goal: "Play all your dominoes; leftover pips count against you.",
+    play: [
+      "Round 1 starts with the double 12 in the center, round 2 the double 11, down to double blank in round 13.",
+      "Draw a hand from the boneyard (about 15 tiles for 2–4 players, fewer for more players).",
+      "Build your own train from the center toward you; anyone may play on the shared Mexican Train.",
+      "If you can't play, draw one; if you still can't, put a marker on your train so others may play on it.",
+      "A double must be covered before anything else is played."
+    ],
+    scoring: [
+      "The player who goes out scores 0. Everyone else adds the pips on their remaining tiles.",
+      "Some groups count the double blank as 50."
+    ],
+    end: "After 13 rounds the lowest total wins. The round header shows the starting double."
+  },
+  nertz: {
+    players: "2 or more players, each with their own deck.",
+    needs: "One 52-card deck per player (different backs).",
+    goal: "Empty your Nertz pile while playing as many cards as possible to the shared foundations.",
+    play: [
+      "Lay out a 13-card Nertz pile and 4 face-up work piles; hold the rest as your stock.",
+      "Everyone plays at once. Aces start foundations in the middle that anyone builds up by suit.",
+      "Work piles build down in alternating colors. Turn your stock three at a time.",
+      "The first player to empty their Nertz pile calls “Nertz!” and the hand ends."
+    ],
+    scoring: [
+      "+1 for each of your cards in the middle, −2 for each card left in your Nertz pile.",
+      "Tap − when a hand comes out negative."
+    ],
+    end: "Usually first to 100 wins."
+  },
+  ohHell: {
+    players: "3 to 7 players.",
+    needs: "A 52-card deck.",
+    goal: "Take exactly the number of tricks you bid.",
+    play: [
+      "Deal a set number of cards, then one fewer each round down to one, then back up (for example 7–1–7).",
+      "Turn up the next card; its suit is trump.",
+      "Everyone bids how many tricks they will take. The dealer bids last and can't make the total equal the number of tricks.",
+      "Follow suit if you can; the highest trump wins, otherwise the highest card of the suit led."
+    ],
+    scoring: [
+      "Common scoring: 1 per trick taken plus 10 for making your bid exactly.",
+      "If your group subtracts for a missed bid, tap −."
+    ],
+    end: "Highest total after the last round wins. Set the number of rounds to the hands you deal."
+  },
+  phase10: {
+    players: "2 to 6 players.",
+    needs: "A Phase 10 deck (108 cards).",
+    goal: "Complete all ten phases in order.",
+    play: [
+      "Deal 10 cards each. Each turn draw from the deck or discard pile, then discard.",
+      "Lay down your phase when you have it, then add cards to any laid-down phase (hitting).",
+      "You can complete only one phase per round. The round ends when someone runs out of cards.",
+      "Phases: 1) 2 sets of 3, 2) set of 3 + run of 4, 3) set of 4 + run of 4, 4) run of 7, 5) run of 8, 6) run of 9, 7) 2 sets of 4, 8) 7 cards of one color, 9) set of 5 + set of 2, 10) set of 5 + set of 3."
+    ],
+    scoring: [
+      "Cards left in hand: 1–9 are 5 each, 10–12 are 10, Skip 15, Wild 25.",
+      "Tap “Made it?” for everyone who completed their phase; they move on to the next one."
+    ],
+    end: "First to complete Phase 10 wins. If several finish in the same round, the fewest points wins."
+  },
+  playNine: {
+    players: "2 to 6 players.",
+    needs: "A Play Nine deck.",
+    goal: "Have the lowest score after nine holes.",
+    play: [
+      "Deal 8 cards face down in two rows of four. Turn up any two.",
+      "Draw from the deck (keep it to replace a card, or discard it and flip a hidden card) or take the top discard (you must replace a card with it).",
+      "Matching cards in a column cancel to 0. Hole-in-One cards are −5 each.",
+      "When someone has all eight cards face up, everyone else gets one more turn."
+    ],
+    scoring: [
+      "Add your face-up cards. Tap − for a negative hole.",
+      "Bonuses for matched pairs of the same number can take a hole well below zero."
+    ],
+    end: "Play 9 holes; the lowest total wins."
+  },
+  rummy500: {
+    players: "2 to 8 players.",
+    needs: "A 52-card deck (two decks for 5 or more).",
+    goal: "Score points by melding and laying off cards.",
+    play: [
+      "Deal 7 cards each (13 for two players).",
+      "Draw from the stock or from the discard pile. Taking a discard means taking every card above it too, and you must meld the bottom card you took right away.",
+      "Meld sets of 3–4 of a rank or runs of 3+ in a suit. You may add to anyone's melds.",
+      "The hand ends when someone goes out."
+    ],
+    scoring: [
+      "Aces 15 (1 or 5 when low, by house rule), face cards and 10s 10, others 5.",
+      "Your hand score = cards you melded − cards left in your hand. Tap − if negative."
+    ],
+    end: "First to 500 wins."
+  },
+  skipBo: {
+    players: "2 to 6 players.",
+    needs: "A Skip-Bo deck.",
+    goal: "Be first to play every card from your stockpile.",
+    play: [
+      "Deal each player a face-down stockpile (30 cards for 2–4 players, 20 for 5–6) and turn its top card up.",
+      "Each turn draw up to five cards, then play onto up to four shared building piles that go 1 to 12. Skip-Bo cards are wild.",
+      "You can play from your hand, the top of your stockpile, or your discard piles. End your turn by discarding to one of your four discard piles.",
+      "A finished pile (reaching 12) is cleared away."
+    ],
+    scoring: [
+      "Official rules have no points: the first to empty their stockpile wins.",
+      "Optional points: the winner scores 25 plus 5 for each card left in the other stockpiles; everyone else enters 0."
+    ],
+    end: "With points, the first to 500 wins."
+  },
+  skullKing: {
+    players: "2 to 8 players.",
+    needs: "A Skull King deck.",
+    goal: "Bid exactly how many tricks you will win.",
+    play: [
+      "Play 10 rounds: deal 1 card in round 1, 2 in round 2, up to 10.",
+      "Everyone bids at once by showing fingers. Follow the suit led if you can; black cards are trump.",
+      "Special cards: Pirates beat all numbers, the Skull King beats Pirates, Mermaids beat the Skull King, Escapes always lose. Tigress plays as a Pirate or an Escape."
+    ],
+    scoring: [
+      "Correct bid: 20 per trick bid. Missed bid: −10 for each trick you were off.",
+      "Bid of zero: +10 × cards dealt if you take no tricks, −10 × cards dealt if you take any.",
+      "Bonuses (only when your bid is right): black 14 +20, other 14s +10, Pirate takes a Mermaid +20, Skull King takes a Pirate +30 each, Mermaid takes the Skull King +40."
+    ],
+    end: "Highest total after round 10 wins."
+  },
+  skyjo: {
+    players: "2 to 8 players.",
+    needs: "A Skyjo deck (cards from −2 to 12).",
+    goal: "Have the lowest total when someone reaches 100.",
+    play: [
+      "Deal 12 cards face down in a 4 × 3 grid. Turn up any two.",
+      "Take the top discard and swap it in, or draw from the deck and either swap it in or discard it and turn up one of your cards.",
+      "Three matching face-up cards in a column are removed.",
+      "When someone has all 12 cards face up, everyone else gets one last turn."
+    ],
+    scoring: [
+      "Add all your cards. Tap − for a negative round.",
+      "If the player who ended the round doesn't have the lowest score, their positive score is doubled."
+    ],
+    end: "When anyone reaches 100, the lowest total wins."
+  },
+  spades: {
+    players: "4 players in two partnerships.",
+    needs: "A 52-card deck.",
+    goal: "Take at least as many tricks as your team bid.",
+    play: [
+      "Deal 13 cards each. Everyone bids the tricks they expect to take, or nil for none. Partners' bids add up.",
+      "Spades are always trump. Follow suit if you can; the highest spade wins, otherwise the highest card of the suit led.",
+      "Spades can't be led until one has been played on another suit."
+    ],
+    scoring: [
+      "Making your bid: 10 per trick bid, +1 per extra trick (a bag). Missing it: −10 per trick bid.",
+      "Every 10 bags costs 100. A successful nil is +100, a failed nil −100.",
+      "Add teams as players; tap − for a set."
+    ],
+    end: "First team to 500 wins (some play that −200 loses)."
+  },
+  sushiGo: {
+    players: "2 to 5 players.",
+    needs: "A Sushi Go! deck.",
+    goal: "Collect the best-scoring sushi combinations over three rounds.",
+    play: [
+      "Deal 10 cards each for 2 players, 9 for 3, 8 for 4, 7 for 5.",
+      "Everyone picks one card to keep, reveals it, and passes the rest to the left. Repeat until the cards run out.",
+      "Chopsticks let you take two cards on a later turn. Wasabi triples the next nigiri you play on it."
+    ],
+    scoring: [
+      "Tempura: 5 per pair. Sashimi: 10 per set of three. Dumplings: 1, 3, 6, 10, 15.",
+      "Maki: most rolls 6, second most 3. Nigiri: squid 3, salmon 2, egg 1 (tripled on wasabi).",
+      "Pudding is kept to the end: most +6, fewest −6. Add it to round 3."
+    ],
+    end: "Highest total after 3 rounds wins; ties go to most pudding."
+  },
+  swoop: {
+    players: "3 to 8 players.",
+    needs: "2 decks with jokers for 3–4 players, 3 for 5–6, 4 for 7–8.",
+    goal: "Get rid of all your cards; cards left over count against you.",
+    play: [
+      "Deal each player 4 face-down cards, 4 face-up cards on top of them, and 11 to hold.",
+      "Play 1 to 4 cards of the same rank that are equal to or lower than the top of the pile. If you can't, pick up the whole pile.",
+      "Swoop: a 10, a joker, or completing four of a kind on top clears the pile, and you go again.",
+      "Play out your hand, then your face-up cards, then your face-down cards blind."
+    ],
+    scoring: [
+      "When someone goes out, everyone else adds their leftover cards: aces 1, 2–9 face value, J Q K 10, 10s and jokers 50."
+    ],
+    end: "When anyone reaches 500, the lowest total wins."
+  },
+  uno: {
+    players: "2 to 10 players.",
+    needs: "An Uno deck.",
+    goal: "Be first to play all your cards.",
+    play: [
+      "Deal 7 cards each and turn one up to start the discard pile.",
+      "Match the top card by color, number or symbol, or play a wild. If you can't, draw.",
+      "Skip, Reverse and Draw Two change play; Wild Draw Four lets you pick the color and makes the next player draw four.",
+      "Say “Uno” when you have one card left, or draw two if caught."
+    ],
+    scoring: [
+      "Whoever goes out scores the cards left in everyone else's hands: numbers face value, Skip / Reverse / Draw Two 20, wilds 50.",
+      "Everyone else enters 0 for the round."
+    ],
+    end: "First to 500 wins."
+  },
+  wizard: {
+    players: "3 to 6 players.",
+    needs: "A Wizard deck: 52 cards plus 4 Wizards and 4 Jesters.",
+    goal: "Bid exactly the number of tricks you will take.",
+    play: [
+      "Round 1 deals 1 card each, round 2 deals 2, and so on. Turn up the next card for trump.",
+      "Everyone bids the tricks they expect to take.",
+      "A Wizard wins the trick (the first one played if several). A Jester always loses. Otherwise follow suit; the highest trump or highest of the suit led wins."
+    ],
+    scoring: [
+      "Correct bid: 20 plus 10 per trick taken.",
+      "Wrong bid: −10 for each trick over or under. Tap −."
+    ],
+    end: "Play 60 ÷ players rounds (20 for 3, 15 for 4, 12 for 5, 10 for 6). Highest total wins."
+  },
+
+  /* ---------------- Games added with the rules guide ---------------- */
+  crazyEights: {
+    players: "2 to 8 players.",
+    needs: "A 52-card deck (two decks for many players).",
+    goal: "Be first to get rid of your cards.",
+    play: [
+      "Deal 5 cards each (7 with two players). Turn one up to start the discard pile.",
+      "Play a card matching the top card's suit or rank, or draw.",
+      "An 8 can be played on anything; you name the suit the next player must follow."
+    ],
+    scoring: [
+      "When someone goes out, the others add penalty points: 8s 50, face cards 10, other cards face value (aces 1)."
+    ],
+    end: "There's no fixed end in the classic rules. This preset ends when someone reaches 100 and the lowest score wins; change the limit if your group plays to a different number."
+  },
+  shanghaiRummy: {
+    players: "3 to 8 players.",
+    needs: "Two decks with jokers for up to 4 players, three decks for 5–6.",
+    goal: "Meet each round's contract and go out.",
+    play: [
+      "Deal 11 cards each. Each round has a contract of sets and runs that gets harder, starting with two sets of three.",
+      "Draw from the stock or take the discard. Out of turn you may buy the discard by also taking an extra card from the stock (limited buys per round).",
+      "Once your contract is down you may add cards to any melds. Go out by playing all your cards."
+    ],
+    scoring: [
+      "The player who goes out scores 0. Others add: 3–9 are 5, 10–K are 10, aces 15, 2s 20, jokers 25."
+    ],
+    end: "Lowest total after 10 rounds wins. Many groups play 7 rounds; adjust the rules if so."
+  },
+  pinochle: {
+    players: "4 players in two partnerships.",
+    needs: "A 48-card pinochle deck: two each of 9, 10, J, Q, K, A in every suit.",
+    goal: "Score meld and win tricks to make your team's bid.",
+    play: [
+      "Deal 12 cards each. Bid for the right to name trump; the high bidder's team must reach the bid.",
+      "Show meld: runs, marriages (K+Q of a suit), pinochle (J♦ + Q♠), and arounds (one of a rank in each suit).",
+      "Play tricks: follow suit if you can. Cards rank A, 10, K, Q, J, 9."
+    ],
+    scoring: [
+      "Team score = meld + points from tricks (common counting: A 11, 10 10, K 4, Q 3, J 2, last trick 10).",
+      "If the bidding team falls short, it loses the amount of its bid. Tap −."
+    ],
+    end: "This preset plays to 1,000; many tables play to 1,500 or 150 with simpler counting. Adjust the target to match."
+  },
+  rook: {
+    players: "4 players in two partnerships.",
+    needs: "A Rook deck (remove the 1s through 4s) plus the Rook bird card.",
+    goal: "Win the bid and capture counting cards.",
+    play: [
+      "Deal all cards, setting 5 aside as the nest.",
+      "Bid in steps of 5 from 70 to 120. The high bidder takes the nest, puts back 5 cards, and names trump.",
+      "Follow suit if you can; the highest trump or highest of the suit led wins. The Rook bird counts as a trump."
+    ],
+    scoring: [
+      "Counting cards: each 5 is worth 5, each 10 and 14 is worth 10, the Rook bird 20.",
+      "If the bidders fall short they lose their bid; the other team still scores what it took. Tap − for a set."
+    ],
+    end: "First team to 300 wins (some groups play to 500)."
+  },
+  pitch: {
+    players: "2 to 9 players (often 4, solo or in partnerships).",
+    needs: "A 52-card deck.",
+    goal: "Win the points you bid each hand.",
+    play: [
+      "Deal 6 cards each.",
+      "Bid the number of points you think you'll win (1 to 4) or pass. The high bidder leads, and that card's suit is trump.",
+      "Follow suit if you can, or trump."
+    ],
+    scoring: [
+      "Four points each hand: High (highest trump played), Low (lowest trump played), Jack (jack of trump), Game (most card points: 10s 10, A 4, K 3, Q 2, J 1).",
+      "If the bidder misses, they lose the amount bid. Tap −."
+    ],
+    end: "First to 11 wins (7, 15 and 21 are also common)."
+  },
+  milleBornes: {
+    players: "2 to 6 players (teams for 4 or 6).",
+    needs: "A Mille Bornes deck.",
+    goal: "Travel exactly 1,000 miles (700 in 2–3 player games) while stopping your opponents.",
+    play: [
+      "Play distance cards (25 to 200) when you have a Roll (green light) showing.",
+      "Play hazards on opponents (Stop, Flat Tire, Out of Gas, Accident, Speed Limit); they fix them with remedies.",
+      "Safeties give permanent protection. Playing one right after the matching hazard is a coup-fourré."
+    ],
+    scoring: [
+      "1 point per mile traveled. Each safety 100, all four 300 more, each coup-fourré 300.",
+      "Completing the trip 400; doing it after the draw pile runs out 300; without any 200s 300; before opponents play any distance 500; with an extension 200."
+    ],
+    end: "First side to 5,000 wins."
+  },
+  yaniv: {
+    players: "2 to 5 players.",
+    needs: "A 52-card deck with jokers.",
+    goal: "Get your hand to a low total and call Yaniv.",
+    play: [
+      "Deal 5 cards each. Each turn discard one card, a set of the same rank, or a run of 3+ in a suit, then take the top of the stock or one end card of the previous discard.",
+      "At the start of your turn, with 5 points or less in hand, you may call Yaniv."
+    ],
+    scoring: [
+      "If the caller has the lowest hand they score 0 and everyone else scores their hand.",
+      "If anyone ties or beats the caller (Assaf), the caller scores 30 plus their hand.",
+      "Landing exactly on 100 drops you to 50, and exactly 200 to 100: tap − to enter that reduction."
+    ],
+    end: "Players over 200 are out. This preset ends when someone passes 200 and ranks the lowest; keep playing if you want to go to the last player standing."
+  },
+  farkle: {
+    players: "2 or more players.",
+    needs: "Six dice.",
+    goal: "Bank 10,000 points.",
+    play: [
+      "Roll all six dice. Set aside at least one scoring die, then bank your turn's points or roll the rest.",
+      "If a roll has no scoring dice, you farkle and lose that turn's points.",
+      "If all six dice score, roll all six again and keep adding."
+    ],
+    scoring: [
+      "Each 1 is 100, each 5 is 50. Three of a kind: 1s are 1,000, others 100 × the number.",
+      "Four, five, six of a kind 1,000, 2,000, 3,000. Three pairs 1,500. A straight 2,500.",
+      "Enter each player's banked points for the turn (0 for a farkle). Some groups require 500 to get on the board."
+    ],
+    end: "When someone reaches 10,000, everyone else gets one more turn; the highest total wins."
+  },
+  rummikub: {
+    players: "2 to 4 players.",
+    needs: "A Rummikub set: 104 numbered tiles in four colors and 2 jokers.",
+    goal: "Be first to play every tile from your rack.",
+    play: [
+      "Each player draws 14 tiles. Your first play must total at least 30 from your own tiles.",
+      "Play runs (3+ in a row, one color) or groups (3–4 of a number, different colors). After your first play you may rearrange anything on the table, as long as every set is valid at the end of your turn.",
+      "If you can't or don't play, draw one tile."
+    ],
+    scoring: [
+      "Each loser enters the total of the tiles left on their rack as a minus (a joker counts 30).",
+      "The winner enters the total of everyone else's leftover tiles as a plus."
+    ],
+    end: "Play as many rounds as you like; the highest total leads. A single round is won by whoever empties their rack."
+  },
+  loveLetter: {
+    players: "2 to 4 players (more with the larger editions).",
+    needs: "A Love Letter deck.",
+    goal: "Win rounds to collect tokens of affection.",
+    play: [
+      "Set one card aside, deal one card to each player.",
+      "On your turn draw a card, then play one of your two cards and do what it says (Guard, Priest, Baron, Handmaid, Prince, King, Countess, Princess).",
+      "A round ends when one player is left or the deck runs out; then the highest card in hand wins."
+    ],
+    scoring: [
+      "Enter 1 for the round's winner and 0 for everyone else."
+    ],
+    end: "Tokens needed: 7 for 2 players, 5 for 3, 4 for 4 or more. Other editions differ; change the target if your box says otherwise."
+  },
+  scrabble: {
+    players: "2 to 4 players.",
+    needs: "A Scrabble board and tiles.",
+    goal: "Score the most points by building words.",
+    play: [
+      "Each player keeps 7 tiles. Each turn place a word that connects to the board, then draw back up to 7.",
+      "Premium squares only count when a new tile is placed on them: letter premiums first, then word premiums."
+    ],
+    scoring: [
+      "Each round here is one turn around the table: enter each player's score for their word.",
+      "Using all 7 tiles in one turn adds 50.",
+      "At the end, subtract each player's unplayed tiles; the player who went out adds the others' tiles."
+    ],
+    end: "Highest total wins."
+  },
+  cornhole: {
+    players: "2 (singles) or 4 (doubles) players.",
+    needs: "Two boards and 8 bags.",
+    goal: "Score bags on the board and in the hole.",
+    play: [
+      "Each side throws 4 bags per inning, alternating throws."
+    ],
+    scoring: [
+      "A bag in the hole is 3, a bag on the board is 1.",
+      "Cancellation scoring: only the side that scored more in the inning gets the difference. Enter that for them and 0 for the other side."
+    ],
+    end: "First to 21 at the end of an inning wins."
+  },
+  darts501: {
+    players: "2 or more players (or teams).",
+    needs: "A dartboard and darts.",
+    goal: "Count down from 501 to exactly zero.",
+    play: [
+      "Each turn throw three darts and subtract what you score.",
+      "Outer ring doubles, inner ring triples, outer bull 25, bullseye 50.",
+      "You must finish on a double (or the bullseye)."
+    ],
+    scoring: [
+      "Type the turn's total; it's subtracted for you.",
+      "Bust: if a turn would take you below zero, to exactly 1, or to zero without a double, it doesn't count. Enter 0."
+    ],
+    end: "First to reach exactly zero wins."
+  },
+  darts301: {
+    players: "2 or more players (or teams).",
+    needs: "A dartboard and darts.",
+    goal: "Count down from 301 to exactly zero.",
+    play: [
+      "Each turn throw three darts and subtract what you score.",
+      "Outer ring doubles, inner ring triples, outer bull 25, bullseye 50.",
+      "You must finish on a double (or the bullseye). Some groups also require a double to start."
+    ],
+    scoring: [
+      "Type the turn's total; it's subtracted for you.",
+      "Bust: if a turn would take you below zero, to exactly 1, or to zero without a double, it doesn't count. Enter 0."
+    ],
+    end: "First to reach exactly zero wins."
+  }
+};
+
+/* What a custom game's rules screen says for each scoring style. */
+const CUSTOM_STYLE_RULES = {
+  free: "Free play: keep adding (or subtracting) points each round. There's no finish line; end whenever you like. Choose whether the highest or lowest score leads.",
+  target: "First to a score: when a round ends with anyone at the target or more, the game is over and the highest score wins.",
+  limit: "Play to a limit: when a round ends with anyone at the limit or more, the game is over and the lowest score wins.",
+  rounds: "Set number of rounds: play the number of rounds you choose, then the highest or lowest total wins (your choice).",
+  countdown: "Count down to zero: everyone starts at the same number and subtracts. Scores stop at 0, and the first to reach 0 wins."
+};
+
+/* ---------- Saved state ---------- */
+
+function createDefaultSetup() {
+  return {
+    gameName: "",
+    modeKey: "free",
+    winningRule: "highest",
+    startingScore: 0,
+    targetScore: 500,
+    limitScore: 100,
+    roundLimit: 9,
+    countdownStartingScore: 301,
+    playerNames: ["Player 1", "Player 2", "Player 3", "Player 4"],
+    playerColors: []
+  };
+}
+
+function createDefaultState() {
+  return {
+    screen: "setup",      // "setup" or "play"
+    setup: createDefaultSetup(),
+    game: null,           // filled in by startGame()
+    themeChoice: "auto"   // "auto", "light" or "dark"
+  };
+}
+
+function loadState() {
+  try {
+    const savedText = localStorage.getItem(STORAGE_KEY);
+    if (savedText) {
+      const savedState = JSON.parse(savedText);
+      if (savedState && savedState.setup && Array.isArray(savedState.setup.playerNames)) {
+        migrateSavedState(savedState);
+        return savedState;
+      }
+    }
+  } catch (storageError) {
+    /* Storage can be blocked (private windows, previews). The page still works without it. */
+  }
+  return createDefaultState();
+}
+
+/** Upgrades a game saved by an earlier version of this page so nothing is lost. */
+function migrateSavedState(savedState) {
+  const game = savedState.game;
+  if (!game) return;
+  /* Earlier versions stored a yes/no "keep playing" flag; now we remember which finish round was set aside. */
+  if (game.keepPlayingPastFinish === true && game.setAsideFinishRound === undefined) {
+    const view = calculateGameView(Object.assign({}, game, { setAsideFinishRound: null }));
+    game.setAsideFinishRound = view.finish ? view.finish.roundNumber : null;
+  }
+  delete game.keepPlayingPastFinish;
+  if (game.setAsideFinishRound === undefined) game.setAsideFinishRound = null;
+  /* Earlier versions stored a palette position instead of the color itself. */
+  for (const player of game.players) {
+    if (!player.color) player.color = PLAYER_COLORS[(player.colorIndex || 0) % PLAYER_COLORS.length];
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (storageError) {
+    /* Ignore: the game simply will not survive a refresh in this browser. */
+  }
+}
+
+let appState = loadState();
+
+/*
+  The entry card's typing, kept in memory only (a refresh starts clean).
+    newRoundDraft        what has been typed for the next round
+    editDraft            what is being changed in a saved round (null when not editing)
+    editingRoundIndex    which saved round is being edited, or null
+    showMissing          true after a save was refused, so empty rows are marked
+  The two drafts are separate, so fixing an old round never wipes a half-typed new one.
+  Each draft is { playerIdentifier: { sign: "plus"|"minus", text: "12" } }.
+*/
+let entryFormState = { newRoundDraft: {}, editDraft: null, editingRoundIndex: null, showMissing: false };
+
+/* Which setup seat has its color palette open, or null. Not saved. */
+let openColorPaletteSeat = null;
+
+/* ---------- Player colors in setup ---------- */
+
+/**
+ * The color for one setup seat: the color picked for it, or else the first
+ * palette color no earlier seat is using.
+ */
+function getSetupSeatColor(seatIndex) {
+  const setup = appState.setup;
+  if (!Array.isArray(setup.playerColors)) setup.playerColors = [];
+  if (setup.playerColors[seatIndex]) return setup.playerColors[seatIndex];
+  const colorsUsedBefore = [];
+  for (let earlierSeat = 0; earlierSeat < seatIndex; earlierSeat++) colorsUsedBefore.push(getSetupSeatColor(earlierSeat));
+  const freeColor = PLAYER_COLORS.find(function (color) { return !colorsUsedBefore.includes(color); }) || PLAYER_COLORS[seatIndex % PLAYER_COLORS.length];
+  setup.playerColors[seatIndex] = freeColor;
+  return freeColor;
+}
+
+/**
+ * Sets a seat's color. If another seat already has that color, the two seats
+ * swap, so no two players end up with the same color by accident.
+ */
+function chooseSeatColor(seatIndex, chosenColor) {
+  const setup = appState.setup;
+  const previousColor = getSetupSeatColor(seatIndex);
+  setup.playerNames.forEach(function (unusedName, otherSeat) {
+    if (otherSeat !== seatIndex && getSetupSeatColor(otherSeat) === chosenColor) {
+      setup.playerColors[otherSeat] = previousColor;
+    }
+  });
+  setup.playerColors[seatIndex] = chosenColor;
+}
+
+/* ---------- Starting a game ---------- */
+
+/** Converts the setup choices into the fixed rules a game runs by. */
+function buildRulesFromSetup(setup) {
+  const rules = { modeKey: setup.modeKey, winningRule: "highest", startingScore: 0, targetScore: null, limitScore: null, roundLimit: null };
+  if (setup.modeKey === "free") {
+    rules.winningRule = setup.winningRule;
+    rules.startingScore = setup.startingScore;
+  } else if (setup.modeKey === "target") {
+    rules.targetScore = setup.targetScore;
+  } else if (setup.modeKey === "limit") {
+    rules.winningRule = "lowest";
+    rules.limitScore = setup.limitScore;
+  } else if (setup.modeKey === "rounds") {
+    rules.winningRule = setup.winningRule;
+    rules.roundLimit = setup.roundLimit;
+  } else if (setup.modeKey === "countdown") {
+    rules.winningRule = "lowest";
+    rules.startingScore = setup.countdownStartingScore;
+  }
+  if (setup.modeKey === "phases") {
+    rules.winningRule = "lowest";   // points break ties between players on the same phase
+    rules.phaseCount = PHASE_10_PHASES.length;
+  }
+  /* A library game (Five Crowns, Play Nine, Mexican Train) can rename rounds. */
+  const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
+  rules.roundLabelStyle = libraryGame && libraryGame.roundLabelStyle ? libraryGame.roundLabelStyle : null;
+  return rules;
+}
+
+/**
+ * Begins a game with the given name, rules and players and shows the play screen.
+ * The keyboard is NOT opened automatically, so the leaderboard stays visible.
+ */
+function beginGame(gameName, rules, players, gameColor, libraryKey) {
+  appState.game = { name: gameName, color: gameColor, libraryKey: libraryKey || null, rules: rules, players: players, rounds: [], setAsideFinishRound: null };
+  appState.screen = "play";
+  saveState();
+  resetNewRoundDraft();
+  closeEditing();
+  renderEverything();
+  window.scrollTo(0, 0);
+}
+
+/** Starts a game from the setup screen as it stands now. */
+function startGameFromSetup() {
+  const rules = buildRulesFromSetup(appState.setup);
+  const players = appState.setup.playerNames.map(function (typedName, seatIndex) {
+    const trimmedName = String(typedName || "").trim();
+    return {
+      identifier: seatIndex,
+      name: trimmedName.length > 0 ? trimmedName : "Player " + (seatIndex + 1),
+      color: getSetupSeatColor(seatIndex)
+    };
+  });
+  const typedGameName = String(appState.setup.gameName || "").trim();
+  const gameName = typedGameName.length > 0 ? typedGameName : getSetupGameTitle();
+  rememberRecentGame(appState.setup.presetKey || "custom");
+  beginGame(gameName, rules, players, getSetupGameColor(), GAME_LIBRARY[appState.setup.presetKey] ? appState.setup.presetKey : null);
+}
+
+/** Rematch: the finished game's own name, rules, players and colors, whatever the setup screen says now. */
+function startRematch() {
+  const finishedGame = appState.game;
+  beginGame(
+    finishedGame.name,
+    JSON.parse(JSON.stringify(finishedGame.rules)),
+    finishedGame.players.map(function (player) { return { identifier: player.identifier, name: player.name, color: player.color }; }),
+    finishedGame.color,
+    finishedGame.libraryKey
+  );
+}
+
+/** True when starting a new game would throw away rounds that were played. */
+function currentGameHasRounds() {
+  return Boolean(appState.game) && appState.game.rounds.length > 0;
+}
+
+/* ---------- The engine: everything on screen is calculated from the rounds ---------- */
+
+/**
+ * Applies one player's typed points to their score and returns what actually counted.
+ * In countdown games a score stops at zero, so a larger subtraction only takes what is left.
+ */
+function applyPoints(rules, scoreBefore, typedPoints) {
+  let scoreAfter = scoreBefore + typedPoints;
+  if (rules.modeKey === "countdown" && scoreAfter < 0) {
+    scoreAfter = 0;
+  }
+  return { scoreAfter: scoreAfter, appliedPoints: scoreAfter - scoreBefore };
+}
+
+/**
+ * Replays all rounds and returns everything the play screen needs.
+ * @returns {{
+ *   scoresByPlayer: Object<number, number>,              totals after every round
+ *   scoresBeforeRound: Array<Object<number, number>>,    totals going into each round (index = round index)
+ *   appliedPointsByRound: Array<Object<number, number>>, points that actually counted in each round
+ *   currentRoundNumber: number,                          the round being entered next (1-based)
+ *   finish: null | { roundNumber: number, reason: string },
+ *   isFinishSetAside: boolean,                           true after "Keep playing" for THIS finish
+ *   isLocked: boolean                                    true when the game is over and new rounds are blocked
+ * }}
+ */
+function calculateGameView(game) {
+  const rules = game.rules;
+  const scoresByPlayer = {};
+  for (const player of game.players) {
+    scoresByPlayer[player.identifier] = rules.startingScore;
+  }
+  const scoresBeforeRound = [];
+  const appliedPointsByRound = [];
+  /* Phase 10: how many phases each player has completed, before each round and now. */
+  const isPhaseGame = rules.modeKey === "phases";
+  const phasesCompletedByPlayer = {};
+  for (const player of game.players) {
+    phasesCompletedByPlayer[player.identifier] = 0;
+  }
+  const phasesBeforeRound = [];
+  let finish = null;
+
+  game.rounds.forEach(function (round, roundIndex) {
+    scoresBeforeRound.push(Object.assign({}, scoresByPlayer));
+    phasesBeforeRound.push(Object.assign({}, phasesCompletedByPlayer));
+    const appliedThisRound = {};
+    for (const player of game.players) {
+      const result = applyPoints(rules, scoresByPlayer[player.identifier], round.pointsByPlayer[player.identifier] || 0);
+      scoresByPlayer[player.identifier] = result.scoreAfter;
+      appliedThisRound[player.identifier] = result.appliedPoints;
+      if (isPhaseGame && round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier]
+          && phasesCompletedByPlayer[player.identifier] < PHASE_10_PHASES.length) {
+        phasesCompletedByPlayer[player.identifier] += 1;
+      }
+    }
+    appliedPointsByRound.push(appliedThisRound);
+    /* The first round that meets the finish rule is the finish. */
+    if (!finish) {
+      finish = checkFinishAfterRound(game, scoresByPlayer, roundIndex + 1, phasesCompletedByPlayer);
+    }
+  });
+  scoresBeforeRound.push(Object.assign({}, scoresByPlayer));
+  phasesBeforeRound.push(Object.assign({}, phasesCompletedByPlayer));
+
+  const isFinishSetAside = Boolean(finish) && game.setAsideFinishRound === finish.roundNumber;
+  return {
+    scoresByPlayer: scoresByPlayer,
+    scoresBeforeRound: scoresBeforeRound,
+    appliedPointsByRound: appliedPointsByRound,
+    phasesCompletedByPlayer: phasesCompletedByPlayer,
+    phasesBeforeRound: phasesBeforeRound,
+    currentRoundNumber: game.rounds.length + 1,
+    finish: finish,
+    isFinishSetAside: isFinishSetAside,
+    isLocked: Boolean(finish) && !isFinishSetAside
+  };
+}
+
+/**
+ * Decides whether the game is over right after a round.
+ * @returns {null | { roundNumber: number, reason: string }}
+ */
+function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phasesCompletedByPlayer) {
+  const rules = game.rules;
+  const namesWhere = function (condition) {
+    return game.players.filter(function (player) { return condition(scoresByPlayer[player.identifier]); })
+      .map(function (player) { return player.name; });
+  };
+  if (rules.modeKey === "target") {
+    const playersAtTarget = namesWhere(function (score) { return score >= rules.targetScore; });
+    if (playersAtTarget.length > 0) {
+      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtTarget) + " reached " + rules.targetScore + " in round " + finishedRoundNumber + "." };
+    }
+  } else if (rules.modeKey === "limit") {
+    const playersAtLimit = namesWhere(function (score) { return score >= rules.limitScore; });
+    if (playersAtLimit.length > 0) {
+      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtLimit) + " reached the limit of " + rules.limitScore + " in round " + finishedRoundNumber + "." };
+    }
+  } else if (rules.modeKey === "rounds") {
+    if (finishedRoundNumber >= rules.roundLimit) {
+      return { roundNumber: finishedRoundNumber, reason: rules.roundLimit === 1 ? "The only round is done." : "All " + rules.roundLimit + " rounds are done." };
+    }
+  } else if (rules.modeKey === "phases") {
+    const finishedPlayers = game.players.filter(function (player) {
+      return phasesCompletedByPlayer[player.identifier] >= PHASE_10_PHASES.length;
+    }).map(function (player) { return player.name; });
+    if (finishedPlayers.length > 0) {
+      return { roundNumber: finishedRoundNumber, reason: joinNames(finishedPlayers) + (finishedPlayers.length === 1 ? " finished" : finishedPlayers.length === 2 ? " both finished" : " all finished") +
+        " Phase 10 in round " + finishedRoundNumber + (finishedPlayers.length > 1 ? ", so the fewest points wins." : ".") };
+    }
+  } else if (rules.modeKey === "countdown") {
+    const playersAtZero = namesWhere(function (score) { return score <= 0; });
+    if (playersAtZero.length > 0) {
+      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtZero) + " reached zero in round " + finishedRoundNumber + "." };
+    }
+  }
+  return null;
+}
+
+/**
+ * Players sorted leader first. Tied players share a rank (1, 1, 3).
+ * Phase 10: most phases completed first, then fewest points.
+ * @param {Object<number, number>} [phasesCompletedByPlayer] - only used in Phase 10 games
+ */
+function rankPlayers(game, scoresByPlayer, phasesCompletedByPlayer) {
+  const isPhaseGame = game.rules.modeKey === "phases";
+  const lowestScoreWins = game.rules.winningRule === "lowest";
+  const phasesOf = function (player) {
+    return isPhaseGame && phasesCompletedByPlayer ? phasesCompletedByPlayer[player.identifier] : 0;
+  };
+  const compare = function (firstPlayer, secondPlayer) {
+    const phaseDifference = phasesOf(secondPlayer) - phasesOf(firstPlayer);
+    if (phaseDifference !== 0) return phaseDifference;
+    const scoreDifference = scoresByPlayer[firstPlayer.identifier] - scoresByPlayer[secondPlayer.identifier];
+    return lowestScoreWins ? scoreDifference : -scoreDifference;
+  };
+  const sortedPlayers = game.players.slice().sort(compare);
+  let previousPlayer = null;
+  let previousRank = 0;
+  return sortedPlayers.map(function (player, positionInList) {
+    const rank = previousPlayer && compare(previousPlayer, player) === 0 ? previousRank : positionInList + 1;
+    previousPlayer = player;
+    previousRank = rank;
+    return { player: player, score: scoresByPlayer[player.identifier], phasesCompleted: phasesOf(player), rank: rank };
+  });
+}
+
+/* ---------- Entry card: drafts, editing and saving ---------- */
+
+/** Clears the new-round draft: every sign at the game type's default, every box empty. */
+function resetNewRoundDraft() {
+  const game = appState.game;
+  entryFormState.newRoundDraft = {};
+  entryFormState.showMissing = false;
+  if (!game) return;
+  const defaultSign = GAME_MODES[game.rules.modeKey].defaultSign;
+  for (const player of game.players) {
+    entryFormState.newRoundDraft[player.identifier] = { sign: defaultSign, text: "", madePhase: false };
+  }
+}
+
+/** Leaves edit mode. The new-round draft is untouched. */
+function closeEditing() {
+  entryFormState.editDraft = null;
+  entryFormState.editingRoundIndex = null;
+  entryFormState.showMissing = false;
+}
+
+function isEditing() {
+  return entryFormState.editingRoundIndex !== null;
+}
+
+/** The draft the entry card is showing right now. */
+function getActiveDraft() {
+  return isEditing() ? entryFormState.editDraft : entryFormState.newRoundDraft;
+}
+
+/** Loads a saved round into the edit draft. A half-typed new round is kept and comes back after. */
+function startEditingRound(roundIndex) {
+  const game = appState.game;
+  const round = game.rounds[roundIndex];
+  if (!round) return;
+  entryFormState.editingRoundIndex = roundIndex;
+  entryFormState.showMissing = false;
+  entryFormState.editDraft = {};
+  for (const player of game.players) {
+    const points = round.pointsByPlayer[player.identifier] || 0;
+    entryFormState.editDraft[player.identifier] = {
+      sign: points < 0 ? "minus" : (points === 0 ? GAME_MODES[game.rules.modeKey].defaultSign : "plus"),
+      text: String(Math.abs(points)),
+      madePhase: Boolean(round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier])
+    };
+  }
+  renderPlayScreen();
+  showPlayTab(0);
+  document.getElementById("panel-score").scrollTop = 0;
+}
+
+/**
+ * Reads a typed box. Only digits count; the sign comes from the +/− toggle.
+ * @returns {number|null} the whole number typed, or null when the box is empty.
+ */
+function parseTypedNumber(typedText) {
+  const cleanedText = String(typedText).trim();
+  if (!/^\d+$/.test(cleanedText)) return null;
+  return Number(cleanedText);
+}
+
+/** Players whose box is still empty in the draft being shown. */
+function findPlayersMissingAScore() {
+  const draft = getActiveDraft();
+  return appState.game.players.filter(function (player) {
+    return parseTypedNumber(draft[player.identifier].text) === null;
+  });
+}
+
+/** Saves the shown draft as a new round, or as the changed version of the round being edited. */
+function submitEntryForm() {
+  const game = appState.game;
+  const missingPlayers = findPlayersMissingAScore();
+  if (missingPlayers.length > 0) {
+    entryFormState.showMissing = true;
+    renderEntryCard(game, calculateGameView(game));
+    const firstMissingBox = document.getElementById("entry-points-" + missingPlayers[0].identifier);
+    if (firstMissingBox) firstMissingBox.focus();
+    return;
+  }
+
+  const draft = getActiveDraft();
+  const pointsByPlayer = {};
+  for (const player of game.players) {
+    const typedNumber = parseTypedNumber(draft[player.identifier].text);
+    pointsByPlayer[player.identifier] = draft[player.identifier].sign === "minus" ? -typedNumber : typedNumber;
+  }
+
+  const roundRecord = { pointsByPlayer: pointsByPlayer };
+  if (game.rules.modeKey === "phases") {
+    roundRecord.madePhaseByPlayer = {};
+    for (const player of game.players) {
+      roundRecord.madePhaseByPlayer[player.identifier] = Boolean(draft[player.identifier].madePhase);
+    }
+  }
+  if (isEditing()) {
+    game.rounds[entryFormState.editingRoundIndex] = roundRecord;
+    closeEditing();
+  } else {
+    game.rounds.push(roundRecord);
+    resetNewRoundDraft();
+  }
+  saveState();
+
+  /* Close the keyboard so the updated leaderboard is visible. */
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  renderPlayScreen();
+
+  /* Stay on the Score tab, back at its top (the winner banner shows there when the game ends). */
+  showPlayTab(0);
+  document.getElementById("panel-score").scrollTop = 0;
+}
+
+/* ---------- Formatting helpers ---------- */
+
+function formatSignedNumber(numberValue) {
+  return (numberValue > 0 ? "+" : numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
+}
+function formatScore(numberValue) {
+  return (numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
+}
+function joinNames(names) {
+  if (names.length <= 1) return names.join("");
+  return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+}
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, function (character) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+  });
+}
+
+/* ---------- Rendering: setup screen ---------- */
+
+function renderModeGrid() {
+  const setup = appState.setup;
+  document.getElementById("mode-grid").innerHTML = GAME_MODE_ORDER.map(function (modeKey) {
+    const mode = GAME_MODES[modeKey];
+    return (
+      '<button type="button" class="mode-option" role="radio" data-mode="' + modeKey + '" aria-checked="' + (setup.modeKey === modeKey) +
+        '" style="--mode-color:' + mode.color + '">' +
+        '<span class="mode-title">' + mode.title + "</span>" +
+        '<span class="mode-summary">' + mode.summary + "</span>" +
+        '<span class="mode-example">' + mode.example + "</span>" +
+      "</button>"
+    );
+  }).join("");
+}
+
+function renderRuleFields() {
+  const setup = appState.setup;
+  const mode = GAME_MODES[setup.modeKey];
+  document.getElementById("rules-card").style.setProperty("--mode-color", mode.color);
+  document.getElementById("rule-fields").innerHTML = mode.ruleFields.map(function (fieldKey) {
+    if (fieldKey === "winningRule") {
+      return (
+        '<div class="field"><span class="section-label">Who wins</span>' +
+          '<div class="segmented" role="group" aria-label="Who wins">' +
+            '<button type="button" data-winning-rule="highest" aria-pressed="' + (setup.winningRule === "highest") + '">Highest score</button>' +
+            '<button type="button" data-winning-rule="lowest" aria-pressed="' + (setup.winningRule === "lowest") + '">Lowest score</button>' +
+          "</div></div>"
+      );
+    }
+    const definition = RULE_FIELD_DEFINITIONS[fieldKey];
+    /* A digits-only keypad has no minus key on many phones, so the starting score uses the full keyboard. */
+    const keypadAttribute = definition.allowsNegative ? ' inputmode="text"' : ' inputmode="numeric"';
+    return (
+      '<div class="field"><label class="section-label" for="rule-' + fieldKey + '">' + definition.label + "</label>" +
+        '<input id="rule-' + fieldKey + '" class="tabular" type="text"' + keypadAttribute + ' autocomplete="off" value="' + setup[fieldKey] +
+        '" data-rule-field="' + fieldKey + '"></div>'
+    );
+  }).join("");
+  renderRuleExplanation();
+}
+
+function renderRuleExplanation() {
+  document.getElementById("rule-explanation").textContent = GAME_MODES[appState.setup.modeKey].explain(appState.setup);
+}
+
+/** The row of color choices shown right under a player while their color circle is open. */
+function renderColorPalette(seatIndex) {
+  const currentColor = getSetupSeatColor(seatIndex);
+  return '<div class="color-palette" role="group" aria-label="Colors for player ' + (seatIndex + 1) + '">' +
+    PLAYER_COLORS.map(function (color, colorPosition) {
+      const isCurrent = color === currentColor;
+      return '<button type="button" class="palette-swatch" style="--swatch-color:' + color + '" data-pick-seat="' + seatIndex +
+        '" data-pick-color="' + color + '" aria-pressed="' + isCurrent + '" aria-label="' + PLAYER_COLOR_NAMES[colorPosition] + '">' + (isCurrent ? "✓" : "") + "</button>";
+    }).join("") + "</div>";
+}
+
+function renderPlayerNameInputs() {
+  const playerNames = appState.setup.playerNames;
+  document.getElementById("player-count-value").textContent = playerNames.length;
+  document.getElementById("start-game-button").textContent = "Start game · " + playerNames.length + (playerNames.length === 1 ? " player" : " players");
+  document.getElementById("fewer-players-button").disabled = playerNames.length <= MINIMUM_PLAYER_COUNT;
+  document.getElementById("more-players-button").disabled = playerNames.length >= MAXIMUM_PLAYER_COUNT;
+  document.getElementById("name-grid").innerHTML = playerNames.map(function (playerName, seatIndex) {
+    return (
+      '<div class="name-entry" style="--player-color:' + getSetupSeatColor(seatIndex) + '">' +
+        '<button type="button" class="color-swatch-button" data-color-seat="' + seatIndex + '" aria-expanded="' + (openColorPaletteSeat === seatIndex) +
+          '" aria-label="Choose a color for player ' + (seatIndex + 1) + '"></button>' +
+        '<input id="setup-player-name-' + seatIndex + '" type="text" maxlength="' + MAXIMUM_PLAYER_NAME_LENGTH + '" value="' + escapeHtml(playerName) +
+        '" placeholder="Player ' + (seatIndex + 1) + '" data-seat="' + seatIndex + '" aria-label="Name for player ' + (seatIndex + 1) + '">' +
+        (openColorPaletteSeat === seatIndex ? renderColorPalette(seatIndex) : "") +
+      "</div>"
+    );
+  }).join("");
+}
+
+/* Setup screen view state (not saved). */
+let gamePickerOpen = !appState.setup.presetKey;
+let rulesPanelOpen = false;
+
+/** Lowercase letters and digits only, so "Skip Bo", "skip-bo" and "skipbo" all match. */
+function normalizeForSearch(text) {
+  return String(text).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** Library keys whose title or other names contain the search text; names that start with it come first. */
+function findGames(searchText) {
+  const query = normalizeForSearch(searchText);
+  if (query === "") return GAME_LIBRARY_KEYS_BY_TITLE.slice();
+  const namesOf = function (gameKey) { return [GAME_LIBRARY[gameKey].title].concat(GAME_LIBRARY[gameKey].aliases || []).map(normalizeForSearch); };
+  const matches = GAME_LIBRARY_KEYS_BY_TITLE.filter(function (gameKey) {
+    return namesOf(gameKey).some(function (name) { return name.includes(query); });
+  });
+  return matches.sort(function (firstKey, secondKey) {
+    const firstStarts = namesOf(firstKey).some(function (name) { return name.startsWith(query); }) ? 0 : 1;
+    const secondStarts = namesOf(secondKey).some(function (name) { return name.startsWith(query); }) ? 0 : 1;
+    return firstStarts - secondStarts;
+  });
+}
+
+/** One line describing a library game's scoring, for the list. */
+function summarizeLibraryGame(libraryGame) {
+  const settings = libraryGame.settings;
+  if (libraryGame.summary) return libraryGame.summary;
+  if (settings.modeKey === "countdown") return "Count down from " + formatScore(settings.countdownStartingScore) + " · first to 0 wins";
+  if (settings.modeKey === "free") return "Keep score as you go · " + (settings.winningRule === "lowest" ? "lowest" : "highest") + " wins";
+  if (settings.modeKey === "phases") return "10 phases · fewest points breaks ties";
+  if (settings.modeKey === "target") return "First to " + formatScore(settings.targetScore) + " · highest wins";
+  if (settings.modeKey === "limit") return "Ends at " + formatScore(settings.limitScore) + " · lowest wins";
+  if (settings.modeKey === "rounds") {
+    const roundWord = libraryGame.roundLabelStyle === "holes" ? "holes" : "rounds";
+    const roundCount = libraryGame.roundsPerPlayers ? libraryGame.roundsPerPlayers + " ÷ players" : settings.roundLimit;
+    return roundCount + " " + roundWord + " · " + (settings.winningRule === "lowest" ? "lowest" : "highest") + " wins";
+  }
+  return GAME_MODES[settings.modeKey].summary;
+}
+
+/** Favorite games, in title order. */
+function getFavoriteKeys() {
+  const favorites = appState.favoriteGameKeys || [];
+  return GAME_LIBRARY_KEYS_BY_TITLE.filter(function (gameKey) { return favorites.includes(gameKey); });
+}
+
+/** Stars or unstars a game. Favorites are pinned near the top of the list. */
+function toggleFavorite(gameKey) {
+  const favorites = (appState.favoriteGameKeys || []).slice();
+  const position = favorites.indexOf(gameKey);
+  if (position >= 0) favorites.splice(position, 1); else favorites.push(gameKey);
+  appState.favoriteGameKeys = favorites;
+  saveState();
+}
+
+/**
+ * One row in the game list: a big button that picks the game, and (for library games)
+ * a star button beside it that pins the game to Favorites.
+ */
+function gameRowHtml(gameKey) {
+  const isChosen = appState.setup.presetKey === gameKey;
+  const isCustom = gameKey === "custom";
+  const title = isCustom ? "Custom game" : GAME_LIBRARY[gameKey].title;
+  const summary = isCustom ? "Set your own scoring: free play, a target, a limit, rounds or countdown" : summarizeLibraryGame(GAME_LIBRARY[gameKey]);
+  const color = isCustom ? "#6B7A86" : getLibraryGameColor(gameKey);
+  const badgeText = isCustom ? "+" : getGameBadgeText(title);
+  const isFavorite = !isCustom && (appState.favoriteGameKeys || []).includes(gameKey);
+  return '<div class="game-row-wrap' + (isCustom ? " is-custom" : "") + '" style="--game-color:' + color + ";--game-text:" + chooseTextColorFor(color) + '">' +
+    '<button type="button" class="game-row' + (isCustom ? " is-custom" : "") + '" data-game-key="' + gameKey + '" aria-pressed="' + isChosen + '">' +
+      '<span class="game-badge' + (badgeText.length >= 4 ? " is-long" : "") + '" aria-hidden="true">' + escapeHtml(badgeText) + "</span>" +
+      '<span><span class="game-title">' + escapeHtml(title) + '</span><span class="game-summary">' + escapeHtml(summary) + "</span></span>" +
+      '<span class="game-check" aria-hidden="true">' + (isChosen ? "✓" : "") + "</span>" +
+    "</button>" +
+    (isCustom ? "" : '<button type="button" class="favorite-toggle" data-favorite-key="' + gameKey + '" aria-pressed="' + isFavorite +
+      '" aria-label="' + (isFavorite ? "Remove " : "Add ") + escapeHtml(title) + (isFavorite ? " from favorites" : " to favorites") + '">' + (isFavorite ? "★" : "☆") + "</button>") +
+  "</div>";
+}
+
+/** The color of the game chosen on the setup screen (a custom game uses its scoring style's color). */
+function getSetupGameColor() {
+  const setup = appState.setup;
+  return GAME_LIBRARY[setup.presetKey] ? getLibraryGameColor(setup.presetKey) : GAME_MODES[setup.modeKey].color;
+}
+
+/**
+ * The list under the search box.
+ * Not searching: Custom game, then Favorites, then Recent, then All games.
+ * Searching: Custom game, then the matching games.
+ */
+function renderGameList() {
+  const searchText = document.getElementById("game-search-input").value;
+  const isSearching = searchText.trim() !== "";
+  const favoriteKeys = getFavoriteKeys();
+  const recentKeys = (appState.recentGameKeys || []).filter(function (gameKey) {
+    return GAME_LIBRARY[gameKey] && !favoriteKeys.includes(gameKey);
+  });
+  const groupLabel = function (text) { return '<div class="section-label game-group-label">' + text + "</div>"; };
+  let html = gameRowHtml("custom");
+  if (!isSearching) {
+    if (favoriteKeys.length > 0) html += groupLabel("Favorites") + favoriteKeys.map(gameRowHtml).join("");
+    if (recentKeys.length > 0) html += groupLabel("Recent") + recentKeys.map(gameRowHtml).join("");
+    html += groupLabel("All games · tap ☆ to pin a favorite") + GAME_LIBRARY_KEYS_BY_TITLE.map(gameRowHtml).join("");
+  } else {
+    const matches = findGames(searchText);
+    if (matches.length === 0) {
+      html += '<p class="no-results">No game called \u201C' + escapeHtml(searchText.trim()) + '\u201D yet. Pick Custom game to set its scoring yourself.</p>';
+    } else {
+      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + matches.map(gameRowHtml).join("");
+    }
+  }
+  document.getElementById("game-list").innerHTML = html;
+}
+
+/** The chosen game's title: a library game's name, or the scoring style's name for a custom game. */
+function getSetupGameTitle() {
+  const libraryGame = GAME_LIBRARY[appState.setup.presetKey];
+  return libraryGame ? libraryGame.title : GAME_MODES[appState.setup.modeKey].title;
+}
+
+/** Shows either the picker or the chosen game, and the adjustable rules when open. */
+function renderGameCard() {
+  const setup = appState.setup;
+  const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
+  const isCustom = !libraryGame;
+  document.getElementById("game-picker").hidden = !gamePickerOpen;
+  document.getElementById("chosen-game").hidden = gamePickerOpen;
+  document.getElementById("close-picker-button").hidden = !setup.presetKey;
+  if (gamePickerOpen) {
+    document.getElementById("game-card").classList.remove("has-game");
+    renderGameList();
+    return;
+  }
+  document.getElementById("chosen-game-title").textContent = isCustom ? "Custom game" : libraryGame.title;
+  /* The card, badge and tip take on the game's color. */
+  const gameColor = getSetupGameColor();
+  const gameCard = document.getElementById("game-card");
+  gameCard.classList.add("has-game");
+  gameCard.style.setProperty("--game-color", gameColor);
+  gameCard.style.setProperty("--game-text", chooseTextColorFor(gameColor));
+  const chosenBadgeText = isCustom ? "+" : getGameBadgeText(libraryGame.title);
+  const chosenBadge = document.getElementById("chosen-game-badge");
+  chosenBadge.textContent = chosenBadgeText;
+  chosenBadge.classList.toggle("is-long", chosenBadgeText.length >= 4);
+  const noteElement = document.getElementById("game-note");
+  noteElement.textContent = libraryGame && libraryGame.note ? libraryGame.note : "";
+  noteElement.hidden = !(libraryGame && libraryGame.note);
+
+  /* A custom game always shows its rules; a library game shows them on request. */
+  const panelIsOpen = isCustom || rulesPanelOpen;
+  const adjustButton = document.getElementById("adjust-rules-button");
+  adjustButton.hidden = isCustom;
+  adjustButton.textContent = rulesPanelOpen ? "Hide rules" : (libraryGame && libraryGame.fixedRules ? "Name this game" : "Adjust rules or name");
+  adjustButton.setAttribute("aria-expanded", String(rulesPanelOpen));
+  document.getElementById("rules-panel").hidden = !panelIsOpen;
+  document.getElementById("mode-grid-wrap").hidden = !isCustom;
+  const nameInput = document.getElementById("game-name-input");
+  nameInput.value = setup.gameName || "";
+  nameInput.placeholder = getSetupGameTitle();
+  renderModeGrid();
+  renderRuleFields();
+}
+
+/** Keeps rules that depend on the number of players up to date (Wizard: 60 ÷ players rounds). */
+function syncAutomaticRules() {
+  const libraryGame = GAME_LIBRARY[appState.setup.presetKey];
+  const playerCount = appState.setup.playerNames.length;
+  if (libraryGame && libraryGame.roundsPerPlayers) {
+    appState.setup.roundLimit = Math.max(1, Math.floor(libraryGame.roundsPerPlayers / playerCount));
+  }
+  /* Love Letter: tokens to win depend on the number of players. */
+  if (libraryGame && libraryGame.targetByPlayers) {
+    appState.setup.targetScore = libraryGame.targetByPlayers[playerCount] || libraryGame.settings.targetScore;
+  }
+}
+
+/** Picks a game from the list: copies its scoring into the setup and closes the picker. */
+function chooseGame(gameKey) {
+  const setup = appState.setup;
+  if (gameKey === "custom") {
+    setup.presetKey = "custom";
+    if (setup.modeKey === "phases") setup.modeKey = "free";
+  } else {
+    Object.assign(setup, GAME_LIBRARY[gameKey].settings);
+    setup.presetKey = gameKey;
+  }
+  /* A name that was just another game's title gives way to the new game's title. */
+  const typedName = String(setup.gameName || "").trim();
+  if (GAME_LIBRARY_KEYS_BY_TITLE.some(function (key) { return GAME_LIBRARY[key].title === typedName; })) setup.gameName = "";
+  syncAutomaticRules();
+  rulesPanelOpen = false;
+  gamePickerOpen = false;
+  document.getElementById("game-search-input").value = "";
+  saveState();
+  renderSetupScreen();
+  window.scrollTo(0, 0);
+}
+
+/** Remembers the last four games started, newest first, for the Recent list. */
+function rememberRecentGame(gameKey) {
+  const recentKeys = (appState.recentGameKeys || []).filter(function (key) { return key !== gameKey; });
+  recentKeys.unshift(gameKey);
+  appState.recentGameKeys = recentKeys.slice(0, 4);
+}
+
+function renderSetupScreen() {
+  renderGameCard();
+  renderPlayerNameInputs();
+  document.getElementById("back-to-game-button").hidden = !appState.game;
+  document.getElementById("confirm-replace").hidden = true;
+  document.getElementById("start-game-button").hidden = false;
+}
+
+/* ---------- Rendering: play screen ---------- */
+
+function describeModeForStatus(rules) {
+  if (rules.modeKey === "phases") return "10 phases, fewest points breaks ties";
+  if (rules.modeKey === "target") return "First to " + rules.targetScore;
+  if (rules.modeKey === "limit") return "Play to " + rules.limitScore + ", lowest wins";
+  if (rules.modeKey === "rounds") return rules.roundLimit + (rules.roundLimit === 1 ? " round, " : " rounds, ") + rules.winningRule + " wins";
+  if (rules.modeKey === "countdown") return "Count down from " + rules.startingScore;
+  return "Free play, " + rules.winningRule + " leads";
+}
+
+function describeRoundNumber(game, roundNumber) {
+  const rules = game.rules;
+  if (rules.roundLabelStyle === "holes") {
+    return roundNumber <= rules.roundLimit ? "Hole " + roundNumber + " of " + rules.roundLimit : "Hole " + roundNumber;
+  }
+  if (rules.roundLabelStyle === "mexican-train" && roundNumber <= 13) {
+    const startingDouble = 13 - roundNumber;
+    return "Round " + roundNumber + " of 13 · double " + (startingDouble === 0 ? "blank" : startingDouble);
+  }
+  if (rules.roundLabelStyle === "five-crowns" && roundNumber <= 11) {
+    return "Round " + roundNumber + " of " + rules.roundLimit + " · " + describeFiveCrownsWildCard(roundNumber);
+  }
+  if (rules.modeKey === "rounds" && roundNumber <= rules.roundLimit) {
+    return "Round " + roundNumber + " of " + rules.roundLimit;
+  }
+  return "Round " + roundNumber;
+}
+
+/** "Kelsey leads · 17", "Tied: Kelsey and David · 17", or the winner once the game is over. */
+function describeLeaderForStatus(game, view) {
+  const leaders = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
+  const leaderNames = joinNames(leaders.map(function (rankedEntry) { return rankedEntry.player.name; }));
+  const leaderValue = game.rules.modeKey === "phases"
+    ? (leaders[0].phasesCompleted >= PHASE_10_PHASES.length ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
+    : formatScore(leaders[0].score);
+  if (view.isLocked) return (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + " wins") + " · " + leaderValue;
+  return (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads") + " · " + leaderValue;
+}
+
+function renderStatusLine(game, view) {
+  const rules = game.rules;
+  const roundText = view.isLocked ? "Game over after " + getRoundWord(game) + " " + view.finish.roundNumber : describeRoundNumber(game, view.currentRoundNumber);
+  document.getElementById("play-mode-label").textContent = GAME_MODES[rules.modeKey].title;
+  document.getElementById("play-game-name").textContent = game.name || "Card Table Scorekeeper";
+  /* Header band in the game's color, with text that reads on it. */
+  const headerColor = game.color || GAME_MODES[rules.modeKey].color;
+  const playHero = document.getElementById("play-hero");
+  playHero.style.setProperty("--hero-color", headerColor);
+  playHero.style.setProperty("--hero-text", chooseTextColorFor(headerColor));
+  document.getElementById("status-line").innerHTML =
+    '<span class="chip tabular">' + roundText + "</span>" +
+    (game.rounds.length > 0 ? '<span class="chip tabular">' + escapeHtml(describeLeaderForStatus(game, view)) + "</span>" : '<span class="chip">' + describeModeForStatus(rules) + "</span>");
+  /* Tabs use the game's color too. */
+  const playScreen = document.getElementById("play-screen");
+  playScreen.style.setProperty("--game-color", game.color || GAME_MODES[rules.modeKey].color);
+  playScreen.style.setProperty("--game-text", chooseTextColorFor(game.color || GAME_MODES[rules.modeKey].color));
+}
+
+function renderGameNotice(game, view) {
+  const noticeElement = document.getElementById("game-notice");
+  const rules = game.rules;
+  noticeElement.style.setProperty("--mode-color", GAME_MODES[rules.modeKey].color);
+  let noticeText = "";
+  if (view.isFinishSetAside) {
+    noticeText = "Playing on past the finish in round " + view.finish.roundNumber + ". Scores keep counting, and no new winner is declared.";
+  } else if (!view.finish && rules.modeKey === "rounds" && view.currentRoundNumber === rules.roundLimit) {
+    noticeText = "Final " + getRoundWord(game) + ".";
+  }
+  noticeElement.textContent = noticeText;
+  noticeElement.hidden = noticeText === "";
+}
+
+function renderResultBanner(game, view) {
+  const bannerElement = document.getElementById("result-banner");
+  /* While a round is being fixed, the banner steps aside so its buttons cannot discard the edit. */
+  if (!view.isLocked || isEditing()) {
+    bannerElement.hidden = true;
+    return;
+  }
+  const winners = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
+  const winnerNames = winners.map(function (rankedEntry) { return rankedEntry.player.name; });
+  document.getElementById("result-title").textContent = winnerNames.length > 1
+    ? "Tie at " + formatScore(winners[0].score) + ": " + joinNames(winnerNames)
+    : winnerNames[0] + " wins with " + formatScore(winners[0].score) + (Math.abs(winners[0].score) === 1 ? " point" : " points");
+  document.getElementById("result-reason").textContent = view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
+  bannerElement.hidden = false;
+}
+
+/** The small text under each name, chosen to match what matters in this game type. */
+function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCompleted) {
+  const rules = game.rules;
+  if (rules.modeKey === "phases") {
+    return phasesCompleted >= PHASE_10_PHASES.length ? "Finished Phase 10" : "On Phase " + (phasesCompleted + 1);
+  }
+  if (rules.modeKey === "target") {
+    const pointsToGo = rules.targetScore - score;
+    return pointsToGo > 0 ? formatScore(pointsToGo) + " to go" : "Reached target";
+  }
+  if (rules.modeKey === "limit") {
+    const roomLeft = rules.limitScore - score;
+    return roomLeft > 0 ? formatScore(roomLeft) + " under limit" : "At limit";
+  }
+  if (rules.modeKey === "countdown") {
+    return score > 0 ? formatScore(score) + " left" : "Reached zero";
+  }
+  return isLeader ? "Leading" : formatScore(Math.abs(score - leaderScore)) + " behind";
+}
+
+function renderLeaderboard(game, view) {
+  const rankedPlayers = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer);
+  const leaderScore = rankedPlayers.length > 0 ? rankedPlayers[0].score : 0;
+  document.getElementById("leaderboard-rows").innerHTML = rankedPlayers.map(function (rankedEntry) {
+    const player = rankedEntry.player;
+    const isLeader = rankedEntry.rank === 1;
+    return (
+      '<div class="leaderboard-row' + (isLeader ? " is-leader" : "") + '" style="--player-color:' + player.color + '">' +
+        '<span class="rank tabular">' + rankedEntry.rank + "</span>" +
+        '<span class="color-dot" style="background:' + player.color + '"></span>' +
+        '<span class="leaderboard-name-block"><span class="leaderboard-name">' + escapeHtml(player.name) + "</span>" +
+          '<span class="leaderboard-detail tabular">' + describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted) + "</span></span>" +
+        '<span class="leaderboard-score tabular">' + formatScore(rankedEntry.score) + "</span>" +
+      "</div>"
+    );
+  }).join("");
+}
+
+/** The instruction line above the rows, or the list of players still missing a score. */
+function renderEntryHint() {
+  const hintElement = document.getElementById("entry-hint");
+  const missingPlayers = findPlayersMissingAScore();
+  if (entryFormState.showMissing && missingPlayers.length > 0) {
+    hintElement.textContent = "Still needs a score: " + joinNames(missingPlayers.map(function (player) { return player.name; })) + ". Use 0 if they scored nothing.";
+    hintElement.classList.add("is-warning");
+  } else {
+    hintElement.textContent = appState.game.rules.modeKey === "phases"
+      ? "Tap \u201CMade it?\u201D for everyone who completed their phase, then type the points left in hand. Everyone needs a score, 0 included."
+      : "Tap + or − to add or subtract, then type the points. Everyone needs a score, 0 included.";
+    hintElement.classList.remove("is-warning");
+  }
+}
+
+/**
+ * The entry card. One row per player: name, score going into this round,
+ * +/− toggle and number box. In edit mode the same rows show the chosen round.
+ */
+function renderEntryCard(game, view) {
+  const cardElement = document.getElementById("entry-card");
+  const editing = isEditing();
+  cardElement.hidden = view.isLocked && !editing;
+  cardElement.classList.toggle("is-editing", editing);
+
+  const roundIndex = editing ? entryFormState.editingRoundIndex : game.rounds.length;
+  const scoresGoingIn = view.scoresBeforeRound[roundIndex];
+  document.getElementById("entry-title").textContent = editing
+    ? "Fixing " + getRoundWord(game) + " " + (roundIndex + 1)
+    : describeRoundNumber(game, view.currentRoundNumber);
+  document.getElementById("submit-entry-button").textContent = editing ? "Save changes" : "Next round";
+  document.getElementById("cancel-edit-button").hidden = !editing;
+  renderEntryHint();
+
+  const draft = getActiveDraft();
+  const lastPlayerIdentifier = game.players[game.players.length - 1].identifier;
+  const isPhaseGame = game.rules.modeKey === "phases";
+  const phasesGoingIn = view.phasesBeforeRound[roundIndex];
+  document.getElementById("entry-rows").innerHTML = game.players.map(function (player) {
+    const playerDraft = draft[player.identifier];
+    const isMissing = entryFormState.showMissing && parseTypedNumber(playerDraft.text) === null;
+    const isLastBox = player.identifier === lastPlayerIdentifier;
+
+    /* Under the name: the score going in. Phase 10 also shows which phase and what it needs. */
+    let nameDetailsHtml = '<span class="tabular">Score ' + formatScore(scoresGoingIn[player.identifier]) + "</span>";
+    let middleControlHtml;
+    if (isPhaseGame) {
+      const phasesDone = phasesGoingIn[player.identifier];
+      const isAllDone = phasesDone >= PHASE_10_PHASES.length;
+      const phaseNumber = Math.min(phasesDone + 1, PHASE_10_PHASES.length);
+      nameDetailsHtml = '<span class="tabular">' + formatScore(scoresGoingIn[player.identifier]) + " pts</span>" +
+        '<span class="phase-description">' + (isAllDone ? "Finished all 10 phases" : "Phase " + phaseNumber + ": " + PHASE_10_PHASES[phaseNumber - 1]) + "</span>";
+      middleControlHtml = isAllDone
+        ? '<span></span>'
+        : '<button type="button" class="phase-toggle" data-phase-player="' + player.identifier + '" aria-pressed="' + Boolean(playerDraft.madePhase) +
+            '" aria-label="' + escapeHtml(player.name) + " made phase " + phaseNumber + '">' + (playerDraft.madePhase ? "✓ Made it" : "Made it?") + "</button>";
+    } else {
+      middleControlHtml = '<button type="button" class="sign-toggle" data-player="' + player.identifier + '" data-sign="' + playerDraft.sign + '" aria-label="' +
+        (playerDraft.sign === "plus" ? "Adding points for " : "Subtracting points for ") + escapeHtml(player.name) + '. Tap to switch">' +
+        (playerDraft.sign === "plus" ? "+" : "−") + "</button>";
+    }
+    return (
+      '<div class="entry-row' + (isPhaseGame ? " has-phase" : "") + (isMissing ? " is-missing" : "") + '" style="--player-color:' + player.color + '">' +
+        '<span class="color-bar"></span>' +
+        '<label class="entry-name" for="entry-points-' + player.identifier + '"><strong>' + escapeHtml(player.name) + "</strong>" +
+          nameDetailsHtml +
+          '<span class="needs-score">Needs a score</span></label>' +
+        middleControlHtml +
+        '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
+          '" enterkeyhint="' + (isLastBox ? "done" : "next") + '" value="' + escapeHtml(playerDraft.text) + '" data-player="' + player.identifier + '">' +
+      "</div>"
+    );
+  }).join("");
+}
+
+/**
+ * Every round as a row with each player's points, totals at the bottom.
+ * The round-number column stays on screen while swiping sideways, and tapping it fixes that round.
+ * In countdown games the table shows what actually came off (a subtraction past zero only takes what was left).
+ */
+function renderRoundTable(game, view) {
+  const scrollElement = document.getElementById("round-table-scroll");
+  const tableElement = document.getElementById("round-table");
+  const savedScrollLeft = scrollElement.scrollLeft;
+  if (game.rounds.length === 0) {
+    tableElement.innerHTML = '<tbody><tr><td class="empty-note">No rounds yet. Each round appears here after you tap Next round.</td></tr></tbody>';
+    return;
+  }
+  const headerCells = game.players.map(function (player) {
+    return '<th scope="col" style="--player-color:' + player.color + '" title="' + escapeHtml(player.name) + '"><span class="header-dot"></span>' + escapeHtml(player.name) + "</th>";
+  }).join("");
+  const bodyRows = game.rounds.map(function (round, roundIndex) {
+    const pointCells = game.players.map(function (player) {
+      const typedPoints = round.pointsByPlayer[player.identifier] || 0;
+      const appliedPoints = view.appliedPointsByRound[roundIndex][player.identifier];
+      const clampedNote = appliedPoints !== typedPoints ? '<span class="clamped-note">of ' + formatSignedNumber(typedPoints) + "</span>" : "";
+      const madePhase = game.rules.modeKey === "phases" && round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier];
+      const phaseNote = madePhase ? '<span class="clamped-note">✓ phase ' + (view.phasesBeforeRound[roundIndex][player.identifier] + 1) + "</span>" : "";
+      return '<td class="' + (appliedPoints < 0 ? "points-negative" : "") + '">' + formatSignedNumber(appliedPoints) + clampedNote + phaseNote + "</td>";
+    }).join("");
+    const isBeingEdited = entryFormState.editingRoundIndex === roundIndex;
+    return (
+      '<tr class="' + (isBeingEdited ? "is-being-edited" : "") + '">' +
+        '<td class="sticky-column"><button type="button" class="edit-round-button" data-round="' + roundIndex + '" aria-label="Fix round ' + (roundIndex + 1) + '">' +
+          (roundIndex + 1) + ' <span class="edit-word">' + (isBeingEdited ? "fixing" : "fix") + "</span></button></td>" +
+        pointCells +
+      "</tr>"
+    );
+  }).join("");
+  const totalCells = game.players.map(function (player) {
+    return "<td>" + formatScore(view.scoresByPlayer[player.identifier]) + "</td>";
+  }).join("");
+  tableElement.innerHTML =
+    '<thead><tr><th scope="col" class="sticky-column">' + capitalize(getRoundWord(game)) + '</th>' + headerCells + "</tr></thead>" +
+    "<tbody>" + bodyRows + "</tbody>" +
+    '<tfoot><tr><td class="sticky-column">Total</td>' + totalCells + "</tr></tfoot>";
+  /* Keep the sideways position the reader had, so redraws do not jump the table. */
+  scrollElement.scrollLeft = savedScrollLeft;
+}
+
+/** Round numbers like 0, 10, 20 … that cover the range with about four steps. */
+function chooseAxisTicks(minimumValue, maximumValue) {
+  if (minimumValue === maximumValue) { minimumValue -= 5; maximumValue += 5; }
+  const roughStep = (maximumValue - minimumValue) / 4;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const step = [1, 2, 2.5, 5, 10].map(function (multiplier) { return multiplier * magnitude; })
+    .find(function (candidate) { return candidate >= roughStep; });
+  const ticks = [];
+  for (let tick = Math.floor(minimumValue / step) * step; tick <= maximumValue + step * 0.001; tick += step) {
+    ticks.push(Math.round(tick * 1000) / 1000);
+  }
+  if (ticks[ticks.length - 1] < maximumValue) ticks.push(ticks[ticks.length - 1] + step);
+  return ticks;
+}
+
+/**
+ * Trend chart: each player's total after every round, as a flat line in their color.
+ * Starts at the starting score (round 0). The target or limit, when the game has one, is a dashed line.
+ * Drawn as inline SVG sized to the card, and redrawn when the screen is resized or rotated.
+ */
+function renderTrendChart(game, view) {
+  const cardElement = document.getElementById("trend-card");
+  cardElement.hidden = game.rounds.length === 0;
+  if (game.rounds.length === 0) return;
+
+  const rules = game.rules;
+  const roundWord = getRoundWord(game);
+  document.getElementById("trend-caption").textContent = "Total after each " + roundWord + (rules.winningRule === "lowest" ? " · lower is better" : "");
+
+  /* Series: totals going into each round (index 0 = start), plus the latest totals. */
+  const totalsByStep = view.scoresBeforeRound;   // length = rounds + 1
+  const stepCount = totalsByStep.length;
+  const goalValue = rules.modeKey === "target" ? rules.targetScore : (rules.modeKey === "limit" ? rules.limitScore : null);
+
+  let minimumValue = Infinity, maximumValue = -Infinity;
+  totalsByStep.forEach(function (totals) {
+    game.players.forEach(function (player) {
+      minimumValue = Math.min(minimumValue, totals[player.identifier]);
+      maximumValue = Math.max(maximumValue, totals[player.identifier]);
+    });
+  });
+  if (goalValue !== null) { minimumValue = Math.min(minimumValue, goalValue); maximumValue = Math.max(maximumValue, goalValue); }
+  const ticks = chooseAxisTicks(minimumValue, maximumValue);
+  const axisMinimum = ticks[0], axisMaximum = ticks[ticks.length - 1];
+
+  const holderElement = document.getElementById("trend-chart-holder");
+  const chartWidth = Math.max(260, holderElement.clientWidth || 320);
+  const chartHeight = 220;
+  const widestTickLabel = Math.max.apply(null, ticks.map(function (tick) { return formatScore(tick).length; }));
+  const widestEndLabel = Math.max.apply(null, game.players.map(function (player) { return formatScore(totalsByStep[stepCount - 1][player.identifier]).length; }));
+  const margin = { top: 12, right: 14 + widestEndLabel * 7.5, bottom: 28, left: 12 + widestTickLabel * 6.5 };
+  const plotWidth = chartWidth - margin.left - margin.right;
+  const plotHeight = chartHeight - margin.top - margin.bottom;
+  const xForStep = function (stepIndex) { return margin.left + (stepCount === 1 ? 0 : plotWidth * stepIndex / (stepCount - 1)); };
+  const yForValue = function (value) { return margin.top + plotHeight * (1 - (value - axisMinimum) / (axisMaximum - axisMinimum)); };
+
+  const parts = [];
+  /* Horizontal grid lines with value labels. */
+  ticks.forEach(function (tick) {
+    const y = yForValue(tick).toFixed(1);
+    parts.push('<line class="grid-line" x1="' + margin.left + '" x2="' + (chartWidth - margin.right) + '" y1="' + y + '" y2="' + y + '"></line>');
+    parts.push('<text class="axis-text" x="' + (margin.left - 6) + '" y="' + y + '" text-anchor="end" dominant-baseline="middle">' + formatScore(tick) + "</text>");
+  });
+  /* Round labels along the bottom; thinned out when there are many rounds. */
+  const labelEvery = Math.max(1, Math.ceil((stepCount - 1) / 10));
+  for (let stepIndex = 0; stepIndex < stepCount; stepIndex++) {
+    if (stepIndex !== 0 && stepIndex % labelEvery !== 0 && stepIndex !== stepCount - 1) continue;
+    const label = stepIndex === 0 ? "Start" : String(stepIndex);
+    parts.push('<text class="axis-text" x="' + xForStep(stepIndex).toFixed(1) + '" y="' + (chartHeight - 8) + '" text-anchor="middle">' + label + "</text>");
+  }
+  /* Target or limit line. */
+  if (goalValue !== null) {
+    const goalY = yForValue(goalValue).toFixed(1);
+    parts.push('<line class="goal-line" x1="' + margin.left + '" x2="' + (chartWidth - margin.right) + '" y1="' + goalY + '" y2="' + goalY + '"></line>');
+  }
+  /* One line per player, with a dot on each round. */
+  game.players.forEach(function (player) {
+    const points = totalsByStep.map(function (totals, stepIndex) {
+      return xForStep(stepIndex).toFixed(1) + "," + yForValue(totals[player.identifier]).toFixed(1);
+    });
+    parts.push('<polyline fill="none" stroke="' + player.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + points.join(" ") + '"></polyline>');
+    totalsByStep.forEach(function (totals, stepIndex) {
+      if (stepIndex === 0) return;
+      parts.push('<circle fill="' + player.color + '" r="' + (stepIndex === stepCount - 1 ? 4 : 2.5) + '" cx="' + xForStep(stepIndex).toFixed(1) + '" cy="' + yForValue(totals[player.identifier]).toFixed(1) + '"></circle>');
+    });
+  });
+  /* Latest total at the end of each line, nudged apart so labels never overlap. */
+  const endLabels = game.players.map(function (player) {
+    const value = totalsByStep[stepCount - 1][player.identifier];
+    return { value: value, y: yForValue(value), color: player.color };
+  }).sort(function (first, second) { return first.y - second.y; });
+  const minimumGap = 14;
+  for (let index = 1; index < endLabels.length; index++) {
+    if (endLabels[index].y - endLabels[index - 1].y < minimumGap) endLabels[index].y = endLabels[index - 1].y + minimumGap;
+  }
+  const overflow = endLabels.length ? endLabels[endLabels.length - 1].y - (chartHeight - margin.bottom + 4) : 0;
+  if (overflow > 0) endLabels.forEach(function (label) { label.y -= overflow; });
+  endLabels.forEach(function (label) {
+    parts.push('<text class="end-label" x="' + (chartWidth - margin.right + 8) + '" y="' + label.y.toFixed(1) + '" dominant-baseline="middle">' + formatScore(label.value) + "</text>");
+  });
+
+  holderElement.innerHTML = '<svg class="trend-chart" viewBox="0 0 ' + chartWidth + " " + chartHeight + '" width="' + chartWidth + '" height="' + chartHeight +
+    '" role="img" aria-label="Each player\u2019s total after every ' + roundWord + '">' + parts.join("") + "</svg>";
+
+  /* Legend in leaderboard order, so the colors are easy to match to names. */
+  document.getElementById("trend-legend").innerHTML = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).map(function (rankedEntry) {
+    return '<span style="--player-color:' + rankedEntry.player.color + '"><i></i>' + escapeHtml(rankedEntry.player.name) + "</span>";
+  }).join("");
+}
+
+/* Redraw the chart at the new width after the phone is rotated or the window resized. */
+let trendResizeTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(trendResizeTimer);
+  trendResizeTimer = setTimeout(function () {
+    if (appState.screen === "play" && appState.game) renderTrendChart(appState.game, calculateGameView(appState.game));
+  }, 150);
+});
+
+/** White or near-black text, whichever reads better on the given flat color (for the podium step numbers). */
+function chooseTextColorFor(hexColor) {
+  const channel = function (start) {
+    const value = parseInt(hexColor.slice(start, start + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  };
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  /* Contrast against white versus against #1C211E (luminance about 0.014). */
+  return (1.05 / (luminance + 0.05)) >= ((luminance + 0.05) / 0.064) ? "#FFFFFF" : "#1C211E";
+}
+
+/**
+ * Podium: the top three in leaderboard order, drawn as 2nd · 1st · 3rd.
+ * Step height follows place in the order (tallest in the middle); the number on the step is the
+ * player's rank, so tied players show the same number. Hidden before the first round and for one player.
+ */
+function renderPodium(game, view) {
+  const podiumElement = document.getElementById("podium");
+  const rankedPlayers = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer);
+  if (game.rounds.length === 0 || rankedPlayers.length < 2) {
+    podiumElement.hidden = true;
+    return;
+  }
+  const topThree = rankedPlayers.slice(0, 3);
+  /* Display order: 2nd on the left, 1st in the middle, 3rd on the right. */
+  const displayOrder = topThree.length === 3 ? [1, 0, 2] : [1, 0];
+  podiumElement.style.setProperty("--podium-columns", String(displayOrder.length));
+  podiumElement.innerHTML = displayOrder.map(function (positionInTopThree) {
+    const rankedEntry = topThree[positionInTopThree];
+    const player = rankedEntry.player;
+    return (
+      '<div class="podium-place" style="--player-color:' + player.color + ";--step-text:" + chooseTextColorFor(player.color) + '">' +
+        '<span class="podium-name" title="' + escapeHtml(player.name) + '">' + escapeHtml(player.name) + "</span>" +
+        '<span class="podium-score">' + formatScore(rankedEntry.score) + "</span>" +
+        '<div class="podium-step height-' + (positionInTopThree + 1) + '" aria-label="Place ' + rankedEntry.rank + '">' + rankedEntry.rank + "</div>" +
+      "</div>"
+    );
+  }).join("");
+  podiumElement.hidden = false;
+}
+
+/* ---------- Tabs and swipe ---------- */
+
+/* Which panel is showing: 0 Score, 1 Rounds, 2 Standings. Not saved; a new game opens on Score. */
+let activePlayTab = 0;
+
+/** Highlights the tab for the given panel. */
+function markActiveTab(tabIndex) {
+  activePlayTab = tabIndex;
+  document.querySelectorAll(".play-tabs [data-tab-index]").forEach(function (tabButton) {
+    const isActive = Number(tabButton.dataset.tabIndex) === tabIndex;
+    tabButton.setAttribute("aria-selected", String(isActive));
+    tabButton.tabIndex = isActive ? 0 : -1;
+  });
+}
+
+/** Shows a panel by jumping the swipe area to it (no animation). */
+function showPlayTab(tabIndex) {
+  const panelsElement = document.getElementById("play-panels");
+  panelsElement.scrollTo({ left: tabIndex * panelsElement.clientWidth, behavior: "auto" });
+  markActiveTab(tabIndex);
+}
+
+document.querySelector(".play-tabs").addEventListener("click", function (clickEvent) {
+  const tabButton = clickEvent.target.closest("[data-tab-index]");
+  if (tabButton) showPlayTab(Number(tabButton.dataset.tabIndex));
+});
+
+/* Swiping: whichever panel is mostly in view becomes the active tab. */
+document.getElementById("play-panels").addEventListener("scroll", function (scrollEvent) {
+  const panelsElement = scrollEvent.target;
+  if (panelsElement.clientWidth === 0) return;
+  const visibleIndex = Math.round(panelsElement.scrollLeft / panelsElement.clientWidth);
+  if (visibleIndex !== activePlayTab) markActiveTab(visibleIndex);
+}, { passive: true });
+
+/* Rotating the phone changes the panel width: stay on the same panel. */
+window.addEventListener("resize", function () {
+  if (appState.screen === "play" && appState.game) showPlayTab(activePlayTab);
+});
+
+document.getElementById("see-standings-button").addEventListener("click", function () { showPlayTab(2); });
+
+/**
+ * The how-to-play guide for a game, as HTML: players and equipment, goal, steps,
+ * scoring, and how it ends, plus the scorekeeper tip. Custom games describe their scoring style.
+ */
+function buildRulesHtml(libraryKey, modeKey, rulesSummaryText) {
+  const guide = GAME_RULES[libraryKey];
+  const libraryGame = GAME_LIBRARY[libraryKey];
+  if (!guide) {
+    return '<div class="rules-guide"><section class="card"><h3>Custom game</h3><p>' + escapeHtml(CUSTOM_STYLE_RULES[modeKey] || "") + "</p>" +
+      (rulesSummaryText ? '<p class="rules-muted">' + escapeHtml(rulesSummaryText) + "</p>" : "") + "</section></div>";
+  }
+  const listHtml = function (items, ordered) {
+    const tag = ordered ? "ol" : "ul";
+    return "<" + tag + ">" + items.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</" + tag + ">";
+  };
+  return '<div class="rules-guide">' +
+    '<section class="card"><h3>' + escapeHtml(libraryGame.title) + "</h3>" +
+      '<p><strong>Goal:</strong> ' + escapeHtml(guide.goal) + "</p>" +
+      '<p class="rules-muted">' + escapeHtml(guide.players) + " " + escapeHtml(guide.needs) + "</p></section>" +
+    '<section class="card"><h3>How to play</h3>' + listHtml(guide.play, true) + "</section>" +
+    '<section class="card"><h3>Scoring</h3>' + listHtml(guide.scoring, false) + "</section>" +
+    '<section class="card"><h3>Winning</h3><p>' + escapeHtml(guide.end) + "</p>" +
+      (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "") + "</section>" +
+  "</div>";
+}
+
+/** Fills the Rules tab for the game being played. */
+function renderPlayRules(game) {
+  document.getElementById("play-rules-body").innerHTML = buildRulesHtml(game.libraryKey, game.rules.modeKey, describeModeForStatus(game.rules));
+}
+
+/* Setup screen: "How to play" opens a full-screen sheet for the chosen game. */
+document.getElementById("how-to-play-button").addEventListener("click", function () {
+  const setup = appState.setup;
+  const libraryKey = GAME_LIBRARY[setup.presetKey] ? setup.presetKey : null;
+  document.getElementById("rules-sheet-title").textContent = "How to play " + getSetupGameTitle();
+  document.getElementById("rules-sheet-body").innerHTML = buildRulesHtml(libraryKey, setup.modeKey, "");
+  document.getElementById("rules-sheet").hidden = false;
+  document.getElementById("rules-sheet-body").scrollTop = 0;
+  document.documentElement.classList.add("sheet-open");
+  document.getElementById("close-rules-sheet").focus();
+});
+function closeRulesSheet() {
+  document.getElementById("rules-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+}
+document.getElementById("close-rules-sheet").addEventListener("click", closeRulesSheet);
+document.addEventListener("keydown", function (keyEvent) {
+  if (keyEvent.key === "Escape" && !document.getElementById("rules-sheet").hidden) closeRulesSheet();
+});
+
+function renderPlayScreen() {
+  const game = appState.game;
+  const view = calculateGameView(game);
+  renderStatusLine(game, view);
+  renderGameNotice(game, view);
+  renderResultBanner(game, view);
+  renderPodium(game, view);
+  renderLeaderboard(game, view);
+  renderEntryCard(game, view);
+  renderRoundTable(game, view);
+  renderTrendChart(game, view);
+  renderPlayRules(game);
+}
+
+function renderEverything() {
+  const showPlayScreen = appState.screen === "play" && Boolean(appState.game);
+  document.getElementById("setup-screen").hidden = showPlayScreen;
+  document.getElementById("play-screen").hidden = !showPlayScreen;
+  document.documentElement.classList.toggle("play-mode", showPlayScreen);
+  if (showPlayScreen) {
+    if (Object.keys(entryFormState.newRoundDraft).length !== appState.game.players.length) {
+      resetNewRoundDraft();
+    }
+    renderPlayScreen();
+    showPlayTab(0);
+  } else {
+    renderSetupScreen();
+  }
+}
+
+/* ---------- Event wiring: setup screen ---------- */
+
+/* ---------- Game picker events ---------- */
+
+document.getElementById("game-search-input").addEventListener("input", renderGameList);
+
+/* Enter / Search on the keyboard picks the top match. */
+document.getElementById("game-search-input").addEventListener("keydown", function (keyEvent) {
+  if (keyEvent.key !== "Enter") return;
+  keyEvent.preventDefault();
+  const searchText = keyEvent.target.value;
+  const matches = findGames(searchText);
+  if (searchText.trim() !== "" && matches.length > 0) chooseGame(matches[0]);
+});
+
+document.getElementById("game-list").addEventListener("click", function (clickEvent) {
+  /* The star pins or unpins a favorite without picking the game. */
+  const favoriteButton = clickEvent.target.closest("[data-favorite-key]");
+  if (favoriteButton) {
+    toggleFavorite(favoriteButton.dataset.favoriteKey);
+    renderGameList();
+    return;
+  }
+  const gameRow = clickEvent.target.closest("[data-game-key]");
+  if (gameRow) chooseGame(gameRow.dataset.gameKey);
+});
+
+document.getElementById("change-game-button").addEventListener("click", function () {
+  gamePickerOpen = true;
+  renderGameCard();
+  document.getElementById("game-card").scrollIntoView({ block: "start" });
+});
+
+document.getElementById("close-picker-button").addEventListener("click", function () {
+  gamePickerOpen = false;
+  document.getElementById("game-search-input").value = "";
+  renderGameCard();
+});
+
+document.getElementById("adjust-rules-button").addEventListener("click", function () {
+  rulesPanelOpen = !rulesPanelOpen;
+  renderGameCard();
+});
+
+document.getElementById("game-name-input").addEventListener("input", function (inputEvent) {
+  appState.setup.gameName = inputEvent.target.value;
+  saveState();
+});
+
+document.getElementById("mode-grid").addEventListener("click", function (clickEvent) {
+  const modeButton = clickEvent.target.closest("[data-mode]");
+  if (!modeButton) return;
+  appState.setup.modeKey = modeButton.dataset.mode;
+  saveState();
+  renderModeGrid();
+  renderRuleFields();
+});
+
+document.getElementById("rule-fields").addEventListener("click", function (clickEvent) {
+  const ruleButton = clickEvent.target.closest("[data-winning-rule]");
+  if (!ruleButton) return;
+  appState.setup.winningRule = ruleButton.dataset.winningRule;
+  saveState();
+  renderRuleFields();
+});
+
+/* Number fields update the setup as you type, without redrawing the field you are typing in. */
+document.getElementById("rule-fields").addEventListener("input", function (inputEvent) {
+  const fieldKey = inputEvent.target.dataset.ruleField;
+  if (!fieldKey) return;
+  const typedNumber = Number(inputEvent.target.value.trim().replace(/−/g, "-"));
+  if (inputEvent.target.value.trim() === "" || !Number.isFinite(typedNumber)) return;
+  appState.setup[fieldKey] = Math.max(RULE_FIELD_DEFINITIONS[fieldKey].minimum, Math.round(typedNumber));
+  saveState();
+  renderRuleExplanation();
+});
+
+/* When a number field loses focus, show the value actually in use (for example after raising it to the minimum). */
+document.getElementById("rule-fields").addEventListener("change", function (changeEvent) {
+  const fieldKey = changeEvent.target.dataset.ruleField;
+  if (!fieldKey) return;
+  changeEvent.target.value = appState.setup[fieldKey];
+});
+
+document.getElementById("name-grid").addEventListener("input", function (inputEvent) {
+  const seatIndex = Number(inputEvent.target.dataset.seat);
+  if (!Number.isInteger(seatIndex)) return;
+  appState.setup.playerNames[seatIndex] = inputEvent.target.value;
+  saveState();
+});
+
+/* Tap a player's color circle to open the palette under that player; tap a color to pick it and close it. */
+document.getElementById("name-grid").addEventListener("click", function (clickEvent) {
+  const swatchButton = clickEvent.target.closest("[data-color-seat]");
+  if (swatchButton) {
+    const seatIndex = Number(swatchButton.dataset.colorSeat);
+    openColorPaletteSeat = openColorPaletteSeat === seatIndex ? null : seatIndex;
+    renderPlayerNameInputs();
+    return;
+  }
+  const colorChoice = clickEvent.target.closest("[data-pick-color]");
+  if (colorChoice) {
+    chooseSeatColor(Number(colorChoice.dataset.pickSeat), colorChoice.dataset.pickColor);
+    openColorPaletteSeat = null;
+    saveState();
+    renderPlayerNameInputs();
+  }
+});
+
+document.getElementById("more-players-button").addEventListener("click", function () {
+  const playerNames = appState.setup.playerNames;
+  if (playerNames.length >= MAXIMUM_PLAYER_COUNT) return;
+  playerNames.push("Player " + (playerNames.length + 1));
+  syncAutomaticRules();
+  saveState();
+  renderPlayerNameInputs();
+  if (!gamePickerOpen) renderRuleFields();
+});
+
+document.getElementById("fewer-players-button").addEventListener("click", function () {
+  const playerNames = appState.setup.playerNames;
+  if (playerNames.length <= MINIMUM_PLAYER_COUNT) return;
+  playerNames.pop();
+  if (Array.isArray(appState.setup.playerColors)) appState.setup.playerColors.length = playerNames.length;
+  openColorPaletteSeat = null;
+  syncAutomaticRules();
+  saveState();
+  renderPlayerNameInputs();
+  if (!gamePickerOpen) renderRuleFields();
+});
+
+/* Start game: if a game with rounds is in progress, ask before replacing it. */
+document.getElementById("start-game-button").addEventListener("click", function () {
+  if (currentGameHasRounds()) {
+    const roundCount = appState.game.rounds.length;
+    document.getElementById("confirm-replace-text").textContent =
+      "“" + appState.game.name + "” has " + roundCount + (roundCount === 1 ? " round" : " rounds") + " played. Starting a new game replaces it.";
+    document.getElementById("confirm-replace").hidden = false;
+    document.getElementById("start-game-button").hidden = true;
+    return;
+  }
+  startGameFromSetup();
+});
+document.getElementById("confirm-replace-yes").addEventListener("click", startGameFromSetup);
+document.getElementById("confirm-replace-cancel").addEventListener("click", function () {
+  document.getElementById("confirm-replace").hidden = true;
+  document.getElementById("start-game-button").hidden = false;
+});
+
+document.getElementById("back-to-game-button").addEventListener("click", function () {
+  appState.screen = "play";
+  saveState();
+  renderEverything();
+  window.scrollTo(0, 0);
+});
+
+/* ---------- Event wiring: play screen ---------- */
+
+const entryRowsElement = document.getElementById("entry-rows");
+
+/** Sets one player's sign in the shown draft and redraws the rows, keeping the cursor in that player's box. */
+function setPlayerSign(playerIdentifier, newSign) {
+  getActiveDraft()[playerIdentifier].sign = newSign;
+  renderEntryCard(appState.game, calculateGameView(appState.game));
+  const box = document.getElementById("entry-points-" + playerIdentifier);
+  if (box) box.focus();
+}
+
+/*
+  Typing in a box. Phone keyboards do not always report which key was pressed,
+  so the sign is read from the text itself: a "-" or "−" anywhere sets subtract,
+  a "+" sets add, and then only the digits are kept.
+*/
+entryRowsElement.addEventListener("input", function (inputEvent) {
+  const playerIdentifier = Number(inputEvent.target.dataset.player);
+  if (!Number.isInteger(playerIdentifier)) return;
+  const typedText = inputEvent.target.value;
+  const digitsOnly = typedText.replace(/\D/g, "").slice(0, MAXIMUM_POINT_DIGITS);
+  const playerDraft = getActiveDraft()[playerIdentifier];
+  playerDraft.text = digitsOnly;
+
+  let requestedSign = null;
+  if (/[-−]/.test(typedText)) requestedSign = "minus";
+  else if (/\+/.test(typedText)) requestedSign = "plus";
+  const isPhaseGame = appState.game.rules.modeKey === "phases";
+  if (isPhaseGame && digitsOnly === "0" && !playerDraft.madePhase && inputEvent.target.closest(".entry-row").querySelector(".phase-toggle")) {
+    playerDraft.madePhase = true;
+    renderEntryCard(appState.game, calculateGameView(appState.game));
+    const box = document.getElementById("entry-points-" + playerIdentifier);
+    if (box) box.focus();
+    return;
+  }
+  if (!isPhaseGame && requestedSign && requestedSign !== playerDraft.sign) {
+    setPlayerSign(playerIdentifier, requestedSign);
+    return;
+  }
+  if (digitsOnly !== typedText) inputEvent.target.value = digitsOnly;
+
+  /* Clear this row's "Needs a score" mark and refresh the list of who is still missing. */
+  if (entryFormState.showMissing) {
+    inputEvent.target.closest(".entry-row").classList.toggle("is-missing", parseTypedNumber(digitsOnly) === null);
+    renderEntryHint();
+  }
+});
+
+/* +/− toggle: flip the sign for that player. */
+entryRowsElement.addEventListener("click", function (clickEvent) {
+  /* Phase 10: "Made it?" toggles whether that player completed their phase this round. */
+  const phaseButton = clickEvent.target.closest(".phase-toggle");
+  if (phaseButton) {
+    const phasePlayerIdentifier = Number(phaseButton.dataset.phasePlayer);
+    const playerDraft = getActiveDraft()[phasePlayerIdentifier];
+    playerDraft.madePhase = !playerDraft.madePhase;
+    renderEntryCard(appState.game, calculateGameView(appState.game));
+    return;
+  }
+  const toggleButton = clickEvent.target.closest(".sign-toggle");
+  if (!toggleButton) return;
+  const playerIdentifier = Number(toggleButton.dataset.player);
+  setPlayerSign(playerIdentifier, getActiveDraft()[playerIdentifier].sign === "plus" ? "minus" : "plus");
+});
+
+/* Enter / Next on the keyboard moves to the next player's box; on the last box it saves. */
+entryRowsElement.addEventListener("keydown", function (keyEvent) {
+  if (keyEvent.key !== "Enter" || keyEvent.target.tagName !== "INPUT") return;
+  keyEvent.preventDefault();
+  const allBoxes = Array.from(entryRowsElement.querySelectorAll("input"));
+  const position = allBoxes.indexOf(keyEvent.target);
+  if (position < allBoxes.length - 1) {
+    allBoxes[position + 1].focus();
+  } else {
+    submitEntryForm();
+  }
+});
+
+document.getElementById("entry-card").addEventListener("submit", function (submitEvent) {
+  submitEvent.preventDefault();
+  submitEntryForm();
+});
+
+document.getElementById("cancel-edit-button").addEventListener("click", function () {
+  closeEditing();
+  renderPlayScreen();
+});
+
+document.getElementById("round-table").addEventListener("click", function (clickEvent) {
+  const editButton = clickEvent.target.closest(".edit-round-button");
+  if (!editButton) return;
+  startEditingRound(Number(editButton.dataset.round));
+});
+
+/* New game goes to setup with the last players and rules filled in. The current game stays until a new one starts. */
+function openSetupScreen() {
+  appState.screen = "setup";
+  saveState();
+  closeEditing();
+  renderEverything();
+  window.scrollTo(0, 0);
+}
+document.getElementById("open-setup-button").addEventListener("click", openSetupScreen);
+document.getElementById("change-setup-button").addEventListener("click", openSetupScreen);
+document.getElementById("rematch-button").addEventListener("click", startRematch);
+document.getElementById("keep-playing-button").addEventListener("click", function () {
+  const view = calculateGameView(appState.game);
+  if (view.finish) appState.game.setAsideFinishRound = view.finish.roundNumber;
+  saveState();
+  renderPlayScreen();
+});
+
+/* ---------- Light / Dark / Auto ----------
+   Auto follows the phone's setting. Light and Dark override it. The choice is
+   saved in this browser and applied by setting data-theme on the page root,
+   which the color tokens at the top of the stylesheet respond to. */
+let themeWasSetByThisPage = false;
+function applyThemeChoice() {
+  const themeChoice = appState.themeChoice || "auto";
+  const rootElement = document.documentElement;
+  if (themeChoice === "light" || themeChoice === "dark") {
+    rootElement.setAttribute("data-theme", themeChoice);
+    themeWasSetByThisPage = true;
+  } else if (themeWasSetByThisPage) {
+    rootElement.removeAttribute("data-theme");
+    themeWasSetByThisPage = false;
+  }
+  document.querySelectorAll("[data-theme-choice]").forEach(function (themeButton) {
+    themeButton.setAttribute("aria-pressed", String(themeButton.dataset.themeChoice === themeChoice));
+  });
+}
+document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
+  themeSwitch.addEventListener("click", function (clickEvent) {
+    const themeButton = clickEvent.target.closest("[data-theme-choice]");
+    if (!themeButton) return;
+    appState.themeChoice = themeButton.dataset.themeChoice;
+    saveState();
+    applyThemeChoice();
+  });
+});
+
+applyThemeChoice();
+resetNewRoundDraft();
+renderEverything();
+</script>
+
+<script>
+/*
+  Offline support: register the service worker (sw.js), which keeps a copy of the app
+  on the device so it opens without a connection. Updates load the next time the app
+  is opened online.
+*/
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {
+      /* Offline support is optional; the app works without it. */
+    });
+  });
+}
+</script>
+</body>
+</html>
