@@ -553,7 +553,8 @@
   /* Typing a score on a short screen (landscape, or a big keyboard): the header and tabs step aside so the boxes stay in view. */
   html.is-typing-short #play-hero, html.is-typing-short .play-tabs { display: none; }
   /* Keyboard up while typing a score: the header and tabs step aside so the boxes and the Next round button fit above the keys. */
-  html.is-keyboard-open.is-typing-score #play-hero, html.is-keyboard-open.is-typing-score .play-tabs { display: none; }
+  html.is-keyboard-open.is-typing-score #play-hero, html.is-keyboard-open.is-typing-score .play-tabs,
+  html.is-keyboard-open.is-typing-score #open-word-check-button { display: none; }
   .play-tabs button[aria-selected="true"] { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
   .play-panels {
     flex: 1; min-height: 0; display: flex;
