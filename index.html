@@ -621,6 +621,28 @@
   .teach-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-muted); }
   .teach-dot.is-current { background: var(--game-color, var(--accent)); }
 
+  /* ---------- Setup steps ---------- */
+  .setup-steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .setup-back { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 1.1rem; }
+  .setup-step-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .setup-step > span, .setup-step > button {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 4px; white-space: nowrap;
+    border-radius: 999px; font-weight: 600; font-size: 0.92rem; background: transparent; color: var(--text-secondary);
+  }
+  .setup-step-number {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+    background: var(--surface-muted); color: var(--text-secondary); font-weight: 800; font-size: 0.82rem;
+  }
+  .setup-step.is-current > span { color: var(--text-primary); background: var(--surface); }
+  .setup-step.is-current .setup-step-number { background: var(--accent); color: var(--accent-text-on); }
+  .setup-step.is-done .setup-step-number { background: var(--accent-soft); color: var(--accent); }
+  .setup-step-joiner { flex: 0 1 14px; min-width: 6px; height: 2px; background: var(--surface-muted); border-radius: 1px; }
+  /* After the first step the welcome line steps aside to save room. */
+  #setup-screen:not([data-step="game"]) .hero-lead { display: none; }
+  #setup-screen:not([data-step="game"]) .setup-hero { padding-block: 14px; }
+  #setup-screen:not([data-step="game"]) .setup-hero h1 { font-size: 1.4rem; }
+  .start-bar .primary + .primary { margin-top: 0; }
+
   /* No blue flash over buttons when tapped on a phone; the flat colors stay true. */
   button, input { -webkit-tap-highlight-color: transparent; }
 
@@ -655,6 +677,9 @@
         <button id="back-to-game-button" type="button" hidden>Back to game</button>
       </div>
     </header>
+
+    <!-- Where you are in setup: Back, then the steps (Game → Rules for custom games → Players). -->
+    <nav id="setup-steps" class="setup-steps" aria-label="Setup steps"></nav>
 
     <div id="game-card" class="card">
       <!-- Picker: search box and game list. Shown until a game is chosen, or after "Change game". -->
@@ -697,7 +722,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div id="players-card" class="card">
       <div class="header">
         <h2>Who's playing?</h2>
         <div class="stepper" aria-label="Number of players">
@@ -726,6 +751,7 @@
           <button id="confirm-replace-yes" type="button" class="danger">Start new game</button>
         </div>
       </div>
+      <button id="setup-next-button" type="button" class="primary" hidden>Next</button>
       <button id="start-game-button" type="button" class="primary">Start game</button>
     </div>
   </section>
@@ -2684,7 +2710,46 @@ function renderPlayerNameInputs() {
 }
 
 /* Setup screen view state (not saved). */
-let gamePickerOpen = !appState.setup.presetKey;
+/*
+  Setup is a short sequence of steps:
+    "game"     pick a game (search, favorites, recent, all games)
+    "rules"    only for a custom game: choose the scoring style and its numbers
+    "players"  how many, names and colors, then Start
+  Library games skip "rules"; their rules stay adjustable from the Players step.
+*/
+let setupStep = "game";
+
+/** The steps for the chosen game, in order. */
+function getSetupSteps() {
+  return appState.setup.presetKey === "custom" ? ["game", "rules", "players"] : ["game", "players"];
+}
+
+/** Moves to a setup step and redraws. */
+function goToSetupStep(step) {
+  setupStep = step;
+  if (step === "rules") rulesPanelOpen = true;
+  if (step === "players" && appState.setup.presetKey !== "custom") rulesPanelOpen = false;
+  document.getElementById("game-search-input").value = "";
+  renderSetupScreen();
+  window.scrollTo(0, 0);
+}
+
+/** Step bar: Back, then numbered steps. Finished steps can be tapped to go back to them. */
+function renderSetupSteps() {
+  const steps = getSetupSteps();
+  const currentIndex = steps.indexOf(setupStep);
+  const labels = { game: "Game", rules: "Rules", players: "Players" };
+  const backButton = currentIndex > 0
+    ? '<button type="button" class="setup-back" aria-label="Back" data-setup-step="' + steps[currentIndex - 1] + '">←</button>'
+    : "";
+  document.getElementById("setup-steps").innerHTML = backButton + '<ol class="setup-step-list">' + steps.map(function (step, index) {
+    const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
+    const content = '<span class="setup-step-number">' + (state === "done" ? "✓" : index + 1) + "</span>" + labels[step];
+    return '<li class="setup-step is-' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + ">" +
+      (state === "done" ? '<button type="button" data-setup-step="' + step + '">' + content + "</button>" : "<span>" + content + "</span>") + "</li>";
+  }).join('<li class="setup-step-joiner" aria-hidden="true"></li>') + "</ol>";
+  document.getElementById("setup-screen").dataset.step = setupStep;
+}
 let rulesPanelOpen = false;
 
 /** Lowercase letters and digits only, so "Skip Bo", "skip-bo" and "skipbo" all match. */
@@ -2808,10 +2873,11 @@ function renderGameCard() {
   const setup = appState.setup;
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
   const isCustom = !libraryGame;
-  document.getElementById("game-picker").hidden = !gamePickerOpen;
-  document.getElementById("chosen-game").hidden = gamePickerOpen;
-  document.getElementById("close-picker-button").hidden = !setup.presetKey;
-  if (gamePickerOpen) {
+  const isPickingGame = setupStep === "game";
+  document.getElementById("game-picker").hidden = !isPickingGame;
+  document.getElementById("chosen-game").hidden = isPickingGame;
+  document.getElementById("close-picker-button").hidden = true;
+  if (isPickingGame) {
     document.getElementById("game-card").classList.remove("has-game");
     renderGameList();
     return;
@@ -2873,12 +2939,9 @@ function chooseGame(gameKey) {
   const typedName = String(setup.gameName || "").trim();
   if (GAME_LIBRARY_KEYS_BY_TITLE.some(function (key) { return GAME_LIBRARY[key].title === typedName; })) setup.gameName = "";
   syncAutomaticRules();
-  rulesPanelOpen = false;
-  gamePickerOpen = false;
-  document.getElementById("game-search-input").value = "";
   saveState();
-  renderSetupScreen();
-  window.scrollTo(0, 0);
+  /* A custom game needs its scoring chosen first; library games go straight to players. */
+  goToSetupStep(gameKey === "custom" ? "rules" : "players");
 }
 
 /** Remembers the last four games started, newest first, for the Recent list. */
@@ -2889,11 +2952,29 @@ function rememberRecentGame(gameKey) {
 }
 
 function renderSetupScreen() {
+  if (!getSetupSteps().includes(setupStep)) setupStep = "players";
+  if (!appState.setup.presetKey) setupStep = "game";
+  renderSetupSteps();
   renderGameCard();
   renderPlayerNameInputs();
   document.getElementById("back-to-game-button").hidden = !appState.game;
   document.getElementById("confirm-replace").hidden = true;
-  document.getElementById("start-game-button").hidden = false;
+
+  const isPlayersStep = setupStep === "players";
+  document.getElementById("players-card").hidden = !isPlayersStep;
+  document.getElementById("start-game-button").hidden = !isPlayersStep;
+  const nextButton = document.getElementById("setup-next-button");
+  if (setupStep === "game") {
+    nextButton.hidden = !appState.setup.presetKey;
+    nextButton.textContent = "Continue with " + (appState.setup.presetKey === "custom" ? "Custom game" : getSetupGameTitle()) + " →";
+  } else if (setupStep === "rules") {
+    nextButton.hidden = false;
+    nextButton.textContent = "Next: who's playing →";
+  } else {
+    nextButton.hidden = true;
+  }
+  /* The bottom bar only shows when it has a button in it. */
+  document.querySelector("#setup-screen .start-bar").hidden = setupStep === "game" && !appState.setup.presetKey;
 }
 
 /* ---------- Rendering: play screen ---------- */
@@ -3688,15 +3769,26 @@ document.getElementById("game-list").addEventListener("click", function (clickEv
 });
 
 document.getElementById("change-game-button").addEventListener("click", function () {
-  gamePickerOpen = true;
-  renderGameCard();
-  document.getElementById("game-card").scrollIntoView({ block: "start" });
+  goToSetupStep("game");
 });
 
 document.getElementById("close-picker-button").addEventListener("click", function () {
-  gamePickerOpen = false;
-  document.getElementById("game-search-input").value = "";
-  renderGameCard();
+  goToSetupStep("players");
+});
+
+/* Step bar: Back and the finished steps jump to that step. */
+document.getElementById("setup-steps").addEventListener("click", function (clickEvent) {
+  const stepButton = clickEvent.target.closest("[data-setup-step]");
+  if (stepButton) goToSetupStep(stepButton.dataset.setupStep);
+});
+
+/*
+  Bottom button on the first steps:
+    Game step   "Continue with <game>" when a game is already picked (one tap for a rematch of last time)
+    Rules step  "Next: who's playing"
+*/
+document.getElementById("setup-next-button").addEventListener("click", function () {
+  goToSetupStep(setupStep === "game" ? (appState.setup.presetKey === "custom" ? "rules" : "players") : "players");
 });
 
 document.getElementById("adjust-rules-button").addEventListener("click", function () {
@@ -3776,7 +3868,7 @@ document.getElementById("more-players-button").addEventListener("click", functio
   syncAutomaticRules();
   saveState();
   renderPlayerNameInputs();
-  if (!gamePickerOpen) renderRuleFields();
+  if (setupStep !== "game") renderRuleFields();
 });
 
 document.getElementById("fewer-players-button").addEventListener("click", function () {
@@ -3788,7 +3880,7 @@ document.getElementById("fewer-players-button").addEventListener("click", functi
   syncAutomaticRules();
   saveState();
   renderPlayerNameInputs();
-  if (!gamePickerOpen) renderRuleFields();
+  if (setupStep !== "game") renderRuleFields();
 });
 
 /* Start game: if a game with rounds is in progress, ask before replacing it. */
@@ -3913,6 +4005,7 @@ document.getElementById("round-table").addEventListener("click", function (click
 
 /* New game goes to setup with the last players and rules filled in. The current game stays until a new one starts. */
 function openSetupScreen() {
+  setupStep = "game";
   appState.screen = "setup";
   saveState();
   closeEditing();
