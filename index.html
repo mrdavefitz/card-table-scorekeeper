@@ -16,10 +16,11 @@
 <title>Card Table Scorekeeper</title>
 <meta name="description" content="Keep score for card and table games: 40 built-in games with rules, rounds you can fix, a podium and a trend chart.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#F3F4F1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151917" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E2E8EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#24272C" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -48,46 +49,51 @@
       2. Play screen: status line, leaderboard, one panel per player, history.
     Flat colors only: no gradients, no outlines, no motion.
   */
+  /*
+    Colors match the app icon.
+      Light mode "Cloud":   cool light grey ground, deep navy ink, royal blue accent, coral for minus.
+      Dark mode "Charcoal": charcoal ground, soft white ink, fresh green accent, coral-red for minus.
+  */
   :root {
-    --page-background: #F3F4F1;
+    --page-background: #E2E8EE;
     --surface: #FFFFFF;
-    --surface-muted: #E6E8E3;
-    --text-primary: #1C211E;
-    --text-secondary: #5C655F;
-    --accent: #1F6F4A;            /* card-table green */
+    --surface-muted: #D6DEE7;
+    --text-primary: #202C42;
+    --text-secondary: #56637A;
+    --accent: #3478C8;            /* royal blue, from the "2" card */
     --accent-text-on: #FFFFFF;
-    --accent-soft: #DCEBE2;
-    --positive: #1F6F4A;
-    --negative: #B23A2E;
+    --accent-soft: #D7E5F6;
+    --positive: #23825A;
+    --negative: #C94A38;
     --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --page-background: #151917;
-      --surface: #1F2421;
-      --surface-muted: #2B312D;
-      --text-primary: #ECEFEA;
-      --text-secondary: #9AA39D;
-      --accent: #3FA273;
-      --accent-text-on: #0E1411;
-      --accent-soft: #233B2E;
-      --positive: #5CC08F;
-      --negative: #E2705F;
+      --page-background: #24272C;
+      --surface: #2F333A;
+      --surface-muted: #3B4048;
+      --text-primary: #EEF0F3;
+      --text-secondary: #A4ABB6;
+      --accent: #5CC480;          /* fresh green, from the "2" card */
+      --accent-text-on: #13201A;
+      --accent-soft: #2D4537;
+      --positive: #5CC480;
+      --negative: #EE6A64;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --page-background: #151917;
-    --surface: #1F2421;
-    --surface-muted: #2B312D;
-    --text-primary: #ECEFEA;
-    --text-secondary: #9AA39D;
-    --accent: #3FA273;
-    --accent-text-on: #0E1411;
-    --accent-soft: #233B2E;
-    --positive: #5CC08F;
-    --negative: #E2705F;
+    --page-background: #24272C;
+    --surface: #2F333A;
+    --surface-muted: #3B4048;
+    --text-primary: #EEF0F3;
+    --text-secondary: #A4ABB6;
+    --accent: #5CC480;        /* fresh green, from the "2" card */
+    --accent-text-on: #13201A;
+    --accent-soft: #2D4537;
+    --positive: #5CC480;
+    --negative: #EE6A64;
     color-scheme: dark;
   }
 

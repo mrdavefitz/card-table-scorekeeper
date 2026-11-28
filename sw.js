@@ -11,7 +11,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-11-28-2";
+const APP_VERSION = "2026-11-28-3";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 
 const APP_FILES = [
@@ -23,6 +23,7 @@ const APP_FILES = [
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
+  "./icons/favicon-32-dark.png",
   "./fonts/inter-latin-400-normal.woff2",
   "./fonts/inter-latin-500-normal.woff2",
   "./fonts/inter-latin-600-normal.woff2",
