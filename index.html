@@ -1262,7 +1262,103 @@ const GAME_LIBRARY = {
     note: "Type each turn's total; it's subtracted. Enter 0 for a bust." },
   darts301: { title: "Darts 301", aliases: ["301", "darts"], bustLeavingOne: true,
     settings: { modeKey: "countdown", countdownStartingScore: 301 },
-    note: "Type each turn's total; it's subtracted. Enter 0 for a bust." }
+    note: "Type each turn's total; it's subtracted. Enter 0 for a bust." },
+  bigTwo: {
+    title: "Big Two",
+    aliases: ["big 2", "deuces", "choh dai di", "cho dai di", "dai di", "pusoy dos"],
+    settings: { modeKey: "limit", limitScore: 100 },
+    note: "The winner enters 0. Everyone else enters a penalty for the cards left in hand: 1 per card with 9 or fewer, 2 per card with 10 to 12, and 39 for all 13."
+  },
+  cabo: {
+    title: "Cabo",
+    aliases: ["kaboo", "cabo card game"],
+    settings: { modeKey: "limit", limitScore: 101 },
+    summary: "Over 100 ends it · lowest wins",
+    note: "Enter the total of each player's cards. A Cabo caller who is lowest (or tied) enters 0; a caller who isn't lowest enters their total plus 10. Kamikaze: 0 for that player, 50 for everyone else. Landing on exactly 100 drops a player to 50 once a game: from 90 with 10, switch +/− to − and enter 40."
+  },
+  goFish: {
+    title: "Go Fish",
+    aliases: ["fish", "go fishing", "authors", "happy families"],
+    scoreUnit: { one: "book", many: "books" },
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Count books · most books wins",
+    note: "Each round is one whole deal. When all 13 books are made, enter how many books each player has (0 for none). One deal is a full game; play more deals and the books add up."
+  },
+  kingsCorner: {
+    title: "Kings Corner",
+    aliases: ["kings in the corner", "king's corner", "kings corners"],
+    settings: { modeKey: "limit", limitScore: 25 },
+    note: "Whoever empties their hand enters 0. Everyone else enters 1 for each card left in hand and 10 for each King. Many groups play to 50 instead of 25."
+  },
+  liverpoolRummy: {
+    title: "Liverpool Rummy",
+    aliases: ["liverpool", "liverpool rum"],
+    settings: { modeKey: "rounds", roundLimit: 7, winningRule: "lowest" },
+    note: "Seven rounds, each with its own contract. Whoever goes out enters 0; everyone else enters the cards left in hand: 2 to 9 are 5 each, 10 to King 10 each, Aces and jokers 15 each."
+  },
+  lostCities: {
+    title: "Lost Cities",
+    aliases: ["lost cities card game", "expeditions"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
+    note: "Each round is one game. Enter each player's total for all their colors. If a total is negative, switch +/− to −. The rulebook plays 3 games; change the number of rounds if you want a shorter or longer match."
+  },
+  noThanks: {
+    title: "No Thanks!",
+    aliases: ["no thanks", "geschenkt", "no merci"],
+    settings: { modeKey: "free", winningRule: "lowest", startingScore: 0 },
+    summary: "Cards minus counters · lowest wins",
+    note: "One deal is a whole game. Enter each player's card points minus their counters left: 41 in cards with 8 counters is 33. If someone has more counters than card points, switch +/− to −. Play more deals and the totals add up."
+  },
+  racko: {
+    title: "Racko",
+    aliases: ["rack-o", "rack o", "rack"],
+    settings: { modeKey: "target", targetScore: 500 },
+    note: "The player who called Rack-O enters 75 (plus their run bonus, if you play the bonus rule). Everyone else enters 5 for each card in order, counting from the front slot until the order breaks."
+  },
+  rage: {
+    title: "Rage",
+    aliases: ["rage card game", "wild rage"],
+    settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
+    note: "Round 1 deals 10 cards each, then one fewer each round. Enter tricks won, plus 10 for an exact bid (only 5 for an exact bid of zero), plus 5 for each Bonus Rage and minus 5 for each Mad Rage in your tricks. Switch +/− to − if the total is below zero."
+  },
+  sixNimmt: {
+    title: "6 nimmt! (Take 5)",
+    aliases: ["6 nimmt", "six nimmt", "take 5", "take five", "take 6", "take six", "category 5", "bullheads"],
+    scoreUnit: { one: "bull head", many: "bull heads" },
+    settings: { modeKey: "limit", limitScore: 66 },
+    note: "After each round, enter the bull heads on the cards in each player's bull pile (0 if they took none). Count the little bull heads, not the card numbers."
+  },
+  sleepingQueens: {
+    title: "Sleeping Queens",
+    aliases: ["sleeping queen", "queens"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Queen points · highest wins",
+    note: "Each round is one whole game. When it ends, enter the points of the queens each player has awake (0 for none). The game's winner is whoever reached the queen or point goal; over several games the queen points add up."
+  },
+  thirtyOne: {
+    title: "Thirty-One",
+    aliases: ["31", "thirty one", "scat", "ride the bus", "cadillac"],
+    scoreUnit: { one: "life lost", many: "lives lost" },
+    settings: { modeKey: "free", winningRule: "lowest", startingScore: 0 },
+    summary: "Count lives lost · last player left wins",
+    note: "Enter the lives each player lost this hand: 1 for the lowest hand, 2 for a knocker who is lowest all alone, 0 for everyone else. You have 3 lives plus one more “on the county”, so your 4th life lost puts you out. Keep entering 0 for players who are out; the last player still in wins."
+  },
+  tonk: {
+    title: "Tonk",
+    aliases: ["tunk", "tonk rummy"],
+    scoreUnit: { one: "chip", many: "chips" },
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Chips won and lost · most chips wins",
+    note: "Count it in chips. Each player who pays switches +/− to − and enters what they paid (1 chip, or 2 for a tonk); the winner enters everything they collected. Each hand's numbers add up to 0."
+  },
+  trash: {
+    title: "Trash",
+    aliases: ["garbage", "trash can", "rubbish"],
+    scoreUnit: { one: "round won", many: "rounds won" },
+    settings: { modeKey: "target", targetScore: 10 },
+    summary: "Win with 10 cards, then 9, then 8 · first to win with 1 card",
+    note: "Enter 1 for the player who won the round and 0 for everyone else. Your total is the rounds you have won: next round, deal yourself 10 minus your total. Reaching 10 means you won a round with a single card, and that wins the game."
+  }
 };
 
 /*
@@ -1298,7 +1394,7 @@ function getGameBadgeText(title) {
 }
 
 /* Badge text for titles whose automatic badge would match another game's. */
-const BADGE_TEXT_OVERRIDES = { "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc" };
+const BADGE_TEXT_OVERRIDES = { "Cabo": "Cb", "Racko": "Rk", "Rage": "Rg", "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc" };
 
 /* Phase 10's phases, from the Mattel instructions. */
 const PHASE_10_PHASES = [
@@ -2188,6 +2284,311 @@ const GAME_RULES = {
       "When someone finishes, the game is over. Enter 0 for any player who did not get to throw in that round."
     ],
     end: "The first player to reach exactly zero on a double wins."
+  },
+  bigTwo: {
+    players: "4 players is best (3 can play, and 2 with a smaller deal).",
+    needs: "A standard 52-card deck, no jokers.",
+    goal: "Be the first to get rid of all your cards by beating the last play with higher cards.",
+    play: [
+      "Deal out the whole deck one card at a time, so each of 4 players gets 13 cards. With 3 players, deal 17 each and give the one card left over to whoever holds the 3 of diamonds. The player holding the 3 of diamonds starts: they must play it, alone or as part of a combination. Traditionally play goes to the right (counterclockwise), but many American groups go to the left, so agree first. After the first hand, the winner of each hand deals the next.",
+      "Card order, from high to low: 2, Ace, King, Queen, Jack, 10 and so on down to 3. The 2 is the highest card, which gives the game its name. When two cards are the same rank, the suit decides: spades beat hearts, hearts beat clubs, clubs beat diamonds. So the 2 of spades is the best single card and the 3 of diamonds the lowest.",
+      "What you can play: a single card; a pair (2 cards of the same rank); three of a kind (3 cards of the same rank); or a five-card hand. A higher pair beats a lower pair; between two pairs of the same rank, the pair with the higher suit in it wins. Three of a kind is beaten only by a higher three of a kind.",
+      "Five-card hands, from weakest to strongest: a straight (5 ranks in a row, mixed suits); a flush (5 cards of one suit); a full house (three of a kind plus a pair); four of a kind plus any fifth card; a straight flush (5 in a row, all one suit). Any stronger kind beats any weaker kind.",
+      "Between two five-card hands of the same kind: the higher top card wins for straights and straight flushes (then the top card's suit); the higher suit wins for flushes (then the higher top card); the higher three of a kind wins for full houses; the higher four wins for four of a kind.",
+      "In straights, 2s count low, just below the 3: the highest straight is Ace, King, Queen, Jack, 10 and the lowest is 5, 4, 3, 2, Ace. An Ace can be at either end but never in the middle, so 2, Ace, King, Queen, Jack is not a straight.",
+      "Your turn: play cards face up in the middle that beat the last play, using the same number of cards (a single beats only a single, a pair only a pair, a five-card hand only a five-card hand), or pass. Passing doesn't stop you from playing the next time your turn comes around.",
+      "When everyone else passes in a row, the last player who played clears the middle and starts fresh with any single, pair, three of a kind or five-card hand.",
+      "The hand ends the moment someone plays their last card. Nobody gets to answer that last play.",
+      "Common house rules: once you pass, you can't play again until someone starts fresh; bigger penalties (double with 8 or 9 cards left, triple with 10 to 12, four times with 13). Pusoy Dos ranks the suits diamonds, hearts, spades, clubs, and the 3 of clubs starts."
+    ],
+    scoring: [
+      "The winner scores 0.",
+      "Everyone else gets penalty points for the cards left in their hand: 1 per card if they hold 9 or fewer, 2 per card with 10, 11 or 12 cards, and 3 per card (39) if they never played a card.",
+      "Enter each player's penalty for the hand."
+    ],
+    end: "The traditional game has no fixed end: play as many hands as you like, and the lowest total is ahead. This preset ends when someone reaches 100 penalty points, and the lowest total wins. Change the limit for a longer or shorter game."
+  },
+  cabo: {
+    players: "2 to 4 players (Bezier Games edition, 2019).",
+    needs: "A Cabo deck: 52 cards numbered 0 to 13. The 7s and 8s say Peek, the 9s and 10s say Spy, and the 11s and 12s say Swap.",
+    goal: "Keep the total of your face-down cards as low as you can, and call “Cabo” when you think you are lowest. When someone goes over 100, the lowest total wins.",
+    play: [
+      "Shuffle and deal 4 cards face down in a line in front of each player. Put the deck face down in the middle and turn its top card face up to start the discard pile. Secretly look at any 2 of your own cards and remember them: after this you may not look again unless a card lets you, and your cards never change places. Pick a random player to start; play goes clockwise.",
+      "On your turn, do one thing: draw the top card of the deck, take the top card of the discard pile, or call “Cabo”.",
+      "Drew from the deck: look at it, then either put it on the discard pile (and use its power, if it has one) or swap it for one of your cards. The new card goes in face down, and the card it replaced goes face up on the discard pile.",
+      "Took the top discard: you must swap it for one of your cards. It goes into your line face up.",
+      "Swapping several at once: you may trade 2 or more of your cards for the one new card, but they must all be the same number, like two 6s. Slide them forward and turn them face up. If they match, discard them all and put the new card in one of their places.",
+      "If they don't match, they go back into your line face up, and the new card is added to an end of your line as well. If three or more don't match, also add a face-down card from the deck to an end of your line without looking at it.",
+      "Powers only work on a card you just drew from the deck and put straight on the discard pile. Peek (7 or 8): look at one of your own face-down cards. Spy (9 or 10): look at one face-down card of another player. Swap (11 or 12): trade one of your cards for one of another player's cards, without looking at either.",
+      "Call “Cabo” instead of drawing when you think your total is the lowest. Your turn ends, every other player gets one more turn, and then the round ends. The round also ends if the deck runs out.",
+      "Everyone turns their cards face up and scores. If no one is over 100, shuffle everything and deal again. The player with the lowest score that round starts the next one."
+    ],
+    scoring: [
+      "Your score for the round is the total of the cards in front of you.",
+      "If you called Cabo and have the lowest total (or tie for it), you score 0 instead. If you called Cabo and are not the lowest, you score your total plus 10.",
+      "Kamikaze: if you end a round with exactly two 12s and two 13s and no other cards, you score 0 and every other player scores 50.",
+      "Score reset: if a player's running total is ever exactly 100, it drops to 50. This can happen only once per player per game."
+    ],
+    end: "The game ends when a round finishes with anyone over 100. The lowest total wins. If players tie, the one with the lowest score in the last round wins."
+  },
+  goFish: {
+    players: "2 or more players. Best with 3 to 5.",
+    needs: "A standard 52-card deck with the jokers taken out.",
+    goal: "Collect the most books. A book is all four cards of one rank, like four 9s or four kings.",
+    play: [
+      "Shuffle and deal one card at a time, face down: 7 cards each with 2 or 3 players, 5 cards each with 4 or more. Spread the rest face down in the middle: this is the stock, also called the pond. Pick up your cards and keep them secret. The player to the dealer's left goes first, and play passes to the left.",
+      "On your turn, ask one player, by name, for one rank, like “Sam, do you have any 7s?” You must already hold at least one card of that rank.",
+      "If they have any, they must hand over every card of that rank, and you ask again: any player, any rank you hold.",
+      "If they have none, they say “Go fish!” and you draw the top card of the stock. If it is the rank you asked for, show it and ask again. If not, keep it, and your turn is over.",
+      "As soon as you hold all four cards of one rank, show them and lay them face down in front of you. That is a book. Then take another turn.",
+      "If your hand is empty on your turn, draw a card from the stock and ask for that rank. If the stock is empty too, you are out of the game, but your books still count.",
+      "Keep going until all 13 books have been made."
+    ],
+    scoring: ["Each book is worth 1. Every player counts their books: anywhere from 0 to 13.", "Enter each player's number of books for the deal."],
+    end: "When all 13 books are made, the player with the most books wins. For a longer game, play several deals: the books add up, and the most books in total wins."
+  },
+  kingsCorner: {
+    players: "2 to 4 players are best (more can play).",
+    needs: "A standard 52-card deck, no jokers.",
+    goal: "Be the first to play every card from your hand onto the piles in the middle, building each pile down one card at a time with red and black taking turns.",
+    play: [
+      "Deal 7 cards to each player. Put the rest face down in the middle as the stock (the draw pile). Turn 4 cards from the stock face up and put one on each side of it, above, below, left and right, making a cross: these are the 4 starting piles. The 4 corner spaces between them start empty, and only Kings can go there. The player to the dealer's left goes first, then play goes clockwise (to the left). The deal moves one seat to the left each hand.",
+      "Card order, from high to low: King, Queen, Jack, 10, 9 and so on down to 2, then Ace. The Ace is the lowest card, so nothing can be played on an Ace.",
+      "Building: play a card from your hand onto a pile if it is one lower than the pile's top card and the opposite color. A red 10 goes on a black Jack, then a black 9 on the red 10. Overlap the cards so they all show.",
+      "Kings in the corners: put a King from your hand in an empty corner to start a new pile, then build down on it the same way: a red Queen on a black King, a black Jack on the red Queen, and so on.",
+      "Moving a pile: you may move a whole pile onto another pile if its bottom card fits on that pile's top card. A pile of a red 4 and a black 3 can move onto a black 5. This leaves an empty space.",
+      "Empty spaces: if one of the 4 starting spaces (not a corner) is empty, you may play any card from your hand there to start a new pile.",
+      "On your turn, make as many of these plays as you like, in any order. Then you must draw 1 card from the stock, which ends your turn. If you can't or don't want to play, just draw. If you play your last card, you win the hand right away.",
+      "On the first turn of a hand, if a King was dealt to a starting space, or a starting card fits on another starting pile, the first player may move it and fill the empty space with a card from their hand.",
+      "When the stock is empty, keep playing without drawing. If nobody can play, the hand ends.",
+      "Common house rules: draw at the start of your turn instead of the end; draw 2 cards instead of 1; pay a chip each time you draw without playing; count Aces 25, picture cards 10 and other cards their number, and play to 100 or more."
+    ],
+    scoring: [
+      "The player who goes out scores 0.",
+      "Everyone else gets penalty points for the cards left in their hand: 10 for each King and 1 for every other card.",
+      "Enter each player's penalty for the hand."
+    ],
+    end: "Play hands until someone reaches the total you agreed on, such as 25 or 50. Then the lowest total wins. This preset ends at 25; change the limit for a longer game."
+  },
+  liverpoolRummy: {
+    players: "3 to 8 players.",
+    needs: "Standard 52-card decks with their 2 jokers each, shuffled together: 2 decks for 3 or 4 players, 3 decks for 5 or more.",
+    goal: "Each round, lay down that round's contract of sets and runs, then get rid of all your cards. Cards left in your hand count against you. The lowest total after 7 rounds wins.",
+    play: [
+      "Before the deal, the player to the dealer's right cuts the deck. Deal 10 cards to each player in rounds 1 to 4, and 12 cards each in rounds 5 to 7. Put the rest face down as the stock (the draw pile) and turn its top card face up to start the discard pile. The player to the dealer's left goes first, then play goes clockwise (to the left). The deal moves one seat to the left each round. If the cutter lifted off exactly the cards needed for the deal plus that first face-up card, they take 50 points off their score.",
+      "A set (also called a book) is 3 or more cards of the same rank, any suits: three 8s. A run is 4 or more cards in a row in one suit: 3, 4, 5, 6 of hearts. Aces can be high or low but a run can't wrap around: Ace, 2, 3, 4 and Jack, Queen, King, Ace work; King, Ace, 2, 3 does not. Sets and runs on the table are called melds.",
+      "The contract is the melds you must lay down each round: round 1 two sets; round 2 one set and one run; round 3 two runs; round 4 three sets; round 5 two sets and one run; round 6 one set and two runs; round 7 three runs. Contract sets are 3 cards and contract runs 4 cards; you can add more cards later.",
+      "Your turn: take the top card of the stock or the top discard. If you have the whole contract, you may lay it face up in front of you, all at once (this is called going down). You can't lay down part of it. Then discard one card face up.",
+      "Buying: when the player whose turn it is doesn't want the top discard, anyone else may buy it by calling “I'll buy that!” The buyer takes it plus one extra card from the stock as the price. If several players call, the first to call gets it (calmer groups give it to whoever is next in turn). Buying ends once the player whose turn it is draws from the stock.",
+      "Jokers are wild: a joker can stand for any card. A set must have at least 2 real cards, and a run at least 3 real cards in its first 4. On the turn you go down, you may swap the real card for a joker in another player's run, as long as you use that joker somewhere before your turn ends.",
+      "Once you have gone down, on your turns you may add cards to any meld on the table, yours or anyone's (playing off).",
+      "After you've gone down, your discard must not fit any meld on the table. If it does, anyone may call “Rummy!” before the next player's turn starts; you take the card back plus 1 extra card from the stock.",
+      "Going out: get rid of your last card by discarding it. The round ends right away. If your last card goes onto a meld so you have nothing to discard, you are floating: keep taking turns, drawing from the stock, until you can discard a card that doesn't fit anywhere. You may never take the top discard and throw it straight back.",
+      "If you start laying down and find you can't finish the contract, add 50 points to your score.",
+      "Common house rules: each player may buy only 3 times a round; round 7 must be laid down all at once with no discard, using all 12 cards; some groups play round 7 as one run of 7 cards."
+    ],
+    scoring: [
+      "The player who goes out scores 0.",
+      "Everyone else adds up the cards left in their hand: 2 through 9 are 5 points each; 10, Jack, Queen and King 10 each; Aces and jokers 15 each.",
+      "Add 50 for a lay down you couldn't finish. For the perfect cut, switch +/− to − and enter 50 (plus or minus anything else that round)."
+    ],
+    end: "After round 7, the lowest total wins."
+  },
+  lostCities: {
+    players: "2 players.",
+    needs: "A Lost Cities card game: the board and 60 cards in five expedition colors (yellow, blue, white, green and red). Each color has number cards 2 to 10 and 3 wager cards. Newer editions add a sixth color, purple, for a longer game: leave it in the box.",
+    goal: "Build expeditions: a column of one color whose numbers go up. Every expedition you start costs 20 points, so only start the ones you can make worth it. After 3 games, the highest total wins.",
+    play: [
+      "Put the board between the two players. Shuffle and deal 8 cards to each player; the rest is the face-down draw pile. Each player builds on their own side of the board: one column per color, under that color's discard space. The oldest player goes first, then take turns.",
+      "Every turn has two parts: first play one card, then draw one card. You always end your turn with 8 cards.",
+      "Play: either add a card to one of your own expeditions, or discard it face up onto the board space of its color.",
+      "Each card you add to a column must be higher than the last card in it. You can skip numbers (2, 5, 9 is fine), but you can never go back down.",
+      "Wager cards show a handshake. They can only start a column, before any number card of that color. You may play up to 3 wagers in a color, but once a number card is there, no more wagers.",
+      "Draw: take the top card of the draw pile, or the top card of any discard pile. You may not take back the card you just discarded.",
+      "The game ends the moment someone draws the last card of the draw pile. Score it, then play the next game; the player with more points goes first."
+    ],
+    scoring: [
+      "Score each of your colors on its own. A color you never started scores 0.",
+      "Add up the numbers in the column, then subtract 20: the cost of the expedition.",
+      "One wager card doubles that result, two triple it, three make it four times as much. This works on a minus too: a lone wager card with no number cards scores −40.",
+      "A column of 8 or more cards earns 20 bonus points, added after multiplying.",
+      "Add all your colors together and enter that total. Switch +/− to − if it is negative."
+    ],
+    end: "Play 3 games. The highest total after the third game wins."
+  },
+  noThanks: {
+    players: "3 to 7 players (older editions say 3 to 5).",
+    needs: "A No Thanks! game: 33 number cards from 3 to 35, and the counters (little chips). The newest edition also has 22 special cards for an expansion: leave them in the box.",
+    goal: "End with the lowest score. Every card you take counts its number against you, cards in a run only count their lowest number, and every counter you keep takes 1 point off.",
+    play: [
+      "Shuffle the 33 number cards and set 9 aside face down without looking: they are not used this game. Put the other 24 face down in the middle as the deck. Give each player 11 counters with 3 to 5 players, 9 counters with 6 players, or 7 with 7 players. Keep how many counters you have secret all game. The player who most recently said “No thanks!” goes first and turns the top card of the deck face up.",
+      "On your turn, decide about the face-up card in the middle. Either say “No thanks!” and put 1 of your counters on it, or take the card along with every counter on it.",
+      "Saying no thanks ends your turn, and the player on your left decides. The same card can go around the table many times, collecting counters.",
+      "If you take the card, lay it face up in front of you where everyone can see it, and add its counters to your secret supply. Then turn up the next card and decide again. Your turn only ends when you put a counter down.",
+      "If you have no counters left, you must take the card.",
+      "Runs: cards with numbers right after each other, like 15, 16 and 17, only count their lowest number. Overlap them with the lowest on top, but keep every number visible.",
+      "The game ends when someone takes the last card."
+    ],
+    scoring: [
+      "Add up your cards: each single card counts its number, and each run counts only its lowest number.",
+      "Take off 1 point for every counter you have left.",
+      "Enter that number for each player. If someone has more counters than card points, switch +/− to − and enter the difference."
+    ],
+    end: "When the last card is taken, the lowest score wins, and ties share the win. To play longer, play several deals: the scores add up, and the lowest total after the last deal wins."
+  },
+  racko: {
+    players: "2 to 4 players.",
+    needs: "A Racko set: 60 cards numbered 1 to 60, and a rack for each player (a stand with 10 slots, so only you can see your cards).",
+    goal: "Be first to get the 10 cards in your rack in order, lowest at the front to highest at the back, and call “Rack-O!” First to 500 points wins.",
+    play: [
+      "With 2 players use only cards 1 to 40, with 3 players cards 1 to 50, and with 4 players all 60. Shuffle and deal 10 cards to each player, one at a time. Put each card into your rack as it comes, starting with the back slot and working toward the front, without moving any around. Put the rest face down as the draw pile and turn the top card face up to start the discard pile. The player to the dealer's left goes first.",
+      "Your numbers must go up from the front slot to the back slot. They don't have to be next to each other: 3, 9, 14, 22 and so on is fine.",
+      "On your turn, take the top card of the draw pile or the top card of the discard pile.",
+      "Slide it into any slot of your rack, and put the card it replaced face up on the discard pile. You can never move cards around inside your rack.",
+      "A card from the draw pile can go straight onto the discard pile if you don't want it. A card taken from the discard pile must go into your rack.",
+      "If the draw pile runs out, turn the discard pile over to make a new one.",
+      "When all 10 of your cards are in order, call “Rack-O!” and the round ends. Classic rule for 2 players: you also need a run of at least 3 numbers in a row, like 10, 11, 12, before you can call it."
+    ],
+    scoring: [
+      "The player who called Rack-O scores 75.",
+      "Everyone else scores 5 for each card in order, counting from the front slot until the order breaks. Cards in order after the break don't count.",
+      "Bonus rule, if you play it: only the Rack-O caller also scores their longest run of numbers in a row. 3 cards +50, 4 cards +100, 5 cards +200, 6 or more +400."
+    ],
+    end: "Play rounds until someone reaches 500 or more. The highest total wins."
+  },
+  rage: {
+    players: "3 to 8 players (best with 4 to 6).",
+    needs: "A Rage deck: 96 number cards (0 to 15 in six colors: red, orange, yellow, green, blue and purple) plus the black-bordered Rage cards: Wild Rage, Out Rage, Change Rage, Bonus Rage and Mad Rage. Paper or this app to write down bids.",
+    goal: "Each round, guess exactly how many tricks you will win, then win exactly that many. The most points after 10 rounds wins.",
+    play: [
+      "Shuffle all the cards. In round 1, deal 10 cards to each player; each later round deals one fewer, down to 1 card in round 10. Put the rest face down as the trump pile and turn its top card face up: that card's color is trump for the round. If it is a Rage card, set it aside and turn up the next card until a colored card shows. The player to the dealer's left bids first and plays first. The player to the dealer's left deals the next round.",
+      "A trick is one card from each player, played face up into the middle one after another. Whoever played the winning card takes the trick and puts it face down in front of them.",
+      "Bidding: before any cards are played, each player in turn says how many tricks they think they will win, from 0 up to the number of cards in their hand. Write every bid down. The bids don't have to add up to the number of tricks.",
+      "Playing: the player to the dealer's left starts the first trick with any card (this is called leading). Going to the left, everyone else must play a card of the color that was led if they have one (this is called following suit). If you have none of that color, you may play any card, including a trump or a Rage card.",
+      "Trump is the color of the face-up card on the trump pile, and it beats every other color. The highest trump in the trick wins it; if no trump was played, the highest card of the color led wins. In every color, 0 is the lowest card and 15 the highest.",
+      "The winner of each trick leads the next one. The round ends when everyone has played all their cards.",
+      "Rage cards may be played only when you are leading or can't follow suit. If a Rage card is led, the first colored card (or Wild Rage) played after it sets the color for that trick. A trick made of only Rage cards, with no Wild Rage, is won by the first card played.",
+      "Wild Rage: name any color, even trump; it counts as the highest card of that color. If two Wild Rages are named the same color in one trick, the first one played wins. Out Rage: turn the trump card face down; there is no trump until someone plays a Change Rage. Change Rage: pick a new trump color from the trump pile (it must be a different color) and put it face up on top; it counts right away. Bonus Rage and Mad Rage: whoever wins that trick gets 5 points more or 5 points less at the end of the round.",
+      "Newer Amigo decks use other names for the same kinds of cards: Joker (like Wild Rage), No Trump (like Out Rage), Change Trump (like Change Rage, but the new trump is turned up from the deck), and +5 and −5 cards.",
+      "Common house rules: bids are written secretly and shown at the end of the round; the bids may not add up to the number of tricks; winning every trick in a round (except round 10) scores 2 points per trick."
+    ],
+    scoring: [
+      "1 point for each trick you won.",
+      "Won exactly your bid: 10 more points, or only 5 more for an exact bid of zero. Missed your bid (more or fewer): no extra points. Many groups, and the newer Amigo rules, take away 5 points for a missed bid instead.",
+      "Add 5 for each Bonus Rage and take away 5 for each Mad Rage in the tricks you won.",
+      "Enter each player's total for the round. Switch +/− to − if it comes out below zero."
+    ],
+    end: "After round 10 (1 card each), the highest total wins. In a tie, the player who made their exact bid in the most rounds wins."
+  },
+  sixNimmt: {
+    players: "2 to 10 players.",
+    needs: "A 6 nimmt! deck: 104 cards numbered 1 to 104. Every card shows 1 to 7 little bull heads; each bull head is a penalty point. Paper or this app for the score.",
+    goal: "Take as few bull heads as you can. When someone reaches 66, the player with the fewest bull heads wins.",
+    play: [
+      "Shuffle all 104 cards and deal 10 to each player. Turn 4 more cards face up and lay them in a column in the middle: each one starts a row, and a row may never hold more than 5 cards. Set the leftover cards aside until the next round. Nobody goes first: everyone plays at the same time.",
+      "Each turn, everyone picks one card from their hand and lays it face down in front of them. When everyone is ready, all the cards are turned face up together.",
+      "Starting with the lowest card and going up, each player adds their card to the end of a row. Rows always go up from left to right.",
+      "You don't choose the row: your card goes in the row whose last card is lower than yours and closest to it. Example: the rows end in 12, 37, 43 and 58. A 44 must go after the 43, and a 60 after the 58.",
+      "Full row: if your card would be the 6th card in its row, take the 5 cards already there and put them face down in front of you. That pile is your bull pile. Your card then starts that row.",
+      "Too low: if your card is lower than the last card of every row, take any one row you like into your bull pile, and your card starts that row. Most players take the row with the fewest bull heads.",
+      "Cards in your bull pile never go back into your hand. After 10 turns everyone's hand is empty and the round is over. Gather all 104 cards, shuffle, and deal the next round."
+    ],
+    scoring: [
+      "Count the bull heads on the cards in your bull pile. Each bull head is 1 penalty point.",
+      "Most cards have 1 bull head. Numbers ending in 5 (5, 15, 25…) have 2. Numbers ending in 0 (10, 20, 30…) have 3. Doubles (11, 22, 33…) have 5. The 55 is a double that ends in 5, so it has 7.",
+      "Enter each player's bull heads for the round. Totals carry over from round to round."
+    ],
+    end: "Play rounds until anyone reaches 66 or more at the end of a round. The player with the fewest bull heads wins, and ties share the win. You can also agree on a different limit or a set number of rounds."
+  },
+  sleepingQueens: {
+    players: "2 to 5 players.",
+    needs: "A Sleeping Queens deck: 12 queen cards with green backs, and a deck with red backs of Kings, Knights, Dragons, Sleeping Potions, Wands, Jesters and number cards 1 to 10.",
+    goal: "Wake up queens and keep them. With 2 or 3 players, be first to 5 queens or 50 points of queens; with 4 or 5 players, 4 queens or 40 points.",
+    play: [
+      "Shuffle the 12 queens and lay them face down in the middle in 4 rows of 3: they are asleep. Shuffle the red-backed cards, deal 5 to each player, and put the rest face down in the middle as the draw pile, with room next to it for a face-up discard pile. Keep your cards secret. The player to the dealer's left goes first, and play goes clockwise.",
+      "On your turn, do one thing: play a power card, or discard number cards. Then draw back up to 5 cards.",
+      "King: put it on the discard pile, pick any sleeping queen, and lay her face up in front of you. She is awake and yours.",
+      "Knight: steal one awake queen from another player. That player can stop it right away by playing a Dragon: both cards are discarded and each of you draws a card. Playing the Dragon doesn't use up their turn.",
+      "Sleeping Potion: put another player's awake queen back to sleep, face down in an empty spot in the middle. That player can stop it right away by playing a Wand: both cards are discarded and each of you draws a card.",
+      "Jester: turn over the top card of the draw pile. If it is a power card, keep it and take another turn. If it is a number, count that many players around the table, starting with yourself: whoever the count ends on wakes a queen.",
+      "Discarding instead: throw away one card of any kind, or a pair of the same number, or three or more number cards that make an addition problem, like 2 + 3 = 5 (say it out loud). Then draw back up to 5.",
+      "Rose Queen: when you wake her from the middle, wake a second queen too. Cat Queen and Dog Queen: you can't have both. If you wake one while you have the other, put her back face down and your turn ends. In the newer deluxe edition, the Strawberry Queen can't be stolen or put back to sleep.",
+      "If the draw pile runs out, shuffle the discard pile to make a new one."
+    ],
+    scoring: [
+      "Each awake queen is worth the points printed on her, from 5 to 20. Nothing else scores.",
+      "When the game ends, enter the points of the queens each player has awake."
+    ],
+    end: "The game ends the moment someone reaches the goal: 5 queens or 50 points with 2 or 3 players, 4 queens or 40 points with 4 or 5 players. That player wins, and going over is fine. If every queen is awake before anyone reaches the goal, the most queen points wins."
+  },
+  thirtyOne: {
+    players: "2 to 9 players (best with 3 or more).",
+    needs: "A standard 52-card deck, no jokers. Three coins, chips or tokens for each player to count lives.",
+    goal: "Hold three cards of one suit that add up as close to 31 as you can, and don't be the lowest hand when the hand ends. Lose all your lives and you're out. The last player left wins.",
+    play: [
+      "Give each player 3 coins: these are their lives. Deal 3 cards to each player, one at a time, face down. Turn the next card face up to start the discard pile and put the rest face down beside it as the draw pile (the stock). The player to the dealer's left goes first, then play goes clockwise (to the left). The deal moves one seat to the left each hand.",
+      "Card values: Ace 11; King, Queen and Jack 10 each; every other card its number.",
+      "Your hand counts only one suit: add up your cards of the same suit, and use whichever suit gives the most. Three hearts add all three. Two clubs and a spade count the two clubs (unless the spade alone is worth more). Three different suits count only the highest card. The best hand is 31: an Ace plus two 10-point cards, all one suit.",
+      "On your turn, take the top card of the draw pile or the top card of the discard pile, then discard one card face up, so you always hold 3. If you took the discard, you can't throw that same card back on the same turn.",
+      "Knocking: instead of drawing, you may knock on the table when you think your hand won't be the lowest. You keep your cards as they are, and every other player gets one last turn. Then everyone shows their cards.",
+      "31: the moment you hold exactly 31 (even straight from the deal), show it. You win the hand at once and every other player loses a life, including someone who knocked.",
+      "After a knock, the lowest hand loses a life: that player puts 1 coin in the middle. If the knocker is lowest all alone, the knocker loses 2. If the knocker ties for lowest, the knocker is safe and the others who tied each lose 1. If two or more other players tie for lowest, each of them loses 1.",
+      "If the draw pile runs out, keep playing as long as each player takes the last discard. When someone won't, the hand ends and the lowest hand loses a life.",
+      "With no coins left you are “on the county”: you are still in the game. Lose one more life and you're out. A knocker with only 1 coin who loses 2 is out too.",
+      "Common house rules: three of a kind counts 30 (or 30½, which beats everything except 31); no knocking on the first time around the table; a knocker who is lowest loses only 1 life."
+    ],
+    scoring: [
+      "Thirty-One has no points: you only lose lives.",
+      "Each hand, enter 1 for every player who lost a life, 2 for a knocker who was lowest all alone, and 0 for everyone else. When someone shows 31, enter 1 for every other player.",
+      "Each player's total in the app is their lives lost. The 4th life lost (3 coins plus one “on the county”) puts that player out."
+    ],
+    end: "Players drop out as they lose their last life; keep entering 0 for them. When only one player is left, that player wins, and the app shows them with the fewest lives lost. Groups that play without the county are out on their 3rd life lost."
+  },
+  tonk: {
+    players: "2 to 4 players are best (more can play).",
+    needs: "A standard 52-card deck, no jokers. Chips, coins or this app to count the stakes.",
+    goal: "Get rid of your cards by laying them down in matching groups, or end the hand holding the lowest total. Win chips from the other players.",
+    play: [
+      "Agree on the stake: one chip, the amount each loser pays the winner of a hand. Deal 5 cards to each player, one at a time. Turn the next card face up to start the discard pile, and put the rest face down as the draw pile (the stock). Before anyone plays, a player whose 5 cards add up to 49 or 50 (Aces 1, Jacks, Queens and Kings 10, other cards their number) must show them: that's a tonk, and they win 2 chips from every player without playing. If two players have one, nobody is paid and the next player deals. Otherwise, the player to the dealer's left goes first, then play goes clockwise (to the left).",
+      "Card values: Ace 1; 2 to 10 their number; Jack, Queen and King 10 each. Your total is the value of the cards still in your hand.",
+      "A spread is a group of cards laid face up on the table. It can be a book, 3 or 4 cards of the same rank (three Queens), or a run, 3 or more cards in a row in one suit (4, 5, 6 of hearts). Aces are low only: Ace, 2, 3 is a run; Queen, King, Ace is not. Cards in spreads no longer count against you.",
+      "Your turn: take the top card of the stock or the top discard. Then lay down any spreads you like, and hit any spread on the table. Hitting means adding a card to a spread, yours or another player's (a fourth Queen on three Queens, or the 7 of hearts on 4, 5, 6 of hearts). Then discard one card face up.",
+      "Dropping: at the very start of your turn, before you draw, you may drop: lay your cards face up and say your total is the lowest. Everyone shows their cards and the hand ends.",
+      "Going out: if your last card goes into a spread or onto someone's spread, that's a tonk and you win double. If you get rid of your last card by discarding it, you win the normal stake.",
+      "If the stock runs out, keep playing as long as each player takes the last discard. When someone would have to draw from the empty stock, the hand ends and the lowest total wins the normal stake.",
+      "Common house rules: after laying a spread you must wait 3 turns before you may drop, and after someone hits your spread you wait 1 turn; some groups deal 7 cards instead of 5."
+    ],
+    scoring: [
+      "The winner collects from every other player: 1 chip normally, or 2 chips for a tonk (49 or 50 on the deal, or going out by spreading or hitting with your last card).",
+      "Drop with the lowest total: 1 chip from every player.",
+      "Drop and get caught (someone else's total is as low or lower): the dropper pays 2 chips to every player whose total is the same or lower. The lowest player also gets 1 chip from each other player. If two players tie for lowest, both are paid this way.",
+      "In the app: each player who paid switches +/− to − and enters the chips they paid; each player who collected enters the chips they collected (a player who both paid and collected enters the difference). Each hand's numbers add up to 0."
+    ],
+    end: "Tonk has no fixed end: play as long as you like. The player who has won the most chips is ahead. To finish at a set point, change the scoring to a target score or a set number of hands."
+  },
+  trash: {
+    players: "2 or more players (best with 2 to 4).",
+    needs: "Standard 52-card decks with the jokers taken out: one deck for 2 players, two decks shuffled together for 3 or 4 players, three decks for 5 or 6.",
+    goal: "Be the first to turn every card in your layout face up in its right spot, Ace through 10. Each round you win, your layout gets one card smaller. The first player to win a round with just one card wins the game.",
+    play: [
+      "Deal each player 10 cards face down in two rows of five, without looking at them: this is your layout. The spots are numbered left to right: the top row is Ace, 2, 3, 4, 5 and the bottom row is 6, 7, 8, 9, 10. Put the rest of the cards face down in the middle as the draw pile, with room beside it for a face-up discard pile. The player to the dealer's left goes first in the first round, then play goes clockwise (to the left). In later rounds, the winner of the last round goes first.",
+      "Card values: an Ace counts as 1, and the number cards 2 to 10 count their number. Each number has one spot in your layout.",
+      "On your turn, take the top card of the draw pile, or the top card of the discard pile if you can use it.",
+      "If the card fits a spot that is still face down, put it there face up. Pick up the face-down card that was in that spot and look at it.",
+      "Keep going with the card you just picked up: if it fits another face-down spot, put it there and pick up the card underneath, and so on. One lucky draw can fill several spots in a row.",
+      "Your turn ends when you hold a card you can't place: a Queen or a King, a number whose spot is already face up, or a number your layout doesn't have (a 9 when your layout only goes to 8). Put it face up on the discard pile. The next player may take it.",
+      "Jacks are wild: a Jack can go in any face-down spot. Pick up the card that was there and keep going. Later, if you get the real card for a spot that holds a Jack, put the real card there and move the Jack to any spot that is still face down (picking up the card under it).",
+      "If the draw pile runs out, keep the top card of the discard pile, shuffle the rest and turn it face down as a new draw pile.",
+      "The round ends the moment one player has every spot in their layout face up, with the right card or a Jack in each. That player calls “Trash!” and wins the round.",
+      "Next round, shuffle all the cards together and deal again. Every player gets one card fewer for each round they have won: after one win your layout is Ace to 9 (top row Ace to 5, bottom row 6 to 9), after two wins Ace to 8, and so on. Players who haven't won a round keep getting 10.",
+      "Common house rules: Kings are wild instead of Jacks (then Jacks and Queens end your turn); jokers are added as extra wild cards; for a shorter game, the first player to win with 6 cards wins."
+    ],
+    scoring: [
+      "Trash has no points. Each round has one winner.",
+      "Enter 1 for the player who won the round and 0 for everyone else. Your total in the app is the number of rounds you have won.",
+      "To see how many cards to deal yourself next round: 10 minus your total. A total of 3 means 7 cards, Ace to 7."
+    ],
+    end: "When a player is down to a single spot (the Ace) and fills it with an Ace or a Jack, they win the game. That is their tenth round won, so the app shows them reaching 10. For the shorter game (first to win with 6 cards), change the target to 5."
   }
 };
 
@@ -2896,6 +3297,448 @@ const GAME_EXPLAINERS = {
       { label: "Outer bull (green)", points: "25" },
       { label: "Bullseye (red)", points: "50" },
       { label: "Bust: below 0, left on 1, or 0 without a double", points: "0 for the turn" }
+    ]
+  },
+  bigTwo: {
+    deck: ["2♠", "A♥", "K♣", "9♦", "Q♠", "5♥", "J♣", "10♦", "4♠", "7♥", "8♣", "3♦"],
+    setup: [
+      { hand: 13, label: "13 cards each (17 each with 3 players)" },
+      { stack: 1, up: true, faces: ["3♦"], label: "Whoever holds the 3 of diamonds starts" },
+      { row: 2, up: true, faces: ["9♠", "9♥"], label: "A pair" },
+      { row: 3, up: true, faces: ["J♣", "J♦", "J♥"], label: "Three of a kind" },
+      { row: 5, up: true, faces: ["6♣", "7♦", "8♠", "9♥", "10♣"], label: "A straight: 5 in a row" }
+    ],
+    turn: ["Beat the last play with the same number of cards", "Or pass", "Everyone else passes: start fresh", "First out wins"],
+    special: [
+      { face: "2♠", label: "2 of spades: the highest card in the game" },
+      { face: "3♦", label: "3 of diamonds: the lowest card; whoever holds it starts" },
+      { face: "♠", label: "Same rank? Spades beat hearts, hearts beat clubs, clubs beat diamonds" },
+      { face: "1", kind: "token", tone: "navy", label: "Five-card hands, weakest first: straight" },
+      { face: "2", kind: "token", tone: "navy", label: "Flush: 5 cards of one suit" },
+      { face: "3", kind: "token", tone: "navy", label: "Full house: three of a kind plus a pair" },
+      { face: "4", kind: "token", tone: "navy", label: "Four of a kind plus any card" },
+      { face: "5", kind: "token", tone: "navy", label: "Straight flush: strongest of all" }
+    ],
+    values: [
+      { label: "Winner", points: "0" },
+      { label: "9 cards or fewer left", points: "1 per card" },
+      { label: "10 to 12 cards left", points: "2 per card" },
+      { label: "All 13 cards left", points: "39" }
+    ]
+  },
+  cabo: {
+    deck: [
+      { face: "6", tone: "navy" },
+      { face: "0", tone: "navy" },
+      { face: "9", tone: "navy" },
+      { face: "3", tone: "navy" },
+      { face: "12", tone: "navy" },
+      { face: "1", tone: "navy" },
+      { face: "7", tone: "navy" },
+      { face: "13", tone: "navy" },
+      { face: "4", tone: "navy" },
+      { face: "10", tone: "navy" },
+      { face: "2", tone: "navy" },
+      { face: "11", tone: "navy" }
+    ],
+    setup: [
+      { row: 4, label: "4 cards face down in a line" },
+      { note: "Peek at any 2 of your own, once" },
+      { stack: 40, label: "Deck" },
+      { stack: 1, up: true, label: "Discard pile", faces: [{ face: "6", tone: "navy" }] }
+    ],
+    turn: ["Draw from the deck or take the discard", "Swap it in, or discard it and use its power", "or call “Cabo”: everyone else gets one more turn"],
+    special: [
+      { face: "7", tone: "navy", label: "7 or 8, Peek: look at one of your own cards" },
+      { face: "9", tone: "navy", label: "9 or 10, Spy: look at one of another player's cards" },
+      { face: "11", tone: "navy", label: "11 or 12, Swap: trade one of your cards with another player's, unseen" },
+      { face: "0", tone: "navy", label: "0: the best card to have" },
+      { face: "13", tone: "navy", label: "13: the worst card, unless you have a Kamikaze" }
+    ],
+    values: [
+      { faces: [{ face: "0", tone: "navy" }, "…", { face: "13", tone: "navy" }], points: "Face value" },
+      { label: "Called Cabo and lowest (or tied)", points: "0" },
+      { label: "Called Cabo but not lowest", points: "Total + 10" },
+      {
+        faces: [{ face: "12", tone: "navy" }, { face: "12", tone: "navy" }, { face: "13", tone: "navy" }, { face: "13", tone: "navy" }],
+        points: "Kamikaze: you 0, others 50"
+      },
+      { label: "Running total exactly 100 (once)", points: "Back to 50" }
+    ]
+  },
+  goFish: {
+    setup: [
+      { hand: "7 or 5", label: "7 cards each with 2 or 3 players, 5 with 4 or more", faces: ["9♠", "K♥", "9♦", "3♣", "Q♠"] },
+      { stack: 30, label: "The rest face down in the middle: the stock (the pond)" },
+      { note: "Keep your cards secret" }
+    ],
+    turn: ["Ask a player for a rank you hold", "They hand over all of them", "None? “Go fish!” Draw 1", "Got what you asked for? Ask again"],
+    special: [
+      { face: "9♥", label: "You may only ask for a rank you already hold: holding a 9, you can ask for 9s" },
+      { face: "7♣", label: "Asked for 7s, heard “Go fish!”, and drew a 7? Show it and ask again" }
+    ],
+    values: [
+      { faces: ["9♠", "9♥", "9♣", "9♦"], points: "1 book" },
+      { faces: ["K♠", "K♥", "K♣", "K♦"], points: "1 book" },
+      { label: "All 13 books made", points: "Most books wins" }
+    ]
+  },
+  kingsCorner: {
+    deck: ["9♣", "4♥", "J♠", "7♦", "Q♥", "2♠", "10♦", "5♣", "K♦", "8♠", "3♥", "6♣"],
+    setup: [
+      { hand: 7, label: "7 cards each" },
+      { stack: 30, label: "Stock in the middle" },
+      { row: 4, up: true, faces: ["9♣", "4♥", "J♠", "7♦"], label: "4 face up around the stock: above, below, left, right" },
+      { note: "The 4 corners start empty: Kings only" },
+      { row: 4, up: true, faces: ["K♠", "Q♥", "J♣", "10♦"], label: "Build down by one, red and black taking turns" }
+    ],
+    turn: ["Play cards onto the piles", "Kings start corner piles", "Move a pile if it fits", "Draw 1 to end your turn"],
+    special: [
+      { face: "K♣", label: "King: the only card that can start a corner pile" },
+      { face: "A♥", label: "Ace: the lowest card; nothing can be played on it" },
+      { face: "10♦", label: "A red 10 goes on a black Jack; then a black 9 goes on it" }
+    ],
+    values: [{ label: "Went out", points: "0" }, { faces: ["K♠"], points: "10 each" }, { faces: ["A♦", "…", "Q♣"], points: "1 each" }]
+  },
+  liverpoolRummy: {
+    deck: ["7♠", "K♥", "3♣", "9♦", "Q♠", "5♥", "A♣", "10♦", "4♠", "J♥", "8♣", "2♦"],
+    setup: [
+      { hand: "10→12", label: "10 cards in rounds 1 to 4, 12 in rounds 5 to 7" },
+      { stack: 40, label: "Stock" },
+      { stack: 1, up: true, label: "Discard pile" },
+      { row: 3, up: true, faces: ["8♥", "8♣", "8♠"], label: "A set: 3 of one rank" },
+      { row: 4, up: true, faces: ["3♦", "4♦", "5♦", "6♦"], label: "A run: 4 in a row, one suit" }
+    ],
+    turn: ["Anyone may buy the discard", "Draw 1", "Go down with the contract", "Play off, then discard 1"],
+    special: [
+      { face: "1", kind: "token", tone: "teal", label: "Round 1: two sets" },
+      { face: "2", kind: "token", tone: "teal", label: "Round 2: one set and one run" },
+      { face: "3", kind: "token", tone: "teal", label: "Round 3: two runs" },
+      { face: "4", kind: "token", tone: "teal", label: "Round 4: three sets" },
+      { face: "5", kind: "token", tone: "teal", label: "Round 5: two sets and one run" },
+      { face: "6", kind: "token", tone: "teal", label: "Round 6: one set and two runs" },
+      { face: "7", kind: "token", tone: "teal", label: "Round 7: three runs" },
+      { face: "JK", ink: "red", label: "Joker: wild, stands for any card" },
+      { face: "A♠", label: "Ace: high or low in a run, never in the middle" }
+    ],
+    values: [
+      { label: "Went out", points: "0" },
+      { faces: ["2♣", "…", "9♥"], points: "5" },
+      { faces: ["10♠", "J♦", "Q♣", "K♥"], points: "10" },
+      { faces: ["A♠", { face: "JK", ink: "red" }], points: "15" },
+      { label: "Couldn't finish laying down", points: "+50" },
+      { label: "Perfect cut", points: "−50" }
+    ]
+  },
+  lostCities: {
+    deck: [
+      { face: "4", tone: "yellow" },
+      { face: "7", tone: "blue" },
+      { face: "2", tone: "white" },
+      { face: "9", tone: "green" },
+      { face: "5", tone: "red" },
+      { face: "10", tone: "yellow" },
+      { face: "3", tone: "blue" },
+      { face: "8", tone: "white" },
+      { face: "6", tone: "green" },
+      { face: "2", tone: "red" }
+    ],
+    setup: [
+      { hand: 8, label: "8 cards each" },
+      { stack: 44, label: "Draw pile" },
+      {
+        row: 5,
+        up: true,
+        label: "The board: a discard space for each color",
+        faces: [
+          { face: " ", tone: "yellow" },
+          { face: " ", tone: "blue" },
+          { face: " ", tone: "white" },
+          { face: " ", tone: "green" },
+          { face: " ", tone: "red" }
+        ]
+      },
+      { note: "Each player builds columns on their own side" }
+    ],
+    turn: ["Play a card to a column, or discard it", "Draw from the deck or any discard pile"],
+    special: [
+      { face: "W", tone: "red", label: "Wager card (a handshake): only at the start of a column; up to 3 per color" },
+      { face: "3", tone: "blue", label: "Columns only go up: after a blue 3, a blue 5 is fine, a blue 2 never" },
+      { face: "10", tone: "green", label: "Every color you start costs 20 points" }
+    ],
+    values: [
+      { label: "Add the numbers in the column", points: "Total" },
+      { label: "Cost of each color started", points: "−20" },
+      { faces: [{ face: "W", tone: "yellow" }], points: "× 2" },
+      { faces: [{ face: "W", tone: "yellow" }, { face: "W", tone: "yellow" }], points: "× 3" },
+      { faces: [{ face: "W", tone: "yellow" }, { face: "W", tone: "yellow" }, { face: "W", tone: "yellow" }], points: "× 4" },
+      { label: "8 or more cards in a column", points: "+20 (not multiplied)" },
+      { label: "Color never started", points: "0" }
+    ]
+  },
+  noThanks: {
+    deck: [
+      { face: "11", tone: "silver" },
+      { face: "26", tone: "silver" },
+      { face: "3", tone: "silver" },
+      { face: "35", tone: "silver" },
+      { face: "15", tone: "silver" },
+      { face: "16", tone: "silver" },
+      { face: "22", tone: "silver" },
+      { face: "8", tone: "silver" },
+      { face: "30", tone: "silver" },
+      { face: "19", tone: "silver" }
+    ],
+    setup: [
+      { stack: 24, up: true, label: "24 cards face down; turn the top one up" },
+      { stack: 9, label: "9 cards set aside, unseen and unused" },
+      { tokens: 11, tone: "dark", label: "11 counters each (9 with 6 players, 7 with 7), kept secret" }
+    ],
+    turn: ["Look at the face-up card", "“No thanks!”: put 1 counter on it", "or take the card and all its counters", "Took it? Turn up the next card"],
+    special: [
+      { face: "", kind: "token", tone: "dark", label: "Counter: pay one to say “No thanks!”; each one left takes 1 point off" },
+      { face: "15", tone: "silver", label: "A run like 15, 16, 17 only counts its lowest card: 15" },
+      { face: "35", tone: "silver", label: "Out of counters? You must take the card, even the 35" }
+    ],
+    values: [
+      { faces: [{ face: "26", tone: "silver" }], points: "26" },
+      { faces: [{ face: "15", tone: "silver" }, { face: "16", tone: "silver" }, { face: "17", tone: "silver" }], points: "15" },
+      { label: "Each counter left", points: "−1" },
+      { label: "Example: 26 + 15 − 8 counters", points: "33" }
+    ]
+  },
+  racko: {
+    deck: ["8", "31", "22", "4", "50", "13", "40", "27", "2", "36", "17", "45"],
+    setup: [
+      {
+        row: 10,
+        up: true,
+        label: "Your rack: 10 cards, front slot to back slot, in the order dealt",
+        faces: ["8", "31", "22", "4", "50", "13", "40", "27", "2", "36"]
+      },
+      { stack: 30, label: "Draw pile" },
+      { stack: 1, up: true, label: "Discard pile", faces: ["17"] },
+      { note: "2 players: cards 1 to 40. 3 players: 1 to 50. 4 players: all 60." }
+    ],
+    turn: ["Take the top card of either pile", "Slide it into one slot", "Discard the card it replaced", "All 10 in order? Call “Rack-O!”"],
+    special: [{ face: "1", label: "Low numbers belong at the front of your rack" }, { face: "60", label: "High numbers belong at the back" }],
+    values: [
+      { faces: ["3", "9", "…", "57"], points: "Rack-O! 75" },
+      { faces: ["5", "12", "30", "18"], points: "3 in order: 15" },
+      { label: "Each card in order from the front (everyone else)", points: "5" },
+      { label: "Bonus run of 3 / 4 / 5 / 6 or more (optional)", points: "+50 / +100 / +200 / +400" }
+    ]
+  },
+  rage: {
+    deck: [
+      { face: "7", tone: "blue" },
+      { face: "12", tone: "red" },
+      { face: "3", tone: "green" },
+      { face: "15", tone: "yellow" },
+      { face: "0", tone: "purple" },
+      { face: "9", tone: "orange" },
+      { face: "11", tone: "green" },
+      { face: "5", tone: "red" },
+      { face: "14", tone: "blue" },
+      { face: "2", tone: "orange" },
+      { face: "8", tone: "purple" },
+      { face: "13", tone: "yellow" }
+    ],
+    setup: [
+      { hand: "10→1", label: "10 cards in round 1, one fewer each round" },
+      { stack: 40, up: true, faces: [{ face: "6", tone: "green" }], label: "Trump pile: the top card's color is trump (green here)" },
+      {
+        row: 6,
+        up: true,
+        faces: [
+          { face: "0", tone: "red" },
+          { face: "3", tone: "orange" },
+          { face: "6", tone: "yellow" },
+          { face: "9", tone: "green" },
+          { face: "12", tone: "blue" },
+          { face: "15", tone: "purple" }
+        ],
+        label: "Six colors, 0 to 15 in each"
+      },
+      { note: "Write down every player's bid" }
+    ],
+    turn: ["Bid your tricks", "Follow the color led", "Trump beats other colors", "Score your bid"],
+    special: [
+      { face: "W", tone: "dark", label: "Wild Rage: name a color; it is the highest card of that color" },
+      { face: "Out", tone: "dark", label: "Out Rage: no trump until a Change Rage is played" },
+      { face: "⇄", tone: "dark", label: "Change Rage: pick a new trump color from the trump pile" },
+      { face: "+5", tone: "dark", label: "Bonus Rage: whoever wins this trick gets 5 points" },
+      { face: "−5", tone: "dark", label: "Mad Rage: whoever wins this trick loses 5 points" },
+      { face: "15", tone: "red", label: "15 is the highest number in each color, 0 the lowest" }
+    ],
+    values: [
+      { label: "Each trick won", points: "+1" },
+      { label: "Exactly your bid", points: "+10" },
+      { label: "Exact bid of zero", points: "+5" },
+      { label: "Missed bid", points: "0 (or −5)" },
+      { faces: [{ face: "+5", tone: "dark" }], points: "+5" },
+      { faces: [{ face: "−5", tone: "dark" }], points: "−5" }
+    ]
+  },
+  sixNimmt: {
+    deck: [
+      { face: "37", ink: "purple" },
+      { face: "15", tone: "sky" },
+      { face: "43", ink: "purple" },
+      { face: "30", tone: "green" },
+      { face: "58", ink: "purple" },
+      { face: "44", tone: "red" },
+      { face: "61", ink: "purple" },
+      { face: "25", tone: "sky" },
+      { face: "8", ink: "purple" },
+      { face: "90", tone: "green" },
+      { face: "103", ink: "purple" },
+      { face: "77", tone: "red" }
+    ],
+    setup: [
+      { hand: 10, label: "10 cards each" },
+      {
+        grid: [4, 1],
+        up: 4,
+        label: "4 cards face up: each starts a row",
+        faces: [{ face: "12", ink: "purple" }, { face: "37", ink: "purple" }, { face: "43", ink: "purple" }, { face: "58", ink: "purple" }]
+      },
+      { note: "A row holds 5 cards. The 6th card takes the row." }
+    ],
+    turn: [
+      "Everyone picks 1 card face down",
+      "Turn them up together",
+      "Lowest card places first",
+      "It goes after the closest lower card",
+      "6th in a row? Take those 5"
+    ],
+    special: [
+      { face: "44", tone: "red", label: "Rows end in 12, 37, 43, 58: a 44 must go after the 43, the closest lower card" },
+      { face: "3", ink: "purple", label: "Lower than every row: take any row you choose, and your card starts it" },
+      { face: "55", tone: "purple", label: "The 55: 7 bull heads, the worst card in the deck" }
+    ],
+    values: [
+      { faces: [{ face: "1", ink: "purple" }, { face: "8", ink: "purple" }, { face: "104", ink: "purple" }], points: "1 each" },
+      { faces: [{ face: "5", tone: "sky" }, { face: "15", tone: "sky" }, { face: "25", tone: "sky" }], points: "2 each" },
+      { faces: [{ face: "10", tone: "green" }, { face: "20", tone: "green" }, { face: "30", tone: "green" }], points: "3 each" },
+      { faces: [{ face: "11", tone: "red" }, { face: "22", tone: "red" }, { face: "33", tone: "red" }], points: "5 each" },
+      { faces: [{ face: "55", tone: "purple" }], points: "7" },
+      { label: "Your round score", points: "Bull heads taken" }
+    ]
+  },
+  sleepingQueens: {
+    deck: [
+      { face: "6", ink: "red" },
+      { face: "3", ink: "black" },
+      { face: "5", ink: "blue" },
+      { face: "2", ink: "red" },
+      { face: "K", tone: "red" },
+      { face: "8", ink: "purple" },
+      { face: "4", ink: "red" },
+      { face: "Kn", tone: "gold" },
+      { face: "10", ink: "green" },
+      { face: "7", ink: "blue" }
+    ],
+    setup: [
+      { grid: [4, 3], up: 12, label: "12 queens face down: 4 rows of 3", faces: [{ face: "Zz", tone: "teal" }] },
+      { hand: 5, label: "5 cards each" },
+      { stack: 40, label: "Draw pile (red backs), plus a discard pile" }
+    ],
+    turn: ["Play a power card", "or discard number cards", "Draw back up to 5"],
+    special: [
+      { face: "K", tone: "red", label: "King: wake a sleeping queen and keep her" },
+      { face: "Kn", tone: "gold", label: "Knight: steal another player's awake queen" },
+      { face: "Dr", tone: "teal", label: "Dragon: play it right away to stop a Knight" },
+      { face: "P", tone: "purple", label: "Sleeping Potion: put another player's queen back to sleep" },
+      { face: "W", tone: "blue", label: "Wand: play it right away to stop a Sleeping Potion" },
+      {
+        face: "J",
+        tone: "dark",
+        label: "Jester: turn up the top card; power card = keep it and go again, number = count players to see who wakes a queen"
+      },
+      { face: "5", ink: "blue", label: "Number cards: discard one, a pair, or an addition problem like 2 + 3 = 5" },
+      { face: "Q", tone: "pink", label: "Rose Queen: wake one more queen with her. Cat and Dog Queens: never both" }
+    ],
+    values: [
+      { faces: [{ face: "Q", tone: "pink" }], points: "Points on her (5 to 20)" },
+      { label: "Kings, power cards, number cards", points: "0" },
+      { label: "Goal with 2 or 3 players", points: "5 queens or 50" },
+      { label: "Goal with 4 or 5 players", points: "4 queens or 40" }
+    ]
+  },
+  thirtyOne: {
+    deck: ["K♠", "9♠", "4♥", "A♥", "Q♣", "10♦", "7♣", "J♥", "5♦", "8♠", "3♣", "6♥"],
+    setup: [
+      { hand: 3, label: "3 cards each" },
+      { stack: 40, label: "Draw pile (stock)" },
+      { stack: 1, up: true, faces: ["10♦"], label: "Discard pile" },
+      { tokens: 3, tone: "red", mark: "♥", label: "3 lives each (coins or chips)" }
+    ],
+    turn: ["Draw from the stock or take the discard", "Discard 1", "Or knock instead of drawing", "Everyone else: one last turn"],
+    special: [
+      { face: "A♥", label: "Ace: 11, the highest card" },
+      { face: "K♠", label: "King, Queen and Jack: 10 each" },
+      { face: "31", kind: "token", tone: "gold", label: "Hold 31? Show it at once: everyone else loses a life" },
+      { face: "♥", kind: "token", tone: "red", label: "Out of coins: you're “on the county”. One more loss and you're out" }
+    ],
+    values: [
+      { faces: ["A♥", "K♥", "10♥"], points: "31" },
+      { faces: ["K♠", "9♠", "4♥"], points: "19" },
+      { faces: ["A♣", "7♦", "3♥"], points: "11" },
+      { faces: ["7♠", "7♥", "7♣"], points: "7 (30 by house rule)" },
+      { label: "Lowest hand", points: "Lose 1 life" },
+      { label: "Knocker lowest alone", points: "Lose 2" },
+      { label: "Someone shows 31", points: "Others lose 1" }
+    ]
+  },
+  tonk: {
+    deck: ["7♣", "K♥", "3♠", "9♦", "Q♠", "5♥", "A♦", "10♣", "4♠", "J♦", "8♥", "2♣"],
+    setup: [
+      { hand: 5, label: "5 cards each" },
+      { stack: 40, label: "Stock" },
+      { stack: 1, up: true, faces: ["9♦"], label: "Discard pile" },
+      { tokens: 5, tone: "blue", label: "Chips for the stake" },
+      { row: 3, up: true, faces: ["Q♠", "Q♥", "Q♦"], label: "A book: same rank" },
+      { row: 3, up: true, faces: ["4♥", "5♥", "6♥"], label: "A run: in a row, one suit" }
+    ],
+    turn: ["Drop? (before drawing)", "Draw 1", "Spread and hit", "Discard 1"],
+    special: [
+      { face: "A♠", label: "Ace: 1 point. Low only in runs: Ace, 2, 3" },
+      { face: "K♥", label: "Jack, Queen and King: 10 points each" },
+      { face: "50", kind: "token", tone: "gold", label: "Dealt 49 or 50? Show it: a tonk, double from everyone" }
+    ],
+    values: [
+      { faces: ["A♣"], points: "1" },
+      { faces: ["2♦", "…", "10♠"], points: "Face value" },
+      { faces: ["J♣", "Q♦", "K♠"], points: "10" },
+      { label: "Go out by discarding", points: "1 chip from each" },
+      { label: "Tonk: 49 or 50, or spread your last card", points: "2 chips from each" },
+      { label: "Drop and lowest", points: "1 chip from each" },
+      { label: "Drop and caught", points: "Pay 2 to each as low or lower" }
+    ]
+  },
+  trash: {
+    deck: ["4♥", "Q♣", "7♠", "2♦", "K♥", "9♣", "J♠", "5♦", "A♣", "10♥", "3♠", "8♦"],
+    setup: [
+      { grid: [2, 5], up: 0, label: "Your layout: 10 cards face down, two rows of five" },
+      { stack: 40, label: "Draw pile" },
+      { stack: 1, up: true, faces: ["Q♣"], label: "Discard pile" },
+      { grid: [2, 5], up: 10, faces: ["A♣", "2♥", "3♠", "4♦", "5♣", "6♥", "7♠", "8♦", "9♣", "10♥"], label: "The goal: every spot face up, Ace to 10" },
+      { note: "Win a round: one card fewer next time" }
+    ],
+    turn: ["Draw 1 (or take a useful discard)", "Put it in its spot", "Pick up the card that was there", "Can't place it? Discard it"],
+    special: [
+      { face: "J♠", label: "Jack: wild. Goes in any face-down spot; move it when the real card turns up" },
+      { face: "Q♥", label: "Queen: can't be placed. Discard it and your turn is over" },
+      { face: "K♣", label: "King: can't be placed. Discard it and your turn is over" },
+      { face: "A♦", label: "Ace: counts as 1, the first spot (top left)" }
+    ],
+    values: [
+      { faces: ["A♠"], points: "Spot 1" },
+      { faces: ["2♥", "…", "10♦"], points: "Spots 2 to 10" },
+      { label: "Won the round", points: "Enter 1" },
+      { label: "Everyone else", points: "Enter 0" },
+      { label: "Cards next round", points: "10 − your total" }
     ]
   }
 };
