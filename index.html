@@ -272,7 +272,8 @@
   .sign-toggle { min-width: 52px; font-size: 1.3rem; padding: 6px 0; }
   .sign-toggle[data-sign="plus"] { background: color-mix(in srgb, var(--positive) 22%, var(--surface)); color: var(--positive); }
   .sign-toggle[data-sign="minus"] { background: color-mix(in srgb, var(--negative) 22%, var(--surface)); color: var(--negative); }
-  .entry-row input { background: var(--surface); text-align: right; width: 100%; font-size: 1.1rem; }
+  /* border-box keeps the box's padding inside its column, so it never sticks out past the row. */
+  .entry-row input { background: var(--surface); text-align: right; width: 100%; min-width: 0; box-sizing: border-box; font-size: 1.1rem; }
   .entry-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .entry-actions .primary { font-size: 1.05rem; padding-inline: 24px; }
   @media (max-width: 420px) {
@@ -365,8 +366,30 @@
     display: flex; flex-direction: column; gap: 8px;
   }
   .start-bar .primary { width: 100%; font-size: 1.1rem; min-height: 52px; }
-  .confirm-replace { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .confirm-replace .row button { flex: 1 1 140px; }
+
+  /* ---------- Your games: saved games on the first setup step ---------- */
+  .saved-games { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+  .saved-games-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .saved-games-header h2 { font-size: 1.15rem; }
+  /* Each row: the whole game is one button that opens it, with a separate delete button beside it. */
+  .saved-game {
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch;
+    border-radius: 12px; background: color-mix(in srgb, var(--game-color) 9%, var(--surface));
+  }
+  .saved-game-open {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    text-align: left; padding: 8px 4px 8px 8px; min-height: 64px; background: transparent; color: var(--text-primary); font-weight: 400;
+  }
+  .saved-game-action { font-weight: 700; font-size: 0.9rem; color: var(--game-color); white-space: nowrap; }
+  .saved-game.is-confirming { grid-template-columns: minmax(0, 1fr); background: var(--surface-muted); padding: 12px; }
+  .saved-game-text { min-width: 0; }
+  .saved-game-name { display: block; font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+  .saved-game-status, .saved-game-when { display: block; font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .saved-game-status.is-finished { color: var(--positive); font-weight: 600; }
+  .saved-game .delete-saved-button { min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: var(--text-secondary); font-size: 1.1rem; }
+  .saved-game .confirm-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .saved-game .confirm-row button { flex: 1 1 120px; }
+  .show-all-saved-button { align-self: flex-start; background: transparent; color: var(--accent); padding: 10px 0; }
 
   /* Rounds table: the round column stays put while you swipe across players, and it holds the Edit button. */
   .round-table th, .round-table td { padding: 6px 8px; }
@@ -482,6 +505,8 @@
     background: var(--surface-muted); border-radius: 12px; padding: 4px;
   }
   .play-tabs button { background: transparent; min-height: 44px; font-size: 0.98rem; }
+  /* Typing a score on a short screen (landscape, or a big keyboard): the header and tabs step aside so the boxes stay in view. */
+  html.is-typing-short #play-hero, html.is-typing-short .play-tabs { display: none; }
   .play-tabs button[aria-selected="true"] { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
   .play-panels {
     flex: 1; min-height: 0; display: flex;
@@ -684,6 +709,8 @@
     <div id="game-card" class="card">
       <!-- Picker: search box and game list. Shown until a game is chosen, or after "Change game". -->
       <div id="game-picker">
+        <!-- Your games: games in progress (Resume) and finished games, newest first. Filled in by renderSavedGames(). -->
+        <div id="saved-games" class="saved-games" hidden></div>
         <div class="header">
           <h2>What are we playing?</h2>
           <button id="close-picker-button" type="button" hidden>Cancel</button>
@@ -744,13 +771,6 @@
     </div>
 
     <div class="start-bar">
-      <div id="confirm-replace" class="confirm-replace" hidden>
-        <span id="confirm-replace-text"></span>
-        <div class="row">
-          <button id="confirm-replace-cancel" type="button">Keep current game</button>
-          <button id="confirm-replace-yes" type="button" class="danger">Start new game</button>
-        </div>
-      </div>
       <button id="setup-next-button" type="button" class="primary" hidden>Next</button>
       <button id="start-game-button" type="button" class="primary">Start game</button>
     </div>
@@ -918,9 +938,15 @@
 
 const MAXIMUM_PLAYER_COUNT = 8;
 const MINIMUM_PLAYER_COUNT = 1;
-const MAXIMUM_POINT_DIGITS = 6;          // longest number one box accepts (999999)
+const MAXIMUM_POINT_DIGITS = 7;          // longest number one box accepts (9,999,999 — Cover Your Assets reaches a million)
 const MAXIMUM_PLAYER_NAME_LENGTH = 30;
 const STORAGE_KEY = "card-table-scorekeeper-state-v4";
+/* Saved games (paused and finished) are kept under their own key, so typing a score only rewrites the small active-game state. */
+const SAVED_GAMES_STORAGE_KEY = "card-table-scorekeeper-saved-games-v1";
+/* The most games kept. When there are more, the oldest finished games go first, then the oldest paused ones. */
+const MAXIMUM_SAVED_GAMES = 100;
+/* How many saved games show before "Show all". */
+const SAVED_GAMES_SHOWN_AT_FIRST = 3;
 
 /* Flat palette for players. Names are shown in the normal text color, so any of these is readable. */
 const PLAYER_COLORS = [
@@ -1042,7 +1068,7 @@ const RULE_FIELD_DEFINITIONS = {
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
 const GAME_LIBRARY = {
-  coverYourAssets: { title: "Cover Your Assets", aliases: ["cya"],
+  coverYourAssets: { title: "Cover Your Assets", aliases: ["cya"], scoreUnit: { prefix: "$" },
     settings: { modeKey: "target", targetScore: 1000000 },
     note: "Enter each player's asset total for the round." },
   canasta: { title: "Canasta", aliases: [],
@@ -1145,7 +1171,7 @@ const GAME_LIBRARY = {
   rummikub: { title: "Rummikub", aliases: ["rummy tiles", "rummycube", "tiles"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Losers tap − and enter the tiles left on their rack (joker 30); the winner enters everyone else's total." },
-  loveLetter: { title: "Love Letter", aliases: ["loveletter"],
+  loveLetter: { title: "Love Letter", aliases: ["loveletter"], scoreUnit: { one: "token", many: "tokens" },
     settings: { modeKey: "target", targetScore: 4 }, targetByPlayers: { 2: 7, 3: 5 }, summary: "Tokens to win by player count · highest wins",
     note: "Enter 1 for the round winner, 0 for everyone else. The target follows the player count: 7 for 2, 5 for 3, 4 for 4 or more." },
   scrabble: { title: "Scrabble", aliases: ["words", "word game"],
@@ -1154,10 +1180,10 @@ const GAME_LIBRARY = {
   cornhole: { title: "Cornhole", aliases: ["bags", "bean bag toss", "corn hole"],
     settings: { modeKey: "target", targetScore: 21 },
     note: "Cancellation scoring: enter the difference for the side that won the inning, 0 for the other." },
-  darts501: { title: "Darts 501", aliases: ["501", "darts"],
+  darts501: { title: "Darts 501", aliases: ["501", "darts"], bustLeavingOne: true,
     settings: { modeKey: "countdown", countdownStartingScore: 501 },
     note: "Type each turn's total; it's subtracted. Enter 0 for a bust." },
-  darts301: { title: "Darts 301", aliases: ["301", "darts"],
+  darts301: { title: "Darts 301", aliases: ["301", "darts"], bustLeavingOne: true,
     settings: { modeKey: "countdown", countdownStartingScore: 301 },
     note: "Type each turn's total; it's subtracted. Enter 0 for a bust." }
 };
@@ -2206,6 +2232,7 @@ function loadState() {
 function migrateSavedState(savedState) {
   const game = savedState.game;
   if (!game) return;
+  giveGameAnIdentity(game);
   /* Earlier versions stored a yes/no "keep playing" flag; now we remember which finish round was set aside. */
   if (game.keepPlayingPastFinish === true && game.setAsideFinishRound === undefined) {
     const view = calculateGameView(Object.assign({}, game, { setAsideFinishRound: null }));
@@ -2220,6 +2247,11 @@ function migrateSavedState(savedState) {
 }
 
 function saveState() {
+  /* The active game carries its half-typed next round, so closing the app mid-round loses nothing. */
+  if (appState.game) {
+    appState.game.newRoundDraft = copyDraft(entryFormState.newRoundDraft);
+    appState.game.updatedAt = Date.now();
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (storageError) {
@@ -2227,7 +2259,165 @@ function saveState() {
   }
 }
 
+/** A deep copy of a draft ({ playerIdentifier: { sign, text, madePhase } }), so saved games never share objects with the screen. */
+function copyDraft(draft) {
+  return JSON.parse(JSON.stringify(draft || {}));
+}
+
+/**
+ * Gives a game a lasting identity: an id (to find it in the saved list) and when it was started and last played.
+ * Games saved by earlier versions of the app get one the first time they are loaded.
+ */
+function giveGameAnIdentity(game) {
+  if (!game.id) game.id = "game-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  if (!game.createdAt) game.createdAt = Date.now();
+  if (!game.updatedAt) game.updatedAt = game.createdAt;
+}
+
+/* ---------- Saved games: every game other than the one on screen ---------- */
+
+function loadSavedGames() {
+  try {
+    const savedText = localStorage.getItem(SAVED_GAMES_STORAGE_KEY);
+    if (savedText) {
+      const savedList = JSON.parse(savedText);
+      if (Array.isArray(savedList)) {
+        const usableGames = savedList.filter(function (game) {
+          return game && Array.isArray(game.players) && Array.isArray(game.rounds) && game.rules && GAME_MODES[game.rules.modeKey];
+        });
+        usableGames.forEach(function (game) { migrateSavedState({ game: game }); });
+        return usableGames;
+      }
+    }
+  } catch (storageError) {
+    /* Storage can be blocked or the saved text damaged. Start with an empty list rather than failing. */
+  }
+  return [];
+}
+
+/** Writes the saved-games list. If the phone's storage is full, drops the oldest games until it fits. */
+function persistSavedGames() {
+  while (true) {
+    try {
+      localStorage.setItem(SAVED_GAMES_STORAGE_KEY, JSON.stringify(savedGames));
+      return;
+    } catch (storageError) {
+      const isStorageFull = storageError && (storageError.name === "QuotaExceededError" || storageError.code === 22);
+      if (!isStorageFull || savedGames.length === 0) return;
+      removeOldestSavedGame();
+    }
+  }
+}
+
+/** True when a game is over and no more rounds can be added (and nobody chose "Keep playing"). */
+function isGameFinished(game) {
+  return game.rounds.length > 0 && calculateGameView(game).isLocked;
+}
+
+/** True when a game has anything worth keeping: a saved round, or scores typed for the next one. */
+function gameIsWorthKeeping(game) {
+  if (game.rounds.length > 0) return true;
+  const draft = game.newRoundDraft || {};
+  return Object.keys(draft).some(function (playerIdentifier) { return String(draft[playerIdentifier].text || "") !== ""; });
+}
+
+/** Removes one game to make room: the oldest finished game if there is one, otherwise the oldest game. */
+function removeOldestSavedGame() {
+  let removeIndex = -1;
+  let oldestTime = Infinity;
+  savedGames.forEach(function (game, gameIndex) {
+    if (isGameFinished(game) && game.updatedAt < oldestTime) { oldestTime = game.updatedAt; removeIndex = gameIndex; }
+  });
+  if (removeIndex === -1) {
+    savedGames.forEach(function (game, gameIndex) {
+      if (game.updatedAt < oldestTime) { oldestTime = game.updatedAt; removeIndex = gameIndex; }
+    });
+  }
+  if (removeIndex !== -1) savedGames.splice(removeIndex, 1);
+}
+
+/**
+ * Moves the game on screen into the saved list (when it has anything worth keeping) and clears the screen's game.
+ * Called before a new game, a rematch, or resuming a different game, so nothing is ever replaced.
+ */
+function setActiveGameAside() {
+  const game = appState.game;
+  if (!game) return;
+  game.newRoundDraft = copyDraft(entryFormState.newRoundDraft);
+  if (gameIsWorthKeeping(game)) {
+    savedGames = savedGames.filter(function (savedGame) { return savedGame.id !== game.id; });
+    savedGames.unshift(game);
+    while (savedGames.length > MAXIMUM_SAVED_GAMES) removeOldestSavedGame();
+    persistSavedGames();
+  }
+  appState.game = null;
+}
+
+/** Brings the half-typed next round back from a saved game, if it still fits the game's players. */
+function restoreDraftFromGame(game) {
+  const savedDraft = game.newRoundDraft;
+  const fitsPlayers = savedDraft && game.players.every(function (player) {
+    return savedDraft[player.identifier] && typeof savedDraft[player.identifier].text === "string";
+  });
+  if (fitsPlayers) {
+    entryFormState.newRoundDraft = copyDraft(savedDraft);
+    entryFormState.showMissing = false;
+  entryFormState.bustWarning = null;
+  } else {
+    resetNewRoundDraft();
+  }
+}
+
+/** Opens a game from the Your games list on the play screen, exactly where it was left. */
+function resumeGame(gameId) {
+  if (appState.game && appState.game.id === gameId) {
+    appState.screen = "play";
+    saveState();
+    renderEverything();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const gameToResume = savedGames.find(function (game) { return game.id === gameId; });
+  if (!gameToResume) return;
+  setActiveGameAside();
+  savedGames = savedGames.filter(function (game) { return game.id !== gameId; });
+  persistSavedGames();
+  appState.game = gameToResume;
+  appState.screen = "play";
+  closeEditing();
+  restoreDraftFromGame(gameToResume);
+  saveState();
+  renderEverything();
+  window.scrollTo(0, 0);
+}
+
+/** Deletes a game for good, whether it is the one on screen or one in the saved list. */
+function deleteGame(gameId) {
+  if (appState.game && appState.game.id === gameId) {
+    appState.game = null;
+    resetNewRoundDraft();
+    saveState();
+  } else {
+    savedGames = savedGames.filter(function (game) { return game.id !== gameId; });
+    persistSavedGames();
+  }
+}
+
+/** Every game to list under Your games, most recently played first: the game on screen plus the saved ones. */
+function getAllKeptGames() {
+  const keptGames = savedGames.slice();
+  if (appState.game) {
+    appState.game.newRoundDraft = copyDraft(entryFormState.newRoundDraft);
+    if (gameIsWorthKeeping(appState.game)) keptGames.push(appState.game);
+  }
+  return keptGames.sort(function (first, second) { return second.updatedAt - first.updatedAt; });
+}
+
 let appState = loadState();
+let savedGames = loadSavedGames();
+/* Your games list: whether every game is shown, and which game is asking "Delete this game?". */
+let showAllSavedGames = false;
+let savedGameAwaitingDeleteId = null;
 
 /*
   The entry card's typing, kept in memory only (a refresh starts clean).
@@ -2310,7 +2500,11 @@ function buildRulesFromSetup(setup) {
  * The keyboard is NOT opened automatically, so the leaderboard stays visible.
  */
 function beginGame(gameName, rules, players, gameColor, libraryKey) {
+  /* The game on screen is kept in Your games, never replaced. */
+  setActiveGameAside();
   appState.game = { name: gameName, color: gameColor, libraryKey: libraryKey || null, rules: rules, players: players, rounds: [], setAsideFinishRound: null };
+  giveGameAnIdentity(appState.game);
+  resetNewRoundDraft();
   appState.screen = "play";
   saveState();
   resetNewRoundDraft();
@@ -2338,6 +2532,7 @@ function startGameFromSetup() {
 
 /** Rematch: the finished game's own name, rules, players and colors, whatever the setup screen says now. */
 function startRematch() {
+  /* The finished game is kept in Your games; the rematch is a fresh game with the same setup. */
   const finishedGame = appState.game;
   beginGame(
     finishedGame.name,
@@ -2348,12 +2543,19 @@ function startRematch() {
   );
 }
 
-/** True when starting a new game would throw away rounds that were played. */
-function currentGameHasRounds() {
-  return Boolean(appState.game) && appState.game.rounds.length > 0;
-}
 
 /* ---------- The engine: everything on screen is calculated from the rounds ---------- */
+
+/**
+ * A score with the game's own unit: "312 points", "1 point", "5 tokens" (Love Letter) or "$1,050,000" (Cover Your Assets).
+ * A library game can set scoreUnit: { one: "token", many: "tokens" } or { prefix: "$" }.
+ */
+function describeScoreWithUnit(game, scoreValue) {
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const unit = (libraryGame && libraryGame.scoreUnit) || { one: "point", many: "points" };
+  if (unit.prefix) return (scoreValue < 0 ? "−" : "") + unit.prefix + Math.abs(scoreValue).toLocaleString("en-US");
+  return formatScore(scoreValue) + " " + (Math.abs(scoreValue) === 1 ? unit.one : unit.many);
+}
 
 /**
  * Applies one player's typed points to their score and returns what actually counted.
@@ -2445,12 +2647,12 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
   if (rules.modeKey === "target") {
     const playersAtTarget = namesWhere(function (score) { return score >= rules.targetScore; });
     if (playersAtTarget.length > 0) {
-      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtTarget) + " reached " + rules.targetScore + " in round " + finishedRoundNumber + "." };
+      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtTarget) + " reached " + formatScore(rules.targetScore) + " in round " + finishedRoundNumber + "." };
     }
   } else if (rules.modeKey === "limit") {
     const playersAtLimit = namesWhere(function (score) { return score >= rules.limitScore; });
     if (playersAtLimit.length > 0) {
-      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtLimit) + " reached the limit of " + rules.limitScore + " in round " + finishedRoundNumber + "." };
+      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtLimit) + " reached the limit of " + formatScore(rules.limitScore) + " in round " + finishedRoundNumber + "." };
     }
   } else if (rules.modeKey === "rounds") {
     if (finishedRoundNumber >= rules.roundLimit) {
@@ -2508,6 +2710,7 @@ function resetNewRoundDraft() {
   const game = appState.game;
   entryFormState.newRoundDraft = {};
   entryFormState.showMissing = false;
+  entryFormState.bustWarning = null;
   if (!game) return;
   const defaultSign = GAME_MODES[game.rules.modeKey].defaultSign;
   for (const player of game.players) {
@@ -2520,6 +2723,7 @@ function closeEditing() {
   entryFormState.editDraft = null;
   entryFormState.editingRoundIndex = null;
   entryFormState.showMissing = false;
+  entryFormState.bustWarning = null;
 }
 
 function isEditing() {
@@ -2538,6 +2742,7 @@ function startEditingRound(roundIndex) {
   if (!round) return;
   entryFormState.editingRoundIndex = roundIndex;
   entryFormState.showMissing = false;
+  entryFormState.bustWarning = null;
   entryFormState.editDraft = {};
   for (const player of game.players) {
     const points = round.pointsByPlayer[player.identifier] || 0;
@@ -2570,6 +2775,30 @@ function findPlayersMissingAScore() {
   });
 }
 
+/**
+ * Countdown games (Darts 501 and 301): finds turns that would go past zero, which are busts.
+ * Darts also busts when a turn leaves exactly 1, because you must finish on a double.
+ * Returns [{ player, pointsLeft }] for each such player.
+ */
+function findCountdownBusts() {
+  const game = appState.game;
+  if (game.rules.modeKey !== "countdown") return [];
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const bustsLeavingOne = Boolean(libraryGame && libraryGame.bustLeavingOne);
+  const roundIndex = isEditing() ? entryFormState.editingRoundIndex : game.rounds.length;
+  const scoresGoingIn = calculateGameView(game).scoresBeforeRound[roundIndex];
+  const draft = getActiveDraft();
+  const busts = [];
+  for (const player of game.players) {
+    const typedNumber = parseTypedNumber(draft[player.identifier].text);
+    if (typedNumber === null || draft[player.identifier].sign !== "minus") continue;
+    const pointsLeft = scoresGoingIn[player.identifier];
+    const pointsAfter = pointsLeft - typedNumber;
+    if (pointsAfter < 0 || (bustsLeavingOne && pointsAfter === 1)) busts.push({ player: player, pointsLeft: pointsLeft });
+  }
+  return busts;
+}
+
 /** Saves the shown draft as a new round, or as the changed version of the round being edited. */
 function submitEntryForm() {
   const game = appState.game;
@@ -2581,6 +2810,21 @@ function submitEntryForm() {
     if (firstMissingBox) firstMissingBox.focus();
     return;
   }
+  /* A bust is never saved as a win: say so and let the scorer type 0 instead. */
+  const busts = findCountdownBusts();
+  if (busts.length > 0) {
+    const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+    entryFormState.bustWarning = busts.map(function (bust) {
+      return bust.player.name + " has only " + formatScore(bust.pointsLeft) + " left";
+    }).join("; ") + ". " + (libraryGame && libraryGame.bustLeavingOne
+      ? "Going past zero, or leaving 1, is a bust: enter 0 for that turn."
+      : "A turn can't go past zero: enter 0 for a bust, or the exact points left.");
+    renderEntryHint();
+    const bustBox = document.getElementById("entry-points-" + busts[0].player.identifier);
+    if (bustBox) { bustBox.focus(); bustBox.select(); }
+    return;
+  }
+  entryFormState.bustWarning = null;
 
   const draft = getActiveDraft();
   const pointsByPlayer = {};
@@ -2860,6 +3104,89 @@ function renderGameList() {
     }
   }
   document.getElementById("game-list").innerHTML = html;
+  renderSavedGames();
+}
+
+/**
+ * One line about where a kept game stands, for example
+ *   "Round 6 · Dave leads · Phase 5"      (in progress)
+ *   "Dave won · 312 · 9 rounds"           (finished)
+ */
+function summarizeKeptGame(game) {
+  if (game.rounds.length === 0) return { text: capitalize(getRoundWord(game)) + " 1 · scores started", isFinished: false };
+  const view = calculateGameView(game);
+  if (view.isLocked) {
+    const playedCount = view.finish.roundNumber;
+    return { text: describeLeaderForStatus(game, view, true) + " · " + playedCount + " " + getRoundWord(game) + (playedCount === 1 ? "" : "s"), isFinished: true };
+  }
+  return { text: capitalize(getRoundWord(game)) + " " + view.currentRoundNumber + " · " + describeLeaderForStatus(game, view), isFinished: false };
+}
+
+/** When a game was last played, in words: "Today, 9:14 AM", "Yesterday, 8:02 PM" or "Sat, Nov 21". */
+function describeWhenPlayed(timestamp) {
+  const playedDate = new Date(timestamp);
+  const today = new Date();
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const timeText = playedDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (timestamp >= startOfToday) return "Today, " + timeText;
+  if (timestamp >= startOfToday - 24 * 60 * 60 * 1000) return "Yesterday, " + timeText;
+  const sameYear = playedDate.getFullYear() === today.getFullYear();
+  return playedDate.toLocaleDateString("en-US", sameYear ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** The players' names for a list row: "Dave, Sam, Ana and Lee". */
+function listPlayerNames(game) {
+  return joinNames(game.players.map(function (player) { return player.name; }));
+}
+
+/** One row of the Your games list, or its "Delete this game?" question when asked. */
+function keptGameRowHtml(game) {
+  const color = game.color || GAME_MODES[game.rules.modeKey].color;
+  const style = ' style="--game-color:' + color + ";--game-text:" + chooseTextColorFor(color) + '"';
+  if (savedGameAwaitingDeleteId === game.id) {
+    return '<div class="saved-game is-confirming"' + style + ">" +
+      '<span>Delete “' + escapeHtml(game.name) + '” with ' + escapeHtml(listPlayerNames(game)) + '? This can’t be undone.</span>' +
+      '<div class="confirm-row">' +
+        '<button type="button" data-cancel-delete="' + game.id + '">Keep it</button>' +
+        '<button type="button" class="danger" data-confirm-delete="' + game.id + '">Delete</button>' +
+      "</div></div>";
+  }
+  const summary = summarizeKeptGame(game);
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const badgeText = libraryGame ? getGameBadgeText(libraryGame.title) : "+";
+  return '<div class="saved-game"' + style + ">" +
+    '<button type="button" class="saved-game-open" data-resume-game="' + game.id + '">' +
+      '<span class="game-badge' + (badgeText.length >= 4 ? " is-long" : "") + '" aria-hidden="true">' + escapeHtml(badgeText) + "</span>" +
+      '<span class="saved-game-text">' +
+        '<span class="saved-game-name">' + escapeHtml(game.name) + "</span>" +
+        '<span class="saved-game-status tabular' + (summary.isFinished ? " is-finished" : "") + '">' + escapeHtml(summary.text) + "</span>" +
+        '<span class="saved-game-when">' + escapeHtml(describeWhenPlayed(game.updatedAt)) + " · " + escapeHtml(listPlayerNames(game)) + "</span>" +
+      "</span>" +
+      '<span class="saved-game-action">' + (summary.isFinished ? "View ›" : "Resume ›") + "</span>" +
+    "</button>" +
+    '<button type="button" class="delete-saved-button" data-delete-game="' + game.id + '" aria-label="Delete ' + escapeHtml(game.name) + '">✕</button>' +
+  "</div>";
+}
+
+/** Your games: shown on the first setup step when there is anything to resume or look back at. Hidden while searching. */
+function renderSavedGames() {
+  const container = document.getElementById("saved-games");
+  const isSearching = document.getElementById("game-search-input").value.trim() !== "";
+  const keptGames = getAllKeptGames();
+  if (keptGames.length === 0 || isSearching) {
+    container.hidden = true;
+    container.innerHTML = "";
+    return;
+  }
+  const shownGames = showAllSavedGames ? keptGames : keptGames.slice(0, SAVED_GAMES_SHOWN_AT_FIRST);
+  /* A game waiting on "Delete?" stays visible even if it would otherwise be folded away. */
+  const hiddenCount = keptGames.length - shownGames.length;
+  let html = '<div class="saved-games-header"><h2>Your games</h2></div>';
+  html += shownGames.map(keptGameRowHtml).join("");
+  if (hiddenCount > 0) html += '<button type="button" class="show-all-saved-button" data-show-all-saved>Show all ' + keptGames.length + " games</button>";
+  else if (showAllSavedGames && keptGames.length > SAVED_GAMES_SHOWN_AT_FIRST) html += '<button type="button" class="show-all-saved-button" data-show-fewer-saved>Show fewer</button>';
+  container.innerHTML = html;
+  container.hidden = false;
 }
 
 /** The chosen game's title: a library game's name, or the scoring style's name for a custom game. */
@@ -2958,7 +3285,6 @@ function renderSetupScreen() {
   renderGameCard();
   renderPlayerNameInputs();
   document.getElementById("back-to-game-button").hidden = !appState.game;
-  document.getElementById("confirm-replace").hidden = true;
 
   const isPlayersStep = setupStep === "players";
   document.getElementById("players-card").hidden = !isPlayersStep;
@@ -3007,13 +3333,13 @@ function describeRoundNumber(game, roundNumber) {
 }
 
 /** "Kelsey leads · 17", "Tied: Kelsey and David · 17", or the winner once the game is over. */
-function describeLeaderForStatus(game, view) {
+function describeLeaderForStatus(game, view, usePastTense) {
   const leaders = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
   const leaderNames = joinNames(leaders.map(function (rankedEntry) { return rankedEntry.player.name; }));
   const leaderValue = game.rules.modeKey === "phases"
     ? (leaders[0].phasesCompleted >= PHASE_10_PHASES.length ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
     : formatScore(leaders[0].score);
-  if (view.isLocked) return (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + " wins") + " · " + leaderValue;
+  if (view.isLocked) return (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + (usePastTense ? " won" : " wins")) + " · " + leaderValue;
   return (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads") + " · " + leaderValue;
 }
 
@@ -3061,7 +3387,7 @@ function renderResultBanner(game, view) {
   const winnerNames = winners.map(function (rankedEntry) { return rankedEntry.player.name; });
   document.getElementById("result-title").textContent = winnerNames.length > 1
     ? "Tie at " + formatScore(winners[0].score) + ": " + joinNames(winnerNames)
-    : winnerNames[0] + " wins with " + formatScore(winners[0].score) + (Math.abs(winners[0].score) === 1 ? " point" : " points");
+    : winnerNames[0] + " wins with " + describeScoreWithUnit(game, winners[0].score);
   document.getElementById("result-reason").textContent = view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
   bannerElement.hidden = false;
 }
@@ -3108,7 +3434,10 @@ function renderLeaderboard(game, view) {
 function renderEntryHint() {
   const hintElement = document.getElementById("entry-hint");
   const missingPlayers = findPlayersMissingAScore();
-  if (entryFormState.showMissing && missingPlayers.length > 0) {
+  if (entryFormState.bustWarning) {
+    hintElement.textContent = entryFormState.bustWarning;
+    hintElement.classList.add("is-warning");
+  } else if (entryFormState.showMissing && missingPlayers.length > 0) {
     hintElement.textContent = "Still needs a score: " + joinNames(missingPlayers.map(function (player) { return player.name; })) + ". Use 0 if they scored nothing.";
     hintElement.classList.add("is-warning");
   } else {
@@ -3768,6 +4097,27 @@ document.getElementById("game-list").addEventListener("click", function (clickEv
   if (gameRow) chooseGame(gameRow.dataset.gameKey);
 });
 
+document.getElementById("saved-games").addEventListener("click", function (clickEvent) {
+  const clickedButton = clickEvent.target.closest("button");
+  if (!clickedButton) return;
+  if (clickedButton.dataset.resumeGame) {
+    savedGameAwaitingDeleteId = null;
+    resumeGame(clickedButton.dataset.resumeGame);
+    return;
+  }
+  if (clickedButton.dataset.deleteGame) savedGameAwaitingDeleteId = clickedButton.dataset.deleteGame;
+  else if (clickedButton.dataset.cancelDelete) savedGameAwaitingDeleteId = null;
+  else if (clickedButton.dataset.confirmDelete) {
+    deleteGame(clickedButton.dataset.confirmDelete);
+    savedGameAwaitingDeleteId = null;
+    /* The hero's "Back to game" button disappears if the deleted game was the one on screen. */
+    document.getElementById("back-to-game-button").hidden = !appState.game;
+  }
+  else if (clickedButton.hasAttribute("data-show-all-saved")) showAllSavedGames = true;
+  else if (clickedButton.hasAttribute("data-show-fewer-saved")) showAllSavedGames = false;
+  renderSavedGames();
+});
+
 document.getElementById("change-game-button").addEventListener("click", function () {
   goToSetupStep("game");
 });
@@ -3883,23 +4233,8 @@ document.getElementById("fewer-players-button").addEventListener("click", functi
   if (setupStep !== "game") renderRuleFields();
 });
 
-/* Start game: if a game with rounds is in progress, ask before replacing it. */
-document.getElementById("start-game-button").addEventListener("click", function () {
-  if (currentGameHasRounds()) {
-    const roundCount = appState.game.rounds.length;
-    document.getElementById("confirm-replace-text").textContent =
-      "“" + appState.game.name + "” has " + roundCount + (roundCount === 1 ? " round" : " rounds") + " played. Starting a new game replaces it.";
-    document.getElementById("confirm-replace").hidden = false;
-    document.getElementById("start-game-button").hidden = true;
-    return;
-  }
-  startGameFromSetup();
-});
-document.getElementById("confirm-replace-yes").addEventListener("click", startGameFromSetup);
-document.getElementById("confirm-replace-cancel").addEventListener("click", function () {
-  document.getElementById("confirm-replace").hidden = true;
-  document.getElementById("start-game-button").hidden = false;
-});
+/* Start game. Any game already in progress is kept in Your games, so there is nothing to confirm. */
+document.getElementById("start-game-button").addEventListener("click", startGameFromSetup);
 
 document.getElementById("back-to-game-button").addEventListener("click", function () {
   appState.screen = "play";
@@ -3957,6 +4292,12 @@ entryRowsElement.addEventListener("input", function (inputEvent) {
   }
 });
 
+/* Whatever is typed for the next round is saved as it is typed (not while fixing an old round). Typing also clears a bust warning. */
+entryRowsElement.addEventListener("input", function () {
+  if (entryFormState.bustWarning) { entryFormState.bustWarning = null; renderEntryHint(); }
+  if (!isEditing()) saveState();
+});
+
 /* +/− toggle: flip the sign for that player. */
 entryRowsElement.addEventListener("click", function (clickEvent) {
   /* Phase 10: "Made it?" toggles whether that player completed their phase this round. */
@@ -3973,6 +4314,34 @@ entryRowsElement.addEventListener("click", function (clickEvent) {
   const playerIdentifier = Number(toggleButton.dataset.player);
   setPlayerSign(playerIdentifier, getActiveDraft()[playerIdentifier].sign === "plus" ? "minus" : "plus");
 });
+
+/*
+  Short screens while typing: with the keyboard up in landscape only about 200 pixels are left,
+  which the header and tabs would fill. While a score box has focus and the visible height is
+  under 560 pixels, they are hidden (see html.is-typing-short in the styles).
+*/
+const SHORT_SCREEN_HEIGHT_WHILE_TYPING = 560;
+function updateTypingOnShortScreen() {
+  const focusedElement = document.activeElement;
+  const isTypingAScore = Boolean(focusedElement && focusedElement.tagName === "INPUT" && entryRowsElement.contains(focusedElement));
+  const visibleHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.classList.toggle("is-typing-short", isTypingAScore && visibleHeight < SHORT_SCREEN_HEIGHT_WHILE_TYPING);
+}
+entryRowsElement.addEventListener("focusin", function () { setTimeout(updateTypingOnShortScreen, 0); });
+entryRowsElement.addEventListener("focusout", function () { setTimeout(updateTypingOnShortScreen, 0); });
+if (window.visualViewport) window.visualViewport.addEventListener("resize", updateTypingOnShortScreen);
+window.addEventListener("resize", updateTypingOnShortScreen);
+
+/* Sign and "Made it?" taps change the draft too, so save after them as well. */
+entryRowsElement.addEventListener("click", function () {
+  if (appState.game && !isEditing()) saveState();
+});
+
+/* Leaving the app (switching apps, locking the phone, closing the tab) saves the game as it stands. */
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") saveState();
+});
+window.addEventListener("pagehide", saveState);
 
 /* Enter / Next on the keyboard moves to the next player's box; on the last box it saves. */
 entryRowsElement.addEventListener("keydown", function (keyEvent) {
@@ -4052,7 +4421,9 @@ document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
 });
 
 applyThemeChoice();
-resetNewRoundDraft();
+/* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
+if (appState.game) restoreDraftFromGame(appState.game);
+else resetNewRoundDraft();
 renderEverything();
 </script>
 
