@@ -70,13 +70,14 @@
   const STYLE_ELEMENT_IDENTIFIER = 'mini-games-styles';
 
   /*
-    The style sheet. Board sizes are worked out from the viewport so that a
-    whole board stays on screen. The "330px" and "120px" values are a
-    generous allowance for the app's own header plus this module's turn
-    banner and message line. Connect Four never drops below 344 pixels wide,
-    which keeps each of its seven columns at least 44 pixels wide to tap.
-    The plain "vh" line comes first as a fallback
-    for browsers that do not understand "dvh" (dynamic viewport height).
+    The style sheet. Board sizes are worked out from the dynamic viewport
+    height ("dvh", which tracks the phone's collapsing address bar) so that
+    a whole board stays on screen. The pixel amounts subtracted from the
+    height (330 in portrait, 100 to 120 in landscape) are a generous
+    allowance for the app's own header plus this module's turn banner and
+    message line. Connect Four never drops below 344 pixels wide, which
+    keeps each of its seven columns at least 44 pixels wide to tap; on a
+    very short screen the page scrolls vertically instead.
   */
   const STYLE_SHEET_TEXT = `
 .mini-game-root {
@@ -93,9 +94,7 @@
   font-size: 15px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
-  --mini-game-square-board-width: min(100%, max(260px, calc(100vh - 330px)));
   --mini-game-square-board-width: min(100%, max(260px, calc(100dvh - 330px)));
-  --mini-game-connect-four-board-width: min(100%, max(344px, calc((100vh - 330px) * 7 / 6)));
   --mini-game-connect-four-board-width: min(100%, max(344px, calc((100dvh - 330px) * 7 / 6)));
 }
 .mini-game-root *,
@@ -127,9 +126,7 @@
     flex-direction: row;
     align-items: flex-start;
     max-width: 1080px;
-    --mini-game-square-board-width: min(100%, max(220px, calc(100vh - 120px)));
     --mini-game-square-board-width: min(100%, max(220px, calc(100dvh - 120px)));
-    --mini-game-connect-four-board-width: min(100%, max(344px, calc((100vh - 100px) * 7 / 6)));
     --mini-game-connect-four-board-width: min(100%, max(344px, calc((100dvh - 100px) * 7 / 6)));
   }
   .mini-game-side-panel {
@@ -497,6 +494,18 @@
   font-size: 1.75rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+/* Only the arrow for the current layout is shown. */
+.mini-game-mancala-direction-landscape {
+  display: none;
+}
+@media (orientation: landscape) {
+  .mini-game-mancala-direction-portrait {
+    display: none;
+  }
+  .mini-game-mancala-direction-landscape {
+    display: inline;
+  }
 }
 .mini-game-mancala-side-label {
   align-self: center;
@@ -1653,11 +1662,24 @@
       [0, 1].forEach(function drawSide(position) {
         const player = session.players[position];
 
-        /* Side label naming whose pits these are. */
+        /* Side label naming whose pits these are, with an arrow for the
+           direction stones travel along that side. The board stands up in
+           portrait and lies flat in landscape, so each layout has its own
+           arrow and the style sheet shows only the one that applies. */
         const sideLabel = createElement('p', {
           className: 'mini-game-mancala-side-label',
-          text: possessiveName(player.name) + ' side'
+          text: possessiveName(player.name) + ' side '
         });
+        sideLabel.appendChild(createElement('span', {
+          className: 'mini-game-mancala-direction-portrait',
+          text: position === 0 ? '\u2193' : '\u2191',
+          attributes: { 'aria-hidden': 'true' }
+        }));
+        sideLabel.appendChild(createElement('span', {
+          className: 'mini-game-mancala-direction-landscape',
+          text: position === 0 ? '\u2192' : '\u2190',
+          attributes: { 'aria-hidden': 'true' }
+        }));
         sideLabel.style.gridArea = 'label' + position;
         board.appendChild(sideLabel);
 
