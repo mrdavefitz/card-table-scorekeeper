@@ -1,0 +1,2044 @@
+/*
+  ==========================================================================
+  Card Table Scorekeeper — Pass-and-play mini-games module
+  ==========================================================================
+
+  What this file is
+  -----------------
+  A self-contained set of small two-to-four player games that are played by
+  passing one phone around the table. The scorekeeper app loads this file
+  with an ordinary <script src="mini-games.js"></script> tag. Nothing here
+  needs a library or a build step; it is plain JavaScript that runs in
+  current iOS Safari and Android Chrome.
+
+  The module publishes exactly one global object:
+
+      window.MiniGames = {
+        list: [ { key, title, playerRange: [minimum, maximum], description } ],
+        open(options)
+      };
+
+  open(options) takes:
+
+      {
+        gameKey:   one of the keys in MiniGames.list,
+        players:   [ { identifier: number, name: string,
+                       color: "#hex", textColor: "#hex" } ]   (in turn order),
+        container: an empty full-screen HTMLElement provided by the app,
+        onFinish(result):  called once when the players press "Save result",
+                           result = { pointsByPlayer: { [identifier]: number },
+                                      summary: string },
+        onCancel():        not used from inside this module; the app's own
+                           Close button handles quitting.
+      }
+
+  Visual rules this module follows (the owner's firm preference)
+  --------------------------------------------------------------
+  - Flat colors only: no gradients, no decorative outlines or borders,
+    no shadows, and no animation or motion. Every change appears instantly.
+  - Colors come only from the app's CSS custom properties (listed below)
+    and from each player's own color and text color.
+  - Every touch target is at least 44 CSS pixels.
+  - Layouts fit a 390 pixel wide phone with no sideways scrolling, and
+    switch to a side-by-side arrangement in landscape.
+  - All styles are injected once into <style id="mini-games-styles">, and
+    every class name starts with "mini-game-".
+
+  App CSS custom properties used:
+    --page-background, --surface, --surface-muted, --text-primary,
+    --text-secondary, --accent, --accent-text-on, --positive, --negative,
+    --font-display, --font-body
+
+  How the file is organized
+  -------------------------
+  1. Style sheet text and the function that injects it once.
+  2. Small general helpers (creating elements, colors, wording).
+  3. The GameSession class: the shared screen layout, the turn banner,
+     the finished-game result panel, and "Play again".
+  4. One section per game: Tic-Tac-Toe, Connect Four, Dots and Boxes,
+     Mancala (Kalah rules), and Rock Paper Scissors.
+  5. The game catalog and the public window.MiniGames object.
+*/
+
+(function establishMiniGamesModule() {
+  'use strict';
+
+  /* ======================================================================
+     1. Styles
+     ====================================================================== */
+
+  const STYLE_ELEMENT_IDENTIFIER = 'mini-games-styles';
+
+  /*
+    The style sheet. Board sizes are worked out from the viewport so that a
+    whole board stays on screen. The "330px" and "120px" values are a
+    generous allowance for the app's own header plus this module's turn
+    banner and message line. The plain "vh" line comes first as a fallback
+    for browsers that do not understand "dvh" (dynamic viewport height).
+  */
+  const STYLE_SHEET_TEXT = `
+.mini-game-root {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  --mini-game-square-board-width: min(100%, max(260px, calc(100vh - 330px)));
+  --mini-game-square-board-width: min(100%, max(260px, calc(100dvh - 330px)));
+  --mini-game-connect-four-board-width: min(100%, max(280px, calc((100vh - 330px) * 7 / 6)));
+  --mini-game-connect-four-board-width: min(100%, max(280px, calc((100dvh - 330px) * 7 / 6)));
+}
+.mini-game-root *,
+.mini-game-root *::before,
+.mini-game-root *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- The two halves of the screen ---------- */
+.mini-game-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.mini-game-board-area {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+}
+.mini-game-board-area:empty {
+  display: none;
+}
+
+/* In landscape on a phone, the panel sits on the left and the board on the right. */
+@media (orientation: landscape) {
+  .mini-game-root {
+    flex-direction: row;
+    align-items: flex-start;
+    max-width: 1080px;
+    --mini-game-square-board-width: min(100%, max(220px, calc(100vh - 120px)));
+    --mini-game-square-board-width: min(100%, max(220px, calc(100dvh - 120px)));
+    --mini-game-connect-four-board-width: min(100%, max(240px, calc((100vh - 120px) * 7 / 6)));
+    --mini-game-connect-four-board-width: min(100%, max(240px, calc((100dvh - 120px) * 7 / 6)));
+  }
+  .mini-game-side-panel {
+    flex: 0 0 clamp(220px, 34%, 320px);
+  }
+  .mini-game-board-area {
+    flex: 1 1 0;
+  }
+  .mini-game-root.mini-game-root-without-board .mini-game-side-panel {
+    flex: 1 1 0;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+/* ---------- Turn banner, message line and score chips ---------- */
+.mini-game-turn-banner {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.mini-game-message {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+.mini-game-score-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini-game-score-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mini-game-score-chip-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.mini-game-section-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* ---------- Buttons ---------- */
+.mini-game-button {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: none;
+  transition: none;
+  touch-action: manipulation;
+  text-align: center;
+}
+.mini-game-button-primary {
+  background: var(--accent);
+  color: var(--accent-text-on);
+}
+.mini-game-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.mini-game-button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mini-game-option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+.mini-game-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.mini-game-setup-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.mini-game-setup-text {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ---------- Finished-game result panel ---------- */
+.mini-game-result-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.mini-game-result-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.mini-game-result-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini-game-result-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+.mini-game-result-swatch {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.mini-game-result-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mini-game-result-points {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.mini-game-result-saved-note {
+  margin: 0;
+  color: var(--positive);
+  font-weight: 600;
+}
+
+/* ---------- Shared board cell reset ---------- */
+.mini-game-board-cell {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  font: inherit;
+  box-shadow: none;
+  transition: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mini-game-board-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* ---------- Tic-Tac-Toe ---------- */
+.mini-game-tic-tac-toe-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 8px;
+  width: var(--mini-game-square-board-width);
+  aspect-ratio: 1 / 1;
+}
+.mini-game-tic-tac-toe-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 11vw, 4rem);
+  line-height: 1;
+  cursor: pointer;
+}
+.mini-game-tic-tac-toe-cell-faded {
+  opacity: 0.35;
+}
+
+/* ---------- Connect Four ---------- */
+.mini-game-connect-four-board {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  width: var(--mini-game-connect-four-board-width);
+}
+.mini-game-connect-four-column {
+  display: grid;
+  grid-template-rows: repeat(6, auto);
+  gap: 4px;
+  padding: 2px;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.mini-game-connect-four-column:disabled {
+  cursor: default;
+}
+.mini-game-connect-four-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: var(--page-background);
+}
+.mini-game-connect-four-slot-faded {
+  opacity: 0.35;
+}
+/* A winning disc keeps its full color and gains a solid center dot. */
+.mini-game-connect-four-slot-winning::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- Dots and Boxes ---------- */
+.mini-game-dots-and-boxes-board {
+  display: block;
+  width: var(--mini-game-square-board-width);
+  height: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mini-game-dots-and-boxes-dot {
+  fill: var(--text-primary);
+}
+.mini-game-dots-and-boxes-guide-line {
+  stroke: var(--surface-muted);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.mini-game-dots-and-boxes-drawn-line {
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.mini-game-dots-and-boxes-hit-area {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+.mini-game-dots-and-boxes-box-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* ---------- Mancala ---------- */
+.mini-game-mancala-board {
+  display: grid;
+  width: 100%;
+  max-width: 420px;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "store13 store13"
+    "label0  label1"
+    "pit0    pit12"
+    "pit1    pit11"
+    "pit2    pit10"
+    "pit3    pit9"
+    "pit4    pit8"
+    "pit5    pit7"
+    "store6  store6";
+}
+@media (orientation: landscape) {
+  .mini-game-mancala-board {
+    max-width: 720px;
+    grid-template-columns: 1.3fr repeat(6, 1fr) 1.3fr;
+    grid-template-areas:
+      ".       label1 label1 label1 label1 label1 label1 ."
+      "store13 pit12  pit11  pit10  pit9   pit8   pit7   store6"
+      "store13 pit0   pit1   pit2   pit3   pit4   pit5   store6"
+      ".       label0 label0 label0 label0 label0 label0 .";
+  }
+}
+.mini-game-mancala-pit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mini-game-mancala-pit:disabled {
+  cursor: default;
+}
+.mini-game-mancala-store {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  text-align: center;
+}
+.mini-game-mancala-store-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mini-game-mancala-store-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.mini-game-mancala-side-label {
+  align-self: center;
+  margin: 0;
+  padding: 2px 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Rock Paper Scissors ---------- */
+.mini-game-rock-paper-scissors-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+.mini-game-rock-paper-scissors-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mini-game-rock-paper-scissors-choice {
+  min-height: 72px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+.mini-game-rock-paper-scissors-reveal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mini-game-rock-paper-scissors-reveal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.mini-game-rock-paper-scissors-reveal-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mini-game-rock-paper-scissors-reveal-choice {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+`;
+
+  /**
+   * Adds the module's style sheet to the document head the first time any
+   * game is opened. Later calls find the existing element and do nothing.
+   */
+  function injectStylesOnce() {
+    if (document.getElementById(STYLE_ELEMENT_IDENTIFIER)) {
+      return;
+    }
+    const styleElement = document.createElement('style');
+    styleElement.id = STYLE_ELEMENT_IDENTIFIER;
+    styleElement.textContent = STYLE_SHEET_TEXT;
+    document.head.appendChild(styleElement);
+  }
+
+  /* ======================================================================
+     2. General helpers
+     ====================================================================== */
+
+  const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+  /**
+   * Creates an HTML element with an optional class name, text content and
+   * attributes, so the rendering code below stays short and readable.
+   *
+   * @param {string} tagName          For example "div" or "button".
+   * @param {object} [settings]
+   * @param {string} [settings.className]
+   * @param {string} [settings.text]
+   * @param {object} [settings.attributes]  Name/value pairs to set.
+   * @returns {HTMLElement}
+   */
+  function createElement(tagName, settings) {
+    const element = document.createElement(tagName);
+    const options = settings || {};
+    if (options.className) {
+      element.className = options.className;
+    }
+    if (options.text !== undefined && options.text !== null) {
+      element.textContent = String(options.text);
+    }
+    if (options.attributes) {
+      Object.keys(options.attributes).forEach(function setAttribute(attributeName) {
+        element.setAttribute(attributeName, String(options.attributes[attributeName]));
+      });
+    }
+    return element;
+  }
+
+  /**
+   * Creates an SVG element (used only by Dots and Boxes) with attributes.
+   *
+   * @param {string} tagName     For example "circle" or "line".
+   * @param {object} attributes  Name/value pairs to set.
+   * @returns {SVGElement}
+   */
+  function createSvgElement(tagName, attributes) {
+    const element = document.createElementNS(SVG_NAMESPACE, tagName);
+    Object.keys(attributes || {}).forEach(function setAttribute(attributeName) {
+      element.setAttribute(attributeName, String(attributes[attributeName]));
+    });
+    return element;
+  }
+
+  /**
+   * Creates a full-width button with this module's styling.
+   *
+   * @param {string} label             The visible text.
+   * @param {Function} clickHandler    Runs when the button is pressed.
+   * @param {object} [settings]
+   * @param {boolean} [settings.isPrimary]  Use the app's accent color.
+   * @param {string} [settings.extraClassName]
+   * @returns {HTMLButtonElement}
+   */
+  function createButton(label, clickHandler, settings) {
+    const options = settings || {};
+    let className = 'mini-game-button';
+    if (options.isPrimary) {
+      className += ' mini-game-button-primary';
+    }
+    if (options.extraClassName) {
+      className += ' ' + options.extraClassName;
+    }
+    const button = createElement('button', {
+      className: className,
+      text: label,
+      attributes: { type: 'button' }
+    });
+    button.addEventListener('click', clickHandler);
+    return button;
+  }
+
+  /**
+   * Picks black or white text for a background color, used only when the
+   * app did not pass a textColor for a player.
+   *
+   * @param {string} hexColor  A color such as "#3478C8" or "#38C".
+   * @returns {string} "#FFFFFF" or "#111111".
+   */
+  function chooseReadableTextColor(hexColor) {
+    let digits = String(hexColor || '').replace('#', '');
+    if (digits.length === 3) {
+      digits = digits.split('').map(function doubleDigit(digit) { return digit + digit; }).join('');
+    }
+    if (!/^[0-9a-fA-F]{6}$/.test(digits)) {
+      return '#FFFFFF';
+    }
+    const red = parseInt(digits.slice(0, 2), 16);
+    const green = parseInt(digits.slice(2, 4), 16);
+    const blue = parseInt(digits.slice(4, 6), 16);
+    /* Perceived brightness on a 0 to 255 scale (ITU-R BT.601 weights). */
+    const perceivedBrightness = (red * 299 + green * 587 + blue * 114) / 1000;
+    return perceivedBrightness > 150 ? '#111111' : '#FFFFFF';
+  }
+
+  /**
+   * Applies a player's own color as a flat background with readable text.
+   *
+   * @param {HTMLElement} element
+   * @param {object} player  A normalized player from GameSession.
+   */
+  function paintWithPlayerColor(element, player) {
+    element.style.background = player.color;
+    element.style.color = player.textColor;
+  }
+
+  /**
+   * Returns "Dave's" for "Dave" and "Chris'" for "Chris", for labels such as
+   * "Dave's turn".
+   *
+   * @param {string} name
+   * @returns {string}
+   */
+  function possessiveName(name) {
+    return /s$/i.test(name) ? name + '’' : name + '’s';
+  }
+
+  /**
+   * Joins names into readable English: "Dave", "Dave and Sam",
+   * "Dave, Sam and Kelsey".
+   *
+   * @param {string[]} names
+   * @returns {string}
+   */
+  function joinNamesInEnglish(names) {
+    if (names.length <= 1) {
+      return names.join('');
+    }
+    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+
+  /**
+   * Builds the "Dave 5, Sam 4" style summary used by games that score more
+   * than one point, listing the highest score first. Players with equal
+   * scores keep their turn order.
+   *
+   * @param {object[]} players          Normalized players in turn order.
+   * @param {number[]} scoresByPosition  Score for each player, same order.
+   * @returns {string}
+   */
+  function buildScoreListSummary(players, scoresByPosition) {
+    const positions = players.map(function toPosition(player, position) { return position; });
+    positions.sort(function byScoreThenTurnOrder(firstPosition, secondPosition) {
+      const scoreDifference = scoresByPosition[secondPosition] - scoresByPosition[firstPosition];
+      return scoreDifference !== 0 ? scoreDifference : firstPosition - secondPosition;
+    });
+    return positions.map(function describe(position) {
+      return players[position].name + ' ' + scoresByPosition[position];
+    }).join(', ');
+  }
+
+  /**
+   * Builds a headline for score-based games: "Dave wins", or
+   * "Tie: Dave and Sam" when the highest score is shared.
+   *
+   * @param {object[]} players
+   * @param {number[]} scoresByPosition
+   * @returns {string}
+   */
+  function buildHighestScoreHeadline(players, scoresByPosition) {
+    const highestScore = Math.max.apply(null, scoresByPosition);
+    const leaders = players.filter(function isLeader(player, position) {
+      return scoresByPosition[position] === highestScore;
+    });
+    if (leaders.length === 1) {
+      return leaders[0].name + ' wins';
+    }
+    if (leaders.length === players.length) {
+      return 'Draw';
+    }
+    return 'Tie: ' + joinNamesInEnglish(leaders.map(function toName(player) { return player.name; }));
+  }
+
+  /* ======================================================================
+     3. GameSession — shared layout, turn banner, results and replay
+     ====================================================================== */
+
+  /**
+   * One GameSession exists for each call to MiniGames.open(). It owns the
+   * container, remembers how many games have been played in this sitting
+   * (so the starting player can rotate), and provides the pieces every
+   * game screen uses.
+   */
+  class GameSession {
+    /**
+     * @param {object} gameDefinition  An entry from the game catalog.
+     * @param {object} options         The options passed to MiniGames.open().
+     */
+    constructor(gameDefinition, options) {
+      this.gameDefinition = gameDefinition;
+      this.container = options.container;
+      this.onFinish = typeof options.onFinish === 'function' ? options.onFinish : function ignoreFinish() {};
+      this.players = options.players.map(function normalizePlayer(player, position) {
+        const color = player.color || '#808080';
+        return {
+          identifier: player.identifier,
+          name: String(player.name || ('Player ' + (position + 1))),
+          color: color,
+          textColor: player.textColor || chooseReadableTextColor(color),
+          position: position
+        };
+      });
+      /* Counts finished-or-abandoned games in this sitting; 0 for the first game. */
+      this.gameNumberInSession = 0;
+      /* Remembers setup choices (grid size, best-of count) for the next game. */
+      this.rememberedSettings = {};
+      this.rootElement = null;
+      this.sidePanelElement = null;
+      this.boardAreaElement = null;
+    }
+
+    /** Starts the first game. */
+    begin() {
+      this.gameDefinition.start(this);
+    }
+
+    /** Starts a new game of the same kind, rotating the starting player. */
+    playAgain() {
+      this.gameNumberInSession += 1;
+      this.gameDefinition.start(this);
+    }
+
+    /**
+     * The position (in turn order) of the player who starts the current
+     * game. It moves one seat to the left each new game in this sitting.
+     *
+     * @returns {number}
+     */
+    startingPosition() {
+      return this.gameNumberInSession % this.players.length;
+    }
+
+    /**
+     * Clears the container and builds an empty screen: a side panel for the
+     * turn banner, messages and results, and a board area.
+     *
+     * @param {object} [settings]
+     * @param {boolean} [settings.hasBoard=true]  False for screens with no
+     *        board (setup screens, Rock Paper Scissors), so landscape uses
+     *        one centered column instead of two.
+     */
+    buildEmptyScreen(settings) {
+      const hasBoard = !settings || settings.hasBoard !== false;
+      this.container.textContent = '';
+      this.rootElement = createElement('div', {
+        className: 'mini-game-root' + (hasBoard ? '' : ' mini-game-root-without-board'),
+        attributes: { 'data-mini-game': this.gameDefinition.key }
+      });
+      this.sidePanelElement = createElement('div', { className: 'mini-game-side-panel' });
+      this.boardAreaElement = createElement('div', { className: 'mini-game-board-area' });
+      this.rootElement.appendChild(this.sidePanelElement);
+      this.rootElement.appendChild(this.boardAreaElement);
+      this.container.appendChild(this.rootElement);
+    }
+
+    /**
+     * Creates the colored banner that says whose turn it is.
+     *
+     * @param {object} player
+     * @param {string} [text]  Defaults to "Dave's turn".
+     * @returns {HTMLElement}
+     */
+    createTurnBanner(player, text) {
+      const banner = createElement('p', {
+        className: 'mini-game-turn-banner',
+        text: text || (possessiveName(player.name) + ' turn'),
+        attributes: { 'aria-live': 'polite', 'data-current-player': player.identifier }
+      });
+      paintWithPlayerColor(banner, player);
+      return banner;
+    }
+
+    /**
+     * Creates the quiet one-line message under the banner.
+     *
+     * @param {string} text
+     * @returns {HTMLElement}
+     */
+    createMessageLine(text) {
+      return createElement('p', {
+        className: 'mini-game-message',
+        text: text || '',
+        attributes: { 'aria-live': 'polite' }
+      });
+    }
+
+    /**
+     * Creates a row of colored chips showing each player's running score.
+     *
+     * @param {number[]} scoresByPosition
+     * @returns {HTMLElement}
+     */
+    createScoreChips(scoresByPosition) {
+      const list = createElement('ul', { className: 'mini-game-score-list', attributes: { 'aria-label': 'Scores' } });
+      this.players.forEach(function addChip(player, position) {
+        const chip = createElement('li', { className: 'mini-game-score-chip' });
+        paintWithPlayerColor(chip, player);
+        chip.appendChild(createElement('span', { text: player.name }));
+        chip.appendChild(createElement('span', {
+          className: 'mini-game-score-chip-value',
+          text: scoresByPosition[position],
+          attributes: { 'data-score-for': player.identifier }
+        }));
+        list.appendChild(chip);
+      });
+      return list;
+    }
+
+    /**
+     * Replaces the side panel with the finished-game result: a headline,
+     * the points each player will be credited, a "Save result" button that
+     * calls onFinish exactly once for this game, and a "Play again without
+     * saving" button.
+     *
+     * @param {object} outcome
+     * @param {string} outcome.headline          Shown large, e.g. "Dave wins".
+     * @param {number[]} outcome.pointsByPosition Points per player, turn order.
+     * @param {string} outcome.summary           Passed to onFinish.
+     * @param {string} [outcome.detail]          Optional extra line.
+     */
+    showFinishedResult(outcome) {
+      const session = this;
+      const pointsByPlayer = {};
+      session.players.forEach(function recordPoints(player, position) {
+        pointsByPlayer[player.identifier] = outcome.pointsByPosition[position];
+      });
+      const result = { pointsByPlayer: pointsByPlayer, summary: outcome.summary };
+      let hasBeenSaved = false;
+
+      session.sidePanelElement.textContent = '';
+      const panel = createElement('section', {
+        className: 'mini-game-result-panel',
+        attributes: { 'aria-live': 'polite', 'data-mini-game-finished': 'true' }
+      });
+      panel.appendChild(createElement('h2', { className: 'mini-game-result-headline', text: outcome.headline }));
+      if (outcome.detail) {
+        panel.appendChild(createElement('p', { className: 'mini-game-setup-text', text: outcome.detail }));
+      }
+
+      panel.appendChild(createElement('p', { className: 'mini-game-section-label', text: 'Points to save' }));
+      const rows = createElement('ul', { className: 'mini-game-result-rows' });
+      session.players.forEach(function addRow(player, position) {
+        const row = createElement('li', { className: 'mini-game-result-row' });
+        const swatch = createElement('span', { className: 'mini-game-result-swatch', attributes: { 'aria-hidden': 'true' } });
+        swatch.style.background = player.color;
+        row.appendChild(swatch);
+        row.appendChild(createElement('span', { className: 'mini-game-result-name', text: player.name }));
+        row.appendChild(createElement('span', { className: 'mini-game-result-points', text: outcome.pointsByPosition[position] }));
+        rows.appendChild(row);
+      });
+      panel.appendChild(rows);
+
+      const savedNote = createElement('p', { className: 'mini-game-result-saved-note', text: 'Saved' });
+      savedNote.hidden = true;
+
+      const buttonGroup = createElement('div', { className: 'mini-game-button-group' });
+      const saveButton = createButton('Save result', function saveResult() {
+        if (hasBeenSaved) {
+          return;
+        }
+        hasBeenSaved = true;
+        saveButton.disabled = true;
+        saveButton.textContent = 'Result saved';
+        playAgainButton.textContent = 'Play again';
+        savedNote.hidden = false;
+        session.onFinish(result);
+      }, { isPrimary: true });
+      saveButton.setAttribute('data-mini-game-action', 'save');
+
+      const playAgainButton = createButton('Play again without saving', function startAnotherGame() {
+        session.playAgain();
+      });
+      playAgainButton.setAttribute('data-mini-game-action', 'play-again');
+
+      buttonGroup.appendChild(saveButton);
+      buttonGroup.appendChild(playAgainButton);
+      panel.appendChild(buttonGroup);
+      panel.appendChild(savedNote);
+      session.sidePanelElement.appendChild(panel);
+    }
+
+    /**
+     * Shows a setup card with a title, explanation and a grid of option
+     * buttons (for example "3 × 3", "4 × 4"). The chosen option's value is
+     * remembered for the next game and passed to the handler.
+     *
+     * @param {object} settings
+     * @param {string} settings.title
+     * @param {string} settings.text
+     * @param {string} settings.settingName  Key used to remember the choice.
+     * @param {Array<{label: string, value: *}>} settings.choices
+     * @param {Function} settings.onChoose   Called with the chosen value.
+     */
+    showSetupChoice(settings) {
+      const session = this;
+      session.buildEmptyScreen({ hasBoard: false });
+      const card = createElement('section', { className: 'mini-game-setup-card' });
+      card.appendChild(createElement('h2', { className: 'mini-game-setup-title', text: settings.title }));
+      card.appendChild(createElement('p', { className: 'mini-game-setup-text', text: settings.text }));
+      const optionGrid = createElement('div', { className: 'mini-game-option-grid' });
+      const rememberedValue = session.rememberedSettings[settings.settingName];
+      settings.choices.forEach(function addChoice(choice) {
+        const button = createButton(choice.label, function chooseOption() {
+          session.rememberedSettings[settings.settingName] = choice.value;
+          settings.onChoose(choice.value);
+        }, { isPrimary: choice.value === rememberedValue });
+        button.setAttribute('data-mini-game-setup-value', choice.value);
+        optionGrid.appendChild(button);
+      });
+      card.appendChild(optionGrid);
+      session.sidePanelElement.appendChild(card);
+    }
+  }
+
+  /* ======================================================================
+     4a. Tic-Tac-Toe — two players, 3 × 3
+     ====================================================================== */
+
+  /* Every row, column and diagonal, as lists of cell numbers 0 to 8
+     (numbered left to right, top to bottom). */
+  const TIC_TAC_TOE_WINNING_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  /* The first player in turn order is always X and the second is always O,
+     so each person keeps the same mark even when the starter alternates. */
+  const TIC_TAC_TOE_MARKS = ['X', 'O'];
+
+  /**
+   * Starts one game of Tic-Tac-Toe. The starting player alternates between
+   * games in the same sitting.
+   *
+   * @param {GameSession} session
+   */
+  function startTicTacToe(session) {
+    const gameState = {
+      /* For each of the nine cells: the owning player's position, or null. */
+      cellOwners: new Array(9).fill(null),
+      currentPosition: session.startingPosition(),
+      winningLine: null,
+      isFinished: false
+    };
+
+    session.buildEmptyScreen();
+    /* The banner element is replaced on every turn, so it is a "let". */
+    let banner = createElement('div');
+    const messageLine = session.createMessageLine('Tap a square to place your mark.');
+    session.sidePanelElement.appendChild(banner);
+    session.sidePanelElement.appendChild(messageLine);
+    const board = createElement('div', {
+      className: 'mini-game-tic-tac-toe-board',
+      attributes: { role: 'grid', 'aria-label': 'Tic-Tac-Toe board' }
+    });
+    session.boardAreaElement.appendChild(board);
+
+    /** Finds a completed line for the given player, or returns null. */
+    function findWinningLine(position) {
+      for (let lineIndex = 0; lineIndex < TIC_TAC_TOE_WINNING_LINES.length; lineIndex += 1) {
+        const line = TIC_TAC_TOE_WINNING_LINES[lineIndex];
+        if (line.every(function ownedByPlayer(cellNumber) { return gameState.cellOwners[cellNumber] === position; })) {
+          return line;
+        }
+      }
+      return null;
+    }
+
+    /** Redraws the banner and every cell from the game state. */
+    function render() {
+      if (!gameState.isFinished) {
+        const currentPlayer = session.players[gameState.currentPosition];
+        const freshBanner = session.createTurnBanner(
+          currentPlayer,
+          possessiveName(currentPlayer.name) + ' turn (' + TIC_TAC_TOE_MARKS[gameState.currentPosition] + ')'
+        );
+        banner.replaceWith(freshBanner);
+        banner = freshBanner;
+      }
+
+      board.textContent = '';
+      gameState.cellOwners.forEach(function drawCell(ownerPosition, cellNumber) {
+        const cell = createElement('button', {
+          className: 'mini-game-board-cell mini-game-tic-tac-toe-cell',
+          attributes: { type: 'button', 'data-cell': cellNumber }
+        });
+        if (ownerPosition !== null) {
+          const owner = session.players[ownerPosition];
+          cell.textContent = TIC_TAC_TOE_MARKS[ownerPosition];
+          paintWithPlayerColor(cell, owner);
+          cell.setAttribute('aria-label', 'Cell ' + (cellNumber + 1) + ', ' + owner.name);
+          cell.disabled = true;
+          if (gameState.winningLine && gameState.winningLine.indexOf(cellNumber) === -1) {
+            cell.classList.add('mini-game-tic-tac-toe-cell-faded');
+          }
+        } else {
+          cell.setAttribute('aria-label', 'Cell ' + (cellNumber + 1) + ', empty');
+          cell.disabled = gameState.isFinished;
+          cell.addEventListener('click', function claimCell() { playMove(cellNumber); });
+        }
+        board.appendChild(cell);
+      });
+    }
+
+    /** Places the current player's mark and checks for a win or draw. */
+    function playMove(cellNumber) {
+      if (gameState.isFinished || gameState.cellOwners[cellNumber] !== null) {
+        return;
+      }
+      const moverPosition = gameState.currentPosition;
+      gameState.cellOwners[cellNumber] = moverPosition;
+
+      const winningLine = findWinningLine(moverPosition);
+      const boardIsFull = gameState.cellOwners.every(function isTaken(owner) { return owner !== null; });
+
+      if (winningLine) {
+        gameState.isFinished = true;
+        gameState.winningLine = winningLine;
+        render();
+        const winner = session.players[moverPosition];
+        session.showFinishedResult({
+          headline: winner.name + ' wins',
+          summary: winner.name + ' wins',
+          pointsByPosition: session.players.map(function pointFor(player, position) { return position === moverPosition ? 1 : 0; })
+        });
+        return;
+      }
+      if (boardIsFull) {
+        gameState.isFinished = true;
+        render();
+        session.showFinishedResult({
+          headline: 'Draw',
+          summary: 'Draw',
+          pointsByPosition: session.players.map(function noPoints() { return 0; })
+        });
+        return;
+      }
+      gameState.currentPosition = (moverPosition + 1) % session.players.length;
+      render();
+    }
+
+    render();
+  }
+
+  /* ======================================================================
+     4b. Connect Four — two players, 7 columns × 6 rows
+     ====================================================================== */
+
+  const CONNECT_FOUR_COLUMN_COUNT = 7;
+  const CONNECT_FOUR_ROW_COUNT = 6;
+
+  /* The four directions a line of four can run: across, down, and the two
+     diagonals. Each is checked both ways from the newest disc. */
+  const CONNECT_FOUR_DIRECTIONS = [
+    { rowStep: 0, columnStep: 1 },
+    { rowStep: 1, columnStep: 0 },
+    { rowStep: 1, columnStep: 1 },
+    { rowStep: 1, columnStep: -1 }
+  ];
+
+  /**
+   * Starts one game of Connect Four. Players tap anywhere in a column to
+   * drop a disc into the lowest empty slot of that column.
+   *
+   * @param {GameSession} session
+   */
+  function startConnectFour(session) {
+    /* slotOwners[row][column] holds a player position or null. Row 0 is the top. */
+    const slotOwners = [];
+    for (let row = 0; row < CONNECT_FOUR_ROW_COUNT; row += 1) {
+      slotOwners.push(new Array(CONNECT_FOUR_COLUMN_COUNT).fill(null));
+    }
+    const gameState = {
+      currentPosition: session.startingPosition(),
+      winningSlotKeys: null,
+      isFinished: false,
+      discCount: 0
+    };
+
+    session.buildEmptyScreen();
+    let banner = createElement('div');
+    const messageLine = session.createMessageLine('Tap a column to drop a disc.');
+    session.sidePanelElement.appendChild(banner);
+    session.sidePanelElement.appendChild(messageLine);
+    const board = createElement('div', {
+      className: 'mini-game-connect-four-board',
+      attributes: { 'aria-label': 'Connect Four board' }
+    });
+    session.boardAreaElement.appendChild(board);
+
+    /** Returns the lowest empty row in a column, or -1 when the column is full. */
+    function findLowestEmptyRow(column) {
+      for (let row = CONNECT_FOUR_ROW_COUNT - 1; row >= 0; row -= 1) {
+        if (slotOwners[row][column] === null) {
+          return row;
+        }
+      }
+      return -1;
+    }
+
+    /** True when the row and column are on the board. */
+    function isOnBoard(row, column) {
+      return row >= 0 && row < CONNECT_FOUR_ROW_COUNT && column >= 0 && column < CONNECT_FOUR_COLUMN_COUNT;
+    }
+
+    /**
+     * Looks for four or more in a row through the newest disc. Returns the
+     * list of "row-column" keys of the winning discs, or null.
+     */
+    function findWinningSlots(placedRow, placedColumn, position) {
+      for (let directionIndex = 0; directionIndex < CONNECT_FOUR_DIRECTIONS.length; directionIndex += 1) {
+        const direction = CONNECT_FOUR_DIRECTIONS[directionIndex];
+        const connectedSlotKeys = [placedRow + '-' + placedColumn];
+        [1, -1].forEach(function walkOneWay(sign) {
+          let row = placedRow + direction.rowStep * sign;
+          let column = placedColumn + direction.columnStep * sign;
+          while (isOnBoard(row, column) && slotOwners[row][column] === position) {
+            connectedSlotKeys.push(row + '-' + column);
+            row += direction.rowStep * sign;
+            column += direction.columnStep * sign;
+          }
+        });
+        if (connectedSlotKeys.length >= 4) {
+          return connectedSlotKeys;
+        }
+      }
+      return null;
+    }
+
+    /** Redraws the banner and the board. */
+    function render() {
+      if (!gameState.isFinished) {
+        const freshBanner = session.createTurnBanner(session.players[gameState.currentPosition]);
+        banner.replaceWith(freshBanner);
+        banner = freshBanner;
+      }
+      board.textContent = '';
+      for (let column = 0; column < CONNECT_FOUR_COLUMN_COUNT; column += 1) {
+        const columnIsFull = findLowestEmptyRow(column) === -1;
+        const columnButton = createElement('button', {
+          className: 'mini-game-board-cell mini-game-connect-four-column',
+          attributes: {
+            type: 'button',
+            'data-column': column,
+            'aria-label': 'Column ' + (column + 1) + (columnIsFull ? ', full' : '')
+          }
+        });
+        columnButton.disabled = gameState.isFinished || columnIsFull;
+        for (let row = 0; row < CONNECT_FOUR_ROW_COUNT; row += 1) {
+          const slot = createElement('span', { className: 'mini-game-connect-four-slot' });
+          const ownerPosition = slotOwners[row][column];
+          if (ownerPosition !== null) {
+            paintWithPlayerColor(slot, session.players[ownerPosition]);
+            slot.setAttribute('data-owner', session.players[ownerPosition].identifier);
+            if (gameState.winningSlotKeys) {
+              if (gameState.winningSlotKeys.indexOf(row + '-' + column) !== -1) {
+                slot.classList.add('mini-game-connect-four-slot-winning');
+              } else {
+                slot.classList.add('mini-game-connect-four-slot-faded');
+              }
+            }
+          }
+          columnButton.appendChild(slot);
+        }
+        columnButton.addEventListener('click', function dropIntoColumn() { dropDisc(column); });
+        board.appendChild(columnButton);
+      }
+    }
+
+    /** Drops the current player's disc and checks for a win or a full board. */
+    function dropDisc(column) {
+      if (gameState.isFinished) {
+        return;
+      }
+      const row = findLowestEmptyRow(column);
+      if (row === -1) {
+        return;
+      }
+      const moverPosition = gameState.currentPosition;
+      slotOwners[row][column] = moverPosition;
+      gameState.discCount += 1;
+
+      const winningSlotKeys = findWinningSlots(row, column, moverPosition);
+      if (winningSlotKeys) {
+        gameState.isFinished = true;
+        gameState.winningSlotKeys = winningSlotKeys;
+        render();
+        const winner = session.players[moverPosition];
+        session.showFinishedResult({
+          headline: winner.name + ' wins',
+          summary: winner.name + ' wins',
+          pointsByPosition: session.players.map(function pointFor(player, position) { return position === moverPosition ? 1 : 0; })
+        });
+        return;
+      }
+      if (gameState.discCount === CONNECT_FOUR_COLUMN_COUNT * CONNECT_FOUR_ROW_COUNT) {
+        gameState.isFinished = true;
+        render();
+        session.showFinishedResult({
+          headline: 'Draw',
+          summary: 'Draw',
+          pointsByPosition: session.players.map(function noPoints() { return 0; })
+        });
+        return;
+      }
+      gameState.currentPosition = (moverPosition + 1) % session.players.length;
+      render();
+    }
+
+    render();
+  }
+
+  /* ======================================================================
+     4c. Dots and Boxes — two to four players, 3 × 3, 4 × 4 or 5 × 5 boxes
+     ====================================================================== */
+
+  /* Drawing units: the distance between neighboring dots, and the empty
+     margin around the outer dots (half a spacing, so edge lines get the
+     same generous tap area as inner lines). */
+  const DOTS_AND_BOXES_DOT_SPACING = 100;
+  const DOTS_AND_BOXES_MARGIN = 50;
+
+  /**
+   * Starts Dots and Boxes by asking for the grid size, then the game.
+   *
+   * @param {GameSession} session
+   */
+  function startDotsAndBoxes(session) {
+    session.showSetupChoice({
+      title: 'Choose a grid',
+      text: 'Take turns drawing a line between two dots. Close a box to score it and go again.',
+      settingName: 'dotsAndBoxesSize',
+      choices: [
+        { label: '3 × 3', value: 3 },
+        { label: '4 × 4', value: 4 },
+        { label: '5 × 5', value: 5 }
+      ],
+      onChoose: function beginWithSize(boxesPerSide) {
+        playDotsAndBoxes(session, boxesPerSide);
+      }
+    });
+  }
+
+  /**
+   * Plays one game of Dots and Boxes on a square grid.
+   *
+   * Lines are stored in two tables:
+   *   horizontalLineOwners[dotRow][boxColumn]  for the (boxesPerSide + 1) rows of dots
+   *   verticalLineOwners[boxRow][dotColumn]    for the (boxesPerSide + 1) columns of dots
+   * Each entry is the position of the player who drew it, or null.
+   *
+   * Tapping: each line gets a diamond-shaped tap area reaching from its two
+   * dots out to the centers of the boxes on either side. The diamonds fit
+   * together edge to edge, so a tap anywhere on the board picks the nearest
+   * line, which makes lines easy to hit on a phone.
+   *
+   * @param {GameSession} session
+   * @param {number} boxesPerSide
+   */
+  function playDotsAndBoxes(session, boxesPerSide) {
+    function buildTable(rowCount, columnCount) {
+      const table = [];
+      for (let row = 0; row < rowCount; row += 1) {
+        table.push(new Array(columnCount).fill(null));
+      }
+      return table;
+    }
+    const horizontalLineOwners = buildTable(boxesPerSide + 1, boxesPerSide);
+    const verticalLineOwners = buildTable(boxesPerSide, boxesPerSide + 1);
+    const boxOwners = buildTable(boxesPerSide, boxesPerSide);
+    const scoresByPosition = session.players.map(function startAtZero() { return 0; });
+    const gameState = {
+      currentPosition: session.startingPosition(),
+      boxesClaimed: 0,
+      isFinished: false,
+      message: 'Tap between two dots to draw a line.'
+    };
+
+    session.buildEmptyScreen();
+    let banner = createElement('div');
+    let scoreChips = createElement('div');
+    const messageLine = session.createMessageLine('');
+    session.sidePanelElement.appendChild(banner);
+    session.sidePanelElement.appendChild(scoreChips);
+    session.sidePanelElement.appendChild(messageLine);
+
+    const boardSize = DOTS_AND_BOXES_MARGIN * 2 + DOTS_AND_BOXES_DOT_SPACING * boxesPerSide;
+    const board = createSvgElement('svg', {
+      class: 'mini-game-dots-and-boxes-board',
+      viewBox: '0 0 ' + boardSize + ' ' + boardSize,
+      role: 'img',
+      'aria-label': 'Dots and Boxes board, ' + boxesPerSide + ' by ' + boxesPerSide + ' boxes'
+    });
+    session.boardAreaElement.appendChild(board);
+
+    /** Converts a dot's column or row number to drawing units. */
+    function dotCoordinate(dotIndex) {
+      return DOTS_AND_BOXES_MARGIN + dotIndex * DOTS_AND_BOXES_DOT_SPACING;
+    }
+
+    /** True when all four sides of a box have been drawn. */
+    function boxIsClosed(boxRow, boxColumn) {
+      return horizontalLineOwners[boxRow][boxColumn] !== null &&
+        horizontalLineOwners[boxRow + 1][boxColumn] !== null &&
+        verticalLineOwners[boxRow][boxColumn] !== null &&
+        verticalLineOwners[boxRow][boxColumn + 1] !== null;
+    }
+
+    /** Redraws the banner, scores and the whole board. */
+    function render() {
+      if (!gameState.isFinished) {
+        const freshBanner = session.createTurnBanner(session.players[gameState.currentPosition]);
+        banner.replaceWith(freshBanner);
+        banner = freshBanner;
+      }
+      const freshScoreChips = session.createScoreChips(scoresByPosition);
+      scoreChips.replaceWith(freshScoreChips);
+      scoreChips = freshScoreChips;
+      messageLine.textContent = gameState.message;
+
+      board.textContent = '';
+      const halfSpacing = DOTS_AND_BOXES_DOT_SPACING / 2;
+
+      /* Claimed boxes: flat fill in the owner's color with their initial. */
+      for (let boxRow = 0; boxRow < boxesPerSide; boxRow += 1) {
+        for (let boxColumn = 0; boxColumn < boxesPerSide; boxColumn += 1) {
+          const ownerPosition = boxOwners[boxRow][boxColumn];
+          if (ownerPosition === null) {
+            continue;
+          }
+          const owner = session.players[ownerPosition];
+          const boxRectangle = createSvgElement('rect', {
+            x: dotCoordinate(boxColumn),
+            y: dotCoordinate(boxRow),
+            width: DOTS_AND_BOXES_DOT_SPACING,
+            height: DOTS_AND_BOXES_DOT_SPACING,
+            'data-box': boxRow + '-' + boxColumn,
+            'data-owner': owner.identifier
+          });
+          boxRectangle.style.fill = owner.color;
+          board.appendChild(boxRectangle);
+          const letter = createSvgElement('text', {
+            class: 'mini-game-dots-and-boxes-box-letter',
+            x: dotCoordinate(boxColumn) + halfSpacing,
+            y: dotCoordinate(boxRow) + halfSpacing
+          });
+          letter.textContent = owner.name.charAt(0).toUpperCase();
+          letter.style.fill = owner.textColor;
+          board.appendChild(letter);
+        }
+      }
+
+      /*
+        Every line: a faint guide when undrawn, or a thick stroke in the
+        drawer's color when drawn. Each line also gets its diamond tap area,
+        added later so the tap areas sit above everything else.
+      */
+      const tapAreas = [];
+      function addLine(orientation, rowIndex, columnIndex, ownerPosition) {
+        const isHorizontal = orientation === 'horizontal';
+        /* Both kinds of line start at the dot in (rowIndex, columnIndex). */
+        const startX = dotCoordinate(columnIndex);
+        const startY = dotCoordinate(rowIndex);
+        const endX = isHorizontal ? startX + DOTS_AND_BOXES_DOT_SPACING : startX;
+        const endY = isHorizontal ? startY : startY + DOTS_AND_BOXES_DOT_SPACING;
+        const lineKey = (isHorizontal ? 'h' : 'v') + '-' + rowIndex + '-' + columnIndex;
+
+        const lineElement = createSvgElement('line', { x1: startX, y1: startY, x2: endX, y2: endY });
+        if (ownerPosition === null) {
+          lineElement.setAttribute('class', 'mini-game-dots-and-boxes-guide-line');
+        } else {
+          lineElement.setAttribute('class', 'mini-game-dots-and-boxes-drawn-line');
+          lineElement.style.stroke = session.players[ownerPosition].color;
+          lineElement.setAttribute('data-drawn-line', lineKey);
+        }
+        board.appendChild(lineElement);
+
+        if (ownerPosition === null && !gameState.isFinished) {
+          const middleX = (startX + endX) / 2;
+          const middleY = (startY + endY) / 2;
+          const diamondPoints = isHorizontal
+            ? [[startX, startY], [middleX, middleY - halfSpacing], [endX, endY], [middleX, middleY + halfSpacing]]
+            : [[startX, startY], [middleX + halfSpacing, middleY], [endX, endY], [middleX - halfSpacing, middleY]];
+          const tapArea = createSvgElement('polygon', {
+            class: 'mini-game-dots-and-boxes-hit-area',
+            points: diamondPoints.map(function toText(point) { return point[0] + ',' + point[1]; }).join(' '),
+            'data-line': lineKey,
+            role: 'button',
+            'aria-label': (isHorizontal ? 'Horizontal' : 'Vertical') + ' line, row ' + (rowIndex + 1) + ', column ' + (columnIndex + 1)
+          });
+          tapArea.addEventListener('click', function drawThisLine() {
+            drawLine(orientation, rowIndex, columnIndex);
+          });
+          tapAreas.push(tapArea);
+        }
+      }
+      for (let dotRow = 0; dotRow <= boxesPerSide; dotRow += 1) {
+        for (let boxColumn = 0; boxColumn < boxesPerSide; boxColumn += 1) {
+          addLine('horizontal', dotRow, boxColumn, horizontalLineOwners[dotRow][boxColumn]);
+        }
+      }
+      for (let boxRow = 0; boxRow < boxesPerSide; boxRow += 1) {
+        for (let dotColumn = 0; dotColumn <= boxesPerSide; dotColumn += 1) {
+          addLine('vertical', boxRow, dotColumn, verticalLineOwners[boxRow][dotColumn]);
+        }
+      }
+
+      /* Dots on top of the lines, then the tap areas on top of everything. */
+      for (let dotRow = 0; dotRow <= boxesPerSide; dotRow += 1) {
+        for (let dotColumn = 0; dotColumn <= boxesPerSide; dotColumn += 1) {
+          board.appendChild(createSvgElement('circle', {
+            class: 'mini-game-dots-and-boxes-dot',
+            cx: dotCoordinate(dotColumn),
+            cy: dotCoordinate(dotRow),
+            r: 9
+          }));
+        }
+      }
+      tapAreas.forEach(function addTapArea(tapArea) { board.appendChild(tapArea); });
+    }
+
+    /**
+     * Draws a line for the current player, awards any boxes it closes, and
+     * either gives the same player another turn (a box was closed) or moves
+     * to the next player.
+     */
+    function drawLine(orientation, rowIndex, columnIndex) {
+      if (gameState.isFinished) {
+        return;
+      }
+      const ownerTable = orientation === 'horizontal' ? horizontalLineOwners : verticalLineOwners;
+      if (ownerTable[rowIndex][columnIndex] !== null) {
+        return;
+      }
+      const moverPosition = gameState.currentPosition;
+      ownerTable[rowIndex][columnIndex] = moverPosition;
+
+      /* The boxes that touch this line: above and below a horizontal line,
+         or left and right of a vertical line. */
+      const touchingBoxes = orientation === 'horizontal'
+        ? [[rowIndex - 1, columnIndex], [rowIndex, columnIndex]]
+        : [[rowIndex, columnIndex - 1], [rowIndex, columnIndex]];
+      let boxesClosedThisMove = 0;
+      touchingBoxes.forEach(function checkBox(boxPosition) {
+        const boxRow = boxPosition[0];
+        const boxColumn = boxPosition[1];
+        const isInsideGrid = boxRow >= 0 && boxRow < boxesPerSide && boxColumn >= 0 && boxColumn < boxesPerSide;
+        if (isInsideGrid && boxOwners[boxRow][boxColumn] === null && boxIsClosed(boxRow, boxColumn)) {
+          boxOwners[boxRow][boxColumn] = moverPosition;
+          boxesClosedThisMove += 1;
+        }
+      });
+
+      const mover = session.players[moverPosition];
+      if (boxesClosedThisMove > 0) {
+        scoresByPosition[moverPosition] += boxesClosedThisMove;
+        gameState.boxesClaimed += boxesClosedThisMove;
+        gameState.message = mover.name + ' closed ' + (boxesClosedThisMove === 1 ? 'a box' : boxesClosedThisMove + ' boxes') + ' and goes again.';
+      } else {
+        gameState.currentPosition = (moverPosition + 1) % session.players.length;
+        gameState.message = '';
+      }
+
+      if (gameState.boxesClaimed === boxesPerSide * boxesPerSide) {
+        gameState.isFinished = true;
+        gameState.message = 'Every box is claimed.';
+        render();
+        session.showFinishedResult({
+          headline: buildHighestScoreHeadline(session.players, scoresByPosition),
+          summary: buildScoreListSummary(session.players, scoresByPosition),
+          pointsByPosition: scoresByPosition.slice()
+        });
+        return;
+      }
+      render();
+    }
+
+    render();
+  }
+
+  /* ======================================================================
+     4d. Mancala — two players, Kalah rules
+     ====================================================================== */
+
+  /*
+    The board is one list of 14 numbers, counted counterclockwise:
+      indexes 0 to 5   — the first player's six pits
+      index   6        — the first player's store
+      indexes 7 to 12  — the second player's six pits
+      index   13       — the second player's store
+    The pit across from pit N is pit (12 − N).
+  */
+  const MANCALA_PITS_PER_SIDE = 6;
+  const MANCALA_STARTING_STONES_PER_PIT = 4;
+  const MANCALA_TOTAL_SLOTS = 14;
+  const MANCALA_STORE_INDEX_BY_POSITION = [6, 13];
+  const MANCALA_FIRST_PIT_INDEX_BY_POSITION = [0, 7];
+
+  /**
+   * Starts one game of Mancala with Kalah rules:
+   * - Pick up every stone in one of your pits and sow them one at a time
+   *   counterclockwise, into your own store but never the opponent's store.
+   * - If the last stone lands in your store, you take another turn.
+   * - If the last stone lands in an empty pit on your side and the pit
+   *   across has stones, you capture that stone plus the stones across.
+   *   If the pit across is empty, nothing is captured.
+   * - When either side's six pits are empty, the other player moves all of
+   *   their remaining stones into their own store and the game ends.
+   *
+   * Layout: portrait shows the board standing up (first player's pits down
+   * the left, store at the bottom; second player's pits up the right, store
+   * at the top). Landscape shows it lying flat (first player along the
+   * bottom, store on the right). Either way the sowing order is the same
+   * counterclockwise loop, and each side is labeled with its owner's name.
+   *
+   * @param {GameSession} session
+   */
+  function startMancala(session) {
+    const slotCounts = new Array(MANCALA_TOTAL_SLOTS).fill(MANCALA_STARTING_STONES_PER_PIT);
+    slotCounts[MANCALA_STORE_INDEX_BY_POSITION[0]] = 0;
+    slotCounts[MANCALA_STORE_INDEX_BY_POSITION[1]] = 0;
+
+    const gameState = {
+      currentPosition: session.startingPosition(),
+      isFinished: false,
+      message: 'Tap one of your pits to sow its stones counterclockwise.',
+      lastMoveKind: 'none'
+    };
+
+    session.buildEmptyScreen();
+    let banner = createElement('div');
+    const messageLine = session.createMessageLine('');
+    session.sidePanelElement.appendChild(banner);
+    session.sidePanelElement.appendChild(messageLine);
+    const board = createElement('div', {
+      className: 'mini-game-mancala-board',
+      attributes: { 'aria-label': 'Mancala board' }
+    });
+    session.boardAreaElement.appendChild(board);
+
+    /** Which player (0 or 1) owns a pit index, or -1 for a store. */
+    function ownerOfPit(slotIndex) {
+      if (slotIndex >= 0 && slotIndex <= 5) {
+        return 0;
+      }
+      if (slotIndex >= 7 && slotIndex <= 12) {
+        return 1;
+      }
+      return -1;
+    }
+
+    /** The total stones left in one player's six pits. */
+    function stonesOnSide(position) {
+      const firstPit = MANCALA_FIRST_PIT_INDEX_BY_POSITION[position];
+      let total = 0;
+      for (let offset = 0; offset < MANCALA_PITS_PER_SIDE; offset += 1) {
+        total += slotCounts[firstPit + offset];
+      }
+      return total;
+    }
+
+    /** Moves every stone left in a player's pits into their store. */
+    function sweepSideIntoStore(position) {
+      const firstPit = MANCALA_FIRST_PIT_INDEX_BY_POSITION[position];
+      for (let offset = 0; offset < MANCALA_PITS_PER_SIDE; offset += 1) {
+        slotCounts[MANCALA_STORE_INDEX_BY_POSITION[position]] += slotCounts[firstPit + offset];
+        slotCounts[firstPit + offset] = 0;
+      }
+    }
+
+    /** Redraws the banner, the message, both stores and all twelve pits. */
+    function render() {
+      if (!gameState.isFinished) {
+        const freshBanner = session.createTurnBanner(session.players[gameState.currentPosition]);
+        banner.replaceWith(freshBanner);
+        banner = freshBanner;
+      }
+      messageLine.textContent = gameState.message;
+      messageLine.setAttribute('data-last-move', gameState.lastMoveKind);
+
+      board.textContent = '';
+      [0, 1].forEach(function drawSide(position) {
+        const player = session.players[position];
+
+        /* Side label naming whose pits these are. */
+        const sideLabel = createElement('p', {
+          className: 'mini-game-mancala-side-label',
+          text: possessiveName(player.name) + ' side'
+        });
+        sideLabel.style.gridArea = 'label' + position;
+        board.appendChild(sideLabel);
+
+        /* The store: always in the owner's color. */
+        const storeIndex = MANCALA_STORE_INDEX_BY_POSITION[position];
+        const store = createElement('div', {
+          className: 'mini-game-mancala-store',
+          attributes: { 'data-store-for': player.identifier, 'aria-label': possessiveName(player.name) + ' store, ' + slotCounts[storeIndex] + ' stones' }
+        });
+        store.style.gridArea = 'store' + storeIndex;
+        paintWithPlayerColor(store, player);
+        store.appendChild(createElement('span', { className: 'mini-game-mancala-store-label', text: possessiveName(player.name) + ' store' }));
+        store.appendChild(createElement('span', { className: 'mini-game-mancala-store-count', text: slotCounts[storeIndex] }));
+        board.appendChild(store);
+
+        /* The six pits. The current player's pits that hold stones are the
+           only ones that can be tapped, and they are filled with that
+           player's color. All other pits get a light tint of their owner's
+           color so it is always clear whose side is whose. */
+        const firstPit = MANCALA_FIRST_PIT_INDEX_BY_POSITION[position];
+        for (let offset = 0; offset < MANCALA_PITS_PER_SIDE; offset += 1) {
+          const pitIndex = firstPit + offset;
+          const stoneCount = slotCounts[pitIndex];
+          const canBePlayed = !gameState.isFinished && position === gameState.currentPosition && stoneCount > 0;
+          const pit = createElement('button', {
+            className: 'mini-game-board-cell mini-game-mancala-pit',
+            text: stoneCount,
+            attributes: {
+              type: 'button',
+              'data-pit': pitIndex,
+              'aria-label': possessiveName(player.name) + ' pit ' + (offset + 1) + ', ' + stoneCount + ' stones'
+            }
+          });
+          pit.style.gridArea = 'pit' + pitIndex;
+          if (canBePlayed) {
+            paintWithPlayerColor(pit, player);
+          } else {
+            pit.style.background = 'color-mix(in srgb, ' + player.color + ' 22%, var(--surface))';
+            pit.style.color = stoneCount > 0 ? 'var(--text-primary)' : 'var(--text-secondary)';
+          }
+          pit.disabled = !canBePlayed;
+          pit.addEventListener('click', function sowThisPit() { sowFromPit(pitIndex); });
+          board.appendChild(pit);
+        }
+      });
+    }
+
+    /** Plays one move from the chosen pit, following the Kalah rules above. */
+    function sowFromPit(pitIndex) {
+      const moverPosition = gameState.currentPosition;
+      if (gameState.isFinished || ownerOfPit(pitIndex) !== moverPosition || slotCounts[pitIndex] === 0) {
+        return;
+      }
+      const mover = session.players[moverPosition];
+      const opponentPosition = 1 - moverPosition;
+      const opponent = session.players[opponentPosition];
+      const moverStoreIndex = MANCALA_STORE_INDEX_BY_POSITION[moverPosition];
+      const opponentStoreIndex = MANCALA_STORE_INDEX_BY_POSITION[opponentPosition];
+
+      let stonesInHand = slotCounts[pitIndex];
+      const stonesPickedUp = stonesInHand;
+      slotCounts[pitIndex] = 0;
+      let currentIndex = pitIndex;
+      while (stonesInHand > 0) {
+        currentIndex = (currentIndex + 1) % MANCALA_TOTAL_SLOTS;
+        if (currentIndex === opponentStoreIndex) {
+          continue;
+        }
+        slotCounts[currentIndex] += 1;
+        stonesInHand -= 1;
+      }
+      const lastIndex = currentIndex;
+
+      let moverGoesAgain = false;
+      gameState.lastMoveKind = 'sow';
+      gameState.message = mover.name + ' sowed ' + stonesPickedUp + (stonesPickedUp === 1 ? ' stone.' : ' stones.');
+
+      if (lastIndex === moverStoreIndex) {
+        moverGoesAgain = true;
+        gameState.lastMoveKind = 'extra-turn';
+        gameState.message = 'Last stone landed in ' + possessiveName(mover.name) + ' store: ' + mover.name + ' goes again.';
+      } else if (ownerOfPit(lastIndex) === moverPosition && slotCounts[lastIndex] === 1) {
+        const oppositeIndex = 12 - lastIndex;
+        if (slotCounts[oppositeIndex] > 0) {
+          const capturedFromOpponent = slotCounts[oppositeIndex];
+          const totalCaptured = capturedFromOpponent + 1;
+          slotCounts[moverStoreIndex] += totalCaptured;
+          slotCounts[oppositeIndex] = 0;
+          slotCounts[lastIndex] = 0;
+          gameState.lastMoveKind = 'capture';
+          gameState.message = mover.name + ' captured ' + totalCaptured + ' stones (' + capturedFromOpponent +
+            ' from ' + possessiveName(opponent.name) + ' pit plus the last stone).';
+        }
+      }
+
+      /* End of game: one side is empty, so the other player banks the rest. */
+      if (stonesOnSide(0) === 0 || stonesOnSide(1) === 0) {
+        sweepSideIntoStore(0);
+        sweepSideIntoStore(1);
+        gameState.isFinished = true;
+        const finalStores = [slotCounts[MANCALA_STORE_INDEX_BY_POSITION[0]], slotCounts[MANCALA_STORE_INDEX_BY_POSITION[1]]];
+        gameState.message = gameState.message + ' One side is empty, so the remaining stones go to their owner’s store.';
+        render();
+        session.showFinishedResult({
+          headline: buildHighestScoreHeadline(session.players, finalStores),
+          summary: buildScoreListSummary(session.players, finalStores),
+          pointsByPosition: finalStores
+        });
+        return;
+      }
+
+      if (!moverGoesAgain) {
+        gameState.currentPosition = opponentPosition;
+      }
+      render();
+    }
+
+    render();
+  }
+
+  /* ======================================================================
+     4e. Rock Paper Scissors — two players, best of 3 or best of 5
+     ====================================================================== */
+
+  const ROCK_PAPER_SCISSORS_CHOICES = [
+    { key: 'rock', label: 'Rock', beats: 'scissors' },
+    { key: 'paper', label: 'Paper', beats: 'rock' },
+    { key: 'scissors', label: 'Scissors', beats: 'paper' }
+  ];
+
+  /** Looks up a choice by its key ("rock", "paper" or "scissors"). */
+  function findRockPaperScissorsChoice(choiceKey) {
+    return ROCK_PAPER_SCISSORS_CHOICES.filter(function matches(choice) { return choice.key === choiceKey; })[0];
+  }
+
+  /**
+   * Starts Rock Paper Scissors by asking for the match length.
+   *
+   * @param {GameSession} session
+   */
+  function startRockPaperScissors(session) {
+    session.showSetupChoice({
+      title: 'Match length',
+      text: 'Each player picks in secret while the other looks away. Tied rounds are replayed.',
+      settingName: 'rockPaperScissorsBestOf',
+      choices: [
+        { label: 'Best of 3', value: 3 },
+        { label: 'Best of 5', value: 5 }
+      ],
+      onChoose: function beginMatch(bestOf) {
+        playRockPaperScissorsMatch(session, bestOf);
+      }
+    });
+  }
+
+  /**
+   * Plays a match. Each round goes:
+   *   "Pass to Dave" screen → Dave picks → "Pass to Sam" screen → Sam picks
+   *   → both choices revealed → next round.
+   * The pass screens never show the other player's choice.
+   *
+   * @param {GameSession} session
+   * @param {number} bestOf  3 or 5.
+   */
+  function playRockPaperScissorsMatch(session, bestOf) {
+    const roundsNeededToWin = Math.ceil(bestOf / 2);
+    const roundWinsByPosition = [0, 0];
+    const matchState = {
+      roundNumber: 1,
+      /* The player who picks first alternates each match in the sitting. */
+      firstPickerPosition: session.startingPosition(),
+      choicesByPosition: [null, null]
+    };
+
+    /** Builds a fresh screen with the round heading and the score chips. */
+    function buildRoundScreen(bannerPlayer, bannerText) {
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(bannerPlayer, bannerText));
+      session.sidePanelElement.appendChild(session.createScoreChips(roundWinsByPosition));
+      session.sidePanelElement.appendChild(createElement('p', {
+        className: 'mini-game-message',
+        text: 'Round ' + matchState.roundNumber + ' · first to ' + roundsNeededToWin + ' round wins'
+      }));
+      const stage = createElement('section', { className: 'mini-game-rock-paper-scissors-stage' });
+      session.sidePanelElement.appendChild(stage);
+      return stage;
+    }
+
+    /** The screen that asks everyone else to look away. */
+    function showPassScreen(pickerPosition) {
+      const picker = session.players[pickerPosition];
+      const otherPlayer = session.players[1 - pickerPosition];
+      const stage = buildRoundScreen(picker, 'Pass to ' + picker.name);
+      stage.setAttribute('data-rock-paper-scissors-screen', 'pass');
+      stage.appendChild(createElement('p', {
+        className: 'mini-game-setup-text',
+        text: otherPlayer.name + ', look away. ' + picker.name + ', tap below when only you can see the screen.'
+      }));
+      const revealButton = createButton('I’m ' + picker.name + ': show my choices', function showChoices() {
+        showChoiceScreen(pickerPosition);
+      });
+      paintWithPlayerColor(revealButton, picker);
+      revealButton.setAttribute('data-mini-game-action', 'ready');
+      stage.appendChild(revealButton);
+    }
+
+    /** The secret choice screen for one player. */
+    function showChoiceScreen(pickerPosition) {
+      const picker = session.players[pickerPosition];
+      const stage = buildRoundScreen(picker, picker.name + ', pick in secret');
+      stage.setAttribute('data-rock-paper-scissors-screen', 'choose');
+      const choiceList = createElement('div', { className: 'mini-game-rock-paper-scissors-choice-list' });
+      ROCK_PAPER_SCISSORS_CHOICES.forEach(function addChoiceButton(choice) {
+        const button = createButton(choice.label, function pickChoice() {
+          recordChoice(pickerPosition, choice.key);
+        }, { extraClassName: 'mini-game-rock-paper-scissors-choice' });
+        button.setAttribute('data-choice', choice.key);
+        choiceList.appendChild(button);
+      });
+      stage.appendChild(choiceList);
+    }
+
+    /** Stores a secret choice and moves on to the next picker or the reveal. */
+    function recordChoice(pickerPosition, choiceKey) {
+      matchState.choicesByPosition[pickerPosition] = choiceKey;
+      const otherPosition = 1 - pickerPosition;
+      if (matchState.choicesByPosition[otherPosition] === null) {
+        showPassScreen(otherPosition);
+      } else {
+        revealRound();
+      }
+    }
+
+    /** Shows both choices, scores the round, and ends the match if decided. */
+    function revealRound() {
+      const firstChoice = findRockPaperScissorsChoice(matchState.choicesByPosition[0]);
+      const secondChoice = findRockPaperScissorsChoice(matchState.choicesByPosition[1]);
+      let roundWinnerPosition = null;
+      if (firstChoice.beats === secondChoice.key) {
+        roundWinnerPosition = 0;
+      } else if (secondChoice.beats === firstChoice.key) {
+        roundWinnerPosition = 1;
+      }
+      if (roundWinnerPosition !== null) {
+        roundWinsByPosition[roundWinnerPosition] += 1;
+      }
+
+      const roundWinner = roundWinnerPosition === null ? null : session.players[roundWinnerPosition];
+      const bannerPlayer = roundWinner || session.players[matchState.firstPickerPosition];
+      const stage = buildRoundScreen(bannerPlayer, roundWinner ? roundWinner.name + ' wins the round' : 'Tie: replay the round');
+      stage.setAttribute('data-rock-paper-scissors-screen', 'reveal');
+      if (!roundWinner) {
+        /* A tie keeps the neutral app colors instead of crediting anyone. */
+        const tieBanner = session.sidePanelElement.querySelector('.mini-game-turn-banner');
+        tieBanner.style.background = 'var(--surface-muted)';
+        tieBanner.style.color = 'var(--text-primary)';
+      }
+
+      const revealGrid = createElement('div', { className: 'mini-game-rock-paper-scissors-reveal' });
+      [0, 1].forEach(function addRevealCard(position) {
+        const player = session.players[position];
+        const card = createElement('div', { className: 'mini-game-rock-paper-scissors-reveal-card' });
+        paintWithPlayerColor(card, player);
+        card.appendChild(createElement('span', { className: 'mini-game-rock-paper-scissors-reveal-name', text: player.name }));
+        card.appendChild(createElement('span', {
+          className: 'mini-game-rock-paper-scissors-reveal-choice',
+          text: findRockPaperScissorsChoice(matchState.choicesByPosition[position]).label
+        }));
+        revealGrid.appendChild(card);
+      });
+      stage.appendChild(revealGrid);
+
+      const matchWinnerPosition = roundWinsByPosition[0] >= roundsNeededToWin ? 0
+        : (roundWinsByPosition[1] >= roundsNeededToWin ? 1 : null);
+
+      if (matchWinnerPosition !== null) {
+        const matchWinner = session.players[matchWinnerPosition];
+        /* showFinishedResult empties the side panel, so the final reveal is
+           added back underneath the result panel afterwards. */
+        session.showFinishedResult({
+          headline: matchWinner.name + ' wins',
+          detail: 'Match score ' + roundWinsByPosition[matchWinnerPosition] + ' to ' + roundWinsByPosition[1 - matchWinnerPosition] +
+            ' (best of ' + bestOf + ').',
+          summary: matchWinner.name + ' wins',
+          pointsByPosition: [0, 1].map(function pointFor(position) { return position === matchWinnerPosition ? 1 : 0; })
+        });
+        session.sidePanelElement.appendChild(stage);
+        return;
+      }
+
+      const nextRoundButton = createButton(roundWinner ? 'Next round' : 'Replay round', function startNextRound() {
+        if (roundWinner) {
+          matchState.roundNumber += 1;
+        }
+        matchState.choicesByPosition = [null, null];
+        showPassScreen(matchState.firstPickerPosition);
+      }, { isPrimary: true });
+      nextRoundButton.setAttribute('data-mini-game-action', 'next-round');
+      stage.appendChild(nextRoundButton);
+    }
+
+    showPassScreen(matchState.firstPickerPosition);
+  }
+
+  /* ======================================================================
+     5. Game catalog and the public API
+     ====================================================================== */
+
+  /*
+    Each entry describes one game. "start" is internal and is not exposed
+    in MiniGames.list, which only carries the four public fields.
+  */
+  const GAME_CATALOG = [
+    {
+      key: 'ticTacToe',
+      title: 'Tic-Tac-Toe',
+      playerRange: [2, 2],
+      description: 'Three in a row on a 3 × 3 grid. The starting player alternates each game.',
+      start: startTicTacToe
+    },
+    {
+      key: 'connectFour',
+      title: 'Connect Four',
+      playerRange: [2, 2],
+      description: 'Drop discs into a 7 × 6 grid. Four in a row in any direction wins.',
+      start: startConnectFour
+    },
+    {
+      key: 'dotsAndBoxes',
+      title: 'Dots and Boxes',
+      playerRange: [2, 4],
+      description: 'Draw lines between dots. Close a box to score it and go again. Most boxes wins.',
+      start: startDotsAndBoxes
+    },
+    {
+      key: 'mancala',
+      title: 'Mancala',
+      playerRange: [2, 2],
+      description: 'Kalah rules: sow stones counterclockwise, land in your store to go again, capture from empty pits.',
+      start: startMancala
+    },
+    {
+      key: 'rockPaperScissors',
+      title: 'Rock Paper Scissors',
+      playerRange: [2, 2],
+      description: 'Best of 3 or 5. Each player picks in secret while the other looks away.',
+      start: startRockPaperScissors
+    }
+  ];
+
+  /**
+   * Renders the chosen game into options.container, replacing anything
+   * already there. See the header comment for the full options shape.
+   *
+   * @param {object} options
+   */
+  function openMiniGame(options) {
+    if (!options || !options.container) {
+      throw new Error('MiniGames.open needs options.container.');
+    }
+    const gameDefinition = GAME_CATALOG.filter(function matchesKey(game) { return game.key === options.gameKey; })[0];
+    if (!gameDefinition) {
+      throw new Error('MiniGames.open: unknown gameKey "' + options.gameKey + '".');
+    }
+    const players = Array.isArray(options.players) ? options.players : [];
+    if (players.length < gameDefinition.playerRange[0] || players.length > gameDefinition.playerRange[1]) {
+      throw new Error('MiniGames.open: ' + gameDefinition.title + ' needs ' + gameDefinition.playerRange[0] +
+        ' to ' + gameDefinition.playerRange[1] + ' players, but received ' + players.length + '.');
+    }
+    injectStylesOnce();
+    const session = new GameSession(gameDefinition, options);
+    session.begin();
+  }
+
+  window.MiniGames = {
+    list: GAME_CATALOG.map(function describeGame(game) {
+      return {
+        key: game.key,
+        title: game.title,
+        playerRange: game.playerRange.slice(),
+        description: game.description
+      };
+    }),
+    open: openMiniGame
+  };
+})();

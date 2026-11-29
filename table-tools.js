@@ -1,0 +1,1872 @@
+/*
+ * ============================================================================
+ *  Card Table Scorekeeper — Table Tools module
+ * ============================================================================
+ *
+ *  What this file is
+ *  -----------------
+ *  A self-contained set of small helpers for the game table:
+ *
+ *      dice         Roll one to six dice with a chosen number of sides.
+ *      coin         Flip a coin and keep a running count of heads and tails.
+ *      firstPlayer  Pick a random player to go first.
+ *      timer        A countdown timer for turn limits and word games.
+ *      teams        Randomly split the players into balanced teams.
+ *
+ *  The module has no dependencies and does not touch the rest of the page.
+ *  It adds one <style id="table-tools-styles"> element the first time a tool
+ *  is opened, and every class name it uses starts with "table-tool-" so it
+ *  cannot collide with the application's own styles.
+ *
+ *  How the application uses it
+ *  ---------------------------
+ *      window.TableTools.list
+ *          An array of { key, title, description } for building a menu.
+ *
+ *      window.TableTools.open({
+ *          toolKey:   "dice" | "coin" | "firstPlayer" | "timer" | "teams",
+ *          container: an empty HTMLElement that fills the screen
+ *                     (the application supplies its own header and Close
+ *                     button outside this element),
+ *          players:   [ { identifier, name, color, textColor }, ... ]
+ *                     (may be an empty array when no game is running)
+ *      })
+ *
+ *  open() empties the container and renders the chosen tool into it. It
+ *  returns a small object with a close() method. Calling close() is optional:
+ *  the module also cleans up by itself when a different tool is opened, or
+ *  when the tool's element is removed from the page (for example when the
+ *  application empties the container on Close). "Cleaning up" matters for the
+ *  timer, which holds a screen wake lock and a repeating clock check.
+ *
+ *  Theming
+ *  -------
+ *  Colors and fonts come only from these CSS custom properties, which the
+ *  application defines for its light and dark themes:
+ *      --page-background, --surface, --surface-muted,
+ *      --text-primary, --text-secondary,
+ *      --accent, --accent-text-on, --positive, --negative,
+ *      --font-display, --font-body
+ *  Player colors come from the players array passed to open().
+ *
+ *  Visual rules followed throughout
+ *  --------------------------------
+ *  Flat fills only: no gradients, no decorative borders, no shadows, and no
+ *  animation. Results appear instantly. To make a repeated identical result
+ *  (for example two "Heads" in a row) still feel like something happened,
+ *  each tool shows a small counter such as "Flip 7" beneath the result.
+ *  Every button is at least 44 pixels tall. Layouts fit a 390 pixel wide
+ *  phone without sideways scrolling, and switch to two columns on a phone
+ *  held sideways (landscape).
+ *
+ *  Browser support
+ *  ---------------
+ *  Plain modern JavaScript that runs in iOS Safari and Android Chrome.
+ *  Optional features (vibration, screen wake lock, Web Audio) are each
+ *  checked for and wrapped in try/catch so that a missing feature never
+ *  breaks a tool.
+ * ============================================================================
+ */
+
+(function createTableToolsModule() {
+    'use strict';
+
+    /* ========================================================================
+     *  Section 1 — Constants
+     * ======================================================================== */
+
+    /** The identifier of the single <style> element this module adds. */
+    const STYLE_ELEMENT_IDENTIFIER = 'table-tools-styles';
+
+    /** Dice: how many dice may be rolled at once, and which die shapes exist. */
+    const MINIMUM_DICE_COUNT = 1;
+    const MAXIMUM_DICE_COUNT = 6;
+    const AVAILABLE_DIE_SIDE_COUNTS = [4, 6, 8, 10, 12, 20];
+    const DEFAULT_DIE_SIDE_COUNT = 6;
+    const DICE_HISTORY_LENGTH = 10;
+
+    /** First player: limits for "how many people" when no game is running. */
+    const MINIMUM_TYPED_PLAYER_COUNT = 2;
+    const MAXIMUM_TYPED_PLAYER_COUNT = 12;
+    const DEFAULT_TYPED_PLAYER_COUNT = 4;
+
+    /** Teams: how many teams may be made. */
+    const MINIMUM_TEAM_COUNT = 2;
+    const MAXIMUM_TEAM_COUNT = 6;
+
+    /** Timer: preset lengths, the adjustment step, and the longest allowed time. */
+    const TIMER_PRESETS_IN_SECONDS = [
+        { seconds: 30, label: '30 s' },
+        { seconds: 60, label: '1 min' },
+        { seconds: 120, label: '2 min' },
+        { seconds: 180, label: '3 min' },
+        { seconds: 300, label: '5 min' }
+    ];
+    const DEFAULT_TIMER_DURATION_IN_SECONDS = 60;
+    const TIMER_ADJUSTMENT_STEP_IN_SECONDS = 15;
+    const SHORTEST_TIMER_DURATION_IN_SECONDS = 15;
+    const LONGEST_TIMER_DURATION_IN_SECONDS = 99 * 60 + 59;
+
+    /**
+     * How often, in milliseconds, the running timer refreshes its display.
+     * The remaining time is always computed from the wall clock (Date.now()),
+     * never by counting these refreshes, so the timer stays correct even when
+     * the browser slows or pauses background refreshes.
+     */
+    const TIMER_DISPLAY_REFRESH_INTERVAL_IN_MILLISECONDS = 200;
+
+    /** The vibration pattern played when the timer reaches zero. */
+    const TIMER_FINISHED_VIBRATION_PATTERN = [300, 150, 300];
+
+    /* ========================================================================
+     *  Section 2 — Session memory
+     *
+     *  Settings and results that should survive closing and reopening a tool
+     *  while the page stays loaded (for example the coin's running count).
+     *  Nothing here is saved to storage; reloading the page starts fresh.
+     * ======================================================================== */
+
+    const sessionMemory = {
+        dice: {
+            diceCount: 2,
+            dieSideCount: DEFAULT_DIE_SIDE_COUNT,
+            lastRollFaces: [],          // The numbers shown on the dice after the last roll.
+            rollNumber: 0,              // How many rolls have happened this session.
+            recentRollTotals: []        // Newest first, at most DICE_HISTORY_LENGTH entries.
+        },
+        coin: {
+            headsCount: 0,
+            tailsCount: 0,
+            lastResult: null            // "Heads", "Tails", or null before the first flip.
+        },
+        firstPlayer: {
+            typedPlayerCount: DEFAULT_TYPED_PLAYER_COUNT
+        },
+        timer: {
+            chosenDurationInSeconds: DEFAULT_TIMER_DURATION_IN_SECONDS
+        },
+        teams: {
+            teamCount: 2,
+            typedNamesText: ''
+        }
+    };
+
+    /**
+     * The clean-up function for whichever tool is currently open, or null.
+     * Opening a new tool calls this first so only one tool is ever active.
+     */
+    let cleanUpCurrentlyOpenTool = null;
+
+    /* ========================================================================
+     *  Section 3 — Styles
+     * ======================================================================== */
+
+    const STYLE_SHEET_TEXT = `
+/* ---------- Table Tools: layout shell ---------- */
+.table-tool-root {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text-primary);
+    -webkit-text-size-adjust: 100%;
+}
+/* Class rules such as "display: flex" would otherwise override the hidden attribute. */
+.table-tool-root [hidden] {
+    display: none !important;
+}
+.table-tool-root *,
+.table-tool-root *::before,
+.table-tool-root *::after {
+    box-sizing: border-box;
+}
+
+/* The large area where the result is shown. */
+.table-tool-display {
+    min-width: 0;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 200px;
+    text-align: center;
+}
+
+/* The column of settings and buttons. */
+.table-tool-controls {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* A labelled group of controls, for example "Number of dice". */
+.table-tool-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+.table-tool-field-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+/* ---------- Buttons ---------- */
+.table-tool-button {
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    border-radius: 8px;
+    margin: 0;
+    padding: 10px 14px;
+    min-height: 44px;
+    min-width: 44px;
+    background: var(--surface-muted);
+    color: var(--text-primary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.table-tool-button:focus-visible,
+.table-tool-text-input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+.table-tool-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.table-tool-button-primary {
+    background: var(--accent);
+    color: var(--accent-text-on);
+}
+.table-tool-button-large {
+    width: 100%;
+    min-height: 64px;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+.table-tool-button-row {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+}
+.table-tool-button-row > .table-tool-button {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* A row of mutually exclusive choices, for example the die shapes. */
+.table-tool-choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+.table-tool-choice-row > .table-tool-button {
+    flex: 1 1 0;
+    min-width: 44px;
+    padding-left: 6px;
+    padding-right: 6px;
+    font-variant-numeric: tabular-nums;
+}
+.table-tool-choice-row > .table-tool-button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text-on);
+}
+
+/* A minus / value / plus control, for example "How many people". */
+.table-tool-stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.table-tool-stepper > .table-tool-button {
+    width: 52px;
+    font-size: 1.3rem;
+}
+.table-tool-stepper-value {
+    flex: 1 1 auto;
+    min-width: 3rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Shared result text ---------- */
+.table-tool-result-large {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: min(18vw, 5rem);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+.table-tool-result-caption {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+}
+.table-tool-placeholder {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+}
+.table-tool-message {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* ---------- Dice ---------- */
+.table-tool-dice-grid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+.table-tool-die {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--accent-text-on);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.8rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.table-tool-die-unrolled {
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+}
+.table-tool-dice-total {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+}
+.table-tool-history-line {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Coin ---------- */
+.table-tool-tally-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+.table-tool-tally {
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--surface-muted);
+    border-radius: 10px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.table-tool-tally-number {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+.table-tool-tally-label {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+/* ---------- First player ---------- */
+.table-tool-chosen-player {
+    width: 100%;
+    border-radius: 12px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: var(--accent-text-on);
+}
+.table-tool-chosen-player-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: min(13vw, 3.6rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+.table-tool-chosen-player-subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+/* ---------- Timer ---------- */
+.table-tool-timer-digits {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: min(24vw, 8rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+.table-tool-timer-finished {
+    color: var(--negative);
+}
+.table-tool-timer-status {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* ---------- Teams ---------- */
+.table-tool-team-list {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    text-align: left;
+}
+.table-tool-team {
+    min-width: 0;
+    background: var(--surface-muted);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.table-tool-team-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin: 0;
+}
+.table-tool-team-heading-count {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+.table-tool-team-members {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.table-tool-member-chip {
+    max-width: 100%;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-weight: 600;
+    background: var(--surface);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.table-tool-text-input {
+    font: inherit;
+    width: 100%;
+    min-height: 88px;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px;
+    background: var(--surface);
+    color: var(--text-primary);
+    resize: vertical;
+    font-size: 16px; /* 16px or more stops iOS Safari from zooming in on focus. */
+}
+.table-tool-text-input::placeholder {
+    color: var(--text-secondary);
+}
+
+/* ---------- Phone held sideways: result on the left, controls on the right ---------- */
+@media (orientation: landscape) and (max-height: 540px) {
+    .table-tool-root {
+        max-width: none;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 16px;
+    }
+    .table-tool-display {
+        min-height: 0;
+        padding: 16px;
+    }
+    .table-tool-die {
+        font-size: 2.2rem;
+    }
+    .table-tool-result-large {
+        font-size: min(9vw, 16vh, 4.5rem);
+    }
+    .table-tool-chosen-player-name {
+        font-size: min(7vw, 14vh, 3rem);
+    }
+    .table-tool-timer-digits {
+        font-size: min(11vw, 28vh, 8rem);
+    }
+    .table-tool-button-large {
+        min-height: 56px;
+    }
+}
+`;
+
+    /**
+     * Adds the module's style sheet to the page the first time it is needed.
+     * Later calls notice the existing element and do nothing.
+     */
+    function addStylesToPageOnce() {
+        if (document.getElementById(STYLE_ELEMENT_IDENTIFIER)) {
+            return;
+        }
+        const styleElement = document.createElement('style');
+        styleElement.id = STYLE_ELEMENT_IDENTIFIER;
+        styleElement.textContent = STYLE_SHEET_TEXT;
+        document.head.appendChild(styleElement);
+    }
+
+    /* ========================================================================
+     *  Section 4 — Fair random numbers
+     *
+     *  Math.random() is not designed for fairness, so every random choice in
+     *  this module uses the browser's cryptographic random source.
+     * ======================================================================== */
+
+    /**
+     * Returns a whole number from 0 up to (but not including) upperLimit,
+     * with every value equally likely.
+     *
+     * A plain "random value modulo upperLimit" would make small numbers very
+     * slightly more likely. To avoid that bias, random values that fall in
+     * the uneven leftover range at the top are thrown away and drawn again
+     * (this is called rejection sampling, and it almost never needs a retry).
+     *
+     * @param {number} upperLimit  A whole number of 1 or more.
+     * @returns {number}
+     */
+    function getFairRandomWholeNumberBelow(upperLimit) {
+        const numberOfPossibleRandomValues = 4294967296; // 2 to the 32nd power.
+        const largestUnbiasedValue =
+            numberOfPossibleRandomValues - (numberOfPossibleRandomValues % upperLimit);
+        const randomValueHolder = new Uint32Array(1);
+
+        let randomValue;
+        do {
+            crypto.getRandomValues(randomValueHolder);
+            randomValue = randomValueHolder[0];
+        } while (randomValue >= largestUnbiasedValue);
+
+        return randomValue % upperLimit;
+    }
+
+    /**
+     * Returns a whole number from lowest to highest, both included.
+     * @param {number} lowest
+     * @param {number} highest
+     * @returns {number}
+     */
+    function getFairRandomWholeNumberBetween(lowest, highest) {
+        return lowest + getFairRandomWholeNumberBelow(highest - lowest + 1);
+    }
+
+    /**
+     * Returns a new array with the same items in a random order, using the
+     * Fisher–Yates shuffle, which makes every order equally likely.
+     * The original array is not changed.
+     * @param {Array} originalItems
+     * @returns {Array}
+     */
+    function createShuffledCopy(originalItems) {
+        const shuffledItems = originalItems.slice();
+        for (let positionToFill = shuffledItems.length - 1; positionToFill > 0; positionToFill -= 1) {
+            const positionToSwapWith = getFairRandomWholeNumberBelow(positionToFill + 1);
+            const itemBeingMoved = shuffledItems[positionToFill];
+            shuffledItems[positionToFill] = shuffledItems[positionToSwapWith];
+            shuffledItems[positionToSwapWith] = itemBeingMoved;
+        }
+        return shuffledItems;
+    }
+
+    /* ========================================================================
+     *  Section 5 — Small building blocks for the page
+     * ======================================================================== */
+
+    /**
+     * Creates an element with an optional class name and text.
+     * @param {string} tagName           For example "div" or "button".
+     * @param {string} [className]       One or more space separated classes.
+     * @param {string} [textContent]     Plain text to put inside.
+     * @returns {HTMLElement}
+     */
+    function createElementWithClass(tagName, className, textContent) {
+        const newElement = document.createElement(tagName);
+        if (className) {
+            newElement.className = className;
+        }
+        if (textContent !== undefined && textContent !== null) {
+            newElement.textContent = textContent;
+        }
+        return newElement;
+    }
+
+    /**
+     * Creates a button that runs a function when tapped.
+     * @param {string} labelText
+     * @param {string} extraClassNames   Additional classes, for example "table-tool-button-primary".
+     * @param {Function} handleTap
+     * @returns {HTMLButtonElement}
+     */
+    function createButton(labelText, extraClassNames, handleTap) {
+        const button = createElementWithClass(
+            'button',
+            'table-tool-button' + (extraClassNames ? ' ' + extraClassNames : ''),
+            labelText
+        );
+        button.type = 'button';
+        button.addEventListener('click', handleTap);
+        return button;
+    }
+
+    /**
+     * Creates a labelled group: a small uppercase label above some controls.
+     * @param {string} labelText
+     * @param {HTMLElement} controlsElement
+     * @returns {HTMLElement}
+     */
+    function createLabelledField(labelText, controlsElement) {
+        const fieldElement = createElementWithClass('div', 'table-tool-field');
+        const labelElement = createElementWithClass('div', 'table-tool-field-label', labelText);
+        fieldElement.appendChild(labelElement);
+        fieldElement.appendChild(controlsElement);
+        return fieldElement;
+    }
+
+    /**
+     * Creates a row of buttons where exactly one is selected at a time
+     * (like radio buttons, but large and easy to tap).
+     *
+     * @param {Object} settings
+     * @param {string} settings.accessibleLabel   Read aloud by screen readers.
+     * @param {Array<{value: *, label: string}>} settings.choices
+     * @param {*} settings.selectedValue
+     * @param {Function} settings.handleChoice    Called with the chosen value.
+     * @returns {{ element: HTMLElement, showSelectedValue: Function }}
+     */
+    function createChoiceRow(settings) {
+        const rowElement = createElementWithClass('div', 'table-tool-choice-row');
+        rowElement.setAttribute('role', 'group');
+        rowElement.setAttribute('aria-label', settings.accessibleLabel);
+
+        const buttonsByValue = new Map();
+
+        function showSelectedValue(valueToShowAsSelected) {
+            buttonsByValue.forEach(function markButton(button, buttonValue) {
+                button.setAttribute('aria-pressed', String(buttonValue === valueToShowAsSelected));
+            });
+        }
+
+        settings.choices.forEach(function addChoiceButton(choice) {
+            const choiceButton = createButton(choice.label, '', function handleChoiceTap() {
+                showSelectedValue(choice.value);
+                settings.handleChoice(choice.value);
+            });
+            buttonsByValue.set(choice.value, choiceButton);
+            rowElement.appendChild(choiceButton);
+        });
+
+        showSelectedValue(settings.selectedValue);
+        return { element: rowElement, showSelectedValue: showSelectedValue };
+    }
+
+    /**
+     * Creates a "−  value  +" control for choosing a whole number in a range.
+     *
+     * @param {Object} settings
+     * @param {string} settings.accessibleLabel
+     * @param {number} settings.minimum
+     * @param {number} settings.maximum
+     * @param {number} settings.startingValue
+     * @param {Function} settings.handleChange   Called with the new value.
+     * @returns {{ element: HTMLElement }}
+     */
+    function createNumberStepper(settings) {
+        let currentValue = settings.startingValue;
+
+        const stepperElement = createElementWithClass('div', 'table-tool-stepper');
+        stepperElement.setAttribute('role', 'group');
+        stepperElement.setAttribute('aria-label', settings.accessibleLabel);
+
+        const decreaseButton = createButton('−', '', function handleDecreaseTap() {
+            changeValueBy(-1);
+        });
+        decreaseButton.setAttribute('aria-label', 'Fewer');
+
+        const valueElement = createElementWithClass('div', 'table-tool-stepper-value');
+        valueElement.setAttribute('aria-live', 'polite');
+
+        const increaseButton = createButton('+', '', function handleIncreaseTap() {
+            changeValueBy(1);
+        });
+        increaseButton.setAttribute('aria-label', 'More');
+
+        function showCurrentValue() {
+            valueElement.textContent = String(currentValue);
+            decreaseButton.disabled = currentValue <= settings.minimum;
+            increaseButton.disabled = currentValue >= settings.maximum;
+        }
+
+        function changeValueBy(amount) {
+            const proposedValue = currentValue + amount;
+            if (proposedValue < settings.minimum || proposedValue > settings.maximum) {
+                return;
+            }
+            currentValue = proposedValue;
+            showCurrentValue();
+            settings.handleChange(currentValue);
+        }
+
+        stepperElement.appendChild(decreaseButton);
+        stepperElement.appendChild(valueElement);
+        stepperElement.appendChild(increaseButton);
+        showCurrentValue();
+
+        return { element: stepperElement };
+    }
+
+    /**
+     * Picks black or white text, whichever reads better on a given background.
+     * Used only when a player arrives without a textColor. Understands
+     * "#RGB" and "#RRGGBB" colors; anything else falls back to white.
+     * @param {string} backgroundColor
+     * @returns {string}
+     */
+    function chooseReadableTextColorFor(backgroundColor) {
+        const hexadecimalMatch = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(backgroundColor || '').trim());
+        if (!hexadecimalMatch) {
+            return '#FFFFFF';
+        }
+        let hexadecimalDigits = hexadecimalMatch[1];
+        if (hexadecimalDigits.length === 3) {
+            hexadecimalDigits = hexadecimalDigits.split('').map(function doubleDigit(digit) {
+                return digit + digit;
+            }).join('');
+        }
+        const red = parseInt(hexadecimalDigits.slice(0, 2), 16);
+        const green = parseInt(hexadecimalDigits.slice(2, 4), 16);
+        const blue = parseInt(hexadecimalDigits.slice(4, 6), 16);
+        // Perceived brightness, weighting green most because eyes are most sensitive to it.
+        const perceivedBrightness = (red * 299 + green * 587 + blue * 114) / 1000;
+        return perceivedBrightness > 150 ? '#1A1A1A' : '#FFFFFF';
+    }
+
+    /**
+     * Cleans up the players array passed to open() so the tools can rely on
+     * every player having a name, a color and a text color.
+     * @param {Array} suppliedPlayers
+     * @returns {Array<{identifier: *, name: string, color: string, textColor: string}>}
+     */
+    function preparePlayerList(suppliedPlayers) {
+        if (!Array.isArray(suppliedPlayers)) {
+            return [];
+        }
+        return suppliedPlayers
+            .filter(function playerHasAName(player) {
+                return player && String(player.name || '').trim() !== '';
+            })
+            .map(function fillInMissingColors(player) {
+                const hasColor = typeof player.color === 'string' && player.color.trim() !== '';
+                const backgroundColor = hasColor ? player.color : '';
+                const hasTextColor = typeof player.textColor === 'string' && player.textColor.trim() !== '';
+                return {
+                    identifier: player.identifier,
+                    name: String(player.name).trim(),
+                    color: backgroundColor,
+                    textColor: hasTextColor ? player.textColor : chooseReadableTextColorFor(backgroundColor)
+                };
+            });
+    }
+
+    /**
+     * Formats a number of whole seconds as minutes and seconds, "mm:ss".
+     * @param {number} totalSeconds
+     * @returns {string}
+     */
+    function formatSecondsAsMinutesAndSeconds(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+    }
+
+    /* ========================================================================
+     *  Section 6 — Tool: Dice
+     * ======================================================================== */
+
+    /**
+     * Renders the dice roller.
+     * @param {HTMLElement} rootElement   The tool's own root element.
+     * @returns {Function} A clean-up function (nothing to clean up for dice).
+     */
+    function renderDiceTool(rootElement) {
+        const diceMemory = sessionMemory.dice;
+
+        /* ----- Result area ----- */
+        const displayElement = createElementWithClass('section', 'table-tool-display');
+        displayElement.setAttribute('aria-live', 'polite');
+
+        const diceGridElement = createElementWithClass('div', 'table-tool-dice-grid');
+        const totalElement = createElementWithClass('div', 'table-tool-dice-total');
+        const rollCaptionElement = createElementWithClass('div', 'table-tool-result-caption');
+        const historyElement = createElementWithClass('div', 'table-tool-history-line');
+
+        displayElement.appendChild(diceGridElement);
+        displayElement.appendChild(totalElement);
+        displayElement.appendChild(rollCaptionElement);
+        displayElement.appendChild(historyElement);
+
+        /* ----- Controls ----- */
+        const controlsElement = createElementWithClass('section', 'table-tool-controls');
+
+        const diceCountChoices = [];
+        for (let diceCount = MINIMUM_DICE_COUNT; diceCount <= MAXIMUM_DICE_COUNT; diceCount += 1) {
+            diceCountChoices.push({ value: diceCount, label: String(diceCount) });
+        }
+        const diceCountRow = createChoiceRow({
+            accessibleLabel: 'Number of dice',
+            choices: diceCountChoices,
+            selectedValue: diceMemory.diceCount,
+            handleChoice: function handleDiceCountChoice(chosenDiceCount) {
+                if (chosenDiceCount === diceMemory.diceCount) {
+                    return;
+                }
+                diceMemory.diceCount = chosenDiceCount;
+                // The old faces no longer match the number of dice, so clear them.
+                diceMemory.lastRollFaces = [];
+                showDiceResult();
+            }
+        });
+
+        const dieShapeRow = createChoiceRow({
+            accessibleLabel: 'Sides on each die',
+            choices: AVAILABLE_DIE_SIDE_COUNTS.map(function describeDieShape(sideCount) {
+                return { value: sideCount, label: String(sideCount) };
+            }),
+            selectedValue: diceMemory.dieSideCount,
+            handleChoice: function handleDieShapeChoice(chosenSideCount) {
+                if (chosenSideCount === diceMemory.dieSideCount) {
+                    return;
+                }
+                diceMemory.dieSideCount = chosenSideCount;
+                diceMemory.lastRollFaces = [];
+                showDiceResult();
+            }
+        });
+
+        const rollButton = createButton('Roll', 'table-tool-button-primary table-tool-button-large', rollTheDice);
+
+        controlsElement.appendChild(rollButton);
+        controlsElement.appendChild(createLabelledField('Number of dice', diceCountRow.element));
+        controlsElement.appendChild(createLabelledField('Sides on each die', dieShapeRow.element));
+
+        rootElement.appendChild(displayElement);
+        rootElement.appendChild(controlsElement);
+
+        /* ----- Behavior ----- */
+
+        function rollTheDice() {
+            const newFaces = [];
+            for (let dieNumber = 0; dieNumber < diceMemory.diceCount; dieNumber += 1) {
+                newFaces.push(getFairRandomWholeNumberBetween(1, diceMemory.dieSideCount));
+            }
+            diceMemory.lastRollFaces = newFaces;
+            diceMemory.rollNumber += 1;
+
+            const rollTotal = newFaces.reduce(function addFace(runningTotal, face) {
+                return runningTotal + face;
+            }, 0);
+            diceMemory.recentRollTotals.unshift(rollTotal);
+            diceMemory.recentRollTotals = diceMemory.recentRollTotals.slice(0, DICE_HISTORY_LENGTH);
+
+            showDiceResult();
+        }
+
+        function showDiceResult() {
+            const hasRolledWithCurrentSettings = diceMemory.lastRollFaces.length === diceMemory.diceCount;
+
+            // Up to three dice sit in one row; four to six dice use two rows of two or three.
+            const columnCount = diceMemory.diceCount <= 3
+                ? diceMemory.diceCount
+                : Math.ceil(diceMemory.diceCount / 2);
+            diceGridElement.style.gridTemplateColumns =
+                'repeat(' + columnCount + ', minmax(0, 96px))';
+
+            diceGridElement.textContent = '';
+            for (let dieNumber = 0; dieNumber < diceMemory.diceCount; dieNumber += 1) {
+                const dieElement = createElementWithClass('div', 'table-tool-die');
+                if (hasRolledWithCurrentSettings) {
+                    dieElement.textContent = String(diceMemory.lastRollFaces[dieNumber]);
+                    dieElement.setAttribute('aria-label', 'Die ' + (dieNumber + 1) + ': ' + diceMemory.lastRollFaces[dieNumber]);
+                } else {
+                    dieElement.classList.add('table-tool-die-unrolled');
+                    dieElement.textContent = '–';
+                    dieElement.setAttribute('aria-label', 'Die ' + (dieNumber + 1) + ': not rolled yet');
+                }
+                diceGridElement.appendChild(dieElement);
+            }
+
+            if (hasRolledWithCurrentSettings) {
+                const rollTotal = diceMemory.lastRollFaces.reduce(function addFace(runningTotal, face) {
+                    return runningTotal + face;
+                }, 0);
+                totalElement.textContent = 'Total ' + rollTotal;
+                rollCaptionElement.textContent =
+                    'Roll ' + diceMemory.rollNumber + ' · ' +
+                    diceMemory.diceCount + (diceMemory.diceCount === 1 ? ' die' : ' dice') +
+                    ' with ' + diceMemory.dieSideCount + ' sides';
+            } else {
+                totalElement.textContent = '';
+                rollCaptionElement.textContent = 'Tap Roll';
+            }
+            totalElement.hidden = !hasRolledWithCurrentSettings;
+
+            if (diceMemory.recentRollTotals.length > 0) {
+                historyElement.textContent = 'Recent totals: ' + diceMemory.recentRollTotals.join(', ');
+                historyElement.hidden = false;
+            } else {
+                historyElement.textContent = '';
+                historyElement.hidden = true;
+            }
+        }
+
+        showDiceResult();
+        return function cleanUpDiceTool() {};
+    }
+
+    /* ========================================================================
+     *  Section 7 — Tool: Coin
+     * ======================================================================== */
+
+    /**
+     * Renders the coin flipper.
+     * @param {HTMLElement} rootElement
+     * @returns {Function} A clean-up function (nothing to clean up for the coin).
+     */
+    function renderCoinTool(rootElement) {
+        const coinMemory = sessionMemory.coin;
+
+        /* ----- Result area ----- */
+        const displayElement = createElementWithClass('section', 'table-tool-display');
+        const resultElement = createElementWithClass('div', 'table-tool-result-large');
+        resultElement.setAttribute('aria-live', 'polite');
+        const flipCaptionElement = createElementWithClass('div', 'table-tool-result-caption');
+
+        const tallyRowElement = createElementWithClass('div', 'table-tool-tally-row');
+        const headsTally = createTally('Heads');
+        const tailsTally = createTally('Tails');
+        tallyRowElement.appendChild(headsTally.element);
+        tallyRowElement.appendChild(tailsTally.element);
+
+        displayElement.appendChild(resultElement);
+        displayElement.appendChild(flipCaptionElement);
+        displayElement.appendChild(tallyRowElement);
+
+        /* ----- Controls ----- */
+        const controlsElement = createElementWithClass('section', 'table-tool-controls');
+        const flipButton = createButton('Flip', 'table-tool-button-primary table-tool-button-large', flipTheCoin);
+        const clearCountButton = createButton('Clear count', '', function handleClearCountTap() {
+            coinMemory.headsCount = 0;
+            coinMemory.tailsCount = 0;
+            coinMemory.lastResult = null;
+            showCoinResult();
+        });
+        controlsElement.appendChild(flipButton);
+        controlsElement.appendChild(clearCountButton);
+
+        rootElement.appendChild(displayElement);
+        rootElement.appendChild(controlsElement);
+
+        /* ----- Behavior ----- */
+
+        function createTally(labelText) {
+            const tallyElement = createElementWithClass('div', 'table-tool-tally');
+            const numberElement = createElementWithClass('div', 'table-tool-tally-number', '0');
+            const labelElement = createElementWithClass('div', 'table-tool-tally-label', labelText);
+            tallyElement.appendChild(numberElement);
+            tallyElement.appendChild(labelElement);
+            return { element: tallyElement, numberElement: numberElement };
+        }
+
+        function flipTheCoin() {
+            const landedOnHeads = getFairRandomWholeNumberBelow(2) === 0;
+            if (landedOnHeads) {
+                coinMemory.headsCount += 1;
+                coinMemory.lastResult = 'Heads';
+            } else {
+                coinMemory.tailsCount += 1;
+                coinMemory.lastResult = 'Tails';
+            }
+            showCoinResult();
+        }
+
+        function showCoinResult() {
+            const totalFlips = coinMemory.headsCount + coinMemory.tailsCount;
+            if (coinMemory.lastResult) {
+                resultElement.textContent = coinMemory.lastResult;
+                flipCaptionElement.textContent = 'Flip ' + totalFlips;
+            } else {
+                resultElement.textContent = '';
+                flipCaptionElement.textContent = 'Tap Flip';
+            }
+            resultElement.hidden = !coinMemory.lastResult;
+            headsTally.numberElement.textContent = String(coinMemory.headsCount);
+            tailsTally.numberElement.textContent = String(coinMemory.tailsCount);
+            clearCountButton.disabled = totalFlips === 0;
+        }
+
+        showCoinResult();
+        return function cleanUpCoinTool() {};
+    }
+
+    /* ========================================================================
+     *  Section 8 — Tool: Who goes first?
+     * ======================================================================== */
+
+    /**
+     * Renders the first player picker. With players from a running game it
+     * picks one of them; otherwise the user says how many people are playing
+     * and it picks "Player N".
+     *
+     * A pick is made straight away when the tool opens, because that is the
+     * answer the user came for.
+     *
+     * @param {HTMLElement} rootElement
+     * @param {Array} players   The prepared player list (may be empty).
+     * @returns {Function} A clean-up function (nothing to clean up here).
+     */
+    function renderFirstPlayerTool(rootElement, players) {
+        const firstPlayerMemory = sessionMemory.firstPlayer;
+        const gameHasPlayers = players.length > 0;
+        let pickNumber = 0;
+        let hasCurrentPick = false;
+
+        /* ----- Result area ----- */
+        const displayElement = createElementWithClass('section', 'table-tool-display');
+        displayElement.setAttribute('aria-live', 'polite');
+
+        const chosenPlayerElement = createElementWithClass('div', 'table-tool-chosen-player');
+        const chosenNameElement = createElementWithClass('div', 'table-tool-chosen-player-name');
+        const chosenSubtitleElement = createElementWithClass('div', 'table-tool-chosen-player-subtitle', 'goes first');
+        chosenPlayerElement.appendChild(chosenNameElement);
+        chosenPlayerElement.appendChild(chosenSubtitleElement);
+
+        const placeholderElement = createElementWithClass('div', 'table-tool-placeholder', 'Tap Pick');
+        const pickCaptionElement = createElementWithClass('div', 'table-tool-result-caption');
+
+        displayElement.appendChild(chosenPlayerElement);
+        displayElement.appendChild(placeholderElement);
+        displayElement.appendChild(pickCaptionElement);
+
+        /* ----- Controls ----- */
+        const controlsElement = createElementWithClass('section', 'table-tool-controls');
+        const pickButton = createButton('Pick again', 'table-tool-button-primary table-tool-button-large', pickSomeoneToGoFirst);
+        controlsElement.appendChild(pickButton);
+
+        if (gameHasPlayers) {
+            const playerCountMessage = createElementWithClass(
+                'p',
+                'table-tool-message',
+                'Choosing from the ' + players.length + (players.length === 1 ? ' player' : ' players') + ' in this game.'
+            );
+            controlsElement.appendChild(playerCountMessage);
+        } else {
+            const peopleCountStepper = createNumberStepper({
+                accessibleLabel: 'How many people are playing',
+                minimum: MINIMUM_TYPED_PLAYER_COUNT,
+                maximum: MAXIMUM_TYPED_PLAYER_COUNT,
+                startingValue: firstPlayerMemory.typedPlayerCount,
+                handleChange: function handlePeopleCountChange(newPeopleCount) {
+                    firstPlayerMemory.typedPlayerCount = newPeopleCount;
+                    // The previous pick may no longer be a valid seat, so ask for a new pick.
+                    hasCurrentPick = false;
+                    showPick(null);
+                }
+            });
+            controlsElement.appendChild(createLabelledField('How many people?', peopleCountStepper.element));
+        }
+
+        rootElement.appendChild(displayElement);
+        rootElement.appendChild(controlsElement);
+
+        /* ----- Behavior ----- */
+
+        function pickSomeoneToGoFirst() {
+            pickNumber += 1;
+            hasCurrentPick = true;
+            if (gameHasPlayers) {
+                showPick(players[getFairRandomWholeNumberBelow(players.length)]);
+            } else {
+                const seatNumber = getFairRandomWholeNumberBetween(1, firstPlayerMemory.typedPlayerCount);
+                showPick({ name: 'Player ' + seatNumber, color: '', textColor: '' });
+            }
+        }
+
+        /**
+         * Shows the chosen player, or the "Tap Pick" prompt when chosenPlayer is null.
+         * A player without a color is shown in the accent color.
+         */
+        function showPick(chosenPlayer) {
+            chosenPlayerElement.hidden = !chosenPlayer;
+            placeholderElement.hidden = Boolean(chosenPlayer);
+            pickButton.textContent = hasCurrentPick ? 'Pick again' : 'Pick';
+
+            if (!chosenPlayer) {
+                pickCaptionElement.textContent = '';
+                return;
+            }
+            chosenNameElement.textContent = chosenPlayer.name;
+            chosenPlayerElement.style.background = chosenPlayer.color || '';
+            chosenPlayerElement.style.color = chosenPlayer.color ? chosenPlayer.textColor : '';
+            pickCaptionElement.textContent = 'Pick ' + pickNumber;
+        }
+
+        pickSomeoneToGoFirst();
+        return function cleanUpFirstPlayerTool() {};
+    }
+
+    /* ========================================================================
+     *  Section 9 — Tool: Countdown timer
+     * ======================================================================== */
+
+    /**
+     * Renders the countdown timer.
+     *
+     * How time is kept: when the timer starts, it records the wall-clock
+     * moment it should finish (finishTimestamp). Every refresh simply
+     * compares Date.now() with that moment. If the phone locks or the browser
+     * goes to the background for a while, the next refresh still shows the
+     * correct remaining time, and finishes immediately if it has passed.
+     *
+     * @param {HTMLElement} rootElement
+     * @returns {Function} A clean-up function that stops the timer and
+     *                     releases the screen wake lock.
+     */
+    function renderTimerTool(rootElement) {
+        const timerMemory = sessionMemory.timer;
+
+        /* ----- Timer state ----- */
+        const timerState = {
+            isRunning: false,
+            hasStartedSinceReset: false,       // False until Start is tapped after a reset or preset.
+            hasFinished: false,                // True once the countdown reached zero.
+            finishTimestamp: 0,                // Date.now() value at which a running timer reaches zero.
+            remainingMillisecondsWhileStopped: timerMemory.chosenDurationInSeconds * 1000
+        };
+        let displayRefreshIntervalIdentifier = null;
+        let screenWakeLock = null;             // The WakeLockSentinel while the screen is held on.
+        let soundPlayer = null;                // The AudioContext, created on the first Start tap.
+        let hasBeenCleanedUp = false;
+
+        /* ----- Result area ----- */
+        const displayElement = createElementWithClass('section', 'table-tool-display');
+        const digitsElement = createElementWithClass('div', 'table-tool-timer-digits');
+        digitsElement.setAttribute('role', 'timer');
+        const statusElement = createElementWithClass('div', 'table-tool-timer-status');
+        statusElement.setAttribute('aria-live', 'polite');
+        displayElement.appendChild(digitsElement);
+        displayElement.appendChild(statusElement);
+
+        /* ----- Controls ----- */
+        const controlsElement = createElementWithClass('section', 'table-tool-controls');
+
+        const startAndPauseButton = createButton('Start', 'table-tool-button-primary table-tool-button-large', handleStartOrPauseTap);
+        const resetButton = createButton('Reset', '', resetTimer);
+
+        const subtractTimeButton = createButton('− 15 s', '', function handleSubtractTimeTap() {
+            adjustRemainingTimeBy(-TIMER_ADJUSTMENT_STEP_IN_SECONDS);
+        });
+        subtractTimeButton.setAttribute('aria-label', 'Subtract 15 seconds');
+        const addTimeButton = createButton('+ 15 s', '', function handleAddTimeTap() {
+            adjustRemainingTimeBy(TIMER_ADJUSTMENT_STEP_IN_SECONDS);
+        });
+        addTimeButton.setAttribute('aria-label', 'Add 15 seconds');
+
+        const presetRow = createChoiceRow({
+            accessibleLabel: 'Timer length',
+            choices: TIMER_PRESETS_IN_SECONDS.map(function describePreset(preset) {
+                return { value: preset.seconds, label: preset.label };
+            }),
+            selectedValue: timerMemory.chosenDurationInSeconds,
+            handleChoice: function handlePresetChoice(presetSeconds) {
+                timerMemory.chosenDurationInSeconds = presetSeconds;
+                resetTimer();
+            }
+        });
+
+        const startButtonRow = createElementWithClass('div', 'table-tool-button-row');
+        startButtonRow.appendChild(startAndPauseButton);
+        const adjustmentRow = createElementWithClass('div', 'table-tool-button-row');
+        adjustmentRow.appendChild(subtractTimeButton);
+        adjustmentRow.appendChild(addTimeButton);
+        adjustmentRow.appendChild(resetButton);
+
+        controlsElement.appendChild(startButtonRow);
+        controlsElement.appendChild(adjustmentRow);
+        controlsElement.appendChild(createLabelledField('Timer length', presetRow.element));
+
+        rootElement.appendChild(displayElement);
+        rootElement.appendChild(controlsElement);
+
+        /* ----- Reading the time ----- */
+
+        function getRemainingMilliseconds() {
+            if (timerState.isRunning) {
+                return Math.max(0, timerState.finishTimestamp - Date.now());
+            }
+            return timerState.remainingMillisecondsWhileStopped;
+        }
+
+        /* ----- Button handlers ----- */
+
+        function handleStartOrPauseTap() {
+            if (timerState.isRunning) {
+                pauseTimer();
+            } else {
+                // Sound must be prepared inside the tap itself, or iOS Safari keeps it muted.
+                prepareSoundDuringTap();
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (timerState.hasFinished || timerState.remainingMillisecondsWhileStopped <= 0) {
+                // Starting again after "Time!" begins a fresh countdown of the chosen length.
+                timerState.remainingMillisecondsWhileStopped = timerMemory.chosenDurationInSeconds * 1000;
+                timerState.hasFinished = false;
+            }
+            timerState.finishTimestamp = Date.now() + timerState.remainingMillisecondsWhileStopped;
+            timerState.isRunning = true;
+            timerState.hasStartedSinceReset = true;
+            startDisplayRefresh();
+            requestScreenWakeLock();
+            refreshTimerDisplay();
+        }
+
+        function pauseTimer() {
+            timerState.remainingMillisecondsWhileStopped = getRemainingMilliseconds();
+            timerState.isRunning = false;
+            stopDisplayRefresh();
+            releaseScreenWakeLock();
+            refreshTimerDisplay();
+        }
+
+        function resetTimer() {
+            timerState.isRunning = false;
+            timerState.hasFinished = false;
+            timerState.hasStartedSinceReset = false;
+            timerState.remainingMillisecondsWhileStopped = timerMemory.chosenDurationInSeconds * 1000;
+            stopDisplayRefresh();
+            releaseScreenWakeLock();
+            refreshTimerDisplay();
+        }
+
+        /**
+         * Adds or removes time. Before the timer has been started, this also
+         * changes the chosen length, so Reset returns to the adjusted length.
+         * @param {number} secondsToAdd   Negative to remove time.
+         */
+        function adjustRemainingTimeBy(secondsToAdd) {
+            const millisecondsToAdd = secondsToAdd * 1000;
+            const longestAllowedMilliseconds = LONGEST_TIMER_DURATION_IN_SECONDS * 1000;
+
+            if (timerState.isRunning) {
+                const newRemainingMilliseconds = Math.min(
+                    longestAllowedMilliseconds,
+                    Math.max(0, getRemainingMilliseconds() + millisecondsToAdd)
+                );
+                timerState.finishTimestamp = Date.now() + newRemainingMilliseconds;
+                refreshTimerDisplay();
+                return;
+            }
+
+            if (timerState.hasFinished) {
+                // After "Time!", adding time sets up a new short countdown from zero.
+                timerState.hasFinished = false;
+                timerState.remainingMillisecondsWhileStopped = 0;
+            }
+
+            const shortestAllowedMilliseconds = timerState.hasStartedSinceReset
+                ? 0
+                : SHORTEST_TIMER_DURATION_IN_SECONDS * 1000;
+            timerState.remainingMillisecondsWhileStopped = Math.min(
+                longestAllowedMilliseconds,
+                Math.max(shortestAllowedMilliseconds, timerState.remainingMillisecondsWhileStopped + millisecondsToAdd)
+            );
+
+            if (!timerState.hasStartedSinceReset) {
+                timerMemory.chosenDurationInSeconds = Math.round(timerState.remainingMillisecondsWhileStopped / 1000);
+            }
+            refreshTimerDisplay();
+        }
+
+        /* ----- Refreshing the display ----- */
+
+        function startDisplayRefresh() {
+            stopDisplayRefresh();
+            displayRefreshIntervalIdentifier = window.setInterval(refreshTimerDisplay, TIMER_DISPLAY_REFRESH_INTERVAL_IN_MILLISECONDS);
+        }
+
+        function stopDisplayRefresh() {
+            if (displayRefreshIntervalIdentifier !== null) {
+                window.clearInterval(displayRefreshIntervalIdentifier);
+                displayRefreshIntervalIdentifier = null;
+            }
+        }
+
+        function refreshTimerDisplay() {
+            // If the application removed this tool from the page without
+            // calling close(), stop quietly so nothing keeps running unseen.
+            if (!rootElement.isConnected) {
+                cleanUpTimerTool();
+                return;
+            }
+
+            const remainingMilliseconds = getRemainingMilliseconds();
+
+            if (timerState.isRunning && remainingMilliseconds <= 0) {
+                finishTimer();
+                return;
+            }
+
+            if (timerState.hasFinished) {
+                digitsElement.textContent = 'Time!';
+                digitsElement.classList.add('table-tool-timer-finished');
+                statusElement.textContent = 'Time is up';
+            } else {
+                // Round up, so "00:00" only appears at the very end.
+                const remainingWholeSeconds = Math.ceil(remainingMilliseconds / 1000);
+                digitsElement.textContent = formatSecondsAsMinutesAndSeconds(remainingWholeSeconds);
+                digitsElement.classList.remove('table-tool-timer-finished');
+                if (timerState.isRunning) {
+                    statusElement.textContent = 'Running';
+                } else if (timerState.hasStartedSinceReset) {
+                    statusElement.textContent = 'Paused';
+                } else {
+                    statusElement.textContent = 'Ready';
+                }
+            }
+
+            if (timerState.isRunning) {
+                startAndPauseButton.textContent = 'Pause';
+            } else if (timerState.hasFinished) {
+                startAndPauseButton.textContent = 'Start again';
+            } else if (timerState.hasStartedSinceReset) {
+                startAndPauseButton.textContent = 'Resume';
+            } else {
+                startAndPauseButton.textContent = 'Start';
+            }
+
+            // Highlight a preset only while the chosen length exactly matches it.
+            presetRow.showSelectedValue(timerMemory.chosenDurationInSeconds);
+        }
+
+        function finishTimer() {
+            timerState.isRunning = false;
+            timerState.hasFinished = true;
+            timerState.remainingMillisecondsWhileStopped = 0;
+            stopDisplayRefresh();
+            releaseScreenWakeLock();
+            refreshTimerDisplay();
+            vibrateForFinish();
+            playFinishedBeep();
+        }
+
+        /* ----- Vibration and sound ----- */
+
+        function vibrateForFinish() {
+            try {
+                if (typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(TIMER_FINISHED_VIBRATION_PATTERN);
+                }
+            } catch (vibrationError) {
+                // Some browsers (for example iOS Safari) have no vibration; that is fine.
+            }
+        }
+
+        /**
+         * Creates (or wakes up) the sound player. This must run inside the
+         * Start tap: iOS Safari only lets a page make sound once a person has
+         * tapped something, and a short silent sound "unlocks" it for later.
+         */
+        function prepareSoundDuringTap() {
+            try {
+                const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextConstructor) {
+                    return;
+                }
+                if (!soundPlayer) {
+                    soundPlayer = new AudioContextConstructor();
+                }
+                if (soundPlayer.state === 'suspended') {
+                    soundPlayer.resume();
+                }
+                // Play a silent, very short sound to unlock audio on iOS.
+                const silentOscillator = soundPlayer.createOscillator();
+                const silentVolume = soundPlayer.createGain();
+                silentVolume.gain.value = 0;
+                silentOscillator.connect(silentVolume);
+                silentVolume.connect(soundPlayer.destination);
+                silentOscillator.start();
+                silentOscillator.stop(soundPlayer.currentTime + 0.01);
+            } catch (soundError) {
+                soundPlayer = null;
+            }
+        }
+
+        /**
+         * Plays three short beeps. Each beep fades in and out over a few
+         * milliseconds so it does not click.
+         */
+        function playFinishedBeep() {
+            if (!soundPlayer) {
+                return;
+            }
+            try {
+                if (soundPlayer.state === 'suspended') {
+                    soundPlayer.resume();
+                }
+                const beepPitchInHertz = 880;
+                const beepLengthInSeconds = 0.18;
+                const gapBetweenBeepsInSeconds = 0.12;
+                const beepVolume = 0.35;
+                const numberOfBeeps = 3;
+                const firstBeepStartTime = soundPlayer.currentTime + 0.02;
+
+                for (let beepNumber = 0; beepNumber < numberOfBeeps; beepNumber += 1) {
+                    const beepStartTime = firstBeepStartTime + beepNumber * (beepLengthInSeconds + gapBetweenBeepsInSeconds);
+                    const beepEndTime = beepStartTime + beepLengthInSeconds;
+
+                    const toneGenerator = soundPlayer.createOscillator();
+                    toneGenerator.type = 'sine';
+                    toneGenerator.frequency.value = beepPitchInHertz;
+
+                    const volumeControl = soundPlayer.createGain();
+                    volumeControl.gain.setValueAtTime(0.0001, beepStartTime);
+                    volumeControl.gain.exponentialRampToValueAtTime(beepVolume, beepStartTime + 0.01);
+                    volumeControl.gain.setValueAtTime(beepVolume, beepEndTime - 0.02);
+                    volumeControl.gain.exponentialRampToValueAtTime(0.0001, beepEndTime);
+
+                    toneGenerator.connect(volumeControl);
+                    volumeControl.connect(soundPlayer.destination);
+                    toneGenerator.start(beepStartTime);
+                    toneGenerator.stop(beepEndTime + 0.01);
+                }
+            } catch (soundError) {
+                // Sound is a nice extra; the visible "Time!" is the real signal.
+            }
+        }
+
+        /* ----- Keeping the screen on ----- */
+
+        function requestScreenWakeLock() {
+            try {
+                if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+                    return;
+                }
+                if (screenWakeLock) {
+                    return;
+                }
+                navigator.wakeLock.request('screen').then(function handleWakeLockGranted(grantedWakeLock) {
+                    // The timer may have been paused while the request was pending.
+                    if (!timerState.isRunning || hasBeenCleanedUp) {
+                        grantedWakeLock.release().catch(function ignoreReleaseError() {});
+                        return;
+                    }
+                    screenWakeLock = grantedWakeLock;
+                    screenWakeLock.addEventListener('release', function handleWakeLockReleased() {
+                        if (screenWakeLock === grantedWakeLock) {
+                            screenWakeLock = null;
+                        }
+                    });
+                }).catch(function ignoreWakeLockRefusal() {
+                    // Refused (for example low battery mode); the timer still works.
+                });
+            } catch (wakeLockError) {
+                // Wake lock is not available in this browser.
+            }
+        }
+
+        function releaseScreenWakeLock() {
+            if (!screenWakeLock) {
+                return;
+            }
+            const wakeLockToRelease = screenWakeLock;
+            screenWakeLock = null;
+            try {
+                wakeLockToRelease.release().catch(function ignoreReleaseError() {});
+            } catch (releaseError) {
+                // Already released.
+            }
+        }
+
+        /**
+         * When the person comes back to the page: refresh immediately (the
+         * timer may have finished while they were away), and ask for the
+         * wake lock again, because browsers drop it when a page is hidden.
+         */
+        function handleVisibilityChange() {
+            if (document.visibilityState !== 'visible') {
+                return;
+            }
+            refreshTimerDisplay();
+            if (timerState.isRunning) {
+                requestScreenWakeLock();
+            }
+        }
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        /* ----- Clean up ----- */
+
+        function cleanUpTimerTool() {
+            if (hasBeenCleanedUp) {
+                return;
+            }
+            hasBeenCleanedUp = true;
+            timerState.isRunning = false;
+            stopDisplayRefresh();
+            releaseScreenWakeLock();
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            if (soundPlayer && typeof soundPlayer.close === 'function') {
+                try {
+                    soundPlayer.close();
+                } catch (closeError) {
+                    // Already closed.
+                }
+            }
+            soundPlayer = null;
+        }
+
+        refreshTimerDisplay();
+        return cleanUpTimerTool;
+    }
+
+    /* ========================================================================
+     *  Section 10 — Tool: Make teams
+     * ======================================================================== */
+
+    /**
+     * Renders the team maker. Uses the game's players, or names the user
+     * types (separated by commas or new lines) when no game is running.
+     *
+     * Teams are balanced: sizes never differ by more than one person, and
+     * which teams receive the extra people is also random.
+     *
+     * @param {HTMLElement} rootElement
+     * @param {Array} players   The prepared player list (may be empty).
+     * @returns {Function} A clean-up function (nothing to clean up here).
+     */
+    function renderTeamsTool(rootElement, players) {
+        const teamsMemory = sessionMemory.teams;
+        const gameHasPlayers = players.length > 0;
+        let teamsHaveBeenMade = false;
+
+        /* ----- Result area ----- */
+        const displayElement = createElementWithClass('section', 'table-tool-display');
+        displayElement.setAttribute('aria-live', 'polite');
+        const teamListElement = createElementWithClass('div', 'table-tool-team-list');
+        const resultMessageElement = createElementWithClass('div', 'table-tool-placeholder');
+        displayElement.appendChild(teamListElement);
+        displayElement.appendChild(resultMessageElement);
+
+        /* ----- Controls ----- */
+        const controlsElement = createElementWithClass('section', 'table-tool-controls');
+        const makeTeamsButton = createButton('Make teams', 'table-tool-button-primary table-tool-button-large', makeTeams);
+
+        const teamCountChoices = [];
+        for (let teamCount = MINIMUM_TEAM_COUNT; teamCount <= MAXIMUM_TEAM_COUNT; teamCount += 1) {
+            teamCountChoices.push({ value: teamCount, label: String(teamCount) });
+        }
+        const teamCountRow = createChoiceRow({
+            accessibleLabel: 'Number of teams',
+            choices: teamCountChoices,
+            selectedValue: teamsMemory.teamCount,
+            handleChoice: function handleTeamCountChoice(chosenTeamCount) {
+                if (chosenTeamCount === teamsMemory.teamCount) {
+                    return;
+                }
+                teamsMemory.teamCount = chosenTeamCount;
+                // Once teams are on screen, changing the count re-deals right away.
+                if (teamsHaveBeenMade) {
+                    makeTeams();
+                }
+            }
+        });
+
+        controlsElement.appendChild(makeTeamsButton);
+        controlsElement.appendChild(createLabelledField('Number of teams', teamCountRow.element));
+
+        let namesInputElement = null;
+        if (gameHasPlayers) {
+            controlsElement.appendChild(createElementWithClass(
+                'p',
+                'table-tool-message',
+                'Splitting the ' + players.length + (players.length === 1 ? ' player' : ' players') + ' in this game.'
+            ));
+        } else {
+            namesInputElement = createElementWithClass('textarea', 'table-tool-text-input');
+            namesInputElement.setAttribute('aria-label', 'Names, separated by commas');
+            namesInputElement.setAttribute('autocapitalize', 'words');
+            namesInputElement.setAttribute('autocomplete', 'off');
+            namesInputElement.setAttribute('spellcheck', 'false');
+            namesInputElement.placeholder = 'Ana, Ben, Cara, Dev';
+            namesInputElement.value = teamsMemory.typedNamesText;
+            namesInputElement.addEventListener('input', function rememberTypedNames() {
+                teamsMemory.typedNamesText = namesInputElement.value;
+            });
+            controlsElement.appendChild(createLabelledField('Names (separate with commas)', namesInputElement));
+        }
+
+        rootElement.appendChild(displayElement);
+        rootElement.appendChild(controlsElement);
+
+        /* ----- Behavior ----- */
+
+        /**
+         * Returns everyone to be split, as { name, color, textColor } objects.
+         * Typed names have no color and are shown on the neutral surface.
+         */
+        function gatherPeopleToSplit() {
+            if (gameHasPlayers) {
+                return players;
+            }
+            return teamsMemory.typedNamesText
+                .split(/[,\n]/)
+                .map(function trimName(typedName) {
+                    return typedName.trim();
+                })
+                .filter(function nameIsNotEmpty(typedName) {
+                    return typedName !== '';
+                })
+                .map(function describeTypedPerson(typedName) {
+                    return { name: typedName, color: '', textColor: '' };
+                });
+        }
+
+        function makeTeams() {
+            const peopleToSplit = gatherPeopleToSplit();
+            const teamCount = teamsMemory.teamCount;
+
+            if (peopleToSplit.length < teamCount) {
+                teamsHaveBeenMade = false;
+                teamListElement.textContent = '';
+                teamListElement.hidden = true;
+                resultMessageElement.hidden = false;
+                resultMessageElement.textContent = peopleToSplit.length === 0
+                    ? 'Type some names, then tap Make teams.'
+                    : 'Need at least ' + teamCount + ' names for ' + teamCount + ' teams.';
+                makeTeamsButton.textContent = 'Make teams';
+                return;
+            }
+
+            // Shuffle the people, and separately shuffle the order in which
+            // teams are dealt to, so the extra people land on random teams.
+            const shuffledPeople = createShuffledCopy(peopleToSplit);
+            const teamIndexes = [];
+            for (let teamIndex = 0; teamIndex < teamCount; teamIndex += 1) {
+                teamIndexes.push(teamIndex);
+            }
+            const dealingOrder = createShuffledCopy(teamIndexes);
+
+            const teams = teamIndexes.map(function createEmptyTeam() {
+                return [];
+            });
+            shuffledPeople.forEach(function dealPersonToTeam(person, personPosition) {
+                teams[dealingOrder[personPosition % teamCount]].push(person);
+            });
+
+            teamsHaveBeenMade = true;
+            showTeams(teams);
+            makeTeamsButton.textContent = 'Shuffle again';
+        }
+
+        function showTeams(teams) {
+            teamListElement.textContent = '';
+            teamListElement.hidden = false;
+            resultMessageElement.hidden = true;
+
+            teams.forEach(function showOneTeam(teamMembers, teamIndex) {
+                const teamElement = createElementWithClass('div', 'table-tool-team');
+
+                const headingElement = createElementWithClass('h3', 'table-tool-team-heading', 'Team ' + (teamIndex + 1) + ' ');
+                const countElement = createElementWithClass(
+                    'span',
+                    'table-tool-team-heading-count',
+                    '· ' + teamMembers.length + (teamMembers.length === 1 ? ' person' : ' people')
+                );
+                headingElement.appendChild(countElement);
+                teamElement.appendChild(headingElement);
+
+                const memberListElement = createElementWithClass('ul', 'table-tool-team-members');
+                teamMembers.forEach(function showMember(member) {
+                    const chipElement = createElementWithClass('li', 'table-tool-member-chip', member.name);
+                    if (member.color) {
+                        chipElement.style.background = member.color;
+                        chipElement.style.color = member.textColor;
+                    }
+                    memberListElement.appendChild(chipElement);
+                });
+                teamElement.appendChild(memberListElement);
+
+                teamListElement.appendChild(teamElement);
+            });
+        }
+
+        // With a running game, make teams straight away; typed names wait for a tap.
+        if (gameHasPlayers) {
+            makeTeams();
+        } else {
+            teamListElement.hidden = true;
+            resultMessageElement.textContent = 'Type names, then tap Make teams.';
+        }
+
+        return function cleanUpTeamsTool() {};
+    }
+
+    /* ========================================================================
+     *  Section 11 — Public interface: window.TableTools
+     * ======================================================================== */
+
+    /** Every tool, in menu order, with the function that draws it. */
+    const TOOL_DEFINITIONS = [
+        {
+            key: 'dice',
+            title: 'Dice',
+            description: 'Roll 1 to 6 dice with 4, 6, 8, 10, 12 or 20 sides.',
+            render: renderDiceTool
+        },
+        {
+            key: 'coin',
+            title: 'Coin flip',
+            description: 'Heads or tails, with a running count.',
+            render: renderCoinTool
+        },
+        {
+            key: 'firstPlayer',
+            title: 'Who goes first?',
+            description: 'Pick a random player to start.',
+            render: renderFirstPlayerTool
+        },
+        {
+            key: 'timer',
+            title: 'Timer',
+            description: 'Countdown for turn limits and word games.',
+            render: renderTimerTool
+        },
+        {
+            key: 'teams',
+            title: 'Make teams',
+            description: 'Split players into balanced random teams.',
+            render: renderTeamsTool
+        }
+    ];
+
+    /**
+     * Renders one tool into options.container, replacing whatever was there.
+     *
+     * @param {Object} options
+     * @param {string} options.toolKey          One of the keys in TableTools.list.
+     * @param {HTMLElement} options.container   An empty, full-screen element.
+     * @param {Array} [options.players]         [ { identifier, name, color, textColor } ].
+     * @returns {{ close: Function }}           close() stops the tool (optional to call).
+     */
+    function openTool(options) {
+        const safeOptions = options || {};
+        const containerElement = safeOptions.container;
+        if (!containerElement || typeof containerElement.appendChild !== 'function') {
+            throw new Error('TableTools.open needs options.container to be an HTML element.');
+        }
+
+        // Only one tool may be active at a time.
+        if (cleanUpCurrentlyOpenTool) {
+            cleanUpCurrentlyOpenTool();
+            cleanUpCurrentlyOpenTool = null;
+        }
+
+        addStylesToPageOnce();
+        containerElement.textContent = '';
+
+        const rootElement = createElementWithClass('div', 'table-tool-root');
+        const toolDefinition = TOOL_DEFINITIONS.find(function matchesRequestedKey(definition) {
+            return definition.key === safeOptions.toolKey;
+        });
+
+        if (!toolDefinition) {
+            const displayElement = createElementWithClass('section', 'table-tool-display');
+            displayElement.appendChild(createElementWithClass('div', 'table-tool-placeholder', 'This tool is not available.'));
+            rootElement.appendChild(displayElement);
+            containerElement.appendChild(rootElement);
+            return { close: function closeMissingTool() {} };
+        }
+
+        rootElement.setAttribute('data-table-tool', toolDefinition.key);
+        // Attach the root first, so tools that check "is this still on the page?" see true.
+        containerElement.appendChild(rootElement);
+
+        const preparedPlayers = preparePlayerList(safeOptions.players);
+        const cleanUpThisTool = toolDefinition.render(rootElement, preparedPlayers);
+
+        let hasBeenClosed = false;
+        function closeThisTool() {
+            if (hasBeenClosed) {
+                return;
+            }
+            hasBeenClosed = true;
+            cleanUpThisTool();
+            if (cleanUpCurrentlyOpenTool === closeThisTool) {
+                cleanUpCurrentlyOpenTool = null;
+            }
+        }
+        cleanUpCurrentlyOpenTool = closeThisTool;
+
+        return { close: closeThisTool };
+    }
+
+    window.TableTools = {
+        list: TOOL_DEFINITIONS.map(function describeToolForMenu(definition) {
+            return { key: definition.key, title: definition.title, description: definition.description };
+        }),
+        open: openTool
+    };
+})();
