@@ -342,14 +342,21 @@
 }
 
 /* ---------- Dice ---------- */
+/*
+ * The dice wrap in centered rows. The script sets --table-tool-dice-per-row
+ * so that, for example, five dice show as a row of three above a centered
+ * row of two, and four dice show as two rows of two.
+ */
 .table-tool-dice-grid {
-    display: grid;
+    --table-tool-dice-per-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
     width: 100%;
-    justify-content: center;
 }
 .table-tool-die {
-    width: 100%;
+    width: min(96px, calc((100% - (var(--table-tool-dice-per-row) - 1) * 10px) / var(--table-tool-dice-per-row)));
     aspect-ratio: 1 / 1;
     border-radius: 14px;
     background: var(--accent);
@@ -927,11 +934,10 @@
             const hasRolledWithCurrentSettings = diceMemory.lastRollFaces.length === diceMemory.diceCount;
 
             // Up to three dice sit in one row; four to six dice use two rows of two or three.
-            const columnCount = diceMemory.diceCount <= 3
+            const dicePerRow = diceMemory.diceCount <= 3
                 ? diceMemory.diceCount
                 : Math.ceil(diceMemory.diceCount / 2);
-            diceGridElement.style.gridTemplateColumns =
-                'repeat(' + columnCount + ', minmax(0, 96px))';
+            diceGridElement.style.setProperty('--table-tool-dice-per-row', String(dicePerRow));
 
             diceGridElement.textContent = '';
             for (let dieNumber = 0; dieNumber < diceMemory.diceCount; dieNumber += 1) {
