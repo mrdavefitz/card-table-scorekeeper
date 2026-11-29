@@ -462,6 +462,13 @@
   }
   .category-chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
   html.is-searching-games .category-chips { display: none; }
+  .player-count-chips { align-items: center; }
+  .player-count-chips .chips-label { flex: 0 0 auto; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; padding-right: 2px; }
+  .player-count-chips button { min-width: 44px; }
+  /* The line above the list: a hint on the left, A–Z or Most played on the right. */
+  .game-list-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
+  .game-list-tools .segmented { width: auto; flex: 0 0 auto; display: inline-flex; }
+  .game-list-tools .segmented button { min-height: 36px; padding: 4px 12px; font-size: 0.85rem; }
   .game-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
     text-align: left; padding: 10px 14px; min-height: 56px; font-weight: 400; background: var(--surface-muted);
@@ -611,6 +618,35 @@
   .rules-sheet-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; }
   .rules-sheet-header h2 { font-size: 1.25rem; }
   .rules-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ---------- Play on this phone, and table tools ---------- */
+  .hero-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .play-on-phone-button { width: 100%; min-height: 52px; font-size: 1.05rem; }
+  .tools-chips { padding-bottom: 10px; }
+
+  /* ---------- Tap who won / who lost ---------- */
+  .pick-row {
+    display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    width: 100%; min-height: 60px; padding: 8px 14px 8px 8px; border-radius: 12px; text-align: left;
+    background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); color: var(--text-primary);
+  }
+  .pick-row .color-bar { align-self: stretch; border-radius: 3px; background: var(--player-color); }
+  .pick-row .pick-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pick-row .pick-name strong { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .pick-row .pick-name span { font-size: 0.85rem; color: var(--text-secondary); }
+  .pick-row .pick-mark { min-width: 88px; text-align: center; border-radius: 999px; padding: 6px 12px; font-weight: 700; background: var(--surface); color: var(--text-secondary); }
+  .pick-row[aria-pressed="true"] { background: var(--player-color); color: var(--player-text, #FFFFFF); }
+  .pick-row[aria-pressed="true"] .pick-name span { color: inherit; opacity: 0.9; }
+  .pick-row[aria-pressed="true"] .pick-mark { background: var(--surface); color: var(--text-primary); }
+  .pick-row:disabled { opacity: 0.5; }
+  .end-game-button { margin-right: auto; }
+  .end-game-button.is-confirming { background: var(--negative); color: #FFFFFF; }
+  .entry-hint.is-balanced { color: var(--positive); }
+
+  /* ---------- Settle up (chips) ---------- */
+  .settle-card h2 { margin: 0; }
+  .settle-list { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+  .settle-warning { color: var(--negative); margin: 0; }
 
   /* ---------- Check a word ---------- */
   .word-check-button { align-self: flex-start; min-height: 44px; background: var(--surface); }
@@ -813,7 +849,10 @@
           <h1>Game night</h1>
           <p class="hero-lead">Pick a game, add who's playing, and start keeping score.</p>
         </div>
-        <button id="back-to-game-button" type="button" hidden>Back to game</button>
+        <div class="hero-buttons">
+          <button id="setup-tools-button" type="button" class="tools-button" data-open-tools hidden>Dice &amp; timer</button>
+          <button id="back-to-game-button" type="button" hidden>Back to game</button>
+        </div>
       </div>
     </header>
 
@@ -841,6 +880,8 @@
         <input id="game-search-input" type="search" placeholder="Search, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
         <!-- Section chips: show every section, or just one kind of game. Filled in by renderCategoryChips(). -->
         <div id="game-category-chips" class="category-chips" role="group" aria-label="Kind of game"></div>
+        <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
+        <div id="player-count-chips" class="category-chips player-count-chips" role="group" aria-label="How many are playing"></div>
         <div id="game-list" class="game-list"></div>
       </div>
 
@@ -911,7 +952,10 @@
           <div id="play-mode-label" class="hero-kicker" hidden></div>
           <h1 id="play-game-name">Card Table Scorekeeper</h1>
         </div>
-        <button id="open-setup-button" type="button">New game</button>
+        <div class="hero-buttons">
+          <button id="play-tools-button" type="button" class="tools-button" data-open-tools hidden>Tools</button>
+          <button id="open-setup-button" type="button">New game</button>
+        </div>
       </div>
       <div id="status-line" class="status-line"></div>
     </header>
@@ -940,6 +984,9 @@
           </div>
         </div>
 
+        <!-- Games that can be played on the phone (mini-games.js): the result is saved as a round. -->
+        <button id="play-on-phone-button" type="button" class="primary play-on-phone-button" hidden>Play on this phone</button>
+
         <!-- Word games only: settle a challenge without leaving the app. -->
         <button id="open-word-check-button" type="button" class="word-check-button" hidden>Check a word</button>
 
@@ -949,6 +996,10 @@
           <p id="entry-hint" class="entry-hint"></p>
           <div id="entry-rows" class="entry-rows"></div>
           <div class="entry-actions">
+            <!-- Games with no finish line: end here and see the winner (and, for chips, who pays whom). Tapped twice to confirm. -->
+            <button id="end-game-button" type="button" class="quiet end-game-button" hidden>End game</button>
+            <!-- Chips games: record chips bought during the game. -->
+            <button id="rebuy-button" type="button" class="quiet" hidden>Buy more chips</button>
             <button id="cancel-edit-button" type="button" hidden>Cancel</button>
             <button id="submit-entry-button" type="submit" class="primary">Next round</button>
           </div>
@@ -976,6 +1027,9 @@
           <div id="podium" class="podium" hidden></div>
           <div id="leaderboard-rows" class="leaderboard-rows"></div>
         </section>
+
+        <!-- Chips games: who pays whom. Filled in by renderSettlement(). -->
+        <section id="settle-card" class="card settle-card" aria-label="Settle up" hidden></section>
 
         <section id="trend-card" class="card" aria-label="Trend" hidden>
           <div class="header">
@@ -1013,6 +1067,25 @@
   <div id="rules-sheet-body" class="rules-sheet-body"></div>
 </div>
 
+<!-- A game played on the phone. mini-games.js draws the board into #mini-game-body. -->
+<div id="mini-game-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="mini-game-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="mini-game-title">Play</h2>
+    <button id="close-mini-game" type="button">Close</button>
+  </div>
+  <div id="mini-game-body" class="rules-sheet-body"></div>
+</div>
+
+<!-- Table tools: dice, coin, who goes first, timer, teams. table-tools.js draws each tool into #tools-body. -->
+<div id="tools-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="tools-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="tools-title">Table tools</h2>
+    <button id="close-tools" type="button">Close</button>
+  </div>
+  <div id="tools-chips" class="category-chips tools-chips" role="group" aria-label="Choose a tool"></div>
+  <div id="tools-body" class="rules-sheet-body"></div>
+</div>
+
 <!-- Check a word: is it in the word list, what is it worth in Scrabble, and what does it mean. -->
 <div id="word-sheet" class="rules-sheet word-sheet" role="dialog" aria-modal="true" aria-labelledby="word-sheet-title" hidden>
   <div class="rules-sheet-header">
@@ -1040,6 +1113,9 @@
   </div>
 </div>
 
+<!-- Games played on the phone, and table tools (dice, timer…). The app still works if either fails to load. -->
+<script src="mini-games.js"></script>
+<script src="table-tools.js"></script>
 <script>
 /*
   ============================================================================
@@ -1078,7 +1154,7 @@
 
 /* ---------- Constants ---------- */
 
-const MAXIMUM_PLAYER_COUNT = 8;
+const MAXIMUM_PLAYER_COUNT = 12;         // poker tables and Bunco parties run larger than card games
 const MINIMUM_PLAYER_COUNT = 1;
 const MAXIMUM_POINT_DIGITS = 7;          // longest number one box accepts (9,999,999 — Cover Your Assets reaches a million)
 const MAXIMUM_PLAYER_NAME_LENGTH = 30;
@@ -1183,7 +1259,73 @@ GAME_MODES.phases = {
   }
 };
 
-const GAME_MODE_ORDER = ["free", "target", "limit", "rounds", "countdown"];
+/*
+  Chips (poker, blackjack): everyone buys in with the same stack. Each round is one hand, and
+  each player's chips won (+) or lost (−) are entered. Chips only move between players, so a hand
+  should add up to 0; the entry card checks that. "Buy more chips" records a rebuy. There is no
+  automatic finish: End game, then the Standings show who pays whom.
+*/
+GAME_MODES.chips = {
+  title: "Chips (poker style)",
+  color: "#1E7A5A",
+  summary: "Buy in, track each hand, settle up at the end.",
+  example: "Poker, blackjack",
+  ruleFields: ["chipBuyIn", "chipValue"],
+  defaultSign: "plus",
+  explain: function (setup) {
+    return "Everyone buys in with " + formatScore(setup.chipBuyIn) + " chips" +
+      (parseMoneyPerChip(setup.chipValue) > 0 ? " (" + formatMoney(setup.chipBuyIn * parseMoneyPerChip(setup.chipValue)) + ")" : "") +
+      ". After each hand, enter the chips each player won or lost; a hand should add up to 0. End the game when you like to see who pays whom.";
+  }
+};
+/*
+  Letters (Spoons, HORSE, PIG): each round you tap who lost, and they take the next letter of the word.
+  Spelling the whole word puts that player out. The last player still in wins.
+*/
+GAME_MODES.letters = {
+  title: "Letters, last one in wins",
+  color: "#8A4F2A",
+  summary: "Losers take a letter. Spell the word and you're out.",
+  example: "Spoons, HORSE, PIG",
+  ruleFields: ["lettersWord"],
+  defaultSign: "plus",
+  explain: function (setup) {
+    const word = cleanLettersWord(setup.lettersWord);
+    return "Each round, tap who lost; they take the next letter of " + word + ". Spell all " + word.length +
+      " letters and you're out. The last player still in wins.";
+  }
+};
+
+const GAME_MODE_ORDER = ["free", "target", "limit", "rounds", "countdown", "chips", "letters"];
+
+/*
+  How a round is entered:
+    "numbers"  type each player's points (the usual way)
+    "winners"  tap who won the round; each winner gets 1, everyone else 0 (War, Speed, Bananagrams)
+    "losers"   tap who lost the round; used by the Letters style
+  Custom games can pick numbers or winners for free play, first to a score and set rounds.
+*/
+const ENTRY_STYLES_THAT_CAN_BE_CHOSEN = ["free", "target", "rounds"];
+function getEntryStyle(rules) {
+  if (rules.modeKey === "letters") return "losers";
+  if (rules.entryStyle === "winners" && ENTRY_STYLES_THAT_CAN_BE_CHOSEN.includes(rules.modeKey)) return "winners";
+  return "numbers";
+}
+
+/** The Letters word in capitals, letters only: "spoon" → "SPOON". Falls back to SPOON. */
+function cleanLettersWord(typedWord) {
+  const lettersOnly = String(typedWord || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 10);
+  return lettersOnly.length > 0 ? lettersOnly : "SPOON";
+}
+
+/** Money per chip as typed under Adjust ("0.25", "$1", "" for none) → a number, 0 when not set. */
+function parseMoneyPerChip(typedValue) {
+  const number = Number(String(typedValue || "").replace(/[$,\s]/g, ""));
+  return Number.isFinite(number) && number > 0 ? number : 0;
+}
+function formatMoney(amount) {
+  return (amount < 0 ? "−" : "") + "$" + Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 /*
   Numeric rule inputs on the setup screen.
@@ -1194,7 +1336,11 @@ const RULE_FIELD_DEFINITIONS = {
   targetScore:            { label: "Target score",     minimum: 1 },
   limitScore:             { label: "Limit",            minimum: 1 },
   roundLimit:             { label: "Number of rounds", minimum: 1 },
-  countdownStartingScore: { label: "Starting score",   minimum: 1 }
+  countdownStartingScore: { label: "Starting score",   minimum: 1 },
+  chipBuyIn:              { label: "Chips each player starts with", minimum: 1 },
+  /* Text fields: kept as typed. */
+  chipValue:              { label: "Money per chip (optional, for settling up)", isText: true, placeholder: "e.g. 0.25", inputMode: "decimal" },
+  lettersWord:            { label: "The word (a letter for each loss)", isText: true, placeholder: "SPOON", inputMode: "text" }
 };
 
 /*
@@ -1207,6 +1353,9 @@ const RULE_FIELD_DEFINITIONS = {
     roundLabelStyle   optional: "five-crowns" (shows the wild card), "holes", "mexican-train", "quiddler" (shows the hand size)
     roundsPerPlayers  optional: number of rounds = this ÷ players (Wizard)
     wordCheck         optional: "words" shows a Check a word button while playing; "scrabble" also shows Scrabble letter points
+    entryStyle        optional: "winners" — each round you tap who won instead of typing numbers
+    playerRange       optional: [fewest, most] players (99 = or more); otherwise GAME_PLAYER_RANGES has it
+    miniGame          optional: a game in mini-games.js that can be played on the phone; its result is saved as a round
     note              optional: one scoring tip shown when the game is chosen
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
@@ -1553,7 +1702,7 @@ const GAME_LIBRARY = {
     summary: "1 per round won · 6 rounds · most wins",
     note: "Bunco is won by winning rounds. Each round, enter 1 for every player on the team (or the player) that won the round and 0 for everyone else. One set is 6 rounds; a party usually plays 2 to 4 sets, so set 12, 18 or 24 rounds under Adjust."
   },
-  mancala: {
+  mancala: { miniGame: "mancala",
     title: "Mancala",
     aliases: ["kalah", "kalaha", "stones game"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
@@ -1566,6 +1715,49 @@ const GAME_LIBRARY = {
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "Teams · highest wins",
     note: "Add the two teams as players. Each round is one turn for each team. A team's number is the cards it guessed on its own turn plus the cards the other team skipped or got squeaked on during theirs."
+  },
+  connectFour: {
+    title: "Connect Four",
+    aliases: ["connect 4", "four in a row", "4 in a row"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    miniGame: "connectFour",
+    summary: "Play on this phone · most wins",
+    note: "Tap Play on this phone to play on the screen; the result is saved for you. Playing with the real game? Tap who won."
+  },
+  dotsAndBoxes: {
+    title: "Dots and Boxes",
+    aliases: ["dots", "boxes", "squares", "dot game"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "box", many: "boxes" },
+    playerRange: [2, 4],
+    miniGame: "dotsAndBoxes",
+    summary: "Play on this phone · most boxes",
+    note: "Tap Play on this phone to play on the screen; each game's boxes are saved for you. Playing on paper? Type how many boxes each player won."
+  },
+  rockPaperScissors: {
+    title: "Rock Paper Scissors",
+    aliases: ["roshambo", "rock paper scissors", "rps", "jan ken"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "match", many: "matches" },
+    playerRange: [2, 2],
+    miniGame: "rockPaperScissors",
+    summary: "Play on this phone · best of 3 or 5",
+    note: "Tap Play on this phone: each player picks in secret while the other looks away, then the phone shows both. The match winner is saved for you. Playing with hands? Tap who won the match."
+  },
+  ticTacToe: {
+    title: "Tic-tac-toe",
+    aliases: ["tic tac toe", "noughts and crosses", "x and o", "xo"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    miniGame: "ticTacToe",
+    summary: "Play on this phone · most wins",
+    note: "Tap Play on this phone to play on the screen; the result is saved for you. Playing on paper? Tap who won instead (a draw: tap nobody and use End game, or tap both)."
   }
 };
 
@@ -1601,9 +1793,68 @@ const GAME_CATEGORIES = [
     gameKeys: ["bunco", "farkle", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "carcassonne", "catan", "mancala", "splendor", "ticketToRide"] },
+  { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
+    gameKeys: ["connectFour", "dotsAndBoxes", "mancala", "rockPaperScissors", "ticTacToe"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
+
+/*
+  How many people each game is for, as [fewest, most]; 99 means "or more".
+  Filled in from each game's rules (players line) and checked against the published rules.
+  A library entry can also carry its own playerRange, which wins.
+*/
+const GAME_PLAYER_RANGES = {};
+
+/** [fewest, most] players for a library game, or null when unknown. */
+function getPlayerRange(gameKey) {
+  const libraryGame = GAME_LIBRARY[gameKey];
+  if (!libraryGame) return null;
+  return libraryGame.playerRange || GAME_PLAYER_RANGES[gameKey] || null;
+}
+/** "2–4 players", "2+ players", "4 players". */
+function describePlayerRange(range) {
+  if (!range) return "";
+  if (range[1] >= 99) return range[0] + "+ players";
+  if (range[0] === range[1]) return range[0] + (range[0] === 1 ? " player" : " players");
+  return range[0] + "–" + range[1] + " players";
+}
+/** Whether a game works for the chosen number of players. 0 means any; 8 means 8 or more. Unknown ranges always show. */
+function gameFitsPlayerCount(gameKey, playerCount) {
+  if (!playerCount) return true;
+  const range = getPlayerRange(gameKey);
+  if (!range) return true;
+  if (playerCount >= 8) return range[1] >= 8;
+  return range[0] <= playerCount && playerCount <= range[1];
+}
+
+/* "How many are playing?" and the sort order, remembered on this phone. */
+const PLAYER_COUNT_FILTER_STORAGE_KEY = "card-table-scorekeeper-player-count-filter";
+const GAME_SORT_STORAGE_KEY = "card-table-scorekeeper-game-sort";
+let chosenPlayerCountFilter = 0;          // 0 = any number
+let chosenGameSortOrder = "title";        // "title" (A–Z) or "played" (most played first)
+try {
+  chosenPlayerCountFilter = Number(localStorage.getItem(PLAYER_COUNT_FILTER_STORAGE_KEY)) || 0;
+  chosenGameSortOrder = localStorage.getItem(GAME_SORT_STORAGE_KEY) === "played" ? "played" : "title";
+} catch (storageError) { /* Private browsing: start with any number, A–Z. */ }
+
+/** How many times each library game has been played on this phone (saved games plus the one open now). */
+function countGamesPlayed() {
+  const counts = {};
+  getAllKeptGames().forEach(function (game) {
+    if (game.libraryKey) counts[game.libraryKey] = (counts[game.libraryKey] || 0) + 1;
+  });
+  return counts;
+}
+
+/** Applies the player-count filter and the sort order to a list of game keys (already in title order). */
+function filterAndSortGameKeys(gameKeys, playCounts) {
+  const fitting = gameKeys.filter(function (gameKey) { return gameFitsPlayerCount(gameKey, chosenPlayerCountFilter); });
+  if (chosenGameSortOrder !== "played") return fitting;
+  return fitting.slice().sort(function (firstKey, secondKey) {
+    return (playCounts[secondKey] || 0) - (playCounts[firstKey] || 0) || GAME_LIBRARY[firstKey].title.localeCompare(GAME_LIBRARY[secondKey].title);
+  });
+}
 
 /** The library games in one section, sorted by title. Games missing from every section go in a last "More games" section. */
 function getGameKeysInCategory(categoryKey) {
@@ -3168,6 +3419,63 @@ const GAME_RULES = {
       "Each round in the app is one turn for each team. For each team, enter the cards it guessed on its own turn plus the cards the other team skipped or got squeaked on during their turn."
     ],
     end: "Stop when every player has been describer the same number of times (with uneven teams, agree on how many rounds before you start). The team with more points wins. Tied: each team takes one more turn, then the higher total wins."
+  },
+  connectFour: {
+    players: "2 players.",
+    needs: "This phone, or a Connect Four game: the upright grid of 7 columns and 6 rows, and 21 discs in each of two colors.",
+    goal: "Be the first to line up four of your discs in a row: across, up and down, or on a slant.",
+    play: [
+      "On the phone: start the game with both names, then tap Play on this phone and pass it back and forth. With the real game: stand the grid up with the slide at the bottom closed, and each player takes the 21 discs of one color. Decide who goes first.",
+      "On your turn, drop one disc into the top of any column that isn't full. It falls to the lowest empty space.",
+      "The first player with four of their discs in a row, in any direction, wins.",
+      "If all 42 spaces fill with no four in a row, it's a draw.",
+      "Play again, and let the other player go first."
+    ],
+    scoring: ["Each round is one game. The phone saves the winner for you. With the real game, tap who won.", "A draw scores nothing."],
+    end: "Play as many games as you like; most wins leads. Tap End game when you're done."
+  },
+  dotsAndBoxes: {
+    players: "2 to 4 players.",
+    needs: "This phone, or paper and a pencil.",
+    goal: "Finish more boxes than anyone else.",
+    play: [
+      "On the phone: start the game with everyone's names, tap Play on this phone, pick a grid size and pass the phone around. On paper: draw a grid of dots, for example 4 dots by 4 dots (9 boxes) or 5 by 5 (16 boxes). Decide who goes first.",
+      "On your turn, draw one line between two dots that are next to each other, across or up and down (never corner to corner).",
+      "If your line finishes the fourth side of a box, write your initial in it and take another turn. Keep going as long as you finish a box.",
+      "If your line doesn't finish a box, the next player goes.",
+      "The game ends when every box is finished."
+    ],
+    scoring: [
+      "Each box you finish is worth 1.",
+      "Each round is one game. The phone saves everyone's boxes for you. On paper, type how many boxes each player won."
+    ],
+    end: "Most boxes wins each game. Play several games and the totals add up; tap End game when you're done."
+  },
+  rockPaperScissors: {
+    players: "2 players.",
+    needs: "This phone, or just your hands.",
+    goal: "Win more throws than your opponent: best of 3 or best of 5.",
+    play: [
+      "On the phone: start the game with both names, tap Play on this phone and choose best of 3 or 5. Each player picks Rock, Paper or Scissors while the other looks away, then the phone shows both. With hands: face each other, each make a fist, and count “Rock, paper, scissors, shoot!”, showing your hand on “shoot”.",
+      "Rock (a fist) beats scissors. Scissors (two fingers) beat paper. Paper (a flat hand) beats rock.",
+      "The same throw from both players is a tie: throw again.",
+      "The first to win 2 throws (best of 3) or 3 throws (best of 5) wins the match."
+    ],
+    scoring: ["Each round is one match. The phone saves the winner for you; with hands, tap who won."],
+    end: "Play as many matches as you like; most matches won leads. Tap End game when you're done."
+  },
+  ticTacToe: {
+    players: "2 players.",
+    needs: "This phone, or paper and a pencil.",
+    goal: "Get three of your marks in a row: across, down or corner to corner.",
+    play: [
+      "On the phone: start the game with both names, then tap Play on this phone and pass the phone back and forth. On paper: draw two lines down and two across to make 9 squares. One player is X and the other is O; X goes first.",
+      "Take turns putting your mark in any empty square.",
+      "The first to get three in a row wins. If all 9 squares fill up with no three in a row, it's a draw.",
+      "Play again and swap who goes first."
+    ],
+    scoring: ["Each round is one game. The phone saves the winner for you. Playing on paper, tap who won.", "A draw scores nothing."],
+    end: "Play as many games as you like; most wins leads. Tap End game when you're done."
   }
 };
 
@@ -4943,6 +5251,40 @@ const GAME_EXPLAINERS = {
       { kind: "token", tone: "red", face: "!", label: "Squeaker: a taboo word, gesture or rhyme gives the card away" }
     ],
     values: [{ label: "Card guessed", points: "+1 your team" }, { label: "Squeaked or skipped", points: "+1 other team" }]
+  },
+  connectFour: {
+    setup: [{ tokens: 4, tone: "red", label: "21 discs each" }, { tokens: 4, tone: "yellow", label: "7 columns, 6 rows" }],
+    turn: ["Drop a disc in a column", "It falls to the bottom", "Four in a row wins"],
+    special: [
+      { kind: "token", tone: "red", label: "Four in a row across, up and down, or on a slant" },
+      { kind: "token", tone: "yellow", label: "Block your opponent's three in a row" }
+    ],
+    values: [{ label: "Win", points: "1 win" }, { label: "Draw or loss", points: "0" }]
+  },
+  dotsAndBoxes: {
+    setup: [{ tiles: 4, faces: ["•", "•", "•", "•"], label: "A grid of dots" }, { note: "4 × 4 dots makes 9 boxes" }],
+    turn: ["Draw one line between two dots", "Finished a box? Go again", "Otherwise, next player"],
+    special: [
+      { kind: "tile", face: "D", tone: "blue", label: "Finish the fourth side: the box is yours, go again" },
+      { kind: "tile", face: "•", label: "Lines go across or up and down, never diagonal" }
+    ],
+    values: [{ label: "Each box", points: "1" }]
+  },
+  rockPaperScissors: {
+    setup: [{ note: "Two players, best of 3 or 5" }],
+    turn: ["Both pick in secret", "Show at the same time", "Winner of the throw scores"],
+    special: [
+      { kind: "token", tone: "silver", face: "✊", label: "Rock beats scissors" },
+      { kind: "token", tone: "white", face: "✋", label: "Paper beats rock" },
+      { kind: "token", tone: "sky", face: "✌", label: "Scissors beat paper" }
+    ],
+    values: [{ label: "Match won", points: "1" }, { label: "Same throw", points: "Throw again" }]
+  },
+  ticTacToe: {
+    setup: [{ tiles: 3, faces: [{ face: "X", tone: "blue" }, { face: "O", tone: "orange" }, { face: "X", tone: "blue" }], label: "9 squares; X goes first" }],
+    turn: ["Mark an empty square", "Three in a row wins", "Full board: a draw"],
+    special: [{ kind: "tile", face: "X", tone: "blue", label: "Three across, down or corner to corner wins" }],
+    values: [{ label: "Win", points: "1 win" }, { label: "Draw or loss", points: "0" }]
   }
 };
 
@@ -4952,7 +5294,9 @@ const CUSTOM_STYLE_RULES = {
   target: "First to a score: everyone starts at 0 and adds points each round. When a round ends with anyone at the target or more, the game is over and the highest score wins.",
   limit: "Play to a limit: everyone starts at 0 and adds points each round, so points are bad. When a round ends with anyone at the limit or more, the game is over and the lowest score wins.",
   rounds: "Set number of rounds: play the number of rounds you chose. After the last round is entered, the highest or lowest total wins (you choose which).",
-  countdown: "Count down to zero: everyone starts at the same number, and each round's points are taken away. A score never goes below 0. When a round ends with anyone at 0, they win; if two reach 0 in the same round, they tie."
+  countdown: "Count down to zero: everyone starts at the same number, and each round's points are taken away. A score never goes below 0. When a round ends with anyone at 0, they win; if two reach 0 in the same round, they tie.",
+  chips: "Chips: everyone starts with the same number of chips. After each hand, enter the chips each player won or lost (switch +/− to − for a loss); a hand should add up to 0, and the app warns if it doesn't. Use Buy more chips when someone rebuys. Tap End game when you're done: the Standings tab shows who pays whom, in money too if you set a value per chip.",
+  letters: "Letters: each round, tap who lost. They take the next letter of the word (S, then P, then O… for SPOON). Spell the whole word and you're out. The last player still in wins."
 };
 
 /* ---------- Saved state ---------- */
@@ -4967,6 +5311,10 @@ function createDefaultSetup() {
     limitScore: 100,
     roundLimit: 9,
     countdownStartingScore: 301,
+    chipBuyIn: 100,
+    chipValue: "",
+    lettersWord: "SPOON",
+    entryStyle: "numbers",   // "numbers" or "winners" (see getEntryStyle)
     playerNames: ["", "", "", ""],   // empty boxes show "Player 1" and so on as a grey hint
     playerColors: []
   };
@@ -5003,6 +5351,13 @@ function migrateSavedState(savedState) {
   if (savedState.setup && Array.isArray(savedState.setup.playerNames)) {
     savedState.setup.playerNames = savedState.setup.playerNames.map(function (playerName) {
       return /^Player \d+$/.test(String(playerName || "").trim()) ? "" : playerName;
+    });
+  }
+  /* Setups saved before chips, letters and tap-who-won existed get their defaults. */
+  if (savedState.setup) {
+    const defaults = createDefaultSetup();
+    ["chipBuyIn", "chipValue", "lettersWord", "entryStyle"].forEach(function (fieldKey) {
+      if (savedState.setup[fieldKey] === undefined) savedState.setup[fieldKey] = defaults[fieldKey];
     });
   }
   const game = savedState.game;
@@ -5203,7 +5558,14 @@ let savedGameAwaitingDeleteId = null;
   The two drafts are separate, so fixing an old round never wipes a half-typed new one.
   Each draft is { playerIdentifier: { sign: "plus"|"minus", text: "12" } }.
 */
-let entryFormState = { newRoundDraft: {}, editDraft: null, editingRoundIndex: null, showMissing: false };
+/*
+  The score entry card's state (not saved, except the new-round draft).
+    isRebuyEntry           chips games: the card is recording chips bought, not a hand
+    balanceWarningShown    chips games: the hand didn't add up to 0 and Save was tapped once; the next tap saves anyway
+    endGameConfirming      End game was tapped once; the next tap ends the game
+*/
+let entryFormState = { newRoundDraft: {}, editDraft: null, editingRoundIndex: null, showMissing: false,
+  isRebuyEntry: false, balanceWarningShown: false, endGameConfirming: false };
 
 /* Which setup seat has its color palette open, or null. Not saved. */
 let openColorPaletteSeat = null;
@@ -5261,7 +5623,14 @@ function buildRulesFromSetup(setup) {
   } else if (setup.modeKey === "countdown") {
     rules.winningRule = "lowest";
     rules.startingScore = setup.countdownStartingScore;
+  } else if (setup.modeKey === "chips") {
+    rules.startingScore = setup.chipBuyIn;
+    rules.moneyPerChip = parseMoneyPerChip(setup.chipValue);
+  } else if (setup.modeKey === "letters") {
+    rules.winningRule = "lowest";   // fewest letters is best; the last player still in wins
+    rules.lettersWord = cleanLettersWord(setup.lettersWord);
   }
+  rules.entryStyle = setup.entryStyle === "winners" ? "winners" : "numbers";
   if (setup.modeKey === "phases") {
     rules.winningRule = "lowest";   // points break ties between players on the same phase
     rules.phaseCount = PHASE_10_PHASES.length;
@@ -5328,8 +5697,10 @@ function startRematch() {
  * A library game can set scoreUnit: { one: "token", many: "tokens" } or { prefix: "$" }.
  */
 function describeScoreWithUnit(game, scoreValue) {
+  if (game.rules.modeKey === "letters") return scoreValue > 0 ? cleanLettersWord(game.rules.lettersWord).slice(0, scoreValue) : "no letters";
+  if (game.rules.modeKey === "chips") return formatScore(scoreValue) + " chips";
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
-  const unit = (libraryGame && libraryGame.scoreUnit) || { one: "point", many: "points" };
+  const unit = (libraryGame && libraryGame.scoreUnit) || (getEntryStyle(game.rules) === "winners" ? { one: "win", many: "wins" } : { one: "point", many: "points" });
   if (unit.prefix) return (scoreValue < 0 ? "−" : "") + unit.prefix + Math.abs(scoreValue).toLocaleString("en-US");
   return formatScore(scoreValue) + " " + (Math.abs(scoreValue) === 1 ? unit.one : unit.many);
 }
@@ -5373,9 +5744,17 @@ function calculateGameView(game) {
     phasesCompletedByPlayer[player.identifier] = 0;
   }
   const phasesBeforeRound = [];
+  /* Chips: what each player has put in (the buy-in plus any rebuys), for settling up. */
+  const chipsBoughtByPlayer = {};
+  for (const player of game.players) {
+    chipsBoughtByPlayer[player.identifier] = rules.modeKey === "chips" ? rules.startingScore : 0;
+  }
   let finish = null;
 
   game.rounds.forEach(function (round, roundIndex) {
+    if (round.isRebuy) {
+      for (const player of game.players) chipsBoughtByPlayer[player.identifier] += round.pointsByPlayer[player.identifier] || 0;
+    }
     scoresBeforeRound.push(Object.assign({}, scoresByPlayer));
     phasesBeforeRound.push(Object.assign({}, phasesCompletedByPlayer));
     const appliedThisRound = {};
@@ -5397,6 +5776,11 @@ function calculateGameView(game) {
   scoresBeforeRound.push(Object.assign({}, scoresByPlayer));
   phasesBeforeRound.push(Object.assign({}, phasesCompletedByPlayer));
 
+  /* "End game" (games with no finish line): the table ended it after this round. */
+  if (!finish && game.endedAfterRound && game.endedAfterRound === game.rounds.length) {
+    finish = { roundNumber: game.endedAfterRound, reason: "The table ended the game after " + getRoundWord(game) + " " + game.endedAfterRound + "." };
+  }
+
   const isFinishSetAside = Boolean(finish) && game.setAsideFinishRound === finish.roundNumber;
   return {
     scoresByPlayer: scoresByPlayer,
@@ -5404,6 +5788,13 @@ function calculateGameView(game) {
     appliedPointsByRound: appliedPointsByRound,
     phasesCompletedByPlayer: phasesCompletedByPlayer,
     phasesBeforeRound: phasesBeforeRound,
+    chipsBoughtByPlayer: chipsBoughtByPlayer,
+    /* What players are ranked by: the total, except in chips games, where it is chips up or down against what each player bought. */
+    standingsScoresByPlayer: rules.modeKey === "chips" ? (function () {
+      const netByPlayer = {};
+      for (const player of game.players) netByPlayer[player.identifier] = scoresByPlayer[player.identifier] - chipsBoughtByPlayer[player.identifier];
+      return netByPlayer;
+    })() : scoresByPlayer,
     currentRoundNumber: game.rounds.length + 1,
     finish: finish,
     isFinishSetAside: isFinishSetAside,
@@ -5424,7 +5815,8 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
   if (rules.modeKey === "target") {
     const playersAtTarget = namesWhere(function (score) { return score >= rules.targetScore; });
     if (playersAtTarget.length > 0) {
-      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtTarget) + " reached " + formatScore(rules.targetScore) + " in round " + finishedRoundNumber + "." };
+      return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtTarget) + " reached " +
+        (getEntryStyle(rules) === "winners" ? describeScoreWithUnit(game, rules.targetScore) : formatScore(rules.targetScore)) + " in round " + finishedRoundNumber + "." };
     }
   } else if (rules.modeKey === "limit") {
     const playersAtLimit = namesWhere(function (score) { return score >= rules.limitScore; });
@@ -5442,6 +5834,14 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
     if (finishedPlayers.length > 0) {
       return { roundNumber: finishedRoundNumber, reason: joinNames(finishedPlayers) + (finishedPlayers.length === 1 ? " finished" : finishedPlayers.length === 2 ? " both finished" : " all finished") +
         " Phase 10 in round " + finishedRoundNumber + (finishedPlayers.length > 1 ? ", so the fewest points wins." : ".") };
+    }
+  } else if (rules.modeKey === "letters") {
+    const wordLength = cleanLettersWord(rules.lettersWord).length;
+    const playersStillIn = namesWhere(function (score) { return score < wordLength; });
+    if (game.players.length > 1 && playersStillIn.length <= 1) {
+      return { roundNumber: finishedRoundNumber, reason: playersStillIn.length === 1
+        ? playersStillIn[0] + " is the last one still in after round " + finishedRoundNumber + "."
+        : "Everyone left spelled " + cleanLettersWord(rules.lettersWord) + " in round " + finishedRoundNumber + ", so it's a tie." };
     }
   } else if (rules.modeKey === "countdown") {
     const playersAtZero = namesWhere(function (score) { return score <= 0; });
@@ -5491,12 +5891,16 @@ function resetNewRoundDraft() {
   if (!game) return;
   const defaultSign = GAME_MODES[game.rules.modeKey].defaultSign;
   for (const player of game.players) {
-    entryFormState.newRoundDraft[player.identifier] = { sign: defaultSign, text: "", madePhase: false };
+    entryFormState.newRoundDraft[player.identifier] = { sign: defaultSign, text: "", madePhase: false, picked: false };
   }
+  entryFormState.isRebuyEntry = false;
+  entryFormState.balanceWarningShown = false;
 }
 
 /** Leaves edit mode. The new-round draft is untouched. */
 function closeEditing() {
+  if (isEditing()) entryFormState.isRebuyEntry = false;
+  entryFormState.balanceWarningShown = false;
   entryFormState.editDraft = null;
   entryFormState.editingRoundIndex = null;
   entryFormState.showMissing = false;
@@ -5526,9 +5930,12 @@ function startEditingRound(roundIndex) {
     entryFormState.editDraft[player.identifier] = {
       sign: points < 0 ? "minus" : (points === 0 ? GAME_MODES[game.rules.modeKey].defaultSign : "plus"),
       text: String(Math.abs(points)),
-      madePhase: Boolean(round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier])
+      madePhase: Boolean(round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier]),
+      picked: points > 0
     };
   }
+  entryFormState.isRebuyEntry = Boolean(round.isRebuy);
+  entryFormState.balanceWarningShown = false;
   renderPlayScreen();
   showPlayTab(0);
   document.getElementById("panel-score").scrollTop = 0;
@@ -5546,6 +5953,8 @@ function parseTypedNumber(typedText) {
 
 /** Players whose box is still empty in the draft being shown. */
 function findPlayersMissingAScore() {
+  /* Tap-who-won rounds have no boxes, and a rebuy leaves anyone not buying empty. */
+  if (getEntryStyle(appState.game.rules) !== "numbers" || entryFormState.isRebuyEntry) return [];
   const draft = getActiveDraft();
   return appState.game.players.filter(function (player) {
     return parseTypedNumber(draft[player.identifier].text) === null;
@@ -5577,8 +5986,42 @@ function findCountdownBusts() {
 }
 
 /** Saves the shown draft as a new round, or as the changed version of the round being edited. */
+/** Chips: what the typed hand adds up to (should be 0). Empty boxes count as 0. */
+function sumOfChipsTyped() {
+  const draft = getActiveDraft();
+  return appState.game.players.reduce(function (total, player) {
+    const typedNumber = parseTypedNumber(draft[player.identifier].text) || 0;
+    return total + (draft[player.identifier].sign === "minus" ? -typedNumber : typedNumber);
+  }, 0);
+}
+
+/** Players who already spelled the whole word (Letters style) and so can't lose again. */
+function findPlayersOut(game, scoresGoingIn) {
+  if (game.rules.modeKey !== "letters") return [];
+  const wordLength = cleanLettersWord(game.rules.lettersWord).length;
+  return game.players.filter(function (player) { return scoresGoingIn[player.identifier] >= wordLength; });
+}
+
 function submitEntryForm() {
   const game = appState.game;
+  const entryStyle = getEntryStyle(game.rules);
+  /* Tap who won / who lost: someone has to be tapped. */
+  if (entryStyle !== "numbers") {
+    const draftToCheck = getActiveDraft();
+    const anyonePicked = game.players.some(function (player) { return draftToCheck[player.identifier].picked; });
+    if (!anyonePicked) {
+      entryFormState.showMissing = true;
+      renderEntryHint();
+      return;
+    }
+  }
+  /* Chips: a hand should add up to 0. Say so once; a second tap saves it anyway. */
+  if (game.rules.modeKey === "chips" && !entryFormState.isRebuyEntry && entryStyle === "numbers"
+      && findPlayersMissingAScore().length === 0 && sumOfChipsTyped() !== 0 && !entryFormState.balanceWarningShown) {
+    entryFormState.balanceWarningShown = true;
+    renderEntryCard(game, calculateGameView(game));
+    return;
+  }
   const missingPlayers = findPlayersMissingAScore();
   if (missingPlayers.length > 0) {
     entryFormState.showMissing = true;
@@ -5606,11 +6049,23 @@ function submitEntryForm() {
   const draft = getActiveDraft();
   const pointsByPlayer = {};
   for (const player of game.players) {
-    const typedNumber = parseTypedNumber(draft[player.identifier].text);
+    if (entryStyle !== "numbers") {
+      /* A tapped winner gets 1 (a win); a tapped loser gets 1 (a letter). */
+      pointsByPlayer[player.identifier] = draft[player.identifier].picked ? 1 : 0;
+      continue;
+    }
+    const typedNumber = parseTypedNumber(draft[player.identifier].text) || 0;   // empty only happens in a rebuy, where it means none
     pointsByPlayer[player.identifier] = draft[player.identifier].sign === "minus" ? -typedNumber : typedNumber;
   }
 
   const roundRecord = { pointsByPlayer: pointsByPlayer };
+  if (entryFormState.isRebuyEntry) {
+    roundRecord.isRebuy = true;
+    /* Chips bought are always added. */
+    for (const player of game.players) pointsByPlayer[player.identifier] = Math.abs(pointsByPlayer[player.identifier]);
+  }
+  entryFormState.balanceWarningShown = false;
+  entryFormState.endGameConfirming = false;
   if (game.rules.modeKey === "phases") {
     roundRecord.madePhaseByPlayer = {};
     for (const player of game.players) {
@@ -5642,6 +6097,11 @@ function formatSignedNumber(numberValue) {
 }
 function formatScore(numberValue) {
   return (numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
+}
+/** A total as this game shows it: letters games show the letters taken ("SP", or "–" for none); others show the number. */
+function formatGameScore(game, numberValue) {
+  if (game.rules.modeKey === "letters") return numberValue > 0 ? cleanLettersWord(game.rules.lettersWord).slice(0, numberValue) : "–";
+  return formatScore(numberValue);
 }
 function joinNames(names) {
   if (names.length <= 1) return names.join("");
@@ -5685,6 +6145,13 @@ function renderRuleFields() {
       );
     }
     const definition = RULE_FIELD_DEFINITIONS[fieldKey];
+    if (definition.isText) {
+      return (
+        '<div class="field"><label class="section-label" for="rule-' + fieldKey + '">' + definition.label + "</label>" +
+          '<input id="rule-' + fieldKey + '" type="text" inputmode="' + definition.inputMode + '" autocomplete="off" maxlength="12" value="' + escapeHtml(setup[fieldKey] || "") +
+          '" placeholder="' + escapeHtml(definition.placeholder) + '" data-rule-text-field="' + fieldKey + '"></div>'
+      );
+    }
     /* A digits-only keypad has no minus key on many phones, so the starting score uses the full keyboard. */
     const keypadAttribute = definition.allowsNegative ? ' inputmode="text"' : ' inputmode="numeric"';
     return (
@@ -5692,8 +6159,20 @@ function renderRuleFields() {
         '<input id="rule-' + fieldKey + '" class="tabular" type="text"' + keypadAttribute + ' autocomplete="off" value="' + setup[fieldKey] +
         '" data-rule-field="' + fieldKey + '"></div>'
     );
-  }).join("");
+  }).join("") + entryStyleChoiceHtml();
   renderRuleExplanation();
+}
+
+/** Custom games in free play, first to a score or set rounds: type scores, or just tap who won each round. */
+function entryStyleChoiceHtml() {
+  const setup = appState.setup;
+  if (!ENTRY_STYLES_THAT_CAN_BE_CHOSEN.includes(setup.modeKey)) return "";
+  const isWinners = setup.entryStyle === "winners";
+  return '<div class="field"><span class="section-label">Each round</span>' +
+    '<div class="segmented" role="group" aria-label="How each round is entered">' +
+      '<button type="button" data-entry-style="numbers" aria-pressed="' + !isWinners + '">Type scores</button>' +
+      '<button type="button" data-entry-style="winners" aria-pressed="' + isWinners + '">Tap who won</button>' +
+    "</div></div>";
 }
 
 function renderRuleExplanation() {
@@ -5833,7 +6312,9 @@ function gameRowHtml(gameKey) {
   const isChosen = appState.setup.presetKey === gameKey;
   const isCustom = gameKey === "custom";
   const title = isCustom ? "Custom game" : GAME_LIBRARY[gameKey].title;
-  const summary = isCustom ? "Set your own scoring: free play, a target, a limit, rounds or countdown" : summarizeLibraryGame(GAME_LIBRARY[gameKey]);
+  const playerRangeText = isCustom ? "" : describePlayerRange(getPlayerRange(gameKey));
+  const summary = isCustom ? "Set your own scoring: points, wins, chips, letters, rounds or a countdown"
+    : summarizeLibraryGame(GAME_LIBRARY[gameKey]) + (playerRangeText ? " · " + playerRangeText : "");
   const color = isCustom ? "#6B7A86" : getLibraryGameColor(gameKey);
   const badgeText = isCustom ? "+" : getGameBadgeText(title);
   const isFavorite = !isCustom && (appState.favoriteGameKeys || []).includes(gameKey);
@@ -5870,23 +6351,37 @@ function renderGameList() {
   let html = gameRowHtml("custom");
   document.documentElement.classList.toggle("is-searching-games", isSearching);
   renderCategoryChips();
+  renderPlayerCountChips();
   if (!isSearching) {
+    const playCounts = countGamesPlayed();
+    const fitsCount = function (gameKey) { return gameFitsPlayerCount(gameKey, chosenPlayerCountFilter); };
+    html += '<div class="game-list-tools"><span class="section-label">' +
+      (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "☆ pins a favorite") + "</span>" +
+      '<div class="segmented" role="group" aria-label="Sort games">' +
+        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
+        '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
+      "</div></div>";
+    let shownCount = 0;
     if (chosenGameCategoryKey === "all") {
       /* Everything: favorites and recent first, then each section with its own heading. */
-      if (favoriteKeys.length > 0) html += groupLabel("Favorites") + favoriteKeys.map(gameRowHtml).join("");
-      if (recentKeys.length > 0) html += groupLabel("Recent") + recentKeys.map(gameRowHtml).join("");
-      html += '<p class="section-label game-group-label">Tap ☆ to pin a favorite to the top</p>';
+      const shownFavorites = favoriteKeys.filter(fitsCount);
+      const shownRecent = recentKeys.filter(fitsCount);
+      if (shownFavorites.length > 0) html += groupLabel("Favorites") + shownFavorites.map(gameRowHtml).join("");
+      if (shownRecent.length > 0) html += groupLabel("Recent") + shownRecent.map(gameRowHtml).join("");
       getCategoriesForList().forEach(function (category) {
-        const gameKeys = getGameKeysInCategory(category.key);
+        const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(category.key), playCounts);
         if (gameKeys.length === 0) return;
+        shownCount += gameKeys.length;
         html += gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("");
       });
     } else {
       /* One section only. */
       const category = getCategoriesForList().find(function (candidate) { return candidate.key === chosenGameCategoryKey; });
-      const gameKeys = getGameKeysInCategory(chosenGameCategoryKey);
+      const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(chosenGameCategoryKey), playCounts);
+      shownCount = gameKeys.length;
       html += gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("");
     }
+    if (shownCount === 0) html += '<p class="no-results">No games here for that many players. Try another number, or All.</p>';
   } else {
     const matches = findGames(searchText);
     if (matches.length === 0) {
@@ -5929,6 +6424,42 @@ function renderCategoryChips() {
     return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' + escapeHtml(chip.label) + "</button>";
   }).join("");
 }
+
+/** "Players" chips: Any, 2 … 7, 8+. */
+function renderPlayerCountChips() {
+  const choices = [0, 2, 3, 4, 5, 6, 7, 8];
+  document.getElementById("player-count-chips").innerHTML = '<span class="chips-label">Players</span>' + choices.map(function (count) {
+    return '<button type="button" data-player-count-filter="' + count + '" aria-pressed="' + (count === chosenPlayerCountFilter) + '">' +
+      (count === 0 ? "Any" : count === 8 ? "8+" : count) + "</button>";
+  }).join("");
+}
+
+document.getElementById("player-count-chips").addEventListener("click", function (clickEvent) {
+  const chip = clickEvent.target.closest("[data-player-count-filter]");
+  if (!chip) return;
+  const count = Number(chip.dataset.playerCountFilter);
+  chosenPlayerCountFilter = chosenPlayerCountFilter === count ? 0 : count;
+  try { localStorage.setItem(PLAYER_COUNT_FILTER_STORAGE_KEY, String(chosenPlayerCountFilter)); } catch (storageError) { /* Not remembered. */ }
+  /* Picking a number also sets that many seats for the Players step (names already typed are kept for later). */
+  if (chosenPlayerCountFilter >= 2) {
+    const playerNames = appState.setup.playerNames;
+    const wantedSeats = Math.min(chosenPlayerCountFilter, MAXIMUM_PLAYER_COUNT);
+    while (playerNames.length < wantedSeats) playerNames.push(namesRemovedFromSeats.length > 0 ? namesRemovedFromSeats.pop() : "");
+    while (playerNames.length > wantedSeats) namesRemovedFromSeats.push(playerNames.pop());
+    if (Array.isArray(appState.setup.playerColors)) appState.setup.playerColors.length = Math.min(appState.setup.playerColors.length, playerNames.length);
+    syncAutomaticRules();
+    saveState();
+  }
+  renderGameList();
+});
+
+document.getElementById("game-list").addEventListener("click", function (clickEvent) {
+  const sortButton = clickEvent.target.closest("[data-game-sort]");
+  if (!sortButton) return;
+  chosenGameSortOrder = sortButton.dataset.gameSort;
+  try { localStorage.setItem(GAME_SORT_STORAGE_KEY, chosenGameSortOrder); } catch (storageError) { /* Not remembered. */ }
+  renderGameList();
+});
 
 document.getElementById("game-category-chips").addEventListener("click", function (clickEvent) {
   const chip = clickEvent.target.closest("[data-category]");
@@ -6095,6 +6626,7 @@ function chooseGame(gameKey) {
     if (setup.modeKey === "phases") setup.modeKey = "free";
   } else {
     Object.assign(setup, GAME_LIBRARY[gameKey].settings);
+    setup.entryStyle = GAME_LIBRARY[gameKey].entryStyle === "winners" ? "winners" : "numbers";
     setup.presetKey = gameKey;
   }
   /* A name that was just another game's title gives way to the new game's title. */
@@ -6146,6 +6678,9 @@ function describeModeForStatus(rules) {
   if (rules.modeKey === "limit") return "Play to " + rules.limitScore + ", lowest wins";
   if (rules.modeKey === "rounds") return rules.roundLimit + (rules.roundLimit === 1 ? " round, " : " rounds, ") + rules.winningRule + " wins";
   if (rules.modeKey === "countdown") return "Count down from " + rules.startingScore;
+  if (rules.modeKey === "chips") return "Buy-in " + formatScore(rules.startingScore) + " chips";
+  if (rules.modeKey === "letters") return "Spell " + cleanLettersWord(rules.lettersWord) + " and you're out";
+  if (getEntryStyle(rules) === "winners") return "Tap who wins each round";
   return "Free play, " + rules.winningRule + " leads";
 }
 
@@ -6172,10 +6707,12 @@ function describeRoundNumber(game, roundNumber) {
 
 /** "Kelsey leads · 17", "Tied: Kelsey and David · 17", or the winner once the game is over. */
 function describeLeaderForStatus(game, view, usePastTense) {
-  const leaders = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
+  const leaders = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
   const leaderNames = joinNames(leaders.map(function (rankedEntry) { return rankedEntry.player.name; }));
   const leaderValue = game.rules.modeKey === "phases"
     ? (leaders[0].phasesCompleted >= PHASE_10_PHASES.length ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
+    : game.rules.modeKey === "letters" ? (leaders[0].score > 0 ? formatGameScore(game, leaders[0].score) : "no letters")
+    : game.rules.modeKey === "chips" ? formatSignedNumber(leaders[0].score)
     : formatScore(leaders[0].score);
   if (view.isLocked) return (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + (usePastTense ? " won" : " wins")) + " · " + leaderValue;
   return (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads") + " · " + leaderValue;
@@ -6221,10 +6758,13 @@ function renderResultBanner(game, view) {
     bannerElement.hidden = true;
     return;
   }
-  const winners = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
+  const winners = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
   const winnerNames = winners.map(function (rankedEntry) { return rankedEntry.player.name; });
   document.getElementById("result-title").textContent = winnerNames.length > 1
-    ? "Tie at " + formatScore(winners[0].score) + ": " + joinNames(winnerNames)
+    ? "Tie at " + formatGameScore(game, winners[0].score) + ": " + joinNames(winnerNames)
+    : game.rules.modeKey === "letters" ? winnerNames[0] + " wins"
+    : game.rules.modeKey === "chips" ? winnerNames[0] + " is up " + formatScore(winners[0].score) + " chips" +
+        (game.rules.moneyPerChip > 0 ? " (" + formatMoney(winners[0].score * game.rules.moneyPerChip) + ")" : "")
     : winnerNames[0] + " wins with " + describeScoreWithUnit(game, winners[0].score);
   document.getElementById("result-reason").textContent = view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
   bannerElement.hidden = false;
@@ -6247,11 +6787,69 @@ function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCom
   if (rules.modeKey === "countdown") {
     return score > 0 ? formatScore(score) + " left" : "Reached zero";
   }
+  if (rules.modeKey === "letters") {
+    const lettersLeft = cleanLettersWord(rules.lettersWord).length - score;
+    return lettersLeft > 0 ? lettersLeft + (lettersLeft === 1 ? " more loss and out" : " more losses and out") : "Out";
+  }
   return isLeader ? "Leading" : formatScore(Math.abs(score - leaderScore)) + " behind";
 }
 
+/** Chips: "Up 35 ($8.75)", "Down 20", or "Even" against what the player bought in for. */
+function describeChipStanding(chipsUpOrDown, moneyPerChip) {
+  if (chipsUpOrDown === 0) return "Even";
+  const money = moneyPerChip > 0 ? " (" + formatMoney(Math.abs(chipsUpOrDown) * moneyPerChip) + ")" : "";
+  return (chipsUpOrDown > 0 ? "Up " : "Down ") + formatScore(Math.abs(chipsUpOrDown)) + money;
+}
+
+/**
+ * Chips: who pays whom so everyone ends even. Players who are down pay players who are up,
+ * largest amounts first, which keeps the number of payments small.
+ * @returns {Array<{ payer, receiver, chips }>}
+ */
+function calculateSettlement(game, view) {
+  const balances = game.players.map(function (player) {
+    return { player: player, amount: view.scoresByPlayer[player.identifier] - view.chipsBoughtByPlayer[player.identifier] };
+  });
+  const owing = balances.filter(function (balance) { return balance.amount < 0; }).map(function (balance) { return { player: balance.player, amount: -balance.amount }; })
+    .sort(function (first, second) { return second.amount - first.amount; });
+  const owed = balances.filter(function (balance) { return balance.amount > 0; })
+    .sort(function (first, second) { return second.amount - first.amount; });
+  const payments = [];
+  let owingIndex = 0, owedIndex = 0;
+  while (owingIndex < owing.length && owedIndex < owed.length) {
+    const chips = Math.min(owing[owingIndex].amount, owed[owedIndex].amount);
+    if (chips > 0) payments.push({ payer: owing[owingIndex].player, receiver: owed[owedIndex].player, chips: chips });
+    owing[owingIndex].amount -= chips;
+    owed[owedIndex].amount -= chips;
+    if (owing[owingIndex].amount === 0) owingIndex++;
+    if (owed[owedIndex].amount === 0) owedIndex++;
+  }
+  return payments;
+}
+
+/** Chips: the Settle up card on the Standings tab. Before the game ends it reads "If you stopped now". */
+function renderSettlement(game, view) {
+  const cardElement = document.getElementById("settle-card");
+  if (game.rules.modeKey !== "chips" || game.rounds.length === 0) { cardElement.hidden = true; return; }
+  const payments = calculateSettlement(game, view);
+  const moneyPerChip = game.rules.moneyPerChip || 0;
+  const totalOnTable = game.players.reduce(function (total, player) { return total + view.scoresByPlayer[player.identifier]; }, 0);
+  const totalBought = game.players.reduce(function (total, player) { return total + view.chipsBoughtByPlayer[player.identifier]; }, 0);
+  let html = "<h2>" + (view.isLocked ? "Settle up" : "If you stopped now") + "</h2>";
+  if (payments.length === 0) html += "<p>Everyone is even. Nobody owes anything.</p>";
+  else html += '<ul class="settle-list">' + payments.map(function (payment) {
+    return "<li><b>" + escapeHtml(payment.payer.name) + "</b> pays <b>" + escapeHtml(payment.receiver.name) + "</b> " + formatScore(payment.chips) + " chips" + (moneyPerChip > 0 ? " · " + formatMoney(payment.chips * moneyPerChip) : "") + "</li>";
+  }).join("") + "</ul>";
+  if (totalOnTable !== totalBought) {
+    html += '<p class="settle-warning">The chips on the table (' + formatScore(totalOnTable) + ") don't match the chips bought (" + formatScore(totalBought) +
+      "), so some hands don't add up to 0. Check the Rounds tab.</p>";
+  }
+  cardElement.innerHTML = html;
+  cardElement.hidden = false;
+}
+
 function renderLeaderboard(game, view) {
-  const rankedPlayers = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer);
+  const rankedPlayers = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
   const leaderScore = rankedPlayers.length > 0 ? rankedPlayers[0].score : 0;
   document.getElementById("leaderboard-rows").innerHTML = rankedPlayers.map(function (rankedEntry) {
     const player = rankedEntry.player;
@@ -6261,8 +6859,10 @@ function renderLeaderboard(game, view) {
         '<span class="rank tabular">' + rankedEntry.rank + "</span>" +
         '<span class="color-dot" style="background:' + player.color + '"></span>' +
         '<span class="leaderboard-name-block"><span class="leaderboard-name">' + escapeHtml(player.name) + "</span>" +
-          '<span class="leaderboard-detail tabular">' + describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted) + "</span></span>" +
-        '<span class="leaderboard-score tabular">' + formatScore(rankedEntry.score) + "</span>" +
+          '<span class="leaderboard-detail tabular">' + (game.rules.modeKey === "chips"
+            ? describeChipStanding(rankedEntry.score, game.rules.moneyPerChip) + " · stack " + formatScore(view.scoresByPlayer[player.identifier])
+            : describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted)) + "</span></span>" +
+        '<span class="leaderboard-score tabular">' + (game.rules.modeKey === "chips" ? formatSignedNumber(rankedEntry.score) : formatGameScore(game, rankedEntry.score)) + "</span>" +
       "</div>"
     );
   }).join("");
@@ -6271,7 +6871,41 @@ function renderLeaderboard(game, view) {
 /** The instruction line above the rows, or the list of players still missing a score. */
 function renderEntryHint() {
   const hintElement = document.getElementById("entry-hint");
+  const game = appState.game;
+  const entryStyle = getEntryStyle(game.rules);
   const missingPlayers = findPlayersMissingAScore();
+  hintElement.classList.remove("is-balanced");
+  if (entryStyle !== "numbers") {
+    const nobodyPicked = !game.players.some(function (player) { return getActiveDraft()[player.identifier].picked; });
+    const isWarning = entryFormState.showMissing && nobodyPicked;
+    hintElement.textContent = entryStyle === "winners"
+      ? (isWarning ? "Tap who won this round first." : "Tap who won this round (tap more than one for a team or a tie), then save.")
+      : (isWarning ? "Tap who lost this round first." : "Tap who lost this round. They take the next letter of " + cleanLettersWord(game.rules.lettersWord) + ".");
+    hintElement.classList.toggle("is-warning", isWarning);
+    return;
+  }
+  if (game.rules.modeKey === "chips" && !entryFormState.bustWarning) {
+    if (entryFormState.isRebuyEntry) {
+      hintElement.textContent = "Buying chips: type how many chips each player buys. Leave anyone not buying empty.";
+      hintElement.classList.remove("is-warning");
+      return;
+    }
+    const total = sumOfChipsTyped();
+    const allTyped = missingPlayers.length === 0;
+    if (entryFormState.balanceWarningShown && total !== 0) {
+      hintElement.textContent = "This hand adds up to " + formatSignedNumber(total) + " chips, not 0. Chips only move between players, so check the numbers, or tap Save anyway.";
+      hintElement.classList.add("is-warning");
+      return;
+    }
+    if (!(entryFormState.showMissing && !allTyped)) {
+      hintElement.textContent = allTyped && total === 0 && game.players.length > 1
+        ? "✓ This hand adds up to 0."
+        : "Type each player's chips won (+) or lost (switch +/− to −). Running total: " + formatSignedNumber(total) + " (should end at 0).";
+      hintElement.classList.toggle("is-balanced", allTyped && total === 0);
+      hintElement.classList.remove("is-warning");
+      return;
+    }
+  }
   if (entryFormState.bustWarning) {
     hintElement.textContent = entryFormState.bustWarning;
     hintElement.classList.add("is-warning");
@@ -6301,9 +6935,41 @@ function renderEntryCard(game, view) {
   document.getElementById("entry-title").textContent = editing
     ? "Fixing " + getRoundWord(game) + " " + (roundIndex + 1)
     : describeRoundNumber(game, view.currentRoundNumber);
-  document.getElementById("submit-entry-button").textContent = editing ? "Save changes" : "Next round";
-  document.getElementById("cancel-edit-button").hidden = !editing;
+  const isChipsGame = game.rules.modeKey === "chips";
+  if (entryFormState.isRebuyEntry) document.getElementById("entry-title").textContent = editing ? "Fixing a chip purchase" : "Buy more chips";
+  document.getElementById("submit-entry-button").textContent = editing ? "Save changes"
+    : entryFormState.isRebuyEntry ? "Save purchase"
+    : entryFormState.balanceWarningShown ? "Save anyway"
+    : isChipsGame ? "Next hand" : "Next round";
+  document.getElementById("cancel-edit-button").hidden = !editing && !entryFormState.isRebuyEntry;
+  /* Games with no finish line get an End game button once a round is in. */
+  const hasNoFinishLine = game.rules.modeKey === "free" || isChipsGame;
+  const endGameButton = document.getElementById("end-game-button");
+  endGameButton.hidden = !hasNoFinishLine || editing || entryFormState.isRebuyEntry || game.rounds.length === 0;
+  endGameButton.textContent = entryFormState.endGameConfirming ? "Tap again to end" : "End game";
+  endGameButton.classList.toggle("is-confirming", entryFormState.endGameConfirming);
+  document.getElementById("rebuy-button").hidden = !isChipsGame || editing || entryFormState.isRebuyEntry;
   renderEntryHint();
+
+  /* Tap who won / who lost: one big button per player instead of boxes. */
+  const entryStyle = getEntryStyle(game.rules);
+  if (entryStyle !== "numbers") {
+    const pickDraft = getActiveDraft();
+    const playersOut = findPlayersOut(game, scoresGoingIn).map(function (player) { return player.identifier; });
+    document.getElementById("entry-rows").innerHTML = game.players.map(function (player) {
+      const isOut = playersOut.includes(player.identifier) && !pickDraft[player.identifier].picked;
+      const isPicked = Boolean(pickDraft[player.identifier].picked);
+      const standing = entryStyle === "losers"
+        ? (isOut ? "Out" : "Letters: " + formatGameScore(game, scoresGoingIn[player.identifier]))
+        : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + " so far";
+      const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
+      return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
+        ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
+        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + "</strong><span>" + escapeHtml(standing) + "</span></span>" +
+        '<span class="pick-mark">' + mark + "</span></button>";
+    }).join("");
+    return;
+  }
 
   const draft = getActiveDraft();
   const lastPlayerIdentifier = game.players[game.players.length - 1].identifier;
@@ -6376,13 +7042,13 @@ function renderRoundTable(game, view) {
     return (
       '<tr class="' + (isBeingEdited ? "is-being-edited" : "") + '">' +
         '<td class="sticky-column"><button type="button" class="edit-round-button" data-round="' + roundIndex + '" aria-label="Fix round ' + (roundIndex + 1) + '">' +
-          (roundIndex + 1) + ' <span class="edit-word">' + (isBeingEdited ? "fixing" : "fix") + "</span></button></td>" +
+          (roundIndex + 1) + ' <span class="edit-word">' + (round.isRebuy ? "chips bought" : isBeingEdited ? "fixing" : "fix") + "</span></button></td>" +
         pointCells +
       "</tr>"
     );
   }).join("");
   const totalCells = game.players.map(function (player) {
-    return "<td>" + formatScore(view.scoresByPlayer[player.identifier]) + "</td>";
+    return "<td>" + formatGameScore(game, view.scoresByPlayer[player.identifier]) + "</td>";
   }).join("");
   tableElement.innerHTML =
     '<thead><tr><th scope="col" class="sticky-column">' + capitalize(getRoundWord(game)) + '</th>' + headerCells + "</tr></thead>" +
@@ -6507,7 +7173,7 @@ function renderTrendChart(game, view) {
     '" role="img" aria-label="Each player\u2019s total after every ' + roundWord + '">' + parts.join("") + "</svg>";
 
   /* Legend in leaderboard order, so the colors are easy to match to names. */
-  document.getElementById("trend-legend").innerHTML = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer).map(function (rankedEntry) {
+  document.getElementById("trend-legend").innerHTML = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer).map(function (rankedEntry) {
     return '<span style="--player-color:' + rankedEntry.player.color + '"><i></i>' + escapeHtml(rankedEntry.player.name) + "</span>";
   }).join("");
 }
@@ -6539,7 +7205,7 @@ function chooseTextColorFor(hexColor) {
  */
 function renderPodium(game, view) {
   const podiumElement = document.getElementById("podium");
-  const rankedPlayers = rankPlayers(game, view.scoresByPlayer, view.phasesCompletedByPlayer);
+  const rankedPlayers = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
   if (game.rounds.length === 0 || rankedPlayers.length < 2) {
     podiumElement.hidden = true;
     return;
@@ -6554,7 +7220,7 @@ function renderPodium(game, view) {
     return (
       '<div class="podium-place" style="--player-color:' + player.color + ";--step-text:" + chooseTextColorFor(player.color) + '">' +
         '<span class="podium-name" title="' + escapeHtml(player.name) + '">' + escapeHtml(player.name) + "</span>" +
-        '<span class="podium-score">' + formatScore(rankedEntry.score) + "</span>" +
+        '<span class="podium-score">' + (game.rules.modeKey === "chips" ? formatSignedNumber(rankedEntry.score) : formatGameScore(game, rankedEntry.score)) + "</span>" +
         '<div class="podium-step height-' + Math.min(rankedEntry.rank, 3) + '" aria-label="Place ' + rankedEntry.rank + '">' + rankedEntry.rank + "</div>" +
       "</div>"
     );
@@ -6767,7 +7433,8 @@ function finishVisualHtml(finish) {
   const mode = finish.modeKey;
   if (mode === "target") {
     return '<div class="ex-bar"><span class="ex-bar-fill" style="width: 72%"></span><span class="ex-bar-flag">' + formatScore(finish.target) + "</span></div>" +
-      '<p class="ex-finish-line">First to <b>' + formatScore(finish.target) + "</b> · highest wins</p>";
+      '<p class="ex-finish-line">' + (finish.entryStyle === "winners" ? "Tap who won each round · first to <b>" + formatScore(finish.target) + (finish.target === 1 ? " win" : " wins") + "</b>"
+        : "First to <b>" + formatScore(finish.target) + "</b> · highest wins") + "</p>";
   }
   if (mode === "limit") {
     return '<div class="ex-bar"><span class="ex-bar-fill" style="width: 72%"></span><span class="ex-bar-stop"></span><span class="ex-bar-flag">' + formatScore(finish.limit) + "</span></div>" +
@@ -6790,7 +7457,18 @@ function finishVisualHtml(finish) {
     for (let phaseNumber = 1; phaseNumber <= PHASE_10_PHASES.length; phaseNumber++) phases += '<span class="ex-round-dot">' + phaseNumber + "</span>";
     return '<div class="ex-rounds">' + phases + '</div><p class="ex-finish-line">First to finish <b>Phase 10</b> · tie → fewest points</p>';
   }
-  return '<p class="ex-finish-line">No finish line · ' + (finish.winningRule === "lowest" ? "lowest" : "highest") + " total leads</p>";
+  if (mode === "chips") {
+    return '<div class="ex-row">' + ["red", "blue", "green", "dark", "white"].map(function (tone) { return '<span class="mini-token tone-' + tone + '" aria-hidden="true"></span>'; }).join("") + "</div>" +
+      '<p class="ex-finish-line">Buy in with <b>' + formatScore(finish.chipBuyIn) + " chips</b> · each hand adds up to <b>0</b> · End game → who pays whom</p>";
+  }
+  if (mode === "letters") {
+    const word = cleanLettersWord(finish.lettersWord);
+    return '<div class="ex-row">' + word.split("").map(function (letter) { return miniTileHtml({ face: letter, tone: "orange" }); }).join("") + "</div>" +
+      '<p class="ex-finish-line">Lose a round → take a letter · spell <b>' + word + "</b> and you're out · <b>last one in</b> wins</p>";
+  }
+  const tapLine = finish.entryStyle === "winners" ? "Tap who won each round · " : "";
+  if (finish.entryStyle === "winners" && mode === "free") return '<p class="ex-finish-line">' + tapLine + "play as long as you like · <b>most wins</b> leads · End game when you're done</p>";
+  return '<p class="ex-finish-line">No finish line · ' + (finish.winningRule === "lowest" ? "lowest" : "highest") + " total leads · End game when you're done</p>";
 }
 
 /** The finish details from the setup screen (before a game starts). */
@@ -6798,13 +7476,15 @@ function finishInfoFromSetup() {
   const setup = appState.setup;
   return { modeKey: setup.modeKey, target: setup.targetScore, limit: setup.limitScore, rounds: setup.roundLimit,
            countdownStart: setup.countdownStartingScore, winningRule: setup.modeKey === "limit" || setup.modeKey === "phases" ? "lowest" : setup.winningRule,
-           roundWord: GAME_LIBRARY[setup.presetKey] && GAME_LIBRARY[setup.presetKey].roundLabelStyle === "holes" ? "hole" : "round" };
+           roundWord: GAME_LIBRARY[setup.presetKey] && GAME_LIBRARY[setup.presetKey].roundLabelStyle === "holes" ? "hole" : "round",
+           chipBuyIn: setup.chipBuyIn, lettersWord: setup.lettersWord, entryStyle: setup.entryStyle };
 }
 
 /** The finish details from a game in progress. */
 function finishInfoFromRules(rules) {
   return { modeKey: rules.modeKey, target: rules.targetScore, limit: rules.limitScore, rounds: rules.roundLimit,
-           countdownStart: rules.startingScore, winningRule: rules.winningRule, roundWord: rules.roundLabelStyle === "holes" ? "hole" : "round" };
+           countdownStart: rules.startingScore, winningRule: rules.winningRule, roundWord: rules.roundLabelStyle === "holes" ? "hole" : "round",
+           chipBuyIn: rules.startingScore, lettersWord: rules.lettersWord, entryStyle: rules.entryStyle };
 }
 
 /**
@@ -7095,6 +7775,123 @@ document.addEventListener("keydown", function (keyEvent) {
   if (keyEvent.key === "Escape" && !document.getElementById("word-sheet").hidden) closeWordSheet();
 });
 
+/*
+  ---------------------------------------------------------------------------
+  Play on this phone (mini-games.js) and table tools (table-tools.js)
+  ---------------------------------------------------------------------------
+  Both files are optional: if one fails to load, its buttons stay hidden.
+*/
+const miniGamesAreAvailable = Boolean(window.MiniGames && typeof window.MiniGames.open === "function");
+const tableToolsAreAvailable = Boolean(window.TableTools && typeof window.TableTools.open === "function");
+
+/** The mini-game for the game being played, if it can be played on the phone with this many players. */
+function findPlayableMiniGame(game) {
+  if (!miniGamesAreAvailable || !game || !game.libraryKey) return null;
+  const libraryGame = GAME_LIBRARY[game.libraryKey];
+  if (!libraryGame || !libraryGame.miniGame) return null;
+  const miniGame = window.MiniGames.list.find(function (candidate) { return candidate.key === libraryGame.miniGame; });
+  if (!miniGame) return null;
+  const playerCount = game.players.length;
+  return playerCount >= miniGame.playerRange[0] && playerCount <= miniGame.playerRange[1] ? miniGame : null;
+}
+
+/** Shows "Play on this phone" for games that have one (or says why not, when the player count doesn't fit). */
+function renderPlayOnPhoneButton(game, view) {
+  const button = document.getElementById("play-on-phone-button");
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  if (!miniGamesAreAvailable || !libraryGame || !libraryGame.miniGame || view.isLocked || isEditing()) { button.hidden = true; return; }
+  const miniGame = findPlayableMiniGame(game);
+  const listed = window.MiniGames.list.find(function (candidate) { return candidate.key === libraryGame.miniGame; });
+  button.hidden = false;
+  button.disabled = !miniGame;
+  button.textContent = miniGame ? "Play on this phone" : "Play on this phone needs " + describePlayerRange(listed ? listed.playerRange : [2, 2]);
+}
+
+function openMiniGameSheet() {
+  const game = appState.game;
+  const miniGame = findPlayableMiniGame(game);
+  if (!miniGame) return;
+  document.getElementById("mini-game-title").textContent = miniGame.title;
+  const body = document.getElementById("mini-game-body");
+  body.innerHTML = "";
+  document.getElementById("mini-game-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+  window.MiniGames.open({
+    gameKey: miniGame.key,
+    players: game.players.map(function (player) {
+      return { identifier: player.identifier, name: player.name, color: player.color, textColor: chooseTextColorFor(player.color) };
+    }),
+    container: body,
+    /* A finished game on the phone becomes a round on the scoreboard. */
+    onFinish: function (result) {
+      const pointsByPlayer = {};
+      for (const player of game.players) pointsByPlayer[player.identifier] = Number(result.pointsByPlayer[player.identifier]) || 0;
+      game.rounds.push({ pointsByPlayer: pointsByPlayer, playedOnPhone: true, summary: String(result.summary || "") });
+      resetNewRoundDraft();
+      saveState();
+      closeMiniGameSheet();
+      renderPlayScreen();
+      showPlayTab(0);
+      document.getElementById("panel-score").scrollTop = 0;
+    },
+    onCancel: closeMiniGameSheet
+  });
+}
+function closeMiniGameSheet() {
+  document.getElementById("mini-game-sheet").hidden = true;
+  document.getElementById("mini-game-body").innerHTML = "";
+  document.documentElement.classList.remove("sheet-open");
+}
+
+/** The tool shown in the tools sheet; the last one used opens next time. */
+let chosenToolKey = null;
+function openToolsSheet() {
+  if (!tableToolsAreAvailable) return;
+  if (!chosenToolKey) chosenToolKey = window.TableTools.list[0].key;
+  document.getElementById("tools-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+  renderToolsSheet();
+}
+function renderToolsSheet() {
+  document.getElementById("tools-chips").innerHTML = window.TableTools.list.map(function (tool) {
+    return '<button type="button" data-tool="' + tool.key + '" aria-pressed="' + (tool.key === chosenToolKey) + '">' + escapeHtml(tool.title) + "</button>";
+  }).join("");
+  const body = document.getElementById("tools-body");
+  body.innerHTML = "";
+  const players = appState.screen === "play" && appState.game
+    ? appState.game.players.map(function (player) { return { identifier: player.identifier, name: player.name, color: player.color, textColor: chooseTextColorFor(player.color) }; })
+    : appState.setup.playerNames.map(function (typedName, seatIndex) {
+        const color = getSetupSeatColor(seatIndex);
+        return { identifier: seatIndex, name: String(typedName || "").trim() || "Player " + (seatIndex + 1), color: color, textColor: chooseTextColorFor(color) };
+      });
+  window.TableTools.open({ toolKey: chosenToolKey, container: body, players: players });
+}
+function closeToolsSheet() {
+  document.getElementById("tools-sheet").hidden = true;
+  /* Clearing the tool stops its timer and releases the screen wake lock. */
+  document.getElementById("tools-body").innerHTML = "";
+  document.documentElement.classList.remove("sheet-open");
+}
+
+document.getElementById("play-on-phone-button").addEventListener("click", openMiniGameSheet);
+document.getElementById("close-mini-game").addEventListener("click", closeMiniGameSheet);
+document.querySelectorAll("[data-open-tools]").forEach(function (button) {
+  button.hidden = !tableToolsAreAvailable;
+  button.addEventListener("click", openToolsSheet);
+});
+document.getElementById("close-tools").addEventListener("click", closeToolsSheet);
+document.getElementById("tools-chips").addEventListener("click", function (clickEvent) {
+  const chip = clickEvent.target.closest("[data-tool]");
+  if (!chip) return;
+  chosenToolKey = chip.dataset.tool;
+  renderToolsSheet();
+});
+document.addEventListener("keydown", function (keyEvent) {
+  if (keyEvent.key !== "Escape") return;
+  if (!document.getElementById("mini-game-sheet").hidden) closeMiniGameSheet();
+  if (!document.getElementById("tools-sheet").hidden) closeToolsSheet();
+});
+
 /** Fills the Rules tab for the game being played. */
 function renderPlayRules(game) {
   document.getElementById("play-rules-body").innerHTML = buildGuideHtml(buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules)), "play");
@@ -7131,12 +7928,14 @@ function renderPlayScreen() {
   renderResultBanner(game, view);
   renderPodium(game, view);
   renderLeaderboard(game, view);
+  renderSettlement(game, view);
   renderEntryCard(game, view);
   renderRoundTable(game, view);
   renderTrendChart(game, view);
   renderPlayRules(game);
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
   document.getElementById("open-word-check-button").hidden = !(libraryGame && libraryGame.wordCheck);
+  renderPlayOnPhoneButton(game, view);
 }
 
 function renderEverything() {
@@ -7246,6 +8045,13 @@ document.getElementById("mode-grid").addEventListener("click", function (clickEv
 });
 
 document.getElementById("rule-fields").addEventListener("click", function (clickEvent) {
+  const entryStyleButton = clickEvent.target.closest("[data-entry-style]");
+  if (entryStyleButton) {
+    appState.setup.entryStyle = entryStyleButton.dataset.entryStyle;
+    saveState();
+    renderRuleFields();
+    return;
+  }
   const ruleButton = clickEvent.target.closest("[data-winning-rule]");
   if (!ruleButton) return;
   appState.setup.winningRule = ruleButton.dataset.winningRule;
@@ -7255,6 +8061,14 @@ document.getElementById("rule-fields").addEventListener("click", function (click
 
 /* Number fields update the setup as you type, without redrawing the field you are typing in. */
 document.getElementById("rule-fields").addEventListener("input", function (inputEvent) {
+  /* Text fields (the Letters word, money per chip) are kept as typed. */
+  const textFieldKey = inputEvent.target.dataset.ruleTextField;
+  if (textFieldKey) {
+    appState.setup[textFieldKey] = inputEvent.target.value;
+    saveState();
+    renderRuleExplanation();
+    return;
+  }
   const fieldKey = inputEvent.target.dataset.ruleField;
   if (!fieldKey) return;
   const typedNumber = Number(inputEvent.target.value.trim().replace(/−/g, "-"));
@@ -7383,6 +8197,13 @@ entryRowsElement.addEventListener("input", function (inputEvent) {
 /* Whatever is typed for the next round is saved as it is typed (not while fixing an old round). Typing also clears a bust warning. */
 entryRowsElement.addEventListener("input", function () {
   if (entryFormState.bustWarning) { entryFormState.bustWarning = null; renderEntryHint(); }
+  if (appState.game && appState.game.rules.modeKey === "chips") {
+    if (entryFormState.balanceWarningShown) {
+      entryFormState.balanceWarningShown = false;
+      document.getElementById("submit-entry-button").textContent = "Next hand";
+    }
+    renderEntryHint();
+  }
   if (!isEditing()) saveState();
 });
 
@@ -7394,6 +8215,15 @@ entryRowsElement.addEventListener("click", function (clickEvent) {
     const phasePlayerIdentifier = Number(phaseButton.dataset.phasePlayer);
     const playerDraft = getActiveDraft()[phasePlayerIdentifier];
     playerDraft.madePhase = !playerDraft.madePhase;
+    renderEntryCard(appState.game, calculateGameView(appState.game));
+    return;
+  }
+  const pickButton = clickEvent.target.closest("[data-pick-player]");
+  if (pickButton) {
+    const pickedDraft = getActiveDraft()[Number(pickButton.dataset.pickPlayer)];
+    pickedDraft.picked = !pickedDraft.picked;
+    entryFormState.showMissing = false;
+    if (!isEditing()) saveState();
     renderEntryCard(appState.game, calculateGameView(appState.game));
     return;
   }
@@ -7529,8 +8359,48 @@ document.getElementById("entry-card").addEventListener("submit", function (submi
 });
 
 document.getElementById("cancel-edit-button").addEventListener("click", function () {
+  /* Cancel leaves a chip purchase (keeping the hand typed so far) or a round being fixed. */
+  if (!isEditing() && entryFormState.isRebuyEntry) {
+    entryFormState.isRebuyEntry = false;
+    resetNewRoundDraft();
+  }
   closeEditing();
   renderPlayScreen();
+});
+
+/* Chips: Buy more chips turns the card into a purchase for the next save. */
+document.getElementById("rebuy-button").addEventListener("click", function () {
+  resetNewRoundDraft();
+  entryFormState.isRebuyEntry = true;
+  for (const player of appState.game.players) entryFormState.newRoundDraft[player.identifier].sign = "plus";
+  renderPlayScreen();
+  const firstBox = document.querySelector("#entry-rows input");
+  if (firstBox) firstBox.focus();
+});
+
+/* End game: the first tap asks, the second (within a few seconds) ends the game after the last round. */
+let endGameConfirmTimer = null;
+document.getElementById("end-game-button").addEventListener("click", function () {
+  const game = appState.game;
+  if (!entryFormState.endGameConfirming) {
+    entryFormState.endGameConfirming = true;
+    renderEntryCard(game, calculateGameView(game));
+    clearTimeout(endGameConfirmTimer);
+    endGameConfirmTimer = setTimeout(function () {
+      entryFormState.endGameConfirming = false;
+      if (appState.game) renderEntryCard(appState.game, calculateGameView(appState.game));
+    }, 4000);
+    return;
+  }
+  clearTimeout(endGameConfirmTimer);
+  entryFormState.endGameConfirming = false;
+  game.endedAfterRound = game.rounds.length;
+  game.setAsideFinishRound = null;
+  saveState();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  renderPlayScreen();
+  showPlayTab(0);
+  document.getElementById("panel-score").scrollTop = 0;
 });
 
 document.getElementById("round-table").addEventListener("click", function (clickEvent) {
@@ -7597,6 +8467,8 @@ function goBackInsideApp() {
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
   if (!document.getElementById("rules-sheet").hidden) { closeRulesSheet(); return true; }
   if (!document.getElementById("word-sheet").hidden) { closeWordSheet(); return true; }
+  if (!document.getElementById("mini-game-sheet").hidden) { closeMiniGameSheet(); return true; }
+  if (!document.getElementById("tools-sheet").hidden) { closeToolsSheet(); return true; }
   const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
   if (isOnPlayScreen) {
     if (isEditing()) { closeEditing(); renderPlayScreen(); return true; }
