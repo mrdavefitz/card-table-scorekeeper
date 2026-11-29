@@ -1725,7 +1725,7 @@ const GAME_LIBRARY = {
     playerRange: [2, 2],
     miniGame: "connectFour",
     summary: "Play on this phone · most wins",
-    note: "Tap Play on this phone to play on the screen; the result is saved for you. Playing with the real game? Tap who won."
+    note: "Tap Play on this phone to play on the screen, then Save result when the game ends. Playing with the real game? Tap Won? next to the winner, then Next round."
   },
   dotsAndBoxes: {
     title: "Dots and Boxes",
@@ -1735,7 +1735,7 @@ const GAME_LIBRARY = {
     playerRange: [2, 4],
     miniGame: "dotsAndBoxes",
     summary: "Play on this phone · most boxes",
-    note: "Tap Play on this phone to play on the screen; each game's boxes are saved for you. Playing on paper? Type how many boxes each player won."
+    note: "Tap Play on this phone to play on the screen, then Save result when the game ends to enter everyone's boxes. Playing on paper? Type how many boxes each player won, then Next round."
   },
   rockPaperScissors: {
     title: "Rock Paper Scissors",
@@ -1746,7 +1746,7 @@ const GAME_LIBRARY = {
     playerRange: [2, 2],
     miniGame: "rockPaperScissors",
     summary: "Play on this phone · best of 3 or 5",
-    note: "Tap Play on this phone: each player picks in secret while the other looks away, then the phone shows both. The match winner is saved for you. Playing with hands? Tap who won the match."
+    note: "Tap Play on this phone: each player picks in secret while the other looks away, then the phone shows both. Tap Save result to keep the match winner. Playing with hands? Tap Won? next to the match winner, then Next round."
   },
   ticTacToe: {
     title: "Tic-tac-toe",
@@ -1757,11 +1757,11 @@ const GAME_LIBRARY = {
     playerRange: [2, 2],
     miniGame: "ticTacToe",
     summary: "Play on this phone · most wins",
-    note: "Tap Play on this phone to play on the screen; the result is saved for you. Playing on paper? Tap who won instead (a draw: tap nobody and use End game, or tap both)."
+    note: "Tap Play on this phone to play on the screen, then Save result when the game ends. Playing on paper? Tap Won? next to the winner, then Next round (a draw: skip it, or tap Won? for both)."
   },
   blackjack: {
     title: "Blackjack (21)",
-    aliases: ["21", "twenty-one", "twenty one", "black jack", "pontoon", "vingt-et-un"],
+    aliases: ["21", "twenty-one", "twenty one", "black jack", "vingt-et-un"],
     settings: { modeKey: "chips", startingScore: 100 },
     scoreUnit: { one: "chip", many: "chips" },
     playerRange: [2, 8],
@@ -1813,7 +1813,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "win", many: "wins" },
     playerRange: [2, 2],
     summary: "1 per round won · first to 3",
-    note: "Each round is one deal: tap the player who played all their cards first and called Speed!. First to 3 wins (best of 5); change the target under Adjust."
+    note: "Each round is one deal: tap the player who played all their cards first and called Speed!. First to 3 wins (best of 5); change the target under Adjust rules or name."
   },
   spit: {
     title: "Spit",
@@ -1856,8 +1856,8 @@ const GAME_LIBRARY = {
     aliases: ["cassino", "kasino", "big casino", "little casino"],
     playerRange: [2, 4],
     settings: { modeKey: "target", targetScore: 21 },
-    summary: "Capture cards · 11 points a deal · first to 21",
-    note: "After the last cards of the deck are played, enter each player's points: most cards 3, most spades 1, the 10♦ 2, the 2♠ 1, each ace 1 (plus 1 per sweep if you play sweeps). With 4 players, add teams as players."
+    summary: "Capture cards · 11 points a hand · first to 21",
+    note: "Each round is one hand: the whole deck, dealt 4 at a time until it runs out. After the last card is played, enter each player's points: most cards 3, most spades 1, the 10♦ 2, the 2♠ 1, each ace 1 (plus 1 per sweep if you play sweeps). With 4 players, add teams as players."
   },
   president: {
     title: "President",
@@ -1889,7 +1889,7 @@ const GAME_LIBRARY = {
     playerRange: [4, 4],
     settings: { modeKey: "target", targetScore: 7 },
     summary: "Teams · each trick past six is 1 · first to 7",
-    note: "Add teams as players. Each hand, enter the tricks the winning team took minus 6 (9 tricks is 3) and 0 for the other team. For English short whist, change the target to 5."
+    note: "Add teams as players. Each hand, enter the tricks the winning team took minus 6 (9 tricks is 3) and 0 for the other team. For English short whist, change the target to 5 under Adjust rules or name."
   }
 };
 
@@ -3579,7 +3579,10 @@ const GAME_RULES = {
       "If all 42 spaces fill with no four in a row, it's a draw.",
       "Play again, and let the other player go first."
     ],
-    scoring: ["Each round is one game. The phone saves the winner for you. With the real game, tap who won.", "A draw scores nothing."],
+    scoring: [
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). With the real game, tap Won? next to the winner, then tap Next round.",
+      "A draw scores nothing. On the phone, Save result records 0 for both; with the real game, don't save a round, or tap Won? for both if you count a draw as a win each."
+    ],
     end: "Play as many games as you like; most wins leads. Tap End game when you're done."
   },
   dotsAndBoxes: {
@@ -3587,7 +3590,7 @@ const GAME_RULES = {
     needs: "This phone, or paper and a pencil.",
     goal: "Finish more boxes than anyone else.",
     play: [
-      "On the phone: start the game with everyone's names, tap Play on this phone, pick a grid size and pass the phone around. On paper: draw a grid of dots, for example 4 dots by 4 dots (9 boxes) or 5 by 5 (16 boxes). Decide who goes first.",
+      "On the phone: start the game with everyone's names, tap Play on this phone, pick a grid size (the phone counts boxes: 3 × 3 is 9 boxes) and pass the phone around. On paper: draw a grid of dots, for example 4 dots by 4 dots (9 boxes) or 5 by 5 (16 boxes). Decide who goes first.",
       "On your turn, draw one line between two dots that are next to each other, across or up and down (never corner to corner).",
       "If your line finishes the fourth side of a box, write your initial in it and take another turn. Keep going as long as you finish a box.",
       "If your line doesn't finish a box, the next player goes.",
@@ -3595,7 +3598,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Each box you finish is worth 1.",
-      "Each round is one game. The phone saves everyone's boxes for you. On paper, type how many boxes each player won."
+      "Each round is one game. On the phone, tap Save result when the game ends and everyone's boxes are saved as a round (Play again without saving skips it). On paper, type how many boxes each player won (0 if none), then tap Next round."
     ],
     end: "Most boxes wins each game. Play several games and the totals add up; tap End game when you're done."
   },
@@ -3609,7 +3612,9 @@ const GAME_RULES = {
       "The same throw from both players is a tie: throw again.",
       "The first to win 2 throws (best of 3) or 3 throws (best of 5) wins the match."
     ],
-    scoring: ["Each round is one match. The phone saves the winner for you; with hands, tap who won."],
+    scoring: [
+      "Each round is one match. On the phone, tap Save result when the match ends and the winner is saved as a round (Play again without saving skips it). With hands, tap Won? next to the match winner, then tap Next round."
+    ],
     end: "Play as many matches as you like; most matches won leads. Tap End game when you're done."
   },
   ticTacToe: {
@@ -3622,7 +3627,10 @@ const GAME_RULES = {
       "The first to get three in a row wins. If all 9 squares fill up with no three in a row, it's a draw.",
       "Play again and swap who goes first."
     ],
-    scoring: ["Each round is one game. The phone saves the winner for you. Playing on paper, tap who won.", "A draw scores nothing."],
+    scoring: [
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). Playing on paper, tap Won? next to the winner, then tap Next round.",
+      "A draw scores nothing. On the phone, Save result records 0 for both; on paper, don't save a round, or tap Won? for both if you count a draw as a win each."
+    ],
     end: "Play as many games as you like; most wins leads. Tap End game when you're done."
   },
   blackjack: {
@@ -3641,13 +3649,13 @@ const GAME_RULES = {
       "Settling: if the dealer busts, every player still in wins. Otherwise, the hand closer to 21 wins. A win is paid 1 to 1 (bet 4, win 4). A blackjack is paid 3 to 2 (bet 4, win 6). A tie is a push: you keep your bet. A loss: the dealer takes your bet."
     ],
     scoring: [
-      "Each round in this app is one hand. Type each player's chips won or lost on that hand.",
+      "Each round in this app is one hand. Type each player's chips won or lost on that hand, then tap Next hand.",
       "Win: type your bet (bet 4, type 4). Blackjack: 1½ times your bet (bet 4, type 6). Push: 0. Loss or bust: your bet, switching +/− to − (bet 4, type −4).",
       "Doubled, split or bought insurance? Add up everything you won and lost that hand. Example: you split 8s with 4 chips on each, won one hand and lost the other: type 0.",
       "The dealer types the opposite of everyone else's total. If the players won 10 between them, the dealer types −10; if they lost 6 between them, the dealer types 6. The hand must add up to 0, or the app warns you.",
-      "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust."
+      "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust rules or name."
     ],
-    end: "Play as long as you like, ideally until everyone has been the dealer the same number of times (the dealer has the edge). Tap End game: the Standings show who pays whom."
+    end: "Play as long as you like, ideally until everyone has been the dealer the same number of times (the dealer has the edge). Tap End game: the Standings tab shows who pays whom."
   },
   egyptianRatscrew: {
     players: "2 to 8 players.",
@@ -3665,7 +3673,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Egyptian Ratscrew has no points. The player who wins all the cards wins the game.",
-      "Each round in this app is one game. Tap the winner; everyone else gets 0."
+      "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0."
     ],
     end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
   },
@@ -3682,7 +3690,7 @@ const GAME_RULES = {
       "Next hand: put all the cards back (still without the one queen), pass the deal to the left and play again."
     ],
     scoring: [
-      "Old Maid has a loser instead of a winner, so this app gives out letters. Each hand, tap the player left holding the Old Maid. They get the next letter of M-A-I-D.",
+      "Old Maid has a loser instead of a winner, so this app gives out letters. Each hand, tap Lost? next to the player left holding the Old Maid, then tap Next round. They get the next letter of M-A-I-D.",
       "Spell the whole word MAID and you're out of the game; deal the next hands without you.",
       "Just want one quick hand? Play once: whoever holds the Old Maid loses."
     ],
@@ -3699,22 +3707,22 @@ const GAME_RULES = {
       "2. Flop: the dealer burns a card (puts the top card aside face down), then turns 3 cards face up in the middle. These community cards belong to everyone. Bet again, starting with the first player still in on the button's left.",
       "3. Turn: burn a card, turn up a 4th community card, and bet again the same way.",
       "4. River: burn a card, turn up the 5th and last community card, and bet one last time.",
-      "5. Showdown: if 2 or more players are still in, they turn their hole cards up; the last player who bet or raised shows first. Each makes the best 5-card hand they can from their 2 hole cards and the 5 on the table, using both, one or none of their own cards. The best hand takes the pot: the hand ranking chart is in this guide. If everyone else folds earlier, the last player in takes the pot without showing.",
+      "5. Showdown: if 2 or more players are still in, they turn their hole cards up; the last player who bet or raised on the river shows first (if nobody bet on the river, the first player still in on the button's left). Each makes the best 5-card hand they can from their 2 hole cards and the 5 on the table, using both, one or none of their own cards. The best hand takes the pot: the hand ranking chart is in this guide. If everyone else folds earlier, the last player in takes the pot without showing.",
       "Same kind of hand? The higher cards win: a pair of kings beats a pair of 9s, and with the same pair, the highest other card (the kicker) decides. Exactly equal hands split the pot. Suits never break a tie. An ace counts high (10-J-Q-K-A) or low (A-2-3-4-5) in a straight, but a straight cannot wrap around (Q-K-A-2-3 is not one).",
       "All in: you may always bet all your chips. If you go all in for less than someone else's bet, you can win from each other player only as much as you put in yourself. The extra chips go into a side pot that only the players who matched them can win.",
       "Out of chips? Buy more (tap Buy more chips) or sit out."
     ],
     scoring: [
-      "Each round in this app is one hand. When the pot has been pushed to the winner, type each player's net chips for that hand.",
+      "Each round in this app is one hand. When the pot has been pushed to the winner, type each player's net chips for that hand, then tap Next hand.",
       "The winner types the pot minus the chips they put in themselves. Example: you put in 10 and won a pot of 30, so type 20.",
       "Everyone else types the chips they put in, blinds included, and switches +/− to −. Example: you called 10 and lost, so type −10. A player who folded without putting anything in types 0.",
       "Split pot: each winner types their share minus what they put in. A side pot counts the same way.",
       "A hand must add up to 0. If the app warns you, someone miscounted.",
       "Rather not enter every hand? At a break, count each stack and type the difference from the total the app shows. It still adds up to 0.",
-      "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust.",
+      "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust rules or name.",
       "5-card draw, 7-card stud and other poker games are scored exactly the same way: one round per hand."
     ],
-    end: "Play as long as you like, then tap End game. The Standings show each player's chips won or lost and who pays whom (in money too, if you set a value per chip under Adjust)."
+    end: "Play as long as you like, then tap End game. The Standings tab shows each player's chips won or lost and who pays whom (in money too, if you set a value per chip under Adjust rules or name)."
   },
   slapjack: {
     players: "2 to 8 players; great for young kids.",
@@ -3730,7 +3738,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Slapjack has no points. The player who wins all the cards wins the game.",
-      "Each round in this app is one game. Tap the winner; everyone else gets 0."
+      "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0."
     ],
     end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
   },
@@ -3748,8 +3756,8 @@ const GAME_RULES = {
     ],
     scoring: [
       "Speed has no points. The player who calls Speed! first wins the round.",
-      "Tap that player as the winner; the other player gets 0.",
-      "First to 3 wins is best of 5. For a longer match, change the target under Adjust."
+      "Tap Won? next to that player, then tap Next round; the other player gets 0.",
+      "First to 3 wins is best of 5. For a longer match, change the target under Adjust rules or name."
     ],
     end: "The first player to win 3 rounds wins the match."
   },
@@ -3767,7 +3775,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Spit has no points. The player who gets rid of all their cards wins the game.",
-      "Each round in this app is one whole game, however many deals it takes. Tap the winner; the other player gets 0."
+      "Each round in this app is one whole game, however many deals it takes. Tap Won? next to the winner, then tap Next round; the other player gets 0."
     ],
     end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
   },
@@ -3784,9 +3792,9 @@ const GAME_RULES = {
       "Put the spoons back, pass the deal to the left and play again. When a player spells SPOON they're out: take away one spoon, so there is always one fewer than the players still in."
     ],
     scoring: [
-      "Each round in this app is one deal. Tap the player left without a spoon.",
+      "Each round in this app is one deal. Tap Lost? next to the player left without a spoon, then tap Next round.",
       "They get the next letter of S-P-O-O-N. Spell all five letters and that player is out of the game.",
-      "Touched a spoon before anyone had four of a kind? Agree before you start whether that player gets the letter instead."
+      "Touched a spoon before anyone had four of a kind? Agree before you start whether that player gets the letter instead (then tap Lost? next to them)."
     ],
     end: "The last player who hasn't spelled SPOON wins. With 2 players left, there is 1 spoon."
   },
@@ -3806,8 +3814,8 @@ const GAME_RULES = {
     ],
     scoring: [
       "War has no points. The player who wins all the cards wins the game.",
-      "Each round in this app is one game. Tap the winner; everyone else gets 0.",
-      "Played to a time limit? Count the piles and tap the player with the most cards."
+      "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0.",
+      "Played to a time limit? Count the piles and tap Won? next to the player with the most cards."
     ],
     end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
   },
@@ -3833,9 +3841,9 @@ const GAME_RULES = {
       "Set (won fewer than the bid): lose the amount you bid, whatever you won. Bid 5 and win 10 books: −5.",
       "No trump doubles the hand either way. 4 no trump with 11 books scores 10; set, it costs 8.",
       "The team that didn't bid scores nothing in that hand.",
-      "Add teams as players. Enter the bidding team's points. If they were set, switch +/− to − and enter the bid (twice the bid for no trump). Enter 0 for the other team."
+      "Add teams as players. Enter the bidding team's points. If they were set, switch +/− to − and enter the bid (twice the bid for no trump). Enter 0 for the other team, then tap Next round."
     ],
-    end: "The first team to reach 7 or more wins. A team at −7 or lower loses the game right away: the app only watches for 7, so check for −7 yourselves and end the game."
+    end: "The first team to reach 7 or more wins. A team at −7 or lower loses the game right away: the app only watches for 7, so check for −7 yourselves: when a team gets there, the other team has won and you can stop."
   },
   casino: {
     players: "2 to 4 players. Two is the classic game; three each play alone; four play as two teams of two, partners across from each other.",
@@ -3848,17 +3856,17 @@ const GAME_RULES = {
       "Capture: a card from your hand takes every table card of the same rank (a 7 takes a 7) and any groups of table cards that add up to it (a 9 takes a 5 with a 4). It can do both at once: a 9 can take a 9, plus a 6 with a 3. A Jack, Queen or King only takes one card of the same rank. Put your card and the cards you took face down in a pile in front of you.",
       "Build: put a card from your hand on a table card to make a total you will capture next turn, and say it out loud. Holding a 9, put a 4 on a 5 and say “building 9”. You must hold a card of that number. A build can only be taken whole, by a card of its number, and anyone holding that card may take it.",
       "Adding to a build: put a card on it to raise the total, if you hold a card of the new total (a 2 on a build of 7 makes 9). Or add cards that make the same total (a 5 with a 4 put on a build of 9): that makes a double build, and its number can't change any more. Cards already in a build are never split up.",
-      "Trail: put a card face up on the table and do nothing else. You may trail even when you could capture, but not while a build you made or last added to is still on the table: then you must capture, build, or add to a build.",
+      "Trail: put a card face up on the table and do nothing else. You may trail even when you could capture, but not while a build you were the last to make or add to is still on the table: then you must capture, build, or add to a build.",
       "When every hand is empty, the dealer deals 4 more cards to each player, two at a time, but none to the table. Keep going until the deck is used up: 6 deals in all with 2 players, 4 with 3, 3 with 4. The dealer says “last” when dealing the final cards.",
-      "After the very last card is played, whoever made the last capture takes any cards still on the table. Then count up. The deal moves one seat to the left.",
+      "After the very last card is played, whoever made the last capture takes any cards still on the table. That ends the hand: count up and enter the points. The next hand is dealt by the player on the dealer's left.",
       "Common house rule: a sweep, taking every card on the table in one capture, is worth 1 point. Turn one card of the sweep face up in your pile to remember it."
     ],
     scoring: [
-      "Most cards: 3. Most spades: 1. Big Casino, the 10♦: 2. Little Casino, the 2♠: 1. Each ace: 1. That is 11 points in every deal.",
+      "Most cards: 3. Most spades: 1. Big Casino, the 10♦: 2. Little Casino, the 2♠: 1. Each ace: 1. That is 11 points in every hand.",
       "If players tie for the most cards or the most spades, nobody gets those points.",
-      "Enter each player's (or team's) points for the deal, plus 1 for each sweep if you play that rule. Players with nothing enter 0."
+      "Each round in this app is one hand, the whole deck. Enter each player's (or team's) points for it, plus 1 for each sweep if you play that rule. Players with nothing enter 0. Then tap Next round."
     ],
-    end: "The first player or team with 21 or more at the end of a deal wins. If two reach 21 in the same deal, the higher total wins; if they are still tied, play another deal."
+    end: "The first player or team with 21 or more at the end of a hand wins. If two reach 21 in the same hand, the higher total wins; if they are still tied, play another hand."
   },
   president: {
     players: "4 to 7 players is best; 3 can play.",
@@ -3878,10 +3886,10 @@ const GAME_RULES = {
     ],
     scoring: [
       "After each hand: the President scores 2, the Vice-President 1, everyone else 0.",
-      "Enter 2 for the President, 1 for the Vice-President and 0 for everyone else.",
+      "Enter 2 for the President, 1 for the Vice-President and 0 for everyone else, then tap Next round.",
       "Some groups give minus points to the bottom ranks: with 5 players 2, 1, 0, −1, −2. For a minus score, switch +/− to −."
     ],
-    end: "The first player to reach 11 points wins. Pick a different target under Adjust for a shorter or longer game."
+    end: "The first player to reach 11 points wins. Pick a different target under Adjust rules or name for a shorter or longer game."
   },
   rummy: {
     players: "2 to 6 players, each playing for themselves (best with 2 to 4).",
@@ -3901,8 +3909,8 @@ const GAME_RULES = {
     ],
     scoring: [
       "Card values: Jacks, Queens and Kings 10; Aces 1; 2 to 10 their number.",
-      "The player who went out enters 0. Everyone else enters the total of the cards still in their hand, even cards that would make a meld. If the winner went rummy, double those numbers.",
-      "The classic way counts the other way round: the winner scores everyone else's cards and the highest score wins. To play like that, enter that total for the winner and 0 for everyone else, and set a target score (100 is common) under Adjust."
+      "The player who went out enters 0. Everyone else enters the total of the cards still in their hand, even cards that would make a meld. If the winner went rummy, double those numbers. Then tap Next round.",
+      "The classic way counts the other way round: the winner scores everyone else's cards and the highest score wins. To play like that, enter that total for the winner and 0 for everyone else, and change the scoring to a target score (100 is common) under Adjust rules or name."
     ],
     end: "When anyone reaches 100 or more at the end of a hand, the game is over. The lowest score wins."
   },
@@ -3925,10 +3933,10 @@ const GAME_RULES = {
     ],
     scoring: [
       "Only the winner scores: 5 points, plus 1 for each card left in the other player's pay-off pile (with more players, in all the other pay-off piles). Winning with 6 cards left in the other pile scores 11.",
-      "Enter the winner's points and 0 for everyone else.",
-      "If the draw pile runs out and can't be refilled, the game is a draw. The player with fewer pay-off cards left scores the difference: 8 left against 12 scores 4."
+      "Enter the winner's points and 0 for everyone else, then tap Next round.",
+      "If the draw pile runs out and can't be refilled, the game is a draw: nobody scores, so don't save a round; just deal again."
     ],
-    end: "Play games until someone reaches 25 points. Many families play to 50 or 100; change the target under Adjust. For a single game, whoever empties their pay-off pile first wins."
+    end: "Play games until someone reaches 25 points. Many families play to 50 or 100; change the target under Adjust rules or name. For a single game, whoever empties their pay-off pile first wins."
   },
   whist: {
     players: "4 players in two teams of two. Partners sit across from each other.",
@@ -3946,10 +3954,10 @@ const GAME_RULES = {
     ],
     scoring: [
       "Count your team's tricks. The first six score nothing. Each trick past six (an “odd trick”) is 1 point: 7 tricks is 1, 9 tricks is 3, all 13 is 7.",
-      "Only one team can score in a hand, because only one team can win more than six tricks.",
-      "Add teams as players. Enter the winning team's tricks minus 6, and 0 for the other team. Playing English rules, add any honours points to that team's number."
+      "Only one team can score for tricks in a hand, because only one team can win more than six tricks.",
+      "Add teams as players. Enter the winning team's tricks minus 6, and 0 for the other team, then tap Next round. Playing English rules, add honours to the team that held them, even if it lost on tricks: it then enters its honours instead of 0."
     ],
-    end: "The first team to reach 7 points wins. Many players go on to a rubber: the first team to win two games. For English short whist, change the target to 5."
+    end: "The first team to reach 7 points wins. Many players go on to a rubber: the first team to win two games. For English short whist, change the target to 5 under Adjust rules or name."
   }
 };
 
@@ -6071,7 +6079,7 @@ const GAME_EXPLAINERS = {
       { label: "Won the game", points: "5" },
       { label: "Each card left in the other pay-off pile", points: "+1" },
       { label: "Everyone else", points: "0" },
-      { label: "Draw pile ran out", points: "The difference" }
+      { label: "Draw pile ran out", points: "Draw: deal again" }
     ]
   },
   whist: {
