@@ -73,7 +73,9 @@
     The style sheet. Board sizes are worked out from the viewport so that a
     whole board stays on screen. The "330px" and "120px" values are a
     generous allowance for the app's own header plus this module's turn
-    banner and message line. The plain "vh" line comes first as a fallback
+    banner and message line. Connect Four never drops below 344 pixels wide,
+    which keeps each of its seven columns at least 44 pixels wide to tap.
+    The plain "vh" line comes first as a fallback
     for browsers that do not understand "dvh" (dynamic viewport height).
   */
   const STYLE_SHEET_TEXT = `
@@ -93,8 +95,8 @@
   -webkit-tap-highlight-color: transparent;
   --mini-game-square-board-width: min(100%, max(260px, calc(100vh - 330px)));
   --mini-game-square-board-width: min(100%, max(260px, calc(100dvh - 330px)));
-  --mini-game-connect-four-board-width: min(100%, max(280px, calc((100vh - 330px) * 7 / 6)));
-  --mini-game-connect-four-board-width: min(100%, max(280px, calc((100dvh - 330px) * 7 / 6)));
+  --mini-game-connect-four-board-width: min(100%, max(344px, calc((100vh - 330px) * 7 / 6)));
+  --mini-game-connect-four-board-width: min(100%, max(344px, calc((100dvh - 330px) * 7 / 6)));
 }
 .mini-game-root *,
 .mini-game-root *::before,
@@ -127,8 +129,8 @@
     max-width: 1080px;
     --mini-game-square-board-width: min(100%, max(220px, calc(100vh - 120px)));
     --mini-game-square-board-width: min(100%, max(220px, calc(100dvh - 120px)));
-    --mini-game-connect-four-board-width: min(100%, max(240px, calc((100vh - 120px) * 7 / 6)));
-    --mini-game-connect-four-board-width: min(100%, max(240px, calc((100dvh - 120px) * 7 / 6)));
+    --mini-game-connect-four-board-width: min(100%, max(344px, calc((100vh - 100px) * 7 / 6)));
+    --mini-game-connect-four-board-width: min(100%, max(344px, calc((100dvh - 100px) * 7 / 6)));
   }
   .mini-game-side-panel {
     flex: 0 0 clamp(220px, 34%, 320px);
