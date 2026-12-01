@@ -1740,14 +1740,14 @@ const GAME_LIBRARY = {
     aliases: ["banana grams", "bananas", "speed scrabble"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 per hand won · most hands wins",
-    note: "Bananagrams has no points, just a winner each hand. Enter 1 for the player who called Bananas! with good words, 0 for everyone else. Play best of 3 or 5, or set a target under Adjust."
+    note: "Bananagrams has no points, just a winner each hand. Tap Won? next to whoever called Bananas! with good words, then Next round. Play best of 3 or 5, or set a target under Adjust."
   },
   bunco: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
     title: "Bunco",
     aliases: ["bunko", "bonko", "bunco party", "dice party"],
     settings: { modeKey: "rounds", roundLimit: 6, winningRule: "highest" },
     summary: "1 per round won · 6 rounds · most wins",
-    note: "Bunco is won by winning rounds. Each round, enter 1 for every player on the team (or the player) that won the round and 0 for everyone else. One set is 6 rounds; a party usually plays 2 to 4 sets, so set 12, 18 or 24 rounds under Adjust."
+    note: "Bunco is won by winning rounds. Each round, tap Won? for every player on the team (or the player) that won the round, then Next round. One set is 6 rounds; a party usually plays 2 to 4 sets, so set 12, 18 or 24 rounds under Adjust."
   },
   mancala: { miniGame: "mancala",
     title: "Mancala",
@@ -2023,7 +2023,7 @@ const GAME_ROUND_ENTRY = {
   casino: { pattern: "everyone", roundHint: "After the deck runs out, type points: most cards 3, most spades 1, 10♦ 2, 2♠ 1, each ace 1." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
   connectFour: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
-  cornhole: { pattern: "oneScorer", pickerQuestion: "Who won the frame?", roundHint: "Tap the side that won the frame and type the difference (hole 3, board 1). Even? Tap Nobody scored." },
+  cornhole: { pattern: "oneScorer", pickerQuestion: "Who won the frame?", roundHint: "Tap the side that won the frame and type the difference (hole 3, board 1). Even? Tap Nobody (a draw)." },
   coverYourAssets: { pattern: "everyone", roundHint: "Type each player's stack value for this round only (not their running total). Totals add up." },
   crazyEights: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 8s 50, K Q J 10 count 10, aces 1, others face value." },
   cribbage: { pattern: "everyone", roundHint: "Type each player's points this hand: pegging plus hand, and the crib for the dealer." },
