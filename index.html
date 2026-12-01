@@ -633,7 +633,9 @@
   /* ---------- Finish line and "who scored" while entering a round ---------- */
   .entry-goal { margin: -4px 0 0; font-weight: 700; color: var(--game-color, var(--accent)); font-size: 0.95rem; }
   .goal-distance { color: var(--text-primary); font-weight: 600; }
-  .goal-bar { display: block; height: 6px; border-radius: 3px; margin-top: 5px; background: color-mix(in srgb, var(--player-color) 22%, var(--surface)); overflow: hidden; max-width: 160px; }
+  .goal-progress { display: flex; align-items: center; gap: 6px; margin-top: 5px; max-width: 190px; }
+  .goal-bar { flex: 1 1 auto; display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--player-color) 22%, var(--surface)); overflow: hidden; }
+  .goal-finish { flex: 0 0 auto; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
   .goal-bar > span { display: block; height: 100%; background: var(--player-color); border-radius: 3px; }
   .entry-picker { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface-muted); }
   .picker-choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -7852,16 +7854,22 @@ function describeDistanceToGoal(game, score) {
   return "";
 }
 
-/** A thin flat bar under the name showing how close a player is to the finish (target, limit, countdown only). */
+/**
+ * A flat bar under the name showing how close a player is to the finish, ending with the finish number
+ * ("████░░░░ 100"). Target, limit and countdown games only.
+ */
 function goalProgressBarHtml(game, score) {
   const rules = game.rules;
   let fraction = null;
-  if (rules.modeKey === "target" && rules.targetScore > 0) fraction = score / rules.targetScore;
-  else if (rules.modeKey === "limit" && rules.limitScore > 0) fraction = score / rules.limitScore;
-  else if (rules.modeKey === "countdown" && rules.startingScore > 0) fraction = 1 - score / rules.startingScore;
+  let finishNumber = "";
+  if (rules.modeKey === "target" && rules.targetScore > 0) { fraction = score / rules.targetScore; finishNumber = formatScore(rules.targetScore); }
+  else if (rules.modeKey === "limit" && rules.limitScore > 0) { fraction = score / rules.limitScore; finishNumber = formatScore(rules.limitScore); }
+  else if (rules.modeKey === "countdown" && rules.startingScore > 0) { fraction = 1 - score / rules.startingScore; finishNumber = "0"; }
   if (fraction === null) return "";
   const percent = Math.round(Math.max(0, Math.min(1, fraction)) * 100);
-  return '<span class="goal-bar" aria-hidden="true"><span style="width:' + percent + '%"></span></span>';
+  return '<span class="goal-progress" role="img" aria-label="' + percent + ' percent of the way to ' + finishNumber + '">' +
+    '<span class="goal-bar"><span style="width:' + percent + '%"></span></span>' +
+    '<span class="goal-finish tabular">' + finishNumber + "</span></span>";
 }
 
 /** Chips: "Up 35 ($8.75)", "Down 20", or "Even" against what the player bought in for. */
@@ -8064,14 +8072,14 @@ function renderEntryCard(game, view) {
     document.getElementById("entry-rows").innerHTML = game.players.map(function (player) {
       const isOut = playersOut.includes(player.identifier) && !pickDraft[player.identifier].picked;
       const isPicked = Boolean(pickDraft[player.identifier].picked);
-      const distance = describeDistanceToGoal(game, scoresGoingIn[player.identifier]);
       const standing = entryStyle === "losers"
         ? (isOut ? "Out" : "Letters: " + formatGameScore(game, scoresGoingIn[player.identifier]))
-        : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + (distance ? " · " + distance : " so far");
+        : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + " so far";
       const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
       return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
         ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
-        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + "</strong><span>" + escapeHtml(standing) + "</span></span>" +
+        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + "</strong><span>" + escapeHtml(standing) + "</span>" +
+          goalProgressBarHtml(game, scoresGoingIn[player.identifier]) + "</span>" +
         '<span class="pick-mark">' + mark + "</span></button>";
     }).join("");
     return;
@@ -8087,10 +8095,9 @@ function renderEntryCard(game, view) {
     const isLastBox = player.identifier === lastPlayerIdentifier;
 
     /* Under the name: the score going in. Phase 10 also shows which phase and what it needs. */
-    const distanceToGoal = isEditing() ? "" : describeDistanceToGoal(game, scoresGoingIn[player.identifier]);
     let nameDetailsHtml = '<span class="tabular">' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : (game.rules.modeKey === "chips" ? "Stack " : "Score ")) +
-      formatScore(scoresGoingIn[player.identifier]) + (distanceToGoal ? ' <span class="goal-distance">· ' + distanceToGoal + "</span>" : "") + "</span>" +
-      goalProgressBarHtml(game, scoresGoingIn[player.identifier]);
+      formatScore(scoresGoingIn[player.identifier]) + "</span>" +
+      (isEditing() ? "" : goalProgressBarHtml(game, scoresGoingIn[player.identifier]));
     /* oneScorer: only the winner's box is open. outGetsZero: the player who went out is locked at 0. */
     const pickedScorer = draft.scorerChoice;
     const isLockedAtZero = (entryStyle === "oneScorer" && pickedScorer !== player.identifier)
