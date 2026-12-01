@@ -61,11 +61,11 @@
     --surface-muted: #D6DEE7;
     --text-primary: #202C42;
     --text-secondary: #56637A;
-    --accent: #3478C8;            /* royal blue, from the "2" card */
+    --accent: #1F6FE5;            /* royal blue, from the "2" card (brighter since December 2026) */
     --accent-text-on: #FFFFFF;
-    --accent-soft: #D7E5F6;
-    --positive: #23825A;
-    --negative: #C94A38;
+    --accent-soft: #D3E3FB;
+    --positive: #12874A;
+    --negative: #D9381E;
     --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
   }
@@ -235,7 +235,7 @@
   .rules-card .segmented button[aria-pressed="true"] { background: var(--mode-color); color: #FFFFFF; }
   .name-entry input { background: color-mix(in srgb, var(--player-color) 14%, var(--surface-muted)); }
   .chip.mode { background: var(--mode-color); color: #FFFFFF; }
-  .player-panel { background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); }
+  .player-panel { background: color-mix(in srgb, var(--player-color) 14%, var(--surface)); }
   .player-name { color: var(--player-color); }
   .color-bar { background: var(--player-color); }
   .leaderboard-row { background: color-mix(in srgb, var(--player-color) 7%, transparent); }
@@ -262,7 +262,7 @@
   .entry-rows { display: flex; flex-direction: column; gap: 8px; }
   .entry-row {
     display: grid; grid-template-columns: 6px minmax(0, 1fr) auto 52px 96px; gap: 10px; align-items: center;
-    background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); border-radius: 10px; padding: 8px 10px 8px 8px;
+    background: color-mix(in srgb, var(--player-color) 16%, var(--surface)); border-radius: 10px; padding: 8px 10px 8px 8px;
   }
   .entry-row.is-missing { background: color-mix(in srgb, var(--negative) 14%, var(--surface)); }
   .entry-row .color-bar { align-self: stretch; border-radius: 3px; background: var(--player-color); }
@@ -531,9 +531,9 @@
   #game-card .link-button { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
 
   /* Stronger player tints so each player's color reads at a glance. */
-  .leaderboard-row { background: color-mix(in srgb, var(--player-color) 14%, var(--surface)); }
-  .leaderboard-row.is-leader { background: color-mix(in srgb, var(--player-color) 28%, var(--surface)); }
-  .entry-row, .entry-row.is-missing { background: color-mix(in srgb, var(--player-color) 14%, var(--surface)); }
+  .leaderboard-row { background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); }
+  .leaderboard-row.is-leader { background: color-mix(in srgb, var(--player-color) 34%, var(--surface)); }
+  .entry-row, .entry-row.is-missing { background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); }
   .name-entry input { background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); }
   .setup-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
@@ -624,11 +624,35 @@
   .play-on-phone-button { width: 100%; min-height: 52px; font-size: 1.05rem; }
   .tools-chips { padding-bottom: 10px; }
 
+  .undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 12px;
+    background: var(--text-primary); color: var(--page-background); font-weight: 600; }
+  .undo-bar button { min-height: 40px; padding: 6px 16px; background: var(--page-background); color: var(--text-primary); font-weight: 700; }
+  .guide-details summary { cursor: pointer; font-weight: 700; color: var(--game-color, var(--accent)); min-height: 44px; display: flex; align-items: center; }
+  .guide-details[open] summary { margin-bottom: 4px; }
+
+  /* ---------- Finish line and "who scored" while entering a round ---------- */
+  .entry-goal { margin: -4px 0 0; font-weight: 700; color: var(--game-color, var(--accent)); font-size: 0.95rem; }
+  .goal-distance { color: var(--text-primary); font-weight: 600; }
+  .goal-bar { display: block; height: 6px; border-radius: 3px; margin-top: 5px; background: color-mix(in srgb, var(--player-color) 22%, var(--surface)); overflow: hidden; max-width: 160px; }
+  .goal-bar > span { display: block; height: 100%; background: var(--player-color); border-radius: 3px; }
+  .entry-picker { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface-muted); }
+  .picker-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picker-choice {
+    min-height: 48px; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 1rem;
+    background: color-mix(in srgb, var(--player-color, var(--text-secondary)) 18%, var(--surface)); color: var(--text-primary);
+  }
+  .picker-choice[aria-pressed="true"] { background: var(--player-color, var(--text-secondary)); color: var(--player-text, #FFFFFF); }
+  .picker-choice.is-nobody { --player-color: var(--text-secondary); font-weight: 600; }
+  .entry-row.is-locked-zero .entry-name strong { opacity: 0.7; }
+  .locked-zero { justify-self: end; min-width: 84px; text-align: right; font-weight: 700; color: var(--text-secondary); padding-right: 6px; }
+  .entry-row.is-scorer { background: color-mix(in srgb, var(--player-color) 26%, var(--surface)); }
+  .entry-style-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
   /* ---------- Tap who won / who lost ---------- */
   .pick-row {
     display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; align-items: center; gap: 12px;
     width: 100%; min-height: 60px; padding: 8px 14px 8px 8px; border-radius: 12px; text-align: left;
-    background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); color: var(--text-primary);
+    background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); color: var(--text-primary);
   }
   .pick-row .color-bar { align-self: stretch; border-radius: 3px; background: var(--player-color); }
   .pick-row .pick-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -690,19 +714,19 @@
     A card face can be { face, tone } for a colored card (Uno, Phase 10, Skyjo) or { face, ink } for a
     white card with colored print (suits). Tiles and tokens use the same tone names.
   */
-  .tone-red    { --tone-fill: #C8402F; --tone-text: #FFFFFF; }
-  .tone-blue   { --tone-fill: #2F6DB5; --tone-text: #FFFFFF; }
-  .tone-green  { --tone-fill: #2E8A55; --tone-text: #FFFFFF; }
-  .tone-yellow { --tone-fill: #F0C02E; --tone-text: #1C211E; }
-  .tone-gold   { --tone-fill: #E3AC1E; --tone-text: #1C211E; }
-  .tone-orange { --tone-fill: #E2772A; --tone-text: #FFFFFF; }
-  .tone-purple { --tone-fill: #7A4FA6; --tone-text: #FFFFFF; }
-  .tone-pink   { --tone-fill: #D6558A; --tone-text: #FFFFFF; }
-  .tone-teal   { --tone-fill: #1E9690; --tone-text: #FFFFFF; }
-  .tone-navy   { --tone-fill: #1F3B6E; --tone-text: #FFFFFF; }
-  .tone-sky    { --tone-fill: #86C8EC; --tone-text: #1C211E; }
+  .tone-red    { --tone-fill: #E03131; --tone-text: #FFFFFF; }
+  .tone-blue   { --tone-fill: #1F6FE5; --tone-text: #FFFFFF; }
+  .tone-green  { --tone-fill: #12A150; --tone-text: #FFFFFF; }
+  .tone-yellow { --tone-fill: #FFCC1A; --tone-text: #1C211E; }
+  .tone-gold   { --tone-fill: #F2B01E; --tone-text: #1C211E; }
+  .tone-orange { --tone-fill: #F2701C; --tone-text: #FFFFFF; }
+  .tone-purple { --tone-fill: #8F3FDB; --tone-text: #FFFFFF; }
+  .tone-pink   { --tone-fill: #E8458E; --tone-text: #FFFFFF; }
+  .tone-teal   { --tone-fill: #0CA5A5; --tone-text: #FFFFFF; }
+  .tone-navy   { --tone-fill: #1C3A8C; --tone-text: #FFFFFF; }
+  .tone-sky    { --tone-fill: #6CC4F5; --tone-text: #1C211E; }
   .tone-silver { --tone-fill: #BCC4CC; --tone-text: #1C211E; }
-  .tone-brown  { --tone-fill: #8A5A33; --tone-text: #FFFFFF; }
+  .tone-brown  { --tone-fill: #9A5B2C; --tone-text: #FFFFFF; }
   .tone-dark   { --tone-fill: #1C211E; --tone-text: #FFFFFF; }
   .tone-white  { --tone-fill: #FFFFFF; --tone-text: #1C211E; }
   .mini-card[class*="tone-"], .mini-tile[class*="tone-"], .mini-token[class*="tone-"] { background: var(--tone-fill); color: var(--tone-text); }
@@ -984,6 +1008,12 @@
           </div>
         </div>
 
+        <!-- Shown for a few seconds after Next round: undo a round saved by mistake. -->
+        <div id="undo-bar" class="undo-bar" role="status" hidden>
+          <span id="undo-text">Round saved.</span>
+          <button id="undo-button" type="button">Undo</button>
+        </div>
+
         <!-- Games that can be played on the phone (mini-games.js): the result is saved as a round. -->
         <button id="play-on-phone-button" type="button" class="primary play-on-phone-button" hidden>Play on this phone</button>
 
@@ -993,6 +1023,10 @@
         <!-- Score entry: one row per player. Also used to fix a saved round. -->
         <form id="entry-card" class="card entry-card" aria-label="Enter round scores" novalidate>
           <h2 id="entry-title">Round 1</h2>
+          <!-- How the game ends, always in view while scoring: "First to 100 wins". -->
+          <p id="entry-goal" class="entry-goal"></p>
+          <!-- oneScorer / outGetsZero: "Who won the hand?" with one button per player. -->
+          <div id="entry-picker" class="entry-picker" hidden></div>
           <p id="entry-hint" class="entry-hint"></p>
           <div id="entry-rows" class="entry-rows"></div>
           <div class="entry-actions">
@@ -1168,11 +1202,12 @@ const SAVED_GAMES_SHOWN_AT_FIRST = 3;
 
 /* Flat palette for players. Names are shown in the normal text color, so any of these is readable. */
 const PLAYER_COLORS = [
-  "#2F6FB2", /* blue   */ "#C2572B", /* orange */ "#2E8B57", /* green  */ "#8E44AD", /* purple */
-  "#C9A227", /* gold   */ "#C0392B", /* red    */ "#16A2A2", /* teal   */ "#6B7A86", /* slate  */
-  "#C2477F", /* pink   */ "#4B5BC4", /* indigo */ "#6E9F1E", /* lime   */ "#8B5E3C", /* brown  */
-  "#E2674A", /* coral  */ "#3A9AD9", /* sky    */ "#2BAE8A", /* mint   */ "#6D3B8C", /* plum   */
-  "#E39A1C", /* amber  */ "#2C3E73"  /* navy   */
+  /* Vivid, flat, and dark enough for white names on top (gold, amber and lime take dark text). */
+  "#1F6FE5", /* blue   */ "#E8590C", /* orange */ "#12A150", /* green  */ "#8F3FDB", /* purple */
+  "#E0AA00", /* gold   */ "#E03131", /* red    */ "#0CA5A5", /* teal   */ "#5C6F82", /* slate  */
+  "#E0367F", /* pink   */ "#4553E6", /* indigo */ "#5FB01A", /* lime   */ "#9A5B2C", /* brown  */
+  "#F5643D", /* coral  */ "#1C9DEB", /* sky    */ "#10B88F", /* mint   */ "#7B2CB3", /* plum   */
+  "#F59A0A", /* amber  */ "#1F3D99"  /* navy   */
 ];
 const PLAYER_COLOR_NAMES = ["blue", "orange", "green", "purple", "gold", "red", "teal", "slate", "pink", "indigo", "lime", "brown", "coral", "sky", "mint", "plum", "amber", "navy"];
 
@@ -1309,8 +1344,19 @@ const ENTRY_STYLES_THAT_CAN_BE_CHOSEN = ["free", "target", "rounds"];
 function getEntryStyle(rules) {
   if (rules.modeKey === "letters") return "losers";
   if (rules.entryStyle === "winners" && ENTRY_STYLES_THAT_CAN_BE_CHOSEN.includes(rules.modeKey)) return "winners";
+  /*
+    Two ways of typing numbers that start with one tap:
+      "oneScorer"    only the round's winner scores: tap who won, type their points, everyone else gets 0 (Gin Rummy, Uno)
+      "outGetsZero"  the player who went out gets 0 and everyone else types their own points (Five Crowns, basic Rummy)
+  */
+  if ((rules.entryStyle === "oneScorer" || rules.entryStyle === "outGetsZero") && rules.modeKey !== "chips") return rules.entryStyle;
   return "numbers";
 }
+/** Tap-only rounds: no boxes at all. */
+function isTapOnlyEntryStyle(entryStyle) { return entryStyle === "winners" || entryStyle === "losers"; }
+/** Rounds that start with "Who won?" or "Who went out?" before typing. */
+function hasScorerPicker(entryStyle) { return entryStyle === "oneScorer" || entryStyle === "outGetsZero"; }
+const TYPED_ENTRY_STYLES = ["numbers", "oneScorer", "outGetsZero", "winners"];
 
 /** The Letters word in capitals, letters only: "spoon" → "SPOON". Falls back to SPOON. */
 function cleanLettersWord(typedWord) {
@@ -1897,7 +1943,7 @@ const GAME_LIBRARY = {
   Flat colors for game badges and header bands. Games are given colors in title order,
   so neighbors in the list never share a color.
 */
-const GAME_COLORS = ["#2F6FB2", "#C2572B", "#2E8B57", "#8E44AD", "#D4831F", "#C0392B", "#16A2A2", "#C2477F", "#4B5BC4", "#1F7A4D", "#B03A6E", "#3A8FBF"];
+const GAME_COLORS = ["#1F6FE5", "#E8590C", "#12A150", "#8F3FDB", "#E8890C", "#E03131", "#0CA5A5", "#E0367F", "#4553E6", "#0F8A4A", "#C2255C", "#1C9DEB"];
 
 /** The library keys sorted by title, for the "All games" list. */
 const GAME_LIBRARY_KEYS_BY_TITLE = Object.keys(GAME_LIBRARY).sort(function (firstKey, secondKey) {
@@ -1952,6 +1998,29 @@ const GAME_PLAYER_RANGES = {
   thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], uno: [2, 10], upwords: [2, 4],
   wizard: [3, 6], yahtzee: [1, 99], yaniv: [2, 5]
 };
+
+/*
+  How each library game's rounds are entered at the table, and what the score card says.
+    pattern         "everyone" (everyone types), "oneScorer", "outGetsZero", "winners", "losers", "chips", "teams"
+    pickerQuestion  the one-tap question for oneScorer / outGetsZero, in the game's own words ("Who won the hand?")
+    roundHint       what to enter this round, shown at the top of the score card
+    goalLine        how the game ends, shown under the round title
+  Worked out game by game from the published rules (see the usability review of December 2026).
+*/
+const GAME_ROUND_ENTRY = { ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." } };
+
+/** The entry style a library game starts with: its own entryStyle, or the pattern in GAME_ROUND_ENTRY. */
+function getLibraryEntryStyle(gameKey) {
+  const libraryGame = GAME_LIBRARY[gameKey];
+  if (libraryGame && libraryGame.entryStyle === "winners") return "winners";
+  const roundEntry = GAME_ROUND_ENTRY[gameKey];
+  if (roundEntry && (roundEntry.pattern === "oneScorer" || roundEntry.pattern === "outGetsZero" || roundEntry.pattern === "winners")) return roundEntry.pattern;
+  return "numbers";
+}
+/** The round-entry wording for the game being played ({} for custom games). */
+function getRoundEntryInfo(game) {
+  return (game && game.libraryKey && GAME_ROUND_ENTRY[game.libraryKey]) || {};
+}
 
 /** [fewest, most] players for a library game, or null when unknown. */
 function getPlayerRange(gameKey) {
@@ -6447,7 +6516,7 @@ function buildRulesFromSetup(setup) {
     rules.winningRule = "lowest";   // fewest letters is best; the last player still in wins
     rules.lettersWord = cleanLettersWord(setup.lettersWord);
   }
-  rules.entryStyle = setup.entryStyle === "winners" ? "winners" : "numbers";
+  rules.entryStyle = TYPED_ENTRY_STYLES.includes(setup.entryStyle) ? setup.entryStyle : "numbers";
   if (setup.modeKey === "phases") {
     rules.winningRule = "lowest";   // points break ties between players on the same phase
     rules.phaseCount = PHASE_10_PHASES.length;
@@ -6710,6 +6779,7 @@ function resetNewRoundDraft() {
   for (const player of game.players) {
     entryFormState.newRoundDraft[player.identifier] = { sign: defaultSign, text: "", madePhase: false, picked: false };
   }
+  entryFormState.newRoundDraft.scorerChoice = null;   // oneScorer / outGetsZero: a player identifier, "nobody", or null (not tapped yet)
   entryFormState.isRebuyEntry = false;
   entryFormState.balanceWarningShown = false;
 }
@@ -6753,6 +6823,15 @@ function startEditingRound(roundIndex) {
   }
   entryFormState.isRebuyEntry = Boolean(round.isRebuy);
   entryFormState.balanceWarningShown = false;
+  /* Who scored, worked out from the saved points. */
+  const editStyle = getEntryStyle(game.rules);
+  if (editStyle === "oneScorer") {
+    const scorer = game.players.find(function (player) { return (round.pointsByPlayer[player.identifier] || 0) !== 0; });
+    entryFormState.editDraft.scorerChoice = scorer ? scorer.identifier : "nobody";
+  } else if (editStyle === "outGetsZero") {
+    const wentOut = game.players.find(function (player) { return (round.pointsByPlayer[player.identifier] || 0) === 0; });
+    entryFormState.editDraft.scorerChoice = wentOut ? wentOut.identifier : null;
+  }
   renderPlayScreen();
   showPlayTab(0);
   document.getElementById("panel-score").scrollTop = 0;
@@ -6771,8 +6850,22 @@ function parseTypedNumber(typedText) {
 /** Players whose box is still empty in the draft being shown. */
 function findPlayersMissingAScore() {
   /* Tap-who-won rounds have no boxes, and a rebuy leaves anyone not buying empty. */
-  if (getEntryStyle(appState.game.rules) !== "numbers" || entryFormState.isRebuyEntry) return [];
+  const currentStyle = getEntryStyle(appState.game.rules);
+  if (isTapOnlyEntryStyle(currentStyle) || entryFormState.isRebuyEntry) return [];
   const draft = getActiveDraft();
+  if (currentStyle === "oneScorer") {
+    /* Nobody tapped yet: the whole round is missing. "Nobody scored": nothing to type. Otherwise only the winner types. */
+    if (draft.scorerChoice === null || draft.scorerChoice === undefined) return appState.game.players.slice();
+    if (draft.scorerChoice === "nobody") return [];
+    return appState.game.players.filter(function (player) {
+      return player.identifier === draft.scorerChoice && parseTypedNumber(draft[player.identifier].text) === null;
+    });
+  }
+  if (currentStyle === "outGetsZero") {
+    return appState.game.players.filter(function (player) {
+      return player.identifier !== draft.scorerChoice && parseTypedNumber(draft[player.identifier].text) === null;
+    });
+  }
   return appState.game.players.filter(function (player) {
     return parseTypedNumber(draft[player.identifier].text) === null;
   });
@@ -6823,7 +6916,7 @@ function submitEntryForm() {
   const game = appState.game;
   const entryStyle = getEntryStyle(game.rules);
   /* Tap who won / who lost: someone has to be tapped. */
-  if (entryStyle !== "numbers") {
+  if (isTapOnlyEntryStyle(entryStyle)) {
     const draftToCheck = getActiveDraft();
     const anyonePicked = game.players.some(function (player) { return draftToCheck[player.identifier].picked; });
     if (!anyonePicked) {
@@ -6866,11 +6959,14 @@ function submitEntryForm() {
   const draft = getActiveDraft();
   const pointsByPlayer = {};
   for (const player of game.players) {
-    if (entryStyle !== "numbers") {
+    if (isTapOnlyEntryStyle(entryStyle)) {
       /* A tapped winner gets 1 (a win); a tapped loser gets 1 (a letter). */
       pointsByPlayer[player.identifier] = draft[player.identifier].picked ? 1 : 0;
       continue;
     }
+    /* Only the winner scores: everyone else 0. Who went out: 0 for them. */
+    if (entryStyle === "oneScorer" && draft.scorerChoice !== player.identifier) { pointsByPlayer[player.identifier] = 0; continue; }
+    if (entryStyle === "outGetsZero" && draft.scorerChoice === player.identifier) { pointsByPlayer[player.identifier] = 0; continue; }
     const typedNumber = parseTypedNumber(draft[player.identifier].text) || 0;   // empty only happens in a rebuy, where it means none
     pointsByPlayer[player.identifier] = draft[player.identifier].sign === "minus" ? -typedNumber : typedNumber;
   }
@@ -6895,6 +6991,7 @@ function submitEntryForm() {
   } else {
     game.rounds.push(roundRecord);
     resetNewRoundDraft();
+    offerUndoOfLastRound();
   }
   saveState();
 
@@ -6983,13 +7080,19 @@ function renderRuleFields() {
 /** Custom games in free play, first to a score or set rounds: type scores, or just tap who won each round. */
 function entryStyleChoiceHtml() {
   const setup = appState.setup;
-  if (!ENTRY_STYLES_THAT_CAN_BE_CHOSEN.includes(setup.modeKey)) return "";
-  const isWinners = setup.entryStyle === "winners";
+  if (setup.modeKey === "chips" || setup.modeKey === "letters") return "";
+  const choices = [
+    { key: "numbers", label: "Everyone types a score" },
+    { key: "oneScorer", label: "Only the winner scores" },
+    { key: "outGetsZero", label: "Who went out gets 0" }
+  ];
+  if (ENTRY_STYLES_THAT_CAN_BE_CHOSEN.includes(setup.modeKey)) choices.push({ key: "winners", label: "Just tap who won" });
+  const current = choices.some(function (choice) { return choice.key === setup.entryStyle; }) ? setup.entryStyle : "numbers";
   return '<div class="field"><span class="section-label">Each round</span>' +
-    '<div class="segmented" role="group" aria-label="How each round is entered">' +
-      '<button type="button" data-entry-style="numbers" aria-pressed="' + !isWinners + '">Type scores</button>' +
-      '<button type="button" data-entry-style="winners" aria-pressed="' + isWinners + '">Tap who won</button>' +
-    "</div></div>";
+    '<div class="segmented entry-style-choices" role="group" aria-label="How each round is entered">' +
+    choices.map(function (choice) {
+      return '<button type="button" data-entry-style="' + choice.key + '" aria-pressed="' + (choice.key === current) + '">' + choice.label + "</button>";
+    }).join("") + "</div></div>";
 }
 
 function renderRuleExplanation() {
@@ -7443,7 +7546,7 @@ function chooseGame(gameKey) {
     if (setup.modeKey === "phases") setup.modeKey = "free";
   } else {
     Object.assign(setup, GAME_LIBRARY[gameKey].settings);
-    setup.entryStyle = GAME_LIBRARY[gameKey].entryStyle === "winners" ? "winners" : "numbers";
+    setup.entryStyle = getLibraryEntryStyle(gameKey);
     setup.presetKey = gameKey;
   }
   /* A name that was just another game's title gives way to the new game's title. */
@@ -7530,6 +7633,7 @@ function describeLeaderForStatus(game, view, usePastTense) {
     ? (leaders[0].phasesCompleted >= PHASE_10_PHASES.length ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
     : game.rules.modeKey === "letters" ? (leaders[0].score > 0 ? formatGameScore(game, leaders[0].score) : "no letters")
     : game.rules.modeKey === "chips" ? formatSignedNumber(leaders[0].score)
+    : game.rules.modeKey === "target" ? formatScore(leaders[0].score) + " of " + formatScore(game.rules.targetScore)
     : formatScore(leaders[0].score);
   if (view.isLocked) return (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + (usePastTense ? " won" : " wins")) + " · " + leaderValue;
   return (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads") + " · " + leaderValue;
@@ -7609,6 +7713,60 @@ function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCom
     return lettersLeft > 0 ? lettersLeft + (lettersLeft === 1 ? " more loss and out" : " more losses and out") : "Out";
   }
   return isLeader ? "Leading" : formatScore(Math.abs(score - leaderScore)) + " behind";
+}
+
+/*
+  ---------------------------------------------------------------------------
+  The finish line, always in view while scoring
+  ---------------------------------------------------------------------------
+*/
+/** One line under the round title: how this game ends. "First to 100 wins", "Round 3 of 8 · lowest wins". */
+function describeGoalLine(game, view) {
+  const rules = game.rules;
+  /* Worked out from the game's own rules, so it stays right after "Adjust rules or name". */
+  const isWins = getEntryStyle(rules) === "winners";
+  if (rules.modeKey === "target") return "First to " + (isWins ? describeScoreWithUnit(game, rules.targetScore) : formatScore(rules.targetScore)) + " wins";
+  if (rules.modeKey === "limit") return "Game ends when anyone reaches " + formatScore(rules.limitScore) + " · lowest wins";
+  if (rules.modeKey === "rounds") {
+    const roundsLeft = Math.max(0, rules.roundLimit - game.rounds.length);
+    return (rules.winningRule === "lowest" ? "Lowest" : "Highest") + " total after " + rules.roundLimit + " " + getRoundWord(game) + "s wins · " +
+      roundsLeft + " to go";
+  }
+  if (rules.modeKey === "countdown") return "First to count down from " + formatScore(rules.startingScore) + " to exactly 0 wins";
+  if (rules.modeKey === "phases") return "Finish all 10 phases first · fewest points breaks ties";
+  if (rules.modeKey === "chips") return "Each hand adds up to 0 · End game to settle up";
+  if (rules.modeKey === "letters") return "Spell " + cleanLettersWord(rules.lettersWord) + " and you're out · last one in wins";
+  return "No finish line · " + (isWins ? "most wins" : (rules.winningRule === "lowest" ? "lowest" : "highest") + " total") + " leads · End game when you're done";
+}
+
+/** How far a player is from the finish: "59 to win", "12 before 100", "41 left", "2 more wins". "" when there's no finish line. */
+function describeDistanceToGoal(game, score) {
+  const rules = game.rules;
+  if (rules.modeKey === "target") {
+    const remaining = rules.targetScore - score;
+    if (remaining <= 0) return "reached " + formatScore(rules.targetScore);
+    return getEntryStyle(rules) === "winners"
+      ? remaining + (remaining === 1 ? " more win" : " more wins")
+      : formatScore(remaining) + " to win";
+  }
+  if (rules.modeKey === "limit") {
+    const remaining = rules.limitScore - score;
+    return remaining > 0 ? formatScore(remaining) + " before " + formatScore(rules.limitScore) : "reached " + formatScore(rules.limitScore);
+  }
+  if (rules.modeKey === "countdown") return score > 0 ? formatScore(score) + " to go" : "at 0";
+  return "";
+}
+
+/** A thin flat bar under the name showing how close a player is to the finish (target, limit, countdown only). */
+function goalProgressBarHtml(game, score) {
+  const rules = game.rules;
+  let fraction = null;
+  if (rules.modeKey === "target" && rules.targetScore > 0) fraction = score / rules.targetScore;
+  else if (rules.modeKey === "limit" && rules.limitScore > 0) fraction = score / rules.limitScore;
+  else if (rules.modeKey === "countdown" && rules.startingScore > 0) fraction = 1 - score / rules.startingScore;
+  if (fraction === null) return "";
+  const percent = Math.round(Math.max(0, Math.min(1, fraction)) * 100);
+  return '<span class="goal-bar" aria-hidden="true"><span style="width:' + percent + '%"></span></span>';
 }
 
 /** Chips: "Up 35 ($8.75)", "Down 20", or "Even" against what the player bought in for. */
@@ -7692,7 +7850,24 @@ function renderEntryHint() {
   const entryStyle = getEntryStyle(game.rules);
   const missingPlayers = findPlayersMissingAScore();
   hintElement.classList.remove("is-balanced");
-  if (entryStyle !== "numbers") {
+  const roundEntryInfo = getRoundEntryInfo(game);
+  if (entryStyle === "oneScorer" || entryStyle === "outGetsZero") {
+    const pickerDraft = getActiveDraft();
+    const nothingTapped = pickerDraft.scorerChoice === null || pickerDraft.scorerChoice === undefined;
+    if (entryStyle === "oneScorer" && nothingTapped) {
+      hintElement.textContent = entryFormState.showMissing ? "Tap who won first." : (roundEntryInfo.roundHint || "Tap who won, then type their points. Everyone else gets 0.");
+      hintElement.classList.toggle("is-warning", entryFormState.showMissing);
+      return;
+    }
+    if (!entryFormState.showMissing || missingPlayers.length === 0) {
+      hintElement.textContent = roundEntryInfo.roundHint || (entryStyle === "oneScorer"
+        ? "Type the winner's points. Everyone else gets 0."
+        : "Who went out gets 0. Type everyone else's points.");
+      hintElement.classList.remove("is-warning");
+      return;
+    }
+  }
+  if (isTapOnlyEntryStyle(entryStyle)) {
     const nobodyPicked = !game.players.some(function (player) { return getActiveDraft()[player.identifier].picked; });
     const isWarning = entryFormState.showMissing && nobodyPicked;
     hintElement.textContent = entryStyle === "winners"
@@ -7730,7 +7905,8 @@ function renderEntryHint() {
     hintElement.textContent = "Still needs a score: " + joinNames(missingPlayers.map(function (player) { return player.name; })) + ". Use 0 if they scored nothing.";
     hintElement.classList.add("is-warning");
   } else {
-    hintElement.textContent = appState.game.rules.modeKey === "phases"
+    hintElement.textContent = roundEntryInfo.roundHint && !(appState.game.rules.modeKey === "phases") ? roundEntryInfo.roundHint
+      : appState.game.rules.modeKey === "phases"
       ? "Type the points left in each hand. Typing 0 (they went out) marks \u201CMade it\u201D for you. For anyone else who completed their phase, tap \u201CMade it?\u201D."
       : "The +/− button switches between adding and subtracting. Type the points for everyone, 0 included.";
     hintElement.classList.remove("is-warning");
@@ -7766,19 +7942,38 @@ function renderEntryCard(game, view) {
   endGameButton.textContent = entryFormState.endGameConfirming ? "Tap again to end" : "End game";
   endGameButton.classList.toggle("is-confirming", entryFormState.endGameConfirming);
   document.getElementById("rebuy-button").hidden = !isChipsGame || editing || entryFormState.isRebuyEntry;
+  document.getElementById("entry-goal").textContent = describeGoalLine(game, view);
   renderEntryHint();
 
-  /* Tap who won / who lost: one big button per player instead of boxes. */
+  /* "Who won the hand?" / "Who went out?" */
   const entryStyle = getEntryStyle(game.rules);
-  if (entryStyle !== "numbers") {
+  const pickerElement = document.getElementById("entry-picker");
+  const showPicker = hasScorerPicker(entryStyle) && !entryFormState.isRebuyEntry;
+  pickerElement.hidden = !showPicker;
+  if (showPicker) {
+    const pickerDraft = getActiveDraft();
+    const question = getRoundEntryInfo(game).pickerQuestion || (entryStyle === "oneScorer" ? "Who won this round?" : "Who went out?");
+    const choices = game.players.map(function (player) {
+      return '<button type="button" class="picker-choice" data-scorer="' + player.identifier + '" aria-pressed="' + (pickerDraft.scorerChoice === player.identifier) + '"' +
+        ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' + escapeHtml(player.name) + "</button>";
+    });
+    if (entryStyle === "oneScorer") {
+      choices.push('<button type="button" class="picker-choice is-nobody" data-scorer="nobody" aria-pressed="' + (pickerDraft.scorerChoice === "nobody") + '">Nobody (a draw)</button>');
+    }
+    pickerElement.innerHTML = '<span class="section-label">' + escapeHtml(question) + '</span><div class="picker-choices">' + choices.join("") + "</div>";
+  }
+
+  /* Tap who won / who lost: one big button per player instead of boxes. */
+  if (isTapOnlyEntryStyle(entryStyle)) {
     const pickDraft = getActiveDraft();
     const playersOut = findPlayersOut(game, scoresGoingIn).map(function (player) { return player.identifier; });
     document.getElementById("entry-rows").innerHTML = game.players.map(function (player) {
       const isOut = playersOut.includes(player.identifier) && !pickDraft[player.identifier].picked;
       const isPicked = Boolean(pickDraft[player.identifier].picked);
+      const distance = describeDistanceToGoal(game, scoresGoingIn[player.identifier]);
       const standing = entryStyle === "losers"
         ? (isOut ? "Out" : "Letters: " + formatGameScore(game, scoresGoingIn[player.identifier]))
-        : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + " so far";
+        : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + (distance ? " · " + distance : " so far");
       const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
       return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
         ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
@@ -7798,7 +7993,15 @@ function renderEntryCard(game, view) {
     const isLastBox = player.identifier === lastPlayerIdentifier;
 
     /* Under the name: the score going in. Phase 10 also shows which phase and what it needs. */
-    let nameDetailsHtml = '<span class="tabular">' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : (game.rules.modeKey === "chips" ? "Stack " : "Score ")) + formatScore(scoresGoingIn[player.identifier]) + "</span>";
+    const distanceToGoal = isEditing() ? "" : describeDistanceToGoal(game, scoresGoingIn[player.identifier]);
+    let nameDetailsHtml = '<span class="tabular">' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : (game.rules.modeKey === "chips" ? "Stack " : "Score ")) +
+      formatScore(scoresGoingIn[player.identifier]) + (distanceToGoal ? ' <span class="goal-distance">· ' + distanceToGoal + "</span>" : "") + "</span>" +
+      goalProgressBarHtml(game, scoresGoingIn[player.identifier]);
+    /* oneScorer: only the winner's box is open. outGetsZero: the player who went out is locked at 0. */
+    const pickedScorer = draft.scorerChoice;
+    const isLockedAtZero = (entryStyle === "oneScorer" && pickedScorer !== player.identifier)
+      || (entryStyle === "outGetsZero" && pickedScorer === player.identifier);
+    const lockedLabel = entryStyle === "outGetsZero" ? "Went out · 0" : (pickedScorer === null || pickedScorer === undefined ? "–" : "0");
     let middleControlHtml;
     if (isPhaseGame) {
       const phasesDone = phasesGoingIn[player.identifier];
@@ -7816,14 +8019,17 @@ function renderEntryCard(game, view) {
         (playerDraft.sign === "plus" ? "+" : "−") + "</button>";
     }
     return (
-      '<div class="entry-row' + (isPhaseGame ? " has-phase" : "") + (isMissing ? " is-missing" : "") + '" style="--player-color:' + player.color + '">' +
+      '<div class="entry-row' + (isPhaseGame ? " has-phase" : "") + (isMissing && !isLockedAtZero ? " is-missing" : "") + (isLockedAtZero ? " is-locked-zero" : "") +
+        (hasScorerPicker(entryStyle) && pickedScorer === player.identifier ? " is-scorer" : "") + '" style="--player-color:' + player.color + '">' +
         '<span class="color-bar"></span>' +
         '<label class="entry-name" for="entry-points-' + player.identifier + '"><strong>' + escapeHtml(player.name) + "</strong>" +
           nameDetailsHtml +
           '<span class="needs-score">Needs a score</span></label>' +
-        middleControlHtml +
-        '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
-          '" enterkeyhint="' + (isLastBox ? "done" : "next") + '" value="' + escapeHtml(playerDraft.text) + '" data-player="' + player.identifier + '">' +
+        (isLockedAtZero && !isPhaseGame ? "<span></span>" : middleControlHtml) +
+        (isLockedAtZero
+          ? '<span class="locked-zero tabular">' + lockedLabel + "</span>"
+          : '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
+            '" enterkeyhint="' + (isLastBox ? "done" : "next") + '" value="' + escapeHtml(playerDraft.text) + '" data-player="' + player.identifier + '">') +
       "</div>"
     );
   }).join("");
@@ -8341,7 +8547,10 @@ function buildGuideSteps(libraryKey, finishInfo) {
   steps.push({
     title: "How a round goes",
     visualHtml: turnFlowHtml(explainer.turn),
-    textHtml: bulletList(guide.play.slice(1))
+    /* The pictures carry the round; the full wording is one tap away so the page isn't a wall of text. */
+    textHtml: guide.play.length > 1
+      ? '<details class="guide-details"><summary>Every rule, in words (' + (guide.play.length - 1) + ")</summary>" + bulletList(guide.play.slice(1)) + "</details>"
+      : ""
   });
   if (explainer.special && explainer.special.length > 0) {
     /* Games played without cards (darts, dice, tiles) call this step "Pieces to know". */
@@ -8709,9 +8918,89 @@ document.addEventListener("keydown", function (keyEvent) {
   if (!document.getElementById("tools-sheet").hidden) closeToolsSheet();
 });
 
+/*
+  ---------------------------------------------------------------------------
+  Keep the screen on during a game
+  ---------------------------------------------------------------------------
+  The phone sits on the table between rounds; without this it dims and locks mid-game.
+  Asked for while the play screen is showing, let go on the setup screen, and asked again
+  when the app comes back into view (the phone drops the lock when it is hidden).
+*/
+let screenWakeLock = null;
+function updateScreenWakeLock() {
+  const wantsScreenOn = appState.screen === "play" && Boolean(appState.game) && document.visibilityState === "visible";
+  if (!("wakeLock" in navigator)) return;
+  if (wantsScreenOn && !screenWakeLock) {
+    navigator.wakeLock.request("screen").then(function (lock) {
+      screenWakeLock = lock;
+      lock.addEventListener("release", function () { screenWakeLock = null; });
+    }).catch(function () { /* Battery saver or an older phone: the screen may sleep as usual. */ });
+  } else if (!wantsScreenOn && screenWakeLock) {
+    screenWakeLock.release().catch(function () {});
+    screenWakeLock = null;
+  }
+}
+document.addEventListener("visibilitychange", updateScreenWakeLock);
+document.getElementById("undo-button").addEventListener("click", undoLastRound);
+
+/*
+  Undo the round just saved: for a few seconds after Next round, the hint offers "Undo".
+*/
+let undoOfferTimer = null;
+function offerUndoOfLastRound() {
+  clearTimeout(undoOfferTimer);
+  entryFormState.undoAvailable = true;
+  undoOfferTimer = setTimeout(function () {
+    entryFormState.undoAvailable = false;
+    const undoBar = document.getElementById("undo-bar");
+    if (undoBar) undoBar.hidden = true;
+  }, 8000);
+  const undoBar = document.getElementById("undo-bar");
+  undoBar.hidden = false;
+  document.getElementById("undo-text").textContent = describeRoundNumber(appState.game, appState.game.rounds.length).replace(/^Round/, "Round") + " saved.";
+}
+function undoLastRound() {
+  const game = appState.game;
+  if (!game || game.rounds.length === 0) return;
+  const removedRound = game.rounds.pop();
+  if (game.endedAfterRound && game.endedAfterRound > game.rounds.length) game.endedAfterRound = null;
+  if (game.setAsideFinishRound && game.setAsideFinishRound > game.rounds.length) game.setAsideFinishRound = null;
+  /* Put the numbers back in the boxes so a typo can be fixed and saved again. */
+  resetNewRoundDraft();
+  for (const player of game.players) {
+    const points = removedRound.pointsByPlayer[player.identifier] || 0;
+    entryFormState.newRoundDraft[player.identifier].text = removedRound.isRebuy || points !== 0 || getEntryStyle(game.rules) === "numbers" ? String(Math.abs(points)) : "";
+    entryFormState.newRoundDraft[player.identifier].sign = points < 0 ? "minus" : "plus";
+    entryFormState.newRoundDraft[player.identifier].picked = points > 0;
+    entryFormState.newRoundDraft[player.identifier].madePhase = Boolean(removedRound.madePhaseByPlayer && removedRound.madePhaseByPlayer[player.identifier]);
+  }
+  const style = getEntryStyle(game.rules);
+  if (style === "oneScorer") {
+    const scorer = game.players.find(function (player) { return (removedRound.pointsByPlayer[player.identifier] || 0) !== 0; });
+    entryFormState.newRoundDraft.scorerChoice = scorer ? scorer.identifier : "nobody";
+  } else if (style === "outGetsZero") {
+    const wentOut = game.players.find(function (player) { return (removedRound.pointsByPlayer[player.identifier] || 0) === 0; });
+    entryFormState.newRoundDraft.scorerChoice = wentOut ? wentOut.identifier : null;
+  }
+  entryFormState.isRebuyEntry = Boolean(removedRound.isRebuy);
+  entryFormState.undoAvailable = false;
+  clearTimeout(undoOfferTimer);
+  document.getElementById("undo-bar").hidden = true;
+  saveState();
+  renderPlayScreen();
+  showPlayTab(0);
+}
+
 /** Fills the Rules tab for the game being played. */
 function renderPlayRules(game) {
-  document.getElementById("play-rules-body").innerHTML = buildGuideHtml(buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules)), "play");
+  /*
+    During a game the questions are "what's this worth?" and "when does it end?", so the Rules tab
+    leads with Scoring and Winning, then the round, then setup. The setup screen keeps the teaching order.
+  */
+  const steps = buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules));
+  const playOrder = ["Scoring", "Winning", "How a round goes", "Cards to know", "Pieces to know", "Set up", "The game", "Custom game"];
+  steps.sort(function (first, second) { return playOrder.indexOf(first.title) - playOrder.indexOf(second.title); });
+  document.getElementById("play-rules-body").innerHTML = buildGuideHtml(steps, "play");
 }
 
 /* Setup screen: "How to play" opens a full-screen sheet for the chosen game. */
@@ -8761,7 +9050,9 @@ function renderEverything() {
   document.getElementById("play-screen").hidden = !showPlayScreen;
   document.documentElement.classList.toggle("play-mode", showPlayScreen);
   if (showPlayScreen) {
-    if (Object.keys(entryFormState.newRoundDraft).length !== appState.game.players.length) {
+    /* A draft that doesn't fit these players (another game's, or none) starts fresh. */
+    const draftFitsPlayers = appState.game.players.every(function (player) { return Boolean(entryFormState.newRoundDraft[player.identifier]); });
+    if (!draftFitsPlayers) {
       resetNewRoundDraft();
     }
     renderPlayScreen();
@@ -8769,6 +9060,7 @@ function renderEverything() {
   } else {
     renderSetupScreen();
   }
+  updateScreenWakeLock();
 }
 
 /* ---------- Event wiring: setup screen ---------- */
@@ -9183,6 +9475,25 @@ document.getElementById("cancel-edit-button").addEventListener("click", function
   }
   closeEditing();
   renderPlayScreen();
+});
+
+/* "Who won the hand?": one tap opens the winner's box and sets everyone else to 0. Tapping again clears it. */
+document.getElementById("entry-picker").addEventListener("click", function (clickEvent) {
+  const choice = clickEvent.target.closest("[data-scorer]");
+  if (!choice) return;
+  const draft = getActiveDraft();
+  const chosen = choice.dataset.scorer === "nobody" ? "nobody" : Number(choice.dataset.scorer);
+  draft.scorerChoice = draft.scorerChoice === chosen ? null : chosen;
+  entryFormState.showMissing = false;
+  if (!isEditing()) saveState();
+  renderEntryCard(appState.game, calculateGameView(appState.game));
+  /* Straight to the winner's box (or the first box still to type). */
+  if (draft.scorerChoice !== null && draft.scorerChoice !== "nobody") {
+    const nextBox = getEntryStyle(appState.game.rules) === "oneScorer"
+      ? document.getElementById("entry-points-" + draft.scorerChoice)
+      : document.querySelector("#entry-rows input");
+    if (nextBox) nextBox.focus();
+  }
 });
 
 /* Chips: Buy more chips turns the card into a purchase for the next save. */
