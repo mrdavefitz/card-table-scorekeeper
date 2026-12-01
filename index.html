@@ -395,7 +395,7 @@
   /* Each row: the whole game is one button that opens it, with a separate delete button beside it. */
   .saved-game {
     display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch;
-    border-radius: 12px; background: color-mix(in srgb, var(--game-color) 9%, var(--surface));
+    border-radius: 12px; background: color-mix(in srgb, var(--game-color) 15%, var(--surface));
   }
   .saved-game-open {
     display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center;
@@ -511,23 +511,23 @@
   /* Game list: each game has its own color badge. */
   .game-row {
     grid-template-columns: 44px minmax(0, 1fr) auto; padding: 8px 12px 8px 8px;
-    background: color-mix(in srgb, var(--game-color) 9%, var(--surface));
+    background: color-mix(in srgb, var(--game-color) 15%, var(--surface));
   }
   .game-badge {
     width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
     background: var(--game-color); color: var(--game-text);
     font-family: var(--font-body); font-weight: 800; font-size: 0.92rem; letter-spacing: -0.02em;
   }
-  .game-row[aria-pressed="true"] { background: color-mix(in srgb, var(--game-color) 24%, var(--surface)); color: var(--text-primary); }
+  .game-row[aria-pressed="true"] { background: color-mix(in srgb, var(--game-color) 30%, var(--surface)); color: var(--text-primary); }
   .game-row[aria-pressed="true"] .game-summary { color: var(--text-secondary); opacity: 1; }
   .game-row .game-check { color: var(--game-color); font-size: 1.3rem; }
   .game-row.is-custom { box-shadow: none; background: var(--surface-muted); }
 
   /* Chosen game card takes on the game's color. */
-  #game-card.has-game { background: color-mix(in srgb, var(--game-color) 12%, var(--surface)); }
+  #game-card.has-game { background: color-mix(in srgb, var(--game-color) 18%, var(--surface)); }
   .chosen-top { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; }
   .chosen-top .game-badge { width: 56px; height: 56px; border-radius: 14px; font-size: 1.1rem; }
-  .game-note { background: color-mix(in srgb, var(--game-color) 14%, var(--surface)); }
+  .game-note { background: color-mix(in srgb, var(--game-color) 20%, var(--surface)); }
   #game-card .link-button { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
 
   /* Stronger player tints so each player's color reads at a glance. */
@@ -590,7 +590,7 @@
   .game-row-wrap.is-custom { grid-template-columns: minmax(0, 1fr); }
   .favorite-toggle {
     min-height: 56px; padding: 0; font-size: 1.5rem; line-height: 1;
-    background: color-mix(in srgb, var(--game-color) 9%, var(--surface)); color: var(--text-secondary);
+    background: color-mix(in srgb, var(--game-color) 15%, var(--surface)); color: var(--text-secondary);
   }
   .favorite-toggle[aria-pressed="true"] { color: #D4A017; }
   .game-badge.is-long { font-size: 0.72rem; letter-spacing: -0.03em; }
@@ -699,7 +699,7 @@
     width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
     background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); font-family: var(--font-body); font-weight: 800; font-size: 0.95rem;
   }
-  .guide-visual { background: color-mix(in srgb, var(--game-color, var(--accent)) 13%, var(--surface)); border-radius: 12px; padding: 16px 12px; overflow-x: auto; }
+  .guide-visual { background: color-mix(in srgb, var(--game-color, var(--accent)) 18%, var(--surface)); border-radius: 12px; padding: 16px 12px; overflow-x: auto; }
   .guide-text { display: flex; flex-direction: column; gap: 8px; }
   .guide-text p, .guide-text ul { margin: 0; line-height: 1.5; max-width: 65ch; }
   .guide-text ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
@@ -1617,7 +1617,7 @@ const GAME_LIBRARY = {
     settings: { modeKey: "limit", limitScore: 66 },
     note: "After each round, enter the bull heads on the cards in each player's bull pile (0 if they took none). Count the little bull heads, not the card numbers."
   },
-  sleepingQueens: {
+  sleepingQueens: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
     title: "Sleeping Queens",
     aliases: ["sleeping queen", "queens"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
@@ -1640,10 +1640,9 @@ const GAME_LIBRARY = {
     summary: "Chips won and lost · most chips wins",
     note: "Count it in chips. Each player who pays switches +/− to − and enters what they paid (1 chip, or 2 for a tonk); the winner enters everything they collected. Each hand's numbers add up to 0."
   },
-  trash: {
+  trash: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
     title: "Trash",
     aliases: ["garbage", "trash can", "rubbish"],
-    scoreUnit: { one: "round won", many: "rounds won" },
     settings: { modeKey: "target", targetScore: 10 },
     summary: "Win with 10 cards, then 9, then 8 · first to win with 1 card",
     note: "Enter 1 for the player who won the round and 0 for everyone else. Your total is the rounds you have won: next round, deal yourself 10 minus your total. Reaching 10 means you won a round with a single card, and that wins the game."
@@ -1716,7 +1715,7 @@ const GAME_LIBRARY = {
   ticketToRide: {
     title: "Ticket to Ride",
     aliases: ["ticket to ride", "ttr", "trains", "train game"],
-    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" },
     summary: "Final count · highest wins",
     note: "Use the board's score track during the game. At the end, enter one round: each player's track score, plus tickets completed, minus tickets missed (switch +/− to − if that's below 0), plus 10 for the longest path."
   },
@@ -1734,14 +1733,14 @@ const GAME_LIBRARY = {
     summary: "13 turns · highest wins",
     note: "Each round is one turn each: enter what you wrote in the box you filled (0 if you scratched one). When a player's top section reaches 63, add 35 to that turn. Keep a Yahtzee score sheet to see which boxes are used."
   },
-  bananagrams: { wordCheck: "words",
+  bananagrams: { entryStyle: "winners", scoreUnit: { one: "hand", many: "hands" }, wordCheck: "words",
     title: "Bananagrams",
     aliases: ["banana grams", "bananas", "speed scrabble"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 per hand won · most hands wins",
     note: "Bananagrams has no points, just a winner each hand. Enter 1 for the player who called Bananas! with good words, 0 for everyone else. Play best of 3 or 5, or set a target under Adjust."
   },
-  bunco: {
+  bunco: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
     title: "Bunco",
     aliases: ["bunko", "bonko", "bunco party", "dice party"],
     settings: { modeKey: "rounds", roundLimit: 6, winningRule: "highest" },
@@ -2004,10 +2003,101 @@ const GAME_PLAYER_RANGES = {
     pattern         "everyone" (everyone types), "oneScorer", "outGetsZero", "winners", "losers", "chips", "teams"
     pickerQuestion  the one-tap question for oneScorer / outGetsZero, in the game's own words ("Who won the hand?")
     roundHint       what to enter this round, shown at the top of the score card
+    emptyMeansZero  true for turn-by-turn games where most players score nothing most turns: empty boxes save as 0
     goalLine        how the game ends, shown under the round title
   Worked out game by game from the published rules (see the usability review of December 2026).
 */
-const GAME_ROUND_ENTRY = { ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." } };
+const GAME_ROUND_ENTRY = {
+  azul: { pattern: "everyone", roundHint: "Type each player's wall points minus floor penalties (switch +/− to − if negative). End bonuses go last." },
+  bananagrams: { pattern: "winners", roundHint: "Tap who called Bananas! with a good grid. They get 1 hand won." },
+  bidWhist: { pattern: "oneScorer", pickerQuestion: "Which team bid?", roundHint: "Tap the bidding team. Made it: books over six. Set: switch +/− to − and type the bid. No trump doubles." },
+  bigTwo: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1 each, 2 each with 10–12 left, 39 for all 13." },
+  blackjack: { pattern: "chips", roundHint: "Type each player's chips won, or switch +/− to − for a loss. The dealer gets the opposite of the rest." },
+  boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
+  bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
+  cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
+  canasta: { pattern: "teams", roundHint: "Type each team's hand: melds + bonuses − cards left in hand. Switch +/− to − if negative." },
+  carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
+  casino: { pattern: "everyone", roundHint: "After the deck runs out, type points: most cards 3, most spades 1, 10♦ 2, 2♠ 1, each ace 1." },
+  catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
+  connectFour: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
+  cornhole: { pattern: "oneScorer", pickerQuestion: "Who won the frame?", roundHint: "Tap the side that won the frame and type the difference (hole 3, board 1). Even? Tap Nobody scored." },
+  coverYourAssets: { pattern: "everyone", roundHint: "Type each player's stack value for this round only (not their running total). Totals add up." },
+  crazyEights: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 8s 50, K Q J 10 count 10, aces 1, others face value." },
+  cribbage: { pattern: "everyone", roundHint: "Type each player's points this hand: pegging plus hand, and the crib for the dealer." },
+  darts301: { pattern: "everyone", roundHint: "Type each player's turn total; it's subtracted. Bust (past 0, or leaving 1)? Type 0." },
+  darts501: { pattern: "everyone", roundHint: "Type each player's turn total; it's subtracted. Bust (past 0, or leaving 1)? Type 0." },
+  dominoesAllFives: { pattern: "everyone", roundHint: "Type each player's points this turn (0 if none). Hand over? Add leftover pips, rounded to 5, to the winner.", emptyMeansZero: true },
+  dotsAndBoxes: { pattern: "everyone", roundHint: "Type how many boxes each player finished this game (0 if none), or use Play on this phone." },
+  dutchBlitz: { pattern: "everyone", roundHint: "Each player: +1 per card in the Dutch piles, −2 per Blitz card left. Switch +/− to − if negative." },
+  egyptianRatscrew: { pattern: "winners", roundHint: "Tap who won all the cards, then Next round." },
+  euchre: { pattern: "oneScorer", pickerQuestion: "Which team scored?", roundHint: "Tap the team that scored. Makers: 1 for 3–4 tricks, 2 for all 5 (4 alone). Euchred: defenders get 2." },
+  farkle: { pattern: "everyone", roundHint: "Type each player's banked points this turn, or 0 for a farkle." },
+  fiveCrowns: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others add cards left: face value, J 11, Q 12, K 13, wild 20, joker 50." },
+  fiveHundred: { pattern: "teams", roundHint: "Bidders: type the bid's value, or switch +/− to − if set. Other team: 10 per trick won." },
+  flip7: { pattern: "everyone", roundHint: "Type each player's cards: number total (×2 if held), plus modifiers, plus 15 for Flip 7. Bust: 0." },
+  ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." },
+  goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). The books add up to 13." },
+  golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −." },
+  handAndFoot: { pattern: "teams", roundHint: "Each team types its hand total: cards laid down plus bonuses, minus cards left. Below 0? Switch +/− to −." },
+  hearts: { pattern: "everyone", roundHint: "Everyone types points taken: hearts 1 each, queen of spades 13. Shot the moon? 0 for them, 26 for the rest." },
+  kingsCorner: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (they get 0). Everyone else types 1 per card left in hand, 10 per King." },
+  liverpoolRummy: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (they get 0). Others type cards left: 2–9 are 5, 10–K 10, Aces and jokers 15." },
+  lostCities: { pattern: "everyone", roundHint: "Both type their total of all colors: each is cards minus 20, times wagers. Below 0? Switch +/− to −." },
+  loveLetter: { pattern: "everyone", roundHint: "Type 1 token for the round winner, plus 1 for the Spy bonus. Leave everyone else empty.", emptyMeansZero: true },
+  mancala: { pattern: "everyone", roundHint: "Type the stones in each player's store. The two counts add up to 48." },
+  mexicanTrain: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (they get 0). Everyone else types the pips left in their hand." },
+  milleBornes: { pattern: "teams", roundHint: "Each side types its hand total: miles, plus 100 per safety, 300 per coup-fourré and trip bonuses." },
+  nertz: { pattern: "everyone", roundHint: "Everyone types +1 per card in the middle, −2 per card left in their Nertz pile. Below 0? Switch +/− to −." },
+  noThanks: { pattern: "everyone", roundHint: "Everyone types card points (runs count lowest card only) minus counters left. Below 0? Switch +/− to −." },
+  ohHell: { pattern: "everyone", roundHint: "Everyone types 1 per trick won, plus 10 if they made their bid exactly." },
+  oldMaid: { pattern: "losers", roundHint: "Tap who was left holding the Old Maid. They get the next letter of MAID." },
+  phase10: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap Made it?" },
+  pinochle: { pattern: "teams", roundHint: "Each team types meld plus trick points. Bidders who fell short: switch +/− to − and type the bid." },
+  pitch: { pattern: "everyone", roundHint: "Type each player's points (High, Low, Jack, Game). Pitcher short of the bid: switch +/− to −, type the bid." },
+  playNine: { pattern: "everyone", roundHint: "Everyone types their hole total: cards at face value, Hole-in-One −5, matched columns 0, plus bonuses." },
+  poker: { pattern: "chips", roundHint: "Winner types the pot minus what they put in. Others type what they put in and switch +/− to −." },
+  president: { pattern: "everyone", roundHint: "Type 2 for the President (first out), 1 for the Vice-President (second out), 0 for everyone else." },
+  quiddler: { pattern: "everyone", roundHint: "Everyone types the points in their words minus cards left (not below 0), plus 10 for longest or most words." },
+  qwirkle: { pattern: "everyone", roundHint: "Type each player's points for their turn, 0 for a trade. Whoever plays their last tile adds 6.", emptyMeansZero: true },
+  racko: { pattern: "everyone", roundHint: "Rack-O caller types 75. Everyone else types 5 per card in order from the front slot until it breaks." },
+  rage: { pattern: "everyone", roundHint: "Everyone types tricks won, plus 10 for an exact bid (5 if 0), plus or minus 5 per Bonus or Mad Rage." },
+  rockPaperScissors: { pattern: "winners", roundHint: "Play on this phone, or tap who won the match, then save." },
+  rook: { pattern: "teams", roundHint: "Each team types the points it took. Bidders who fell short: switch +/− to − and type the bid." },
+  rummikub: { pattern: "everyone", roundHint: "Losers switch +/− to − and type tiles left (joker 30). The winner types everyone else's total." },
+  rummy: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (they get 0). Others type cards left: J/Q/K 10, Ace 1, rest face value. Rummy? Double." },
+  rummy500: { pattern: "everyone", roundHint: "Everyone types points laid down minus points left in hand. Below 0? Switch +/− to −." },
+  scattergories: { pattern: "everyone", roundHint: "Everyone types 1 point for each answer nobody else wrote." },
+  scrabble: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass, a trade or a word lost to a challenge." },
+  shanghaiRummy: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 2–7 are 5, 8–K 10, aces 20, jokers 50." },
+  sixNimmt: { pattern: "everyone", roundHint: "Type the bull heads in each player's pile, not the card numbers. 0 if they took no cards." },
+  skipBo: { pattern: "oneScorer", pickerQuestion: "Who won the game?", roundHint: "Tap who emptied their stockpile, then type 25 plus 5 for each card left in the others' stockpiles." },
+  skullKing: { pattern: "everyone", roundHint: "Type bid points plus bonuses (bonuses only on an exact bid). Missed bid: switch +/− to −." },
+  skyjo: { pattern: "everyone", roundHint: "Type each player's grid total; below 0: switch +/− to −. Ender not lowest alone? Double their score." },
+  slapjack: { pattern: "winners", roundHint: "Tap who won all the cards. Each round is one whole game." },
+  sleepingQueens: { pattern: "winners", roundHint: "Tap who reached the queen goal (or had the most queen points if every queen woke)." },
+  spades: { pattern: "teams", roundHint: "Each team: 10 per trick bid plus 1 per bag, nil ±100. Set? Switch +/− to −. At 10 bags take 100 off." },
+  speed: { pattern: "winners", roundHint: "Tap who played all their cards first and called Speed!" },
+  spit: { pattern: "winners", roundHint: "Tap who got rid of all their cards. Enter nothing between deals; one round is one whole game." },
+  spiteAndMalice: { pattern: "oneScorer", pickerQuestion: "Who emptied their pile?", roundHint: "Tap who emptied their pay-off pile, then type 5 plus 1 per card left in the other piles. Stuck? Nobody." },
+  splendor: { pattern: "everyone", roundHint: "Type the points each player gained this turn: card points plus 3 for a noble. 0 if none.", emptyMeansZero: true },
+  spoons: { pattern: "losers", roundHint: "Tap who was left without a spoon; they get the next letter of SPOON." },
+  sushiGo: { pattern: "everyone", roundHint: "Type each player's points this round. Round 3: add pudding (+6 most, −6 fewest; switch +/− if below 0)." },
+  swoop: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: aces 1, 2–9 face value, J Q K 10, 10s and jokers 50." },
+  taboo: { pattern: "teams", roundHint: "After each turn: the describing team types cards guessed; the other team types cards skipped or squeaked." },
+  thirtyOne: { pattern: "everyone", roundHint: "Type 1 for each player who lost a life, 2 for a knocker lowest all alone, 0 for the rest." },
+  ticTacToe: { pattern: "winners", roundHint: "Play on this phone, or tap who won the paper game. Draw: skip the round." },
+  ticketToRide: { pattern: "everyone", roundHint: "Enter once, at the end: track score plus tickets made, minus tickets missed, plus 10 for longest path." },
+  tonk: { pattern: "everyone", roundHint: "Payers switch +/− to − and type chips paid; the winner types chips collected. The hand adds to 0." },
+  trash: { pattern: "winners", roundHint: "Tap who called Trash! Next round each player deals themselves 10 minus their total." },
+  uno: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions 20, wilds 50." },
+  upwords: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass or trade." },
+  war: { pattern: "winners", roundHint: "Tap who won all the cards, or had the most when time ran out. One round is one whole game." },
+  whist: { pattern: "oneScorer", pickerQuestion: "Which team won the hand?", roundHint: "Tap the team that took 7 or more tricks, then type its tricks minus 6 (9 tricks is 3)." },
+  wizard: { pattern: "everyone", roundHint: "Exact bid: type 20 plus 10 per trick won. Missed: switch +/− to − and type 10 per trick off." },
+  yahtzee: { pattern: "everyone", roundHint: "Type the score each player wrote this turn (0 for a scratch). Top section hit 63? Add 35." },
+  yaniv: { pattern: "everyone", roundHint: "Type each player's hand points. Caller lowest: 0. Beaten (Assaf): caller types 30 plus their hand." }
+};
 
 /** The entry style a library game starts with: its own entryStyle, or the pattern in GAME_ROUND_ENTRY. */
 function getLibraryEntryStyle(gameKey) {
@@ -6334,7 +6424,10 @@ function isGameFinished(game) {
 function gameIsWorthKeeping(game) {
   if (game.rounds.length > 0) return true;
   const draft = game.newRoundDraft || {};
-  return Object.keys(draft).some(function (playerIdentifier) { return String(draft[playerIdentifier].text || "") !== ""; });
+  /* Only the per-player entries (the draft also holds scorerChoice). */
+  return Object.keys(draft).some(function (draftKey) {
+    return draft[draftKey] && typeof draft[draftKey] === "object" && String(draft[draftKey].text || "") !== "";
+  });
 }
 
 /** Removes one game to make room: the oldest finished game if there is one, otherwise the oldest game. */
@@ -6861,6 +6954,8 @@ function findPlayersMissingAScore() {
       return player.identifier === draft.scorerChoice && parseTypedNumber(draft[player.identifier].text) === null;
     });
   }
+  /* Turn-by-turn games (Catan, Carcassonne, darts…): most players score nothing most turns, so an empty box means 0. */
+  if (getRoundEntryInfo(appState.game).emptyMeansZero) return [];
   if (currentStyle === "outGetsZero") {
     return appState.game.players.filter(function (player) {
       return player.identifier !== draft.scorerChoice && parseTypedNumber(draft[player.identifier].text) === null;
@@ -7957,9 +8052,8 @@ function renderEntryCard(game, view) {
       return '<button type="button" class="picker-choice" data-scorer="' + player.identifier + '" aria-pressed="' + (pickerDraft.scorerChoice === player.identifier) + '"' +
         ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' + escapeHtml(player.name) + "</button>";
     });
-    if (entryStyle === "oneScorer") {
-      choices.push('<button type="button" class="picker-choice is-nobody" data-scorer="nobody" aria-pressed="' + (pickerDraft.scorerChoice === "nobody") + '">Nobody (a draw)</button>');
-    }
+    choices.push('<button type="button" class="picker-choice is-nobody" data-scorer="nobody" aria-pressed="' + (pickerDraft.scorerChoice === "nobody") + '">' +
+      (entryStyle === "oneScorer" ? "Nobody (a draw)" : "Nobody went out") + "</button>");
     pickerElement.innerHTML = '<span class="section-label">' + escapeHtml(question) + '</span><div class="picker-choices">' + choices.join("") + "</div>";
   }
 
@@ -8001,7 +8095,7 @@ function renderEntryCard(game, view) {
     const pickedScorer = draft.scorerChoice;
     const isLockedAtZero = (entryStyle === "oneScorer" && pickedScorer !== player.identifier)
       || (entryStyle === "outGetsZero" && pickedScorer === player.identifier);
-    const lockedLabel = entryStyle === "outGetsZero" ? "Went out · 0" : (pickedScorer === null || pickedScorer === undefined ? "–" : "0");
+    const lockedLabel = entryStyle === "outGetsZero" ? "0 · out" : (pickedScorer === null || pickedScorer === undefined ? "–" : "0");
     let middleControlHtml;
     if (isPhaseGame) {
       const phasesDone = phasesGoingIn[player.identifier];
@@ -9484,6 +9578,8 @@ document.getElementById("entry-picker").addEventListener("click", function (clic
   const draft = getActiveDraft();
   const chosen = choice.dataset.scorer === "nobody" ? "nobody" : Number(choice.dataset.scorer);
   draft.scorerChoice = draft.scorerChoice === chosen ? null : chosen;
+  /* Phase 10: going out means you made your phase. */
+  if (appState.game.rules.modeKey === "phases" && typeof draft.scorerChoice === "number") draft[draft.scorerChoice].madePhase = true;
   entryFormState.showMissing = false;
   if (!isEditing()) saveState();
   renderEntryCard(appState.game, calculateGameView(appState.game));
