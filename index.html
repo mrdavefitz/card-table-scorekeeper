@@ -40,6 +40,7 @@
   html { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   body { margin: 0; font-size: 14px; }
   [hidden] { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -791,7 +792,7 @@
   .ex-note { align-self: center; font-weight: 600; }
   .mini-die { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; }
   /* Dice beside a point value are smaller so a five-dice roll fits a phone row. */
-  .ex-faces .mini-die, .ex-list-row > .mini-die { width: 26px; height: 26px; border-radius: 6px; font-size: 0.8rem; }
+  .ex-faces .mini-die, .ex-list-row > .mini-die { width: 28px; height: 28px; border-radius: 7px; font-size: 0.8rem; }
   .mini-tile { width: 26px; height: 36px; border-radius: 5px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; font-size: 0.8rem; }
   .ex-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .ex-chip { background: var(--surface); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 0.92rem; }
@@ -888,6 +889,117 @@
 
   /* Play screen footer with the light/dark switch. */
   .play-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /*
+    ---------------------------------------------------------------------------
+    Dimensional look (December 2026)
+    ---------------------------------------------------------------------------
+    The game pieces in the guides are drawn as stylized objects: soft light from above,
+    a gentle sheen, and drop shadows that lift them off the table. Things you can tap
+    respond: they lift on hover and press down when touched. Motion is short and is
+    switched off for anyone who has asked their phone to reduce motion.
+  */
+  :root {
+    --piece-shadow: 0 1px 1px rgba(16, 24, 40, 0.10), 0 3px 6px rgba(16, 24, 40, 0.16), 0 8px 16px rgba(16, 24, 40, 0.10);
+    --piece-shadow-raised: 0 2px 3px rgba(16, 24, 40, 0.12), 0 8px 14px rgba(16, 24, 40, 0.20), 0 16px 28px rgba(16, 24, 40, 0.14);
+    --surface-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.08);
+    --press-scale: 0.97;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --piece-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.40), 0 8px 16px rgba(0, 0, 0, 0.30);
+      --piece-shadow-raised: 0 2px 3px rgba(0, 0, 0, 0.40), 0 8px 14px rgba(0, 0, 0, 0.45), 0 16px 28px rgba(0, 0, 0, 0.35);
+      --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 14px rgba(0, 0, 0, 0.30);
+    }
+  }
+  :root[data-theme="dark"] {
+    --piece-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.40), 0 8px 16px rgba(0, 0, 0, 0.30);
+    --piece-shadow-raised: 0 2px 3px rgba(0, 0, 0, 0.40), 0 8px 14px rgba(0, 0, 0, 0.45), 0 16px 28px rgba(0, 0, 0, 0.35);
+    --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 14px rgba(0, 0, 0, 0.30);
+  }
+
+  /* Cards: paper with a soft sheen, a thin inner edge, and a drop shadow. */
+  .mini-card {
+    background: linear-gradient(165deg, #FFFFFF 0%, #F4F6F9 55%, #E7EBF0 100%);
+    box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--piece-shadow);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .mini-card[class*="tone-"] {
+    background: linear-gradient(165deg, color-mix(in srgb, var(--tone-fill) 72%, #FFFFFF) 0%, var(--tone-fill) 48%, color-mix(in srgb, var(--tone-fill) 82%, #000000) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--piece-shadow);
+  }
+  .mini-card.tone-white { background: linear-gradient(165deg, #FFFFFF 0%, #F4F6F9 55%, #E7EBF0 100%); }
+  /* Standard cards: rank above suit, like a card's corner index. */
+  .mini-card.is-standard { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 0.95; }
+  .mini-card.is-standard .card-rank { font-size: 0.92em; letter-spacing: -0.04em; }
+  .mini-card.is-standard .card-suit { font-size: 1.05em; }
+  /* Backs: the game's color with a fine diagonal weave and an inner border, like a printed back. */
+  .mini-card.is-back {
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 2px, transparent 2px 6px),
+      linear-gradient(165deg, color-mix(in srgb, var(--game-color, var(--accent)) 75%, #FFFFFF), var(--game-color, var(--accent)) 55%, color-mix(in srgb, var(--game-color, var(--accent)) 78%, #000000));
+    box-shadow: inset 0 0 0 2px #FFFFFF, inset 0 0 0 3px rgba(16, 24, 40, 0.12), var(--piece-shadow);
+  }
+
+  /* Dice: rounded cubes with a top light, pips set into the face. */
+  .mini-die {
+    background: radial-gradient(120% 120% at 30% 20%, #FFFFFF 0%, #F1F3F6 55%, #DCE1E8 100%);
+    box-shadow: inset 0 -2px 0 rgba(16, 24, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95), var(--piece-shadow);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .mini-die.has-pips { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 4px; gap: 0; place-items: center; }
+  .ex-faces .mini-die.has-pips, .ex-list-row > .mini-die.has-pips { padding: 3px; }
+  .mini-die.has-pips i { width: 72%; aspect-ratio: 1; border-radius: 50%; }
+  .mini-die.has-pips i.pip { background: radial-gradient(circle at 35% 30%, #4A5468, #1C211E 70%); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5); }
+
+  /* Tiles: beveled, with a darker lower edge so they sit on the table. */
+  .mini-tile {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F6F2E9 60%, #EAE3D3 100%);
+    box-shadow: inset 0 -3px 0 rgba(16, 24, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--piece-shadow);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .mini-tile[class*="tone-"] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tone-fill) 80%, #FFFFFF) 0%, var(--tone-fill) 55%, color-mix(in srgb, var(--tone-fill) 80%, #000000) 100%);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--piece-shadow);
+  }
+
+  /* Tokens: poker-chip style, a rim of spots around a raised center. */
+  .mini-token {
+    background:
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--tone-fill, var(--game-color, var(--accent))) 88%, #FFFFFF) 0 48%, transparent 49%),
+      repeating-conic-gradient(rgba(255, 255, 255, 0.85) 0 18deg, transparent 18deg 45deg),
+      radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tone-fill, var(--game-color, var(--accent))) 70%, #FFFFFF), var(--tone-fill, var(--game-color, var(--accent))) 60%, color-mix(in srgb, var(--tone-fill, var(--game-color, var(--accent))) 75%, #000000));
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.10), var(--piece-shadow);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .mini-token.tone-white { color: #1C211E; }
+
+  /* Pieces lift when pointed at or touched, so the pictures feel like things on a table. */
+  @media (hover: hover) {
+    .mini-card:hover, .mini-tile:hover, .mini-die:hover, .mini-token:hover { transform: translateY(-3px); box-shadow: var(--piece-shadow-raised); }
+    .fan-slot:hover .mini-card { transform: translateY(-8px); }
+  }
+  .mini-card:active, .mini-tile:active, .mini-die:active, .mini-token:active { transform: translateY(-2px) scale(1.04); box-shadow: var(--piece-shadow-raised); }
+  .ex-worked-group { transition: transform 160ms ease, box-shadow 160ms ease; }
+  .ex-worked-group:active { transform: scale(0.98); }
+  @media (hover: hover) { .ex-worked-group:hover { box-shadow: var(--surface-shadow); } }
+
+  /* Surfaces: cards and panels sit slightly above the page. */
+  .card, .guide-step, .ex-worked, .entry-row, .pick-row, .leaderboard-row, .game-row, .picker-choice { box-shadow: var(--surface-shadow); }
+  .ex-value-row, .ex-worked-group { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+  /* Buttons press down when tapped. */
+  button { transition: transform 120ms ease, box-shadow 120ms ease, background-color 160ms ease; }
+  button:active:not(:disabled) { transform: scale(var(--press-scale)); }
+  button.primary, .primary { box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 60%, #000000), 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+  button.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 60%, #000000), 0 2px 6px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    .mini-card:hover, .mini-tile:hover, .mini-die:hover, .mini-token:hover, .mini-card:active, .mini-tile:active, .mini-die:active, .mini-token:active,
+    button:active:not(:disabled), .ex-worked-group:active, .fan-slot:hover .mini-card { transform: none; }
+  }
 </style>
 
 <div class="page">
@@ -21848,8 +21960,13 @@ function miniCardHtml(description, toneFromOlderCall) {
   if (!tone && !ink) ink = /[♥♦]/.test(card.face) ? "red" : /[♠♣]/.test(card.face) ? "black" : "";
   /* Suits take room, so two characters plus a suit still fit; longer faces get the small type. */
   const visibleLength = card.face.replace(/[♥♦♠♣★]/g, "").length;
-  return '<span class="mini-card' + (tone ? " tone-" + tone : "") + (ink ? " ink-" + ink : "") + (visibleLength >= 3 ? " is-long" : "") +
-    '" aria-hidden="true">' + escapeHtml(card.face) + "</span>";
+  /* A standard card ("10♥", "Q♠") is drawn with its rank above its suit, like a real card's corner. */
+  const standardCard = card.face.match(/^(10|[2-9AJQK])([♥♦♠♣])$/);
+  const faceHtml = standardCard
+    ? '<span class="card-rank">' + standardCard[1] + '</span><span class="card-suit">' + standardCard[2] + "</span>"
+    : escapeHtml(card.face);
+  return '<span class="mini-card' + (tone ? " tone-" + tone : "") + (ink ? " ink-" + ink : "") + (visibleLength >= 3 && !standardCard ? " is-long" : "") +
+    (standardCard ? " is-standard" : "") + '" aria-hidden="true">' + faceHtml + "</span>";
 }
 
 /*
@@ -21881,6 +21998,14 @@ function miniTileHtml(description) {
 
 /** One die showing a number. Dice with no faces given count 1, 2, 3... */
 function miniDieHtml(face) {
+  /* 1 to 6 are drawn as pips on a 3 × 3 grid, like a real die; anything else (a 20-sided roll, a letter) as text. */
+  const PIP_POSITIONS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const pipCount = Number(face);
+  if (PIP_POSITIONS[pipCount] && String(face).trim() === String(pipCount)) {
+    let pipsHtml = "";
+    for (let cell = 1; cell <= 9; cell++) pipsHtml += PIP_POSITIONS[pipCount].includes(cell) ? '<i class="pip"></i>' : "<i></i>";
+    return '<span class="mini-die has-pips" aria-hidden="true" title="' + pipCount + '">' + pipsHtml + "</span>";
+  }
   return '<span class="mini-die" aria-hidden="true">' + escapeHtml(String(face)) + "</span>";
 }
 
