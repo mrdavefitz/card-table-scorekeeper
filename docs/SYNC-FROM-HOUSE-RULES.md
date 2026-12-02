@@ -33,6 +33,7 @@ A copy goes to the scorekeeper repo whenever it changes. Last updated 2026-12-02
    - The "Your turn" pill bounces once.
    - New board pieces drop or pop in.
    - Winners get confetti on the result screen, and the winner's name pops.
+   - In the real-time games, a new notice pops, words like "SLAP!" or "NERTZ!" flash big across the table, and a late tap shakes the middle piles.
    - Everything is switched off under `prefers-reduced-motion`.
    - Suggested for the scorekeeper: confetti and the name pop on its podium, and a bounce on the round total when a round is saved.
 5. **Game ids.** Use one shared id per game across both apps. The scorekeeper's camelCase keys map one-to-one to House Rules ids, apart from Four in a Row.
