@@ -36,7 +36,13 @@ A copy goes to the scorekeeper repo whenever it changes. Last updated 2026-12-02
    - In the real-time games, a new notice pops, words like "SLAP!" or "NERTZ!" flash big across the table, and a late tap shakes the middle piles.
    - Everything is switched off under `prefers-reduced-motion`.
    - Suggested for the scorekeeper: confetti and the name pop on its podium, and a bounce on the round total when a round is saved.
-5. **Game ids.** Use one shared id per game across both apps. The scorekeeper's camelCase keys map one-to-one to House Rules ids, apart from Four in a Row.
+5. **One gesture vocabulary.** House Rules now uses these on the hand; any multi-select in the scorekeeper (for example picking who went out, or several winners) should feel the same:
+   - Tap to select or deselect, and the item lifts with a short spring (0.2 s).
+   - Swipe sideways across items to select several in one stroke.
+   - Tap twice quickly to select a natural group (in House Rules, a card's set or run).
+   - Hold for about a third of a second, then drag to reorder, with a gold insertion line.
+   - A small ⇅ chip cycles sort orders, and the choice is remembered per game.
+6. **Game ids.** Use one shared id per game across both apps. The scorekeeper's camelCase keys map one-to-one to House Rules ids, apart from Four in a Row.
 
 ## 3. Open questions for Fitz
 
