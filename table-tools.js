@@ -370,6 +370,16 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
 }
+/* Dice look like dice: lit from the top left, with a drop shadow. */
+.table-tool-die {
+    background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--accent) 70%, #FFFFFF) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 80%, #000000) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 4px 10px rgba(16, 24, 40, 0.22), 0 10px 22px rgba(16, 24, 40, 0.14);
+    position: relative;
+}
+/* While spinning, the die is a window onto a column of numbers. */
+.table-tool-die-spinning { overflow: hidden; display: block; }
+.table-tool-die-reel { display: flex; flex-direction: column; will-change: transform; }
+.table-tool-die-reel-number { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .table-tool-die-unrolled {
     background: var(--surface-muted);
     color: var(--text-secondary);
@@ -927,10 +937,20 @@
             diceMemory.recentRollTotals.unshift(rollTotal);
             diceMemory.recentRollTotals = diceMemory.recentRollTotals.slice(0, DICE_HISTORY_LENGTH);
 
-            showDiceResult();
+            showDiceResult({ spinTheReels: true });
         }
 
-        function showDiceResult() {
+        /**
+         * Shows the dice. After a roll, each die spins like a slot-machine reel: a column of
+         * random numbers scrolls past and stops on the real result, the dice stopping one after
+         * another from left to right. The result is decided before the spin, so the animation is
+         * only for show. People who asked their phone to reduce motion see the result at once.
+         * @param {{ spinTheReels?: boolean }} [displayOptions]
+         */
+        function showDiceResult(displayOptions) {
+            const spinTheReels = Boolean(displayOptions && displayOptions.spinTheReels) &&
+                typeof Element.prototype.animate === 'function' &&
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const hasRolledWithCurrentSettings = diceMemory.lastRollFaces.length === diceMemory.diceCount;
 
             // Up to three dice sit in one row; four to six dice use two rows of two or three.
@@ -943,8 +963,13 @@
             for (let dieNumber = 0; dieNumber < diceMemory.diceCount; dieNumber += 1) {
                 const dieElement = createElementWithClass('div', 'table-tool-die');
                 if (hasRolledWithCurrentSettings) {
-                    dieElement.textContent = String(diceMemory.lastRollFaces[dieNumber]);
-                    dieElement.setAttribute('aria-label', 'Die ' + (dieNumber + 1) + ': ' + diceMemory.lastRollFaces[dieNumber]);
+                    const finalFace = diceMemory.lastRollFaces[dieNumber];
+                    dieElement.setAttribute('aria-label', 'Die ' + (dieNumber + 1) + ': ' + finalFace);
+                    if (spinTheReels) {
+                        spinOneDie(dieElement, finalFace, dieNumber);
+                    } else {
+                        dieElement.textContent = String(finalFace);
+                    }
                 } else {
                     dieElement.classList.add('table-tool-die-unrolled');
                     dieElement.textContent = '–';
@@ -975,6 +1000,56 @@
                 historyElement.textContent = '';
                 historyElement.hidden = true;
             }
+        }
+
+        /**
+         * Builds the reel for one die (random numbers, then the result last) and scrolls it.
+         * @param {HTMLElement} dieElement   The die's square.
+         * @param {number} finalFace         The number the die really rolled.
+         * @param {number} dieIndex          0 for the first die, so later dice stop a little later.
+         */
+        function spinOneDie(dieElement, finalFace, dieIndex) {
+            const NUMBERS_SPUN_PAST = 10 + dieIndex * 3;
+            const reelElement = createElementWithClass('div', 'table-tool-die-reel');
+            reelElement.setAttribute('aria-hidden', 'true');
+            for (let reelPosition = 0; reelPosition < NUMBERS_SPUN_PAST; reelPosition += 1) {
+                const numberElement = createElementWithClass('span', 'table-tool-die-reel-number');
+                numberElement.textContent = String(getFairRandomWholeNumberBetween(1, diceMemory.dieSideCount));
+                reelElement.appendChild(numberElement);
+            }
+            const resultElement = createElementWithClass('span', 'table-tool-die-reel-number');
+            resultElement.textContent = String(finalFace);
+            reelElement.appendChild(resultElement);
+            /* The strip is as tall as all its numbers together, so a percentage move is a share of the whole strip. */
+            const reelLength = NUMBERS_SPUN_PAST + 1;
+            reelElement.style.height = (reelLength * 100) + '%';
+            Array.prototype.forEach.call(reelElement.children, function sizeOneNumber(numberElement) {
+                numberElement.style.height = (100 / reelLength) + '%';
+            });
+            dieElement.classList.add('table-tool-die-spinning');
+            dieElement.appendChild(reelElement);
+
+            const finalOffsetPercent = (NUMBERS_SPUN_PAST / (NUMBERS_SPUN_PAST + 1)) * 100;
+            const spin = reelElement.animate(
+                [
+                    { transform: 'translateY(0)', filter: 'blur(1.5px)' },
+                    { transform: 'translateY(-' + (finalOffsetPercent * 0.92) + '%)', filter: 'blur(1px)', offset: 0.8 },
+                    { transform: 'translateY(-' + (finalOffsetPercent + 1.2) + '%)', filter: 'blur(0)', offset: 0.93 },   // a small overshoot, like a reel settling
+                    { transform: 'translateY(-' + finalOffsetPercent + '%)', filter: 'blur(0)' }
+                ],
+                { duration: 650 + dieIndex * 180, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'forwards' }
+            );
+            spin.onfinish = function settleOnTheResult() {
+                if (!dieElement.isConnected) {
+                    return;
+                }
+                dieElement.classList.remove('table-tool-die-spinning');
+                dieElement.textContent = String(finalFace);
+                dieElement.animate(
+                    [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }],
+                    { duration: 220, easing: 'ease-out' }
+                );
+            };
         }
 
         showDiceResult();

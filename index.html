@@ -1107,6 +1107,30 @@
   .leaderboard-row.is-leader { background: linear-gradient(135deg, color-mix(in srgb, var(--player-color) 40%, var(--surface)) 0%, color-mix(in srgb, var(--player-color) 22%, var(--surface)) 100%); }
   .goal-bar > span { background: linear-gradient(90deg, color-mix(in srgb, var(--player-color) 75%, #FFFFFF), var(--player-color)); box-shadow: 0 0 6px color-mix(in srgb, var(--player-color) 50%, transparent); }
 
+  /* Step bar: "Step 1 of 3", the step name, and a segmented progress track. */
+  .setup-steps { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+  .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; row-gap: 6px; }
+  .setup-step-count { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+  .setup-step-name { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+  .setup-progress { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .setup-progress-segment { flex: 1; }
+  .setup-progress-segment > span, .setup-progress-segment > button {
+    display: block; width: 100%; height: 8px; min-height: 8px; padding: 0; border-radius: 4px;
+    background: var(--surface-muted); box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.12);
+  }
+  .setup-progress-segment.is-done > button { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); cursor: pointer; }
+  /* A taller invisible tap area for the done segments. */
+  .setup-progress-segment.is-done > button { position: relative; }
+  .setup-progress-segment.is-done > button::after { content: ""; position: absolute; inset: -14px 0; }
+  .setup-progress-segment.is-current > span { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, #FFFFFF), var(--accent)); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+  /* Room for drop shadows: scrolling rows clip whatever spills past their edges, so they get padding to hold it. */
+  .category-chips { padding-block: 6px 10px; margin-block: -4px -8px; }
+  .guide-visual { padding-block: 20px 22px; }
+  .ex-faces { padding: 2px 2px 6px; }
+  .ex-worked-groups { padding-bottom: 4px; }
+  .ex-fan { padding-bottom: 8px; height: auto; min-height: 64px; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
     .mini-card:hover, .mini-tile:hover, .mini-die:hover, .mini-token:hover, .mini-card:active, .mini-tile:active, .mini-die:active, .mini-token:active,
@@ -20916,20 +20940,27 @@ function goToSetupStep(step) {
   window.scrollTo(0, 0);
 }
 
-/** Step bar: Back, then numbered steps. Finished steps can be tapped to go back to them. */
+/*
+  Step bar: Back, "Step 2 of 3", the step's name, and a progress track with one segment per step.
+  (Numbered pills read like a player count, "3 Players", so the numbers now only appear in "Step 2 of 3".)
+  Finished segments can be tapped to go back to that step.
+*/
 function renderSetupSteps() {
   const steps = getSetupSteps();
   const currentIndex = steps.indexOf(setupStep);
-  const labels = { game: "Game", rules: "Rules", players: "Players" };
+  const stepNames = { game: "Pick a game", rules: "Set the scoring", players: "Who's playing" };
   const backButton = currentIndex > 0
-    ? '<button type="button" class="setup-back" aria-label="Back" data-setup-step="' + steps[currentIndex - 1] + '">←</button>'
+    ? '<button type="button" class="setup-back" aria-label="Back to ' + stepNames[steps[currentIndex - 1]] + '" data-setup-step="' + steps[currentIndex - 1] + '">←</button>'
     : "";
-  document.getElementById("setup-steps").innerHTML = backButton + '<ol class="setup-step-list">' + steps.map(function (step, index) {
+  const track = '<ol class="setup-progress" aria-label="Setup progress">' + steps.map(function (step, index) {
     const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
-    const content = '<span class="setup-step-number">' + (state === "done" ? "✓" : index + 1) + "</span>" + '<span class="setup-step-label">' + labels[step] + "</span>";
-    return '<li class="setup-step is-' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + ">" +
-      (state === "done" ? '<button type="button" data-setup-step="' + step + '">' + content + "</button>" : "<span>" + content + "</span>") + "</li>";
-  }).join('<li class="setup-step-joiner" aria-hidden="true"></li>') + "</ol>";
+    const label = stepNames[step] + (state === "done" ? " (done, tap to go back)" : state === "current" ? " (this step)" : "");
+    return '<li class="setup-progress-segment is-' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + ">" +
+      (state === "done" ? '<button type="button" data-setup-step="' + step + '" aria-label="' + label + '"></button>' : '<span aria-label="' + label + '"></span>') + "</li>";
+  }).join("") + "</ol>";
+  document.getElementById("setup-steps").innerHTML = backButton +
+    '<div class="setup-step-heading"><span class="setup-step-count">Step ' + (currentIndex + 1) + " of " + steps.length + "</span>" +
+    '<span class="setup-step-name">' + stepNames[setupStep] + "</span>" + track + "</div>";
   document.getElementById("setup-screen").dataset.step = setupStep;
 }
 let rulesPanelOpen = false;
@@ -23584,9 +23615,33 @@ if (!isRunningAsInstalledApp()) {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () {
+    navigator.serviceWorker.register("sw.js").then(function (registration) {
+      /* Look for a newer version whenever the app is brought back to the front. */
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") registration.update().catch(function () {});
+      });
+    }).catch(function () {
       /* Offline support is optional; the app works without it. */
     });
+  });
+  /*
+    When a newer version takes over, reload onto it so nobody keeps using an old copy.
+    Never in the middle of typing: then it waits until the app is next hidden and shown.
+  */
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  let reloadWhenSafe = false;
+  const reloadIfSafe = function () {
+    const typing = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
+    if (typing) { reloadWhenSafe = true; return; }
+    saveState();
+    window.location.reload();
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hadController) { hadController = true; return; }   // the very first install: nothing old to replace
+    reloadIfSafe();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (reloadWhenSafe && document.visibilityState === "visible") reloadIfSafe();
   });
 }
 </script>
