@@ -1,0 +1,43 @@
+# Keeping House Rules and Card Table Scorekeeper the same
+
+Fitz wants his two apps to work the same way:
+- **House Rules** (this repo) is for playing remotely, on phones.
+- **Card Table Scorekeeper** (github.com/mrdavefitz/card-table-scorekeeper) is for keeping score in person.
+
+Whether the family plays in person or remotely, it should feel like one app. Neither app is the source of truth; the better solution wins.
+
+This document lists:
+- what House Rules adopted from the scorekeeper,
+- what House Rules does that the scorekeeper should adopt,
+- the questions still open.
+
+A copy goes to the scorekeeper repo whenever it changes. Last updated 2026-12-02.
+
+## 1. Adopted by House Rules from the scorekeeper
+
+- **Game list and order.** House Rules builds the scorekeeper's "Playing cards" games and its pass-the-phone games. Game ids are the scorekeeper keys in kebab case (`ohHell` becomes `oh-hell`). One rename: `connectFour` is **Four in a Row** in House Rules, to keep brand names out.
+- **How-to-play guides.** `GAME_RULES` (players, goal, play, scoring, end) is imported with `scripts/import-guides.mjs`. It's shown in every game's rules sheet under Goal / How to play / Scoring / Winning, followed by a short "At this table" list of what the app enforces.
+- **Scoring.** Each game's default scoring is the guide's: Crazy Eights penalty points to 100 with the lowest winning, Gin 20/10 bonuses, Oh Hell 1 per trick plus 10, President 2/1/0 to 11, Old Maid letters M-A-I-D, Rummy penalty points with the lowest winning at 100, Whist to 7, Spades losing at −200, and so on. Variants the guides mention are game options.
+- **Game picker.** Search, section chips (Playing cards / Tiles / Board games), a Players filter (Any, 2–6), favourites pinned with ☆, and recently played games on top.
+- **Two-step start.** "Step 1 of 2 · Pick a game", then "Step 2 of 2 · Who and how much", with a progress bar, as in the scorekeeper's flow.
+
+## 2. Proposed for the scorekeeper
+
+1. **Keep app instructions out of the rules text.** Many `GAME_RULES` sentences describe scorekeeper buttons, for example "Tap who went out", "switch +/− to −", "Adjust rules or name" and "On the phone, Save result…". House Rules strips them with a word filter, which sometimes cuts a sentence badly. Moving them into a separate field (for example `appSteps: [...]`) next to `play` and `scoring` would let both apps show identical rules text with no filtering.
+2. **Same guide headings.** Show Goal / How to play / Scoring / Winning in that order in both apps.
+3. **Same picker row.** Each row shows a two-letter game badge, the name, a one-line description, "2–4 players · 25 min", and a ☆ on the right. The badge color shows the section: green for cards, amber for tiles, blue for board games. The scorekeeper already has the badge and the star; adding the player range and minutes keeps the rows identical.
+4. **Animation.** House Rules animates these moments. The scorekeeper can mirror the score-related ones:
+   - New cards fly in from the deck, staggered by 45 ms.
+   - A played card slides in from the player's seat (0.32 s).
+   - The winner's name glows when they take a trick.
+   - The "Your turn" pill bounces once.
+   - New board pieces drop or pop in.
+   - Winners get confetti on the result screen, and the winner's name pops.
+   - Everything is switched off under `prefers-reduced-motion`.
+   - Suggested for the scorekeeper: confetti and the name pop on its podium, and a bounce on the round total when a round is saved.
+5. **Game ids.** Use one shared id per game across both apps. The scorekeeper's camelCase keys map one-to-one to House Rules ids, apart from Four in a Row.
+
+## 3. Open questions for Fitz
+
+- **Look.** House Rules uses a dark card-table look (felt green, gold accents). The scorekeeper uses a light/dark blue look. To feel like one app they should share one palette and type. Not decided yet; mockups of both directions should come first, since Fitz likes to see renders.
+- **In-person mode.** Eventually House Rules may gain a "keep score for an in-person game" mode, or the scorekeeper may gain online play. The game ids, guides and picker above are shared now so either direction stays open.
