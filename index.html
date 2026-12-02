@@ -995,6 +995,118 @@
   button.primary, .primary { box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 60%, #000000), 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent); }
   button.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 60%, #000000), 0 2px 6px color-mix(in srgb, var(--accent) 25%, transparent); }
 
+  /* ---------- Depth and finish across the app (December 2026) ---------- */
+
+  /* Header bands: light from the top left, a soft inner highlight, and a shadow under them. */
+  .hero {
+    background:
+      radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--hero-color, var(--accent)) 70%, #FFFFFF) 0%, transparent 55%),
+      linear-gradient(160deg, var(--hero-color, var(--accent)) 0%, color-mix(in srgb, var(--hero-color, var(--accent)) 82%, #000000) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px color-mix(in srgb, var(--hero-color, var(--accent)) 35%, transparent), 0 2px 4px rgba(16, 24, 40, 0.12);
+  }
+  .hero button { background: rgba(255, 255, 255, 0.20); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 1px 2px rgba(0, 0, 0, 0.12); }
+  .hero .chip, .hero .chip.mode, .hero .chip.accent { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
+  /* The finder: search and section chips stay at the top while the game list scrolls. */
+  .game-finder {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6;
+    margin-inline: -16px; padding: 10px 16px 8px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 8px 16px -10px rgba(16, 24, 40, 0.25);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .search-field { position: relative; }
+  .search-field input {
+    width: 100%; min-height: 50px; border-radius: 14px; padding-left: 44px; font-size: 1.05rem;
+    background: var(--surface-muted);
+    box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10), inset 0 0 0 1px rgba(16, 24, 40, 0.04);
+    transition: box-shadow 160ms ease, background-color 160ms ease;
+  }
+  .search-field input:focus {
+    background: var(--surface); outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 4px 12px rgba(16, 24, 40, 0.10);
+  }
+  /* Magnifying glass, drawn with CSS so it follows the theme's text color. */
+  .search-icon {
+    position: absolute; left: 15px; top: 50%; width: 15px; height: 15px; margin-top: -9px; pointer-events: none;
+    border: 2.5px solid var(--text-secondary); border-radius: 50%;
+  }
+  .search-icon::after {
+    content: ""; position: absolute; width: 2.5px; height: 8px; right: -5px; bottom: -6px;
+    background: var(--text-secondary); border-radius: 2px; transform: rotate(-45deg);
+  }
+  .game-finder .category-chips { margin-inline: -16px; padding-inline: 16px; }
+  html.is-searching-games .game-finder { box-shadow: 0 8px 16px -10px rgba(16, 24, 40, 0.25); }
+
+  /* Chips: raised pills; the current one glows in the accent. */
+  .category-chips button {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-muted) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+  }
+  .category-chips button[aria-pressed="true"] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #FFFFFF) 0%, var(--accent) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 10px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  /* Game rows: tinted surface with a soft lift; the badge is glossy. */
+  .game-row {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--game-color) 10%, var(--surface)) 0%, color-mix(in srgb, var(--game-color) 18%, var(--surface)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 12px rgba(16, 24, 40, 0.06);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  @media (hover: hover) { .game-row:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(16, 24, 40, 0.10), 0 10px 20px rgba(16, 24, 40, 0.10); } }
+  .game-badge {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 50%),
+      linear-gradient(160deg, color-mix(in srgb, var(--game-color) 85%, #FFFFFF), var(--game-color) 50%, color-mix(in srgb, var(--game-color) 80%, #000000));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.15), 0 3px 8px color-mix(in srgb, var(--game-color) 40%, transparent);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+  }
+  .favorite-toggle { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(16, 24, 40, 0.08); }
+  .favorite-toggle[aria-pressed="true"] { color: #E0AA00; }
+  .search-custom-hint { margin: 6px 2px 0; color: var(--text-secondary); font-size: 0.92rem; }
+  .link-button { background: none; padding: 0; min-height: 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; box-shadow: none; }
+  .custom-from-search { width: 100%; margin-top: 4px; }
+
+  /* Step bar and segmented controls: raised current item in an inset track. */
+  .segmented { box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10); }
+  .segmented button[aria-pressed="true"], .segmented button[aria-checked="true"] {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(16, 24, 40, 0.18);
+  }
+  .setup-step.is-current > span { box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12); }
+  .setup-step.is-current .setup-step-number { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+  /* Play tabs: the open tab is a raised, glossy pill in the game's color. */
+  .play-tabs { box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10); }
+  .play-tabs button[aria-selected="true"] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--game-color, var(--accent)) 82%, #FFFFFF) 0%, var(--game-color, var(--accent)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 10px color-mix(in srgb, var(--game-color, var(--accent)) 40%, transparent);
+  }
+
+  /* Bottom action bar: frosted glass with a shadow above it. */
+  .start-bar {
+    background: color-mix(in srgb, var(--page-background) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 -8px 18px -12px rgba(16, 24, 40, 0.30);
+  }
+  .primary, button.primary {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #FFFFFF) 0%, var(--accent) 60%, color-mix(in srgb, var(--accent) 88%, #000000) 100%);
+  }
+
+  /* Score entry: number boxes are set into the row; the +/− toggle is a raised key. */
+  .entry-row input { box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.12), inset 0 0 0 1px rgba(16, 24, 40, 0.05); }
+  .entry-row input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-color) 45%, transparent), 0 4px 12px rgba(16, 24, 40, 0.12); }
+  .sign-toggle, .phase-toggle { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(16, 24, 40, 0.12), 0 3px 6px rgba(16, 24, 40, 0.08); }
+  .entry-row .color-bar, .pick-row .color-bar, .leaderboard-row .color-bar { box-shadow: 0 0 8px color-mix(in srgb, var(--player-color) 60%, transparent); }
+  .podium-step {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--player-color) 78%, #FFFFFF) 0%, var(--player-color) 40%, color-mix(in srgb, var(--player-color) 82%, #000000) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px color-mix(in srgb, var(--player-color) 35%, transparent);
+  }
+  .leaderboard-row.is-leader { background: linear-gradient(135deg, color-mix(in srgb, var(--player-color) 40%, var(--surface)) 0%, color-mix(in srgb, var(--player-color) 22%, var(--surface)) 100%); }
+  .goal-bar > span { background: linear-gradient(90deg, color-mix(in srgb, var(--player-color) 75%, #FFFFFF), var(--player-color)); box-shadow: 0 0 6px color-mix(in srgb, var(--player-color) 50%, transparent); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
     .mini-card:hover, .mini-tile:hover, .mini-die:hover, .mini-token:hover, .mini-card:active, .mini-tile:active, .mini-die:active, .mini-token:active,
@@ -1041,9 +1153,18 @@
           <h2>What are we playing?</h2>
           <button id="close-picker-button" type="button" hidden>Cancel</button>
         </div>
-        <input id="game-search-input" type="search" placeholder="Search, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
-        <!-- Section chips: show every section, or just one kind of game. Filled in by renderCategoryChips(). -->
-        <div id="game-category-chips" class="category-chips" role="group" aria-label="Kind of game"></div>
+        <!--
+          The finder stays at the top of the screen while the list scrolls: the search box, and one chip
+          per section that jumps to it (the chip for the section in view is highlighted).
+        -->
+        <div id="game-finder" class="game-finder">
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="game-search-input" type="search" placeholder="Search 89 games, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+          </div>
+          <!-- Section chips: jump to a kind of game. Filled in by renderCategoryChips(). -->
+          <div id="game-category-chips" class="category-chips" role="group" aria-label="Jump to a kind of game"></div>
+        </div>
         <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
         <div id="player-count-chips" class="category-chips player-count-chips" role="group" aria-label="How many are playing"></div>
         <div id="game-list" class="game-list"></div>
@@ -20822,15 +20943,32 @@ function normalizeForSearch(text) {
 function findGames(searchText) {
   const query = normalizeForSearch(searchText);
   if (query === "") return GAME_LIBRARY_KEYS_BY_TITLE.slice();
-  const namesOf = function (gameKey) { return [GAME_LIBRARY[gameKey].title].concat(GAME_LIBRARY[gameKey].aliases || []).map(normalizeForSearch); };
-  const matches = GAME_LIBRARY_KEYS_BY_TITLE.filter(function (gameKey) {
-    return namesOf(gameKey).some(function (name) { return name.includes(query); });
-  });
-  return matches.sort(function (firstKey, secondKey) {
-    const firstStarts = namesOf(firstKey).some(function (name) { return name.startsWith(query); }) ? 0 : 1;
-    const secondStarts = namesOf(secondKey).some(function (name) { return name.startsWith(query); }) ? 0 : 1;
-    return firstStarts - secondStarts;
-  });
+  /*
+    Each game gets a match score; lower is better, and games that don't match are left out:
+      0  the title is exactly the search ("uno")
+      1  the title starts with it ("gin" → Gin Rummy)
+      2  a word in the title starts with it ("rummy" → Gin Rummy)
+      3  another name for the game starts with it, or one of its words does ("mug" → Muggins, for Dominoes)
+      4  the title contains it inside a word, only for searches of 4 letters or more ("ummy")
+    So "gin" finds Gin Rummy but not Dominoes, whose other name "muggins" only has "gin" inside a word.
+  */
+  const wordsOf = function (text) { return String(text).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); };
+  const scoreGame = function (gameKey) {
+    const libraryGame = GAME_LIBRARY[gameKey];
+    const title = normalizeForSearch(libraryGame.title);
+    if (title === query) return 0;
+    if (title.startsWith(query)) return 1;
+    if (wordsOf(libraryGame.title).some(function (word) { return word.startsWith(query); })) return 2;
+    const otherNames = libraryGame.aliases || [];
+    if (otherNames.some(function (name) { return normalizeForSearch(name).startsWith(query) || wordsOf(name).some(function (word) { return word.startsWith(query); }); })) return 3;
+    if (query.length >= 4 && title.includes(query)) return 4;
+    return null;
+  };
+  return GAME_LIBRARY_KEYS_BY_TITLE
+    .map(function (gameKey) { return { gameKey: gameKey, score: scoreGame(gameKey) }; })
+    .filter(function (entry) { return entry.score !== null; })
+    .sort(function (first, second) { return first.score - second.score; })   // stable: title order within a score
+    .map(function (entry) { return entry.gameKey; });
 }
 
 /** One line describing a library game's scoring, for the list. */
@@ -20909,7 +21047,7 @@ function renderGameList() {
     return GAME_LIBRARY[gameKey] && !favoriteKeys.includes(gameKey);
   });
   const groupLabel = function (text) { return '<div class="section-label game-group-label">' + text + "</div>"; };
-  let html = gameRowHtml("custom");
+  let html = "";
   document.documentElement.classList.toggle("is-searching-games", isSearching);
   renderCategoryChips();
   renderPlayerCountChips();
@@ -20923,32 +21061,31 @@ function renderGameList() {
         '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
       "</div></div>";
     let shownCount = 0;
-    if (chosenGameCategoryKey === "all") {
-      /* Everything: favorites and recent first, then each section with its own heading. */
-      const shownFavorites = favoriteKeys.filter(fitsCount);
-      const shownRecent = recentKeys.filter(fitsCount);
-      if (shownFavorites.length > 0) html += groupLabel("Favorites") + shownFavorites.map(gameRowHtml).join("");
-      if (shownRecent.length > 0) html += groupLabel("Recent") + shownRecent.map(gameRowHtml).join("");
-      getCategoriesForList().forEach(function (category) {
-        const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(category.key), playCounts);
-        if (gameKeys.length === 0) return;
-        shownCount += gameKeys.length;
-        html += gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("");
-      });
-    } else {
-      /* One section only. */
-      const category = getCategoriesForList().find(function (candidate) { return candidate.key === chosenGameCategoryKey; });
-      const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(chosenGameCategoryKey), playCounts);
-      shownCount = gameKeys.length;
-      html += gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("");
-    }
-    if (shownCount === 0) html += '<p class="no-results">No games here for that many players. Try another number, or All.</p>';
+    /* Every section is listed, each with its own heading; the chips above jump between them. */
+    const shownFavorites = favoriteKeys.filter(fitsCount);
+    const shownRecent = recentKeys.filter(fitsCount);
+    if (shownFavorites.length > 0) html += '<div class="game-section" data-section="favorites">' + groupLabel("Favorites") + shownFavorites.map(gameRowHtml).join("") + "</div>";
+    if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Recent") + shownRecent.map(gameRowHtml).join("") + "</div>";
+    getCategoriesForList().forEach(function (category) {
+      const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(category.key), playCounts);
+      if (gameKeys.length === 0) return;
+      shownCount += gameKeys.length;
+      html += '<div class="game-section" data-section="' + category.key + '" id="game-section-' + category.key + '">' +
+        gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("") + "</div>";
+    });
+    if (shownCount === 0) html += '<p class="no-results">No games here for that many players. Try another number, or Any.</p>';
+    /* Custom game last: for anything not in the list. */
+    html += '<div class="game-section" data-section="custom">' + groupLabel("Not in the list?") + gameRowHtml("custom") + "</div>";
   } else {
     const matches = findGames(searchText);
     if (matches.length === 0) {
-      html += '<p class="no-results">No game called \u201C' + escapeHtml(searchText.trim()) + '\u201D yet. Pick Custom game to set its scoring yourself.</p>';
+      html += '<p class="no-results">No game called \u201C' + escapeHtml(searchText.trim()) + '\u201D in the list.</p>' +
+        '<button type="button" class="primary custom-from-search" data-custom-named="' + escapeHtml(searchText.trim()) + '">Keep score for \u201C' +
+        escapeHtml(searchText.trim()) + "\u201D as a custom game</button>";
     } else {
       html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + matches.map(gameRowHtml).join("");
+      html += '<p class="search-custom-hint">Not it? <button type="button" class="link-button" data-custom-named="' + escapeHtml(searchText.trim()) +
+        '">Make \u201C' + escapeHtml(searchText.trim()) + "\u201D a custom game</button></p>";
     }
   }
   document.getElementById("game-list").innerHTML = html;
@@ -20960,11 +21097,7 @@ function renderGameList() {
   It is remembered on this phone so the list opens the way it was left.
 */
 const GAME_CATEGORY_STORAGE_KEY = "card-table-scorekeeper-game-category";
-let chosenGameCategoryKey = "all";
-try {
-  const rememberedCategory = localStorage.getItem(GAME_CATEGORY_STORAGE_KEY);
-  if (rememberedCategory && GAME_CATEGORIES.some(function (category) { return category.key === rememberedCategory; })) chosenGameCategoryKey = rememberedCategory;
-} catch (storageError) { /* Private browsing: start with every section. */ }
+let chosenGameCategoryKey = "";   // the section in view, for the chip highlight ("" before scrolling)
 
 /** The sections, plus a "More games" section only if some game was left out of GAME_CATEGORIES. */
 function getCategoriesForList() {
@@ -20978,9 +21111,9 @@ function gameSectionHeadingHtml(category, gameCount) {
     '<span class="section-count">' + gameCount + (gameCount === 1 ? " game" : " games") + "</span></div>";
 }
 
-/** The chip row: All, then one chip per section. */
+/** The chip row: one chip per section, which jumps to it. The section in view is highlighted (see highlightSectionInView). */
 function renderCategoryChips() {
-  const chips = [{ key: "all", label: "All" }].concat(getCategoriesForList());
+  const chips = getCategoriesForList();
   document.getElementById("game-category-chips").innerHTML = chips.map(function (chip) {
     return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' + escapeHtml(chip.label) + "</button>";
   }).join("");
@@ -21025,11 +21158,50 @@ document.getElementById("game-list").addEventListener("click", function (clickEv
 document.getElementById("game-category-chips").addEventListener("click", function (clickEvent) {
   const chip = clickEvent.target.closest("[data-category]");
   if (!chip) return;
-  chosenGameCategoryKey = chip.dataset.category;
-  try { localStorage.setItem(GAME_CATEGORY_STORAGE_KEY, chosenGameCategoryKey); } catch (storageError) { /* Not remembered; that's fine. */ }
-  renderGameList();
-  const pressedChip = document.querySelector('#game-category-chips [aria-pressed="true"]');
-  if (pressedChip) pressedChip.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const section = document.getElementById("game-section-" + chip.dataset.category);
+  if (!section) return;
+  /* Land the section's heading just under the sticky finder. */
+  const finderHeight = document.getElementById("game-finder").getBoundingClientRect().height;
+  const top = section.getBoundingClientRect().top + window.scrollY - finderHeight - 8;
+  window.scrollTo({ top: top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  setHighlightedSectionChip(chip.dataset.category);
+});
+
+/* Highlights the chip for the section under the finder as the list scrolls. */
+function setHighlightedSectionChip(categoryKey) {
+  if (chosenGameCategoryKey === categoryKey) return;
+  chosenGameCategoryKey = categoryKey;
+  document.querySelectorAll("#game-category-chips [data-category]").forEach(function (chip) {
+    const isCurrent = chip.dataset.category === categoryKey;
+    chip.setAttribute("aria-pressed", String(isCurrent));
+    /* Slide the chip row (only the row, not the page) so the current chip is in view. */
+    if (isCurrent) {
+      const row = chip.parentElement;
+      const chipLeft = chip.offsetLeft - row.offsetLeft;
+      if (chipLeft < row.scrollLeft || chipLeft + chip.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, chipLeft - 16) });
+    }
+  });
+}
+function highlightSectionInView() {
+  if (setupStep !== "game" || document.documentElement.classList.contains("is-searching-games")) return;
+  const finder = document.getElementById("game-finder");
+  if (!finder || finder.offsetParent === null) return;
+  const lineY = finder.getBoundingClientRect().bottom + 12;
+  let current = null;
+  document.querySelectorAll("#game-list .game-section[id]").forEach(function (section) {
+    if (section.getBoundingClientRect().top <= lineY) current = section.dataset.section;
+  });
+  setHighlightedSectionChip(current || "");
+}
+window.addEventListener("scroll", function () { window.requestAnimationFrame(highlightSectionInView); }, { passive: true });
+
+/* "Make it a custom game" from a search: start a custom game already named what was typed. */
+document.getElementById("game-list").addEventListener("click", function (clickEvent) {
+  const customButton = clickEvent.target.closest("[data-custom-named]");
+  if (!customButton) return;
+  appState.setup.gameName = customButton.dataset.customNamed;
+  document.getElementById("game-search-input").value = "";
+  chooseGame("custom");
 });
 
 /**
@@ -21228,7 +21400,8 @@ function renderSetupScreen() {
     nextButton.hidden = true;
   }
   /* The bottom bar only shows when it has a button in it. */
-  document.querySelector("#setup-screen .start-bar").hidden = setupStep === "game" && !appState.setup.presetKey;
+  document.querySelector("#setup-screen .start-bar").hidden = setupStep === "game" &&
+    (!appState.setup.presetKey || document.documentElement.classList.contains("is-searching-games"));
 }
 
 /* ---------- Rendering: play screen ---------- */
