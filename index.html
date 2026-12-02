@@ -627,6 +627,20 @@
   .undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 12px;
     background: var(--text-primary); color: var(--page-background); font-weight: 600; }
   .undo-bar button { min-height: 40px; padding: 6px 16px; background: var(--page-background); color: var(--text-primary); font-weight: 700; }
+  /* Worked hands: each player's hand in groups, what counts tinted, then the sum. */
+  .ex-worked-list { display: flex; flex-direction: column; gap: 14px; }
+  .ex-worked { background: var(--surface); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .ex-worked-title { margin: 0; font-size: 1rem; }
+  .ex-worked-hand { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--surface-muted); }
+  .ex-worked-who { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 0.9rem; color: var(--text-secondary); }
+  .ex-worked-total { color: var(--text-primary); font-weight: 800; }
+  .ex-worked-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ex-worked-group { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; background: var(--surface-muted); }
+  .ex-worked-group.is-counted { background: color-mix(in srgb, var(--negative) 18%, var(--surface)); }
+  .ex-worked-label { font-size: 0.78rem; font-weight: 600; text-align: center; }
+  .ex-worked-group.is-counted .ex-worked-label b { color: var(--negative); }
+  .ex-worked-math { border-radius: 10px; padding: 10px 12px; background: color-mix(in srgb, var(--game-color, var(--accent)) 14%, var(--surface)); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 2px; }
+  .ex-worked-result { font-weight: 800; font-size: 1.05rem; }
   .guide-details summary { cursor: pointer; font-weight: 700; color: var(--game-color, var(--accent)); min-height: 44px; display: flex; align-items: center; }
   .guide-details[open] summary { margin-bottom: 4px; }
 
@@ -4419,6 +4433,45 @@ const GAME_EXPLAINERS = {
     ]
   },
   ginRummy: {
+    examples: [
+      { title: "Knock: lower deadwood wins",
+        hands: [
+          { who: "You knock", total: "Deadwood 7", groups: [
+            { faces: ["7♣", "7♦", "7♥"], label: "Set" },
+            { faces: ["4♠", "5♠", "6♠", "7♠", "8♠"], label: "Run" },
+            { faces: ["3♦", "4♣"], label: "Deadwood", counts: true, sum: "3 + 4 = 7" } ] },
+          { who: "Opponent", total: "Deadwood 19", groups: [
+            { faces: ["K♥", "K♣", "K♦"], label: "Set" },
+            { faces: ["9♥", "10♥", "J♥"], label: "Run" },
+            { faces: ["9♣", "6♦", "2♣", "2♦"], label: "Deadwood", counts: true, sum: "9 + 6 + 2 + 2 = 19" } ] } ],
+        math: ["None of their cards fit your melds, so nothing is laid off.", "19 − 7 = 12"],
+        result: "You score 12 · opponent 0" },
+      { title: "Undercut: the opponent ties or beats the knock",
+        hands: [
+          { who: "You knock", total: "Deadwood 8", groups: [
+            { faces: ["Q♠", "Q♥", "Q♣"], label: "Set" },
+            { faces: ["3♥", "4♥", "5♥"], label: "Run" },
+            { faces: ["9♦", "10♦", "J♦"], label: "Run" },
+            { faces: ["8♣"], label: "Deadwood", counts: true, sum: "8" } ] },
+          { who: "Opponent", total: "Deadwood 5", groups: [
+            { faces: ["5♠", "5♣", "5♦"], label: "Set" },
+            { faces: ["8♠", "9♠", "10♠", "J♠"], label: "Run" },
+            { faces: ["A♣", "2♦", "2♠"], label: "Deadwood", counts: true, sum: "1 + 2 + 2 = 5" } ] } ],
+        math: ["5 is not more than 8, so it's an undercut.", "8 − 5 = 3, plus 10 for the undercut = 13"],
+        result: "Opponent scores 13 · you 0" },
+      { title: "Gin: no deadwood at all",
+        hands: [
+          { who: "You go gin", total: "Deadwood 0", groups: [
+            { faces: ["4♠", "4♥", "4♦"], label: "Set" },
+            { faces: ["6♣", "7♣", "8♣", "9♣"], label: "Run" },
+            { faces: ["J♥", "Q♥", "K♥"], label: "Run" } ] },
+          { who: "Opponent", total: "Deadwood 24", groups: [
+            { faces: ["A♠", "A♥", "A♣"], label: "Set" },
+            { faces: ["5♦", "6♦", "7♦"], label: "Run" },
+            { faces: ["9♠", "K♣", "3♣", "2♥"], label: "Deadwood", counts: true, sum: "9 + 10 + 3 + 2 = 24" } ] } ],
+        math: ["Nothing can be laid off on gin.", "20 for gin + their 24 = 44"],
+        result: "You score 44 · opponent 0" }
+    ],
     deck: ["7♣", "7♦", "7♥", "4♠", "5♠", "6♠", "K♥", "3♦", "9♣", "2♥"],
     setup: [
       { hand: 10, faces: ["7♣", "7♦", "4♠", "5♠", "K♥"], label: "10 cards each, dealt one at a time" },
@@ -9336,6 +9389,51 @@ function valuesHtml(values) {
   }).join("") + "</div>";
 }
 
+/*
+  Worked hands: a whole round laid out, every player's hand grouped the way it scores, then the sum.
+  GAME_EXPLAINERS.<key>.examples = [
+    {
+      title: "Knock: lower deadwood wins",
+      hands: [
+        { who: "You knock", groups: [
+            { faces: ["7♣", "7♦", "7♥"], label: "Set" },
+            { faces: ["3♦", "4♣"], label: "Deadwood", counts: true, sum: "3 + 4 = 7" } ] },
+        { who: "Opponent", groups: [ ... ] }
+      ],
+      math: ["19 − 7 = 12"],              // the working, one line each
+      result: "You score 12 · opponent 0", // what gets entered
+      kind: "tile" | "die"                 // optional: draw the faces as tiles or dice
+    }
+  ]
+  Groups marked counts: true are tinted and carry their sum; the rest (melds, books) read as "doesn't count".
+*/
+function workedExamplesHtml(examples) {
+  return '<div class="ex-worked-list">' + examples.map(function (example) {
+    const drawFace = function (face) {
+      if (face === "…") return '<span class="ex-dots">…</span>';
+      if (example.kind === "tile") return miniTileHtml(face);
+      if (example.kind === "die") return miniDieHtml(face);
+      return miniCardHtml(face);
+    };
+    const handsHtml = (example.hands || []).map(function (hand) {
+      return '<div class="ex-worked-hand">' +
+        '<div class="ex-worked-who">' + escapeHtml(hand.who) + (hand.total ? '<span class="ex-worked-total">' + escapeHtml(hand.total) + "</span>" : "") + "</div>" +
+        '<div class="ex-worked-groups">' + (hand.groups || []).map(function (group) {
+          return '<div class="ex-worked-group' + (group.counts ? " is-counted" : "") + '">' +
+            '<span class="ex-faces">' + (group.faces || []).map(drawFace).join("") + "</span>" +
+            '<span class="ex-worked-label">' + escapeHtml(group.label || "") + (group.sum ? " <b>" + escapeHtml(group.sum) + "</b>" : "") + "</span></div>";
+        }).join("") + "</div></div>";
+    }).join("");
+    return '<section class="ex-worked">' +
+      '<h4 class="ex-worked-title">' + escapeHtml(example.title) + "</h4>" + handsHtml +
+      ((example.math && example.math.length) || example.result
+        ? '<div class="ex-worked-math">' + (example.math || []).map(function (line) { return "<div>" + escapeHtml(line) + "</div>"; }).join("") +
+          (example.result ? '<div class="ex-worked-result">' + escapeHtml(example.result) + "</div>" : "") + "</div>"
+        : "") +
+      "</section>";
+  }).join("") + "</div>";
+}
+
 /**
  * How the game ends, drawn from the scoring settings in use:
  * a bar to the target, a bar with a stop line at the limit, a row of rounds,
@@ -9447,6 +9545,9 @@ function buildGuideSteps(libraryKey, finishInfo) {
       return item.hand !== undefined || item.stack !== undefined || item.row !== undefined || item.grid !== undefined;
     });
     steps.push({ title: usesCards ? "Cards to know" : "Pieces to know", visualHtml: specialCardsHtml(explainer.special), textHtml: "" });
+  }
+  if (Array.isArray(explainer.examples) && explainer.examples.length > 0) {
+    steps.push({ title: "Scoring a real hand", visualHtml: workedExamplesHtml(explainer.examples), textHtml: "" });
   }
   steps.push({
     title: "Scoring",
@@ -9887,7 +9988,7 @@ function renderPlayRules(game) {
     leads with Scoring and Winning, then the round, then setup. The setup screen keeps the teaching order.
   */
   const steps = buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules));
-  const playOrder = ["Scoring", "Winning", "How a round goes", "Cards to know", "Pieces to know", "Set up", "The game", "Custom game"];
+  const playOrder = ["Scoring a real hand", "Scoring", "Winning", "How a round goes", "Cards to know", "Pieces to know", "Set up", "The game", "Custom game"];
   steps.sort(function (first, second) { return playOrder.indexOf(first.title) - playOrder.indexOf(second.title); });
   document.getElementById("play-rules-body").innerHTML = buildGuideHtml(steps, "play");
 }
