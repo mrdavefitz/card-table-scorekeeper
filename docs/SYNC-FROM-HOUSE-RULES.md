@@ -44,6 +44,14 @@ A copy goes to the scorekeeper repo whenever it changes. Last updated 2026-12-02
    - A small ⇅ chip cycles sort orders, and the choice is remembered per game.
 6. **Game ids.** Use one shared id per game across both apps. The scorekeeper's camelCase keys map one-to-one to House Rules ids, apart from Four in a Row.
 
+7. **End-of-hand summary (added 2026-12-03, from first-time-player testing).** When a hand or round ends, House Rules stops on a "Hand over" card: one plain sentence with the sum ("Fitz knocked with 10 deadwood. Kelly was left with 14. Fitz scores 14 − 10 = 4."), each player's score as "old → new", the cards that decided it, and one big "Play the next hand" button. The scorekeeper's round-save screen could show the same "old → new" line per player and the same wording.
+8. **Whose turn, at a glance.** A strip under the title lists players in turn order with the active one in gold ("Your turn" / "Playing"); a seat can show a short tag instead ("To flip", "Ready ✓"). Status lines may wrap to two lines rather than being cut off with "…". The scorekeeper's dealer/turn indicator could use the same strip.
+9. **Player counts.** Swoop allows 2 players in House Rules (Fitz confirmed 2 is allowed); the scorekeeper's `PLAYER_RANGES` lists `swoop: [3, 8]` and should become `[2, 8]`.
+10. **Dice section.** House Rules has a Dice section in the picker (`.cat-dice` badge) for traditional dice games (Pig, Farkle, Ship Captain and Crew, Liar's Dice). If the scorekeeper adds the same games, use the same ids.
+
+11. **Icons as siblings.** House Rules' icon now mirrors the scorekeeper's: same rounded tile, same three-card fan and soft shadows, on green felt with a gold roof where the scorekeeper has its crown. If either icon changes, keep them a matching pair.
+12. **App colors.** House Rules lets each player pick an accent and background tone (Gold, Ocean, Ruby, Emerald, Violet, Sunset), saved per player. If the scorekeeper adds themes beyond its Cloud and Charcoal modes, the same names keep the two apps feeling like one.
+
 ## 3. Open questions for Fitz
 
 - **Look.** House Rules uses a dark card-table look (felt green, gold accents). The scorekeeper uses a light/dark blue look. To feel like one app they should share one palette and type. Not decided yet; mockups of both directions should come first, since Fitz likes to see renders.
