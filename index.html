@@ -1214,6 +1214,29 @@
     *, *::before, *::after { transition: none !important; }
     button:active:not(:disabled) { transform: none; }
   }
+
+  /* Lit primary button (Dave's standard, 2026-12-03): the one main action per screen gets light layers
+     built from its own colour. Everything else stays flat. Same rules in House Rules. */
+  :root { --lit-hi: rgba(255, 255, 255, 0.18); --lit-glow: 55%; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lit-hi: rgba(255, 255, 255, 0.25); --lit-glow: 45%; } }
+  :root[data-theme="dark"] { --lit-hi: rgba(255, 255, 255, 0.25); --lit-glow: 45%; }
+  button.primary, .table-tool-button-primary, .mini-game-button-primary {
+    min-height: 44px; padding: 16px 24px; border-radius: 12px; font-size: 16px; font-weight: 600;
+    box-shadow: inset 0 1px 0 var(--lit-hi), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25),
+      0 8px 20px -8px color-mix(in srgb, var(--accent) var(--lit-glow), transparent);
+    transition: transform 160ms var(--ease), translate 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  button.primary:active:not(:disabled), .table-tool-button-primary:active:not(:disabled), .mini-game-button-primary:active:not(:disabled) {
+    transform: none; translate: 0 1px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+  button.primary:disabled, .table-tool-button-primary:disabled, .mini-game-button-primary:disabled {
+    box-shadow: none; background: var(--surface-muted); color: var(--text-secondary); opacity: 1;
+  }
+  button.primary:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  @media (max-width: 899px) { button.primary, .table-tool-button-primary, .mini-game-button-primary { min-height: 48px; } }
+  @media (prefers-reduced-motion: reduce) {
+    button.primary, .table-tool-button-primary, .mini-game-button-primary { transition: none !important; }
+  }
 </style>
 
 <!-- Left rail (desktop only): Home, the game in progress, rounds, rules, dice and timer. Drawn by renderRail(). -->
@@ -1394,7 +1417,7 @@
         </div>
 
         <!-- Games that can be played on the phone (mini-games.js): the result is saved as a round. -->
-        <button id="play-on-phone-button" type="button" class="primary play-on-phone-button" hidden>Play on this phone</button>
+        <button id="play-on-phone-button" type="button" class="play-on-phone-button" hidden>Play on this phone</button>
 
         <!-- Word games only: settle a challenge without leaving the app. -->
         <button id="open-word-check-button" type="button" class="word-check-button" hidden>Check a word</button>
@@ -23784,6 +23807,7 @@ function renderHomeHero() {
   document.getElementById("back-to-game-button").hidden = true;
   /* Resume is the one main button while a game is in progress; Continue steps back. */
   document.getElementById("setup-next-button").classList.toggle("primary", !show);
+  document.getElementById("install-button").classList.toggle("primary", !show);
   const libraryCount = Object.keys(GAME_LIBRARY).length;
   document.getElementById("home-context").textContent = describeNow() + " · this device · " + libraryCount + " games";
   if (!show) return;
