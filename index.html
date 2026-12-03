@@ -20,14 +20,15 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#E2E8EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#24272C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121314" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Scorekeeper">
 <style>
   /* Fonts are bundled with the app (fonts/ folder) so it looks the same offline. */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 300; font-display: swap; src: url("fonts/inter-latin-300-normal.woff2") format("woff2"); }
   @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
   @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
   @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
@@ -52,52 +53,64 @@
     Flat colors only: no gradients, no outlines, no motion.
   */
   /*
-    Colors match the app icon.
-      Light mode "Cloud":   cool light grey ground, deep navy ink, royal blue accent, coral for minus.
-      Dark mode "Charcoal": charcoal ground, soft white ink, fresh green accent, coral-red for minus.
+    Colours follow the family dashboard standard, shared with House Rules:
+      Light: ground #f4f4f1, card #ffffff, ink #17181a, muted #6b6e74.
+      Dark:  ground #121314, card #1c1d1f, ink #ecedee, muted #9b9ea4.
+    The app colour (Gold unless changed) paints only the primary button and the selected rail item.
   */
   :root {
-    --page-background: #E2E8EE;
-    --surface: #FFFFFF;
-    --surface-muted: #D6DEE7;
-    --text-primary: #202C42;
-    --text-secondary: #56637A;
-    --accent: #1F6FE5;            /* royal blue, from the "2" card (brighter since December 2026) */
-    --accent-text-on: #FFFFFF;
-    --accent-soft: #D3E3FB;
-    --positive: #12874A;
-    --negative: #D9381E;
-    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --page-background: #f4f4f1;
+    --surface: #ffffff;
+    --surface-muted: #ecece8;
+    --divider: #e8e8e4;
+    --text-primary: #17181a;
+    --text-secondary: #6b6e74;
+    /* The app colour (Gold by default, same six choices as House Rules). Only the primary button
+       and the selected rail item use it. */
+    --accent: #e9b949;
+    --accent-text-on: #17181a;
+    --accent-soft: color-mix(in srgb, var(--accent) 22%, var(--surface));
+    /* Meaning colours, used only for meaning. */
+    --positive: #2f8f7b;
+    --negative: #c4513e;
+    --ok: #86c9bb;
+    --caution: #f0a15b;
+    --fault: #e8735f;
+    --lime: #d8ef5f;
+    --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --page-background: #24272C;
-      --surface: #2F333A;
-      --surface-muted: #3B4048;
-      --text-primary: #EEF0F3;
-      --text-secondary: #A4ABB6;
-      --accent: #5CC480;          /* fresh green, from the "2" card */
-      --accent-text-on: #13201A;
-      --accent-soft: #2D4537;
-      --positive: #5CC480;
-      --negative: #EE6A64;
+      --page-background: #121314;
+      --surface: #1c1d1f;
+      --surface-muted: #26272a;
+      --divider: #2a2b2e;
+      --text-primary: #ecedee;
+      --text-secondary: #9b9ea4;
+      --positive: #86c9bb;
+      --negative: #e8735f;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --page-background: #24272C;
-    --surface: #2F333A;
-    --surface-muted: #3B4048;
-    --text-primary: #EEF0F3;
-    --text-secondary: #A4ABB6;
-    --accent: #5CC480;        /* fresh green, from the "2" card */
-    --accent-text-on: #13201A;
-    --accent-soft: #2D4537;
-    --positive: #5CC480;
-    --negative: #EE6A64;
+    --page-background: #121314;
+    --surface: #1c1d1f;
+    --surface-muted: #26272a;
+    --divider: #2a2b2e;
+    --text-primary: #ecedee;
+    --text-secondary: #9b9ea4;
+    --positive: #86c9bb;
+    --negative: #e8735f;
     color-scheme: dark;
   }
+  :root[data-accent="ocean"] { --accent: #5ab0ff; }
+  :root[data-accent="ruby"] { --accent: #ff7583; }
+  :root[data-accent="emerald"] { --accent: #4fd18b; }
+  :root[data-accent="violet"] { --accent: #b48cff; }
+  :root[data-accent="sunset"] { --accent: #ff9f43; }
 
   body {
     margin: 0;
@@ -259,6 +272,7 @@
   }
   .entry-card.is-editing { background: color-mix(in srgb, #C9A227 14%, var(--surface)); }
   .entry-hint { color: var(--text-secondary); font-size: 0.88rem; margin: 0; max-width: 65ch; }
+  #entry-goal { display: none; }   /* the finish line is in the header's context line and the hero */
   .entry-hint.is-warning { color: var(--negative); font-weight: 600; }
   .entry-rows { display: flex; flex-direction: column; gap: 8px; }
   .entry-row {
@@ -895,34 +909,32 @@
     Dimensional look (December 2026)
     ---------------------------------------------------------------------------
     The game pieces in the guides are drawn as stylized objects: soft light from above,
-    a gentle sheen, and drop shadows that lift them off the table. Things you can tap
-    respond: they lift on hover and press down when touched. Motion is short and is
-    switched off for anyone who has asked their phone to reduce motion.
+    a gentle sheen, and a hairline shadow so a fanned hand reads. Game pieces are the one
+    exception to the dashboard standard's flat rule. They do not move on hover or press.
   */
   :root {
-    --piece-shadow: 0 1px 1px rgba(16, 24, 40, 0.10), 0 3px 6px rgba(16, 24, 40, 0.16), 0 8px 16px rgba(16, 24, 40, 0.10);
-    --piece-shadow-raised: 0 2px 3px rgba(16, 24, 40, 0.12), 0 8px 14px rgba(16, 24, 40, 0.20), 0 16px 28px rgba(16, 24, 40, 0.14);
-    --surface-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.08);
+    --piece-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    --piece-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.18);
+    --surface-shadow: none;
     --press-scale: 0.97;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --piece-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.40), 0 8px 16px rgba(0, 0, 0, 0.30);
-      --piece-shadow-raised: 0 2px 3px rgba(0, 0, 0, 0.40), 0 8px 14px rgba(0, 0, 0, 0.45), 0 16px 28px rgba(0, 0, 0, 0.35);
-      --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 14px rgba(0, 0, 0, 0.30);
+      --piece-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      --piece-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.18);
+      --surface-shadow: none;
     }
   }
   :root[data-theme="dark"] {
-    --piece-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.40), 0 8px 16px rgba(0, 0, 0, 0.30);
-    --piece-shadow-raised: 0 2px 3px rgba(0, 0, 0, 0.40), 0 8px 14px rgba(0, 0, 0, 0.45), 0 16px 28px rgba(0, 0, 0, 0.35);
-    --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 14px rgba(0, 0, 0, 0.30);
+    --piece-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    --piece-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.18);
+    --surface-shadow: none;
   }
 
   /* Cards: paper with a soft sheen, a thin inner edge, and a drop shadow. */
   .mini-card {
     background: linear-gradient(165deg, #FFFFFF 0%, #F4F6F9 55%, #E7EBF0 100%);
     box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--piece-shadow);
-    transition: transform 140ms ease, box-shadow 140ms ease;
   }
   .mini-card[class*="tone-"] {
     background: linear-gradient(165deg, color-mix(in srgb, var(--tone-fill) 72%, #FFFFFF) 0%, var(--tone-fill) 48%, color-mix(in srgb, var(--tone-fill) 82%, #000000) 100%);
@@ -946,7 +958,6 @@
   .mini-die {
     background: radial-gradient(120% 120% at 30% 20%, #FFFFFF 0%, #F1F3F6 55%, #DCE1E8 100%);
     box-shadow: inset 0 -2px 0 rgba(16, 24, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95), var(--piece-shadow);
-    transition: transform 140ms ease, box-shadow 140ms ease;
   }
   .mini-die.has-pips { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 4px; gap: 0; place-items: center; }
   .ex-faces .mini-die.has-pips, .ex-list-row > .mini-die.has-pips { padding: 3px; }
@@ -957,7 +968,6 @@
   .mini-tile {
     background: linear-gradient(180deg, #FFFFFF 0%, #F6F2E9 60%, #EAE3D3 100%);
     box-shadow: inset 0 -3px 0 rgba(16, 24, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--piece-shadow);
-    transition: transform 140ms ease, box-shadow 140ms ease;
   }
   .mini-tile[class*="tone-"] {
     background: linear-gradient(180deg, color-mix(in srgb, var(--tone-fill) 80%, #FFFFFF) 0%, var(--tone-fill) 55%, color-mix(in srgb, var(--tone-fill) 80%, #000000) 100%);
@@ -971,172 +981,266 @@
       repeating-conic-gradient(rgba(255, 255, 255, 0.85) 0 18deg, transparent 18deg 45deg),
       radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tone-fill, var(--game-color, var(--accent))) 70%, #FFFFFF), var(--tone-fill, var(--game-color, var(--accent))) 60%, color-mix(in srgb, var(--tone-fill, var(--game-color, var(--accent))) 75%, #000000));
     box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.10), var(--piece-shadow);
-    transition: transform 140ms ease, box-shadow 140ms ease;
   }
   .mini-token.tone-white { color: #1C211E; }
 
-  /* Pieces lift when pointed at or touched, so the pictures feel like things on a table. */
-  @media (hover: hover) {
-    .mini-card:hover, .mini-tile:hover, .mini-die:hover, .mini-token:hover { transform: translateY(-3px); box-shadow: var(--piece-shadow-raised); }
-    .fan-slot:hover .mini-card { transform: translateY(-8px); }
-  }
-  .mini-card:active, .mini-tile:active, .mini-die:active, .mini-token:active { transform: translateY(-2px) scale(1.04); box-shadow: var(--piece-shadow-raised); }
-  .ex-worked-group { transition: transform 160ms ease, box-shadow 160ms ease; }
-  .ex-worked-group:active { transform: scale(0.98); }
-  @media (hover: hover) { .ex-worked-group:hover { box-shadow: var(--surface-shadow); } }
+  /* Pieces sit still: no lifts on hover or press. Their faces and a hairline shadow stay. */
 
-  /* Surfaces: cards and panels sit slightly above the page. */
-  .card, .guide-step, .ex-worked, .entry-row, .pick-row, .leaderboard-row, .game-row, .picker-choice { box-shadow: var(--surface-shadow); }
-  .ex-value-row, .ex-worked-group { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-
-  /* Buttons press down when tapped. */
-  button { transition: transform 120ms ease, box-shadow 120ms ease, background-color 160ms ease; }
-  button:active:not(:disabled) { transform: scale(var(--press-scale)); }
-  button.primary, .primary { box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 60%, #000000), 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent); }
-  button.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 60%, #000000), 0 2px 6px color-mix(in srgb, var(--accent) 25%, transparent); }
-
-  /* ---------- Depth and finish across the app (December 2026) ---------- */
-
-  /* Header bands: light from the top left, a soft inner highlight, and a shadow under them. */
-  .hero {
-    background:
-      radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--hero-color, var(--accent)) 70%, #FFFFFF) 0%, transparent 55%),
-      linear-gradient(160deg, var(--hero-color, var(--accent)) 0%, color-mix(in srgb, var(--hero-color, var(--accent)) 82%, #000000) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px color-mix(in srgb, var(--hero-color, var(--accent)) 35%, transparent), 0 2px 4px rgba(16, 24, 40, 0.12);
-  }
-  .hero button { background: rgba(255, 255, 255, 0.20); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 1px 2px rgba(0, 0, 0, 0.12); }
-  .hero .chip, .hero .chip.mode, .hero .chip.accent { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
-
-  /* The finder: search and section chips stay at the top while the game list scrolls. */
+  /* ---------- Search and step bar (layout only) ---------- */
   .game-finder {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6;
-    margin-inline: -16px; padding: 10px 16px 8px;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    margin-inline: -16px; padding: 8px 16px;
+    background: var(--surface);
     border-radius: 0 0 16px 16px;
-    box-shadow: 0 8px 16px -10px rgba(16, 24, 40, 0.25);
     display: flex; flex-direction: column; gap: 8px;
   }
   .search-field { position: relative; }
-  .search-field input {
-    width: 100%; min-height: 50px; border-radius: 14px; padding-left: 44px; font-size: 1.05rem;
-    background: var(--surface-muted);
-    box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10), inset 0 0 0 1px rgba(16, 24, 40, 0.04);
-    transition: box-shadow 160ms ease, background-color 160ms ease;
-  }
-  .search-field input:focus {
-    background: var(--surface); outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 4px 12px rgba(16, 24, 40, 0.10);
-  }
+  .search-field input { width: 100%; min-height: 48px; border-radius: 12px; padding-left: 48px; font-size: 1rem; background: var(--surface-muted); }
+  .search-field input:focus { outline: 2px solid var(--text-primary); outline-offset: 0; }
   /* Magnifying glass, drawn with CSS so it follows the theme's text color. */
   .search-icon {
-    position: absolute; left: 15px; top: 50%; width: 15px; height: 15px; margin-top: -9px; pointer-events: none;
-    border: 2.5px solid var(--text-secondary); border-radius: 50%;
+    position: absolute; left: 16px; top: 50%; width: 15px; height: 15px; margin-top: -9px; pointer-events: none;
+    border: 2px solid var(--text-secondary); border-radius: 50%;
   }
   .search-icon::after {
-    content: ""; position: absolute; width: 2.5px; height: 8px; right: -5px; bottom: -6px;
+    content: ""; position: absolute; width: 2px; height: 8px; right: -5px; bottom: -6px;
     background: var(--text-secondary); border-radius: 2px; transform: rotate(-45deg);
   }
   .game-finder .category-chips { margin-inline: -16px; padding-inline: 16px; }
-  html.is-searching-games .game-finder { box-shadow: 0 8px 16px -10px rgba(16, 24, 40, 0.25); }
-
-  /* Chips: raised pills; the current one glows in the accent. */
-  .category-chips button {
-    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-muted) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
-  }
-  .category-chips button[aria-pressed="true"] {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #FFFFFF) 0%, var(--accent) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 10px color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-
-  /* Game rows: tinted surface with a soft lift; the badge is glossy. */
-  .game-row {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--game-color) 10%, var(--surface)) 0%, color-mix(in srgb, var(--game-color) 18%, var(--surface)) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(16, 24, 40, 0.08), 0 4px 12px rgba(16, 24, 40, 0.06);
-    transition: transform 140ms ease, box-shadow 140ms ease;
-  }
-  @media (hover: hover) { .game-row:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 4px rgba(16, 24, 40, 0.10), 0 10px 20px rgba(16, 24, 40, 0.10); } }
-  .game-badge {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 50%),
-      linear-gradient(160deg, color-mix(in srgb, var(--game-color) 85%, #FFFFFF), var(--game-color) 50%, color-mix(in srgb, var(--game-color) 80%, #000000));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.15), 0 3px 8px color-mix(in srgb, var(--game-color) 40%, transparent);
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
-  }
-  .favorite-toggle { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(16, 24, 40, 0.08); }
-  .favorite-toggle[aria-pressed="true"] { color: #E0AA00; }
-  .search-custom-hint { margin: 6px 2px 0; color: var(--text-secondary); font-size: 0.92rem; }
-  .link-button { background: none; padding: 0; min-height: 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; box-shadow: none; }
+  .search-custom-hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.92rem; }
+  .link-button { background: none; padding: 0; min-height: 0; color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .custom-from-search { width: 100%; margin-top: 4px; }
+  .favorite-toggle[aria-pressed="true"] { color: var(--text-primary); }
 
-  /* Step bar and segmented controls: raised current item in an inset track. */
-  .segmented { box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10); }
-  .segmented button[aria-pressed="true"], .segmented button[aria-checked="true"] {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(16, 24, 40, 0.18);
-  }
-  .setup-step.is-current > span { box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12); }
-  .setup-step.is-current .setup-step-number { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px color-mix(in srgb, var(--accent) 45%, transparent); }
-
-  /* Play tabs: the open tab is a raised, glossy pill in the game's color. */
-  .play-tabs { box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.10); }
-  .play-tabs button[aria-selected="true"] {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--game-color, var(--accent)) 82%, #FFFFFF) 0%, var(--game-color, var(--accent)) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 10px color-mix(in srgb, var(--game-color, var(--accent)) 40%, transparent);
-  }
-
-  /* Bottom action bar: frosted glass with a shadow above it. */
-  .start-bar {
-    background: color-mix(in srgb, var(--page-background) 82%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-    box-shadow: 0 -8px 18px -12px rgba(16, 24, 40, 0.30);
-  }
-  .primary, button.primary {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #FFFFFF) 0%, var(--accent) 60%, color-mix(in srgb, var(--accent) 88%, #000000) 100%);
-  }
-
-  /* Score entry: number boxes are set into the row; the +/− toggle is a raised key. */
-  .entry-row input { box-shadow: inset 0 2px 4px rgba(16, 24, 40, 0.12), inset 0 0 0 1px rgba(16, 24, 40, 0.05); }
-  .entry-row input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--player-color) 45%, transparent), 0 4px 12px rgba(16, 24, 40, 0.12); }
-  .sign-toggle, .phase-toggle { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(16, 24, 40, 0.12), 0 3px 6px rgba(16, 24, 40, 0.08); }
-  .entry-row .color-bar, .pick-row .color-bar, .leaderboard-row .color-bar { box-shadow: 0 0 8px color-mix(in srgb, var(--player-color) 60%, transparent); }
-  .podium-step {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--player-color) 78%, #FFFFFF) 0%, var(--player-color) 40%, color-mix(in srgb, var(--player-color) 82%, #000000) 100%) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px color-mix(in srgb, var(--player-color) 35%, transparent);
-  }
-  .leaderboard-row.is-leader { background: linear-gradient(135deg, color-mix(in srgb, var(--player-color) 40%, var(--surface)) 0%, color-mix(in srgb, var(--player-color) 22%, var(--surface)) 100%); }
-  .goal-bar > span { background: linear-gradient(90deg, color-mix(in srgb, var(--player-color) 75%, #FFFFFF), var(--player-color)); box-shadow: 0 0 6px color-mix(in srgb, var(--player-color) 50%, transparent); }
-
-  /* Step bar: "Step 1 of 3", the step name, and a segmented progress track. */
-  .setup-steps { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
-  .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; row-gap: 6px; }
-  .setup-step-count { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
-  .setup-step-name { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
-  .setup-progress { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .setup-steps { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
+  .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 8px; }
+  .setup-step-count { font-family: var(--mono); font-size: 0.8rem; color: var(--text-secondary); }
+  .setup-step-name { font-weight: 600; font-size: 1.05rem; }
+  .setup-progress { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
   .setup-progress-segment { flex: 1; }
   .setup-progress-segment > span, .setup-progress-segment > button {
-    display: block; width: 100%; height: 8px; min-height: 8px; padding: 0; border-radius: 4px;
-    background: var(--surface-muted); box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.12);
+    display: block; width: 100%; height: 4px; min-height: 4px; padding: 0; border-radius: 2px; background: var(--surface-muted);
   }
-  .setup-progress-segment.is-done > button { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); cursor: pointer; }
-  /* A taller invisible tap area for the done segments. */
-  .setup-progress-segment.is-done > button { position: relative; }
-  .setup-progress-segment.is-done > button::after { content: ""; position: absolute; inset: -14px 0; }
-  .setup-progress-segment.is-current > span { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 75%, #FFFFFF), var(--accent)); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .setup-progress-segment.is-done > button { background: var(--text-secondary); cursor: pointer; position: relative; }
+  .setup-progress-segment.is-done > button::after { content: ""; position: absolute; inset: -16px 0; }
+  .setup-progress-segment.is-current > span { background: var(--text-primary); }
+  .category-chips { padding-block: 4px 8px; margin-block: -4px -8px; }
 
-  /* Room for drop shadows: scrolling rows clip whatever spills past their edges, so they get padding to hold it. */
-  .category-chips { padding-block: 6px 10px; margin-block: -4px -8px; }
-  .guide-visual { padding-block: 20px 22px; }
-  .ex-faces { padding: 2px 2px 6px; }
-  .ex-worked-groups { padding-bottom: 4px; }
-  .ex-fan { padding-bottom: 8px; height: auto; min-height: 64px; }
+  /* ===================================================================
+     Family dashboard standard (December 2026), shared with House Rules.
+     Flat: no gradients, glass, shadows or outlines; cards separate by fill.
+     The app colour is only the primary button and the selected rail item.
+     Spacing 4 / 8 / 16 / 24 / 32 / 48. Sentence case. Mono for numbers that update.
+     =================================================================== */
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  h1 { font-weight: 500; letter-spacing: -0.01em; }
+  h2 { font-weight: 600; font-size: 15px; }
+  .section-label, .hero-kicker, .history-list li.round-divider { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+  .word-result-word { text-transform: none; letter-spacing: 0; }
+  .card { border-radius: 16px; gap: 16px; }
+  .screen { gap: 16px; }
+
+  /* Press feedback is the only motion. */
+  button { transition: transform 160ms var(--ease); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  html { -webkit-tap-highlight-color: transparent; }
+
+  /* Selected states use ink, not colour: the app colour is kept for the one main button. */
+  .category-chips button { background: var(--surface-muted); color: var(--text-primary); }
+  .category-chips button[aria-pressed="true"], .segmented button[aria-pressed="true"], .segmented button[aria-checked="true"],
+  .mode-option[aria-checked="true"], .rules-card .segmented button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
+  .mode-option, .rules-card { background: var(--surface-muted); }
+  .mode-option .mode-title { color: inherit; }
+  .mode-option[aria-checked="true"] .mode-title, .mode-option[aria-checked="true"] .mode-summary, .mode-option[aria-checked="true"] .mode-example { color: var(--surface); }
+  .chip.mode, .chip.accent { background: var(--surface-muted); color: var(--text-primary); }
+
+  /* Game rows: neutral rows; the badge keeps the game's colour as a small mark. */
+  .game-row, .game-row[aria-pressed="true"], .favorite-toggle, #game-card.has-game, .game-note { background: var(--surface-muted); color: var(--text-primary); }
+  .game-row[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--text-primary); }
+  .game-row .game-check { color: var(--text-primary); }
+  .game-badge { text-shadow: none; }
+  .how-to-play-button { background: var(--surface-muted); color: var(--text-primary); }
+  #game-card .link-button { color: var(--text-primary); }
+  .saved-game-action { color: var(--text-primary); }
+  .saved-game { background: var(--surface-muted); }
+  .saved-game-when { font-family: var(--mono); font-size: 12px; }
+  .saved-game-status.is-finished { color: var(--text-secondary); }
+
+  /* Players and score entry: one seat colour bar per player, rows on neutral fill. */
+  .entry-row, .entry-row.is-missing, .name-entry input, .leaderboard-row, .leaderboard-row.is-leader, .player-panel,
+  .history-list li.score-entry { background: var(--surface-muted); }
+  .player-name { color: var(--text-primary); }
+  .entry-goal { color: var(--text-primary); font-weight: 600; }
+  .goal-bar { background: var(--divider); }
+  .notice { background: var(--surface-muted); color: var(--text-primary); }
+  .result-banner { background: var(--surface); color: var(--text-primary); }
+  .result-banner p { opacity: 1; color: var(--text-secondary); }
+  .result-banner button { background: var(--surface-muted); color: var(--text-primary); }
+  .result-banner button.quiet { background: transparent; color: var(--text-primary); }
+  .undo-bar { background: var(--text-primary); color: var(--surface); }
+  .entry-hint.is-warning { color: var(--text-primary); }
+  .start-bar { background: var(--page-background); }
+  #podium { display: none !important; }
+
+  /* Header: breadcrumb, title, context line in mono. */
+  .hero { background: transparent; color: var(--text-primary); padding: 0; border-radius: 0; gap: 8px; }
+  .hero h1 { font-size: 30px; font-weight: 500; }
+  .hero-kicker { opacity: 1; color: var(--text-secondary); }
+  .hero-lead { opacity: 1; color: var(--text-secondary); font-size: 14px; }
+  .hero button, .hero .chip, .hero .chip.mode, .hero .chip.accent { background: var(--surface-muted); color: var(--text-primary); }
+  .crumb { font-size: 13px; color: var(--text-secondary); display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .crumb button { background: none; padding: 0; min-height: 0; color: var(--text-secondary); font-weight: 400; font-size: 13px; }
+  .crumb b { color: var(--text-primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctx { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .back-button { width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; flex-shrink: 0; }
+
+  /* Hero: one large light number, a gap chip, a plain sentence, then label/value rows. */
+  .sk-hero { gap: 8px; }
+  .sk-hero .k { font-size: 13px; color: var(--text-secondary); }
+  .sk-hero .hn { font-size: 64px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .sk-hero .hn small { font-size: 20px; letter-spacing: 0; color: var(--text-secondary); margin-left: 8px; font-weight: 400; }
+  .delta { align-self: flex-start; background: var(--surface-muted); border-radius: 999px; padding: 4px 8px; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .expl { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .kv { display: flex; flex-direction: column; }
+  .kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; box-shadow: inset 0 1px 0 var(--divider); font-size: 13px; }
+  .kv > div span:first-child { color: var(--text-secondary); }
+  .kv > div span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .sk-hero .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Anomaly line: one sentence with the cause and numbers, then actions. */
+  .anom { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; background: var(--surface-muted); border-radius: 12px; padding: 8px 16px; }
+  .anom p { flex: 1 1 220px; margin: 0; font-size: 14px; }
+  .anom .mono { font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 600; color: #17181a; flex-shrink: 0; }
+  .pill.caution { background: var(--caution); }
+  .pill.fault { background: var(--fault); }
+  .anom button { min-height: 44px; }
+
+  /* Standings: rank, name with seat in mono, one tick per round, total, status. */
+  .leaderboard-rows { gap: 0; }
+  .leaderboard-row { background: transparent !important; grid-template-columns: 24px minmax(0, 1fr) auto 64px; gap: 8px 16px; padding: 8px 0; border-radius: 0; box-shadow: inset 0 1px 0 var(--divider); }
+  .leaderboard-row:first-child { box-shadow: none; }
+  .leaderboard-row .rank { font-family: var(--mono); font-weight: 400; font-size: 13px; color: var(--text-secondary); }
+  .is-leader .rank { color: var(--text-secondary); }
+  .leaderboard-name-block { min-width: 0; display: flex; flex-direction: column; }
+  .leaderboard-name { display: flex; align-items: center; gap: 8px; }
+  .leaderboard-name .color-dot { flex-shrink: 0; }
+  .leaderboard-detail { text-align: left; font-size: 12px; font-family: var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .leaderboard-detail .okdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 4px; vertical-align: 0; }
+  .leaderboard-score { font-family: var(--mono); font-weight: 400; font-size: 18px; min-width: 0; }
+  .ticks { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
+  .ticks i { display: block; width: 6px; border-radius: 1px; background: var(--text-secondary); opacity: 0.45; }
+  .ticks i.big { background: var(--caution); opacity: 1; }
+  .ticks i.none { background: transparent; }
+  @media (max-width: 420px) { .leaderboard-row { gap: 8px; grid-template-columns: 16px minmax(0, 1fr) auto 48px; } }
+
+  /* Phone: drill-down rows instead of tabs. */
+  .play-tabs { display: none !important; }
+  .sys { background: var(--surface); border-radius: 16px; padding: 0 16px; display: flex; flex-direction: column; }
+  .sys button { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 0; background: none; border-radius: 0; text-align: left; font-weight: 400; box-shadow: inset 0 1px 0 var(--divider); }
+  .sys button:first-child { box-shadow: none; }
+  .sys .gr { flex: 1; min-width: 0; }
+  .sys .gr b { display: block; font-weight: 500; }
+  .sys .gr span { display: block; font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sys .chev { color: var(--text-secondary); font-size: 20px; flex-shrink: 0; }
+  .panel-back { display: flex; align-items: center; gap: 8px; }
+  .panel-back .crumb { flex: 1; }
+
+  /* App colour picker: six swatches, the same as House Rules. */
+  .accent-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .accent-switch button { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--swatch); color: #17181a; font-size: 18px; }
+  .accent-switch button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text-primary); }
+  .display-settings { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
+  .display-settings > div { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Left rail: desktop only. */
+  .sk-rail { display: none; }
+  #play-top { display: contents; }
+  @media (min-width: 900px) {
+    body { padding-left: 72px; }
+    .sk-rail {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0;
+      position: fixed; left: 0; top: 0; bottom: 0; width: 72px; z-index: 20; background: var(--surface);
+    }
+    .sk-rail img { width: 40px; height: 40px; border-radius: 8px; margin-bottom: 16px; }
+    .sk-rail button { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 12px; display: grid; place-items: center; color: var(--text-secondary); background: none; }
+    .sk-rail button.on { background: var(--surface-muted); color: var(--accent); }
+    .sk-rail svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .page { max-width: 1280px; padding-inline: 32px; padding-block: 32px 48px; }
+    .back-button { display: none; }
+
+    /* Play screen fills the window: header, then hero and chart, then entry beside standings. */
+    html.play-mode .page { padding-block: 24px 24px; }
+    #play-screen.play-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 16px; }
+    #play-hero { grid-column: 1 / -1; }
+    #play-top { display: grid; grid-column: 1 / -1; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; }
+    #play-top > .card { min-height: 0; }
+    #play-top #trend-card { overflow: hidden; }
+    #play-top #trend-chart-holder svg { max-height: 168px; }
+    .play-panels { grid-column: 1 / -1; margin: 0; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
+    .play-panel { min-width: 0; padding: 0; overflow-y: auto; }
+    .play-panel::after { flex-basis: 0; }
+    #play-screen[data-view="0"] #panel-rounds, #play-screen[data-view="0"] #panel-rules,
+    #play-screen[data-view="2"] #panel-rounds, #play-screen[data-view="2"] #panel-rules { display: none; }
+    #play-screen[data-view="1"] .play-panel:not(#panel-rounds), #play-screen[data-view="3"] .play-panel:not(#panel-rules) { display: none; }
+    #play-screen[data-view="1"] .play-panel, #play-screen[data-view="3"] .play-panel { grid-column: 1 / -1; }
+    .phone-only, .panel-back { display: none !important; }
+    .sk-hero .hn { font-size: 64px; }
+    #play-top #trend-chart-holder svg { max-height: 152px; }
+    /* Home hero: the number and sentence on the left, label/value rows on the right. */
+    #home-hero:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; row-gap: 8px; align-items: start; }
+    #home-hero > * { grid-column: 1; }
+    #home-hero > .kv { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
+    /* Entry rows: one line each, so four to six players fit beside the standings. */
+    .entry-card { gap: 8px; }
+    .entry-row { padding: 4px 8px 4px 4px; }
+    .entry-row .goal-progress { display: none; }
+    .entry-name { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+    .entry-row input, .sign-toggle, .phase-toggle { min-height: 44px; }
+    .entry-row input { font-size: 1.25rem; }
+    .entry-hint { font-size: 13px; }
+  }
+  @media (max-width: 899px) {
+    .desk-only { display: none !important; }
+    #play-hero .hero-buttons { display: none; }
+    /* Inside a section the panel's own breadcrumb row is the header. */
+    #play-screen:not([data-view="0"]) #play-hero { display: none; }
+    #play-hero h1 { font-size: 24px; }
+    html.play-mode .page { padding-block: 8px 0; }
+  }
+  html.is-typing-short #play-summary, html.is-keyboard-open.is-typing-score #play-summary, html.is-keyboard-open.is-typing-score #play-sections { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
-    .mini-card:hover, .mini-tile:hover, .mini-die:hover, .mini-token:hover, .mini-card:active, .mini-tile:active, .mini-die:active, .mini-token:active,
-    button:active:not(:disabled), .ex-worked-group:active, .fan-slot:hover .mini-card { transform: none; }
+    button:active:not(:disabled) { transform: none; }
+  }
+
+  /* Lit primary button (Dave's standard, 2026-12-03): the one main action per screen gets light layers
+     built from its own colour. Everything else stays flat. Same rules in House Rules. */
+  :root { --lit-hi: rgba(255, 255, 255, 0.18); --lit-glow: 55%; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lit-hi: rgba(255, 255, 255, 0.25); --lit-glow: 45%; } }
+  :root[data-theme="dark"] { --lit-hi: rgba(255, 255, 255, 0.25); --lit-glow: 45%; }
+  button.primary, .table-tool-button-primary, .mini-game-button-primary {
+    min-height: 44px; padding: 16px 24px; border-radius: 12px; font-size: 16px; font-weight: 600;
+    box-shadow: inset 0 1px 0 var(--lit-hi), inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25),
+      0 8px 20px -8px color-mix(in srgb, var(--accent) var(--lit-glow), transparent);
+    transition: transform 160ms var(--ease), translate 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  button.primary:active:not(:disabled), .table-tool-button-primary:active:not(:disabled), .mini-game-button-primary:active:not(:disabled) {
+    transform: none; translate: 0 1px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+  button.primary:disabled, .table-tool-button-primary:disabled, .mini-game-button-primary:disabled {
+    box-shadow: none; background: var(--surface-muted); color: var(--text-secondary); opacity: 1;
+  }
+  button.primary:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  @media (max-width: 899px) { button.primary, .table-tool-button-primary, .mini-game-button-primary { min-height: 48px; } }
+  @media (prefers-reduced-motion: reduce) {
+    button.primary, .table-tool-button-primary, .mini-game-button-primary { transition: none !important; }
   }
 </style>
+
+<!-- Left rail (desktop only): Home, the game in progress, rounds, rules, dice and timer. Drawn by renderRail(). -->
+<nav id="sk-rail" class="sk-rail" aria-label="Sections"></nav>
 
 <div class="page">
 
@@ -1145,9 +1249,9 @@
     <header class="hero setup-hero">
       <div class="hero-top">
         <div style="min-width:0;">
-          <div class="hero-kicker">Card Table Scorekeeper</div>
+          <nav class="crumb" aria-label="Breadcrumb"><b>Home</b></nav>
           <h1>Game night</h1>
-          <p class="hero-lead">Pick a game, add who's playing, and start keeping score.</p>
+          <div id="home-context" class="ctx"></div>
         </div>
         <div class="hero-buttons">
           <button id="setup-tools-button" type="button" class="tools-button" data-open-tools hidden>Dice &amp; timer</button>
@@ -1155,6 +1259,9 @@
         </div>
       </div>
     </header>
+
+    <!-- The game in progress, as the hero: leader, gap to second, Resume. Filled in by renderHomeHero(). -->
+    <section id="home-hero" class="card sk-hero" aria-label="Game in progress" hidden></section>
 
     <!-- Install offer: shown in a browser tab (never inside the installed app). Filled in by the install script at the end. -->
     <div id="install-card" class="install-card" hidden>
@@ -1236,13 +1343,14 @@
       <div id="name-grid" class="name-grid"></div>
     </div>
 
-    <div class="setup-footer">
-      <span class="section-label">Display</span>
+    <div class="setup-footer display-settings">
+      <div><span class="section-label">Display</span>
       <div class="segmented theme-switch" role="group" aria-label="Light or dark">
         <button type="button" data-theme-choice="light">Light</button>
         <button type="button" data-theme-choice="dark">Dark</button>
         <button type="button" data-theme-choice="auto">Auto</button>
-      </div>
+      </div></div>
+      <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
     </div>
 
     <div class="start-bar">
@@ -1257,17 +1365,26 @@
   <section id="play-screen" class="screen play-app" aria-label="Game in progress" hidden>
     <header id="play-hero" class="hero play-status">
       <div class="hero-top">
-        <div style="min-width:0;">
+        <button type="button" class="back-button" data-go-home aria-label="Home">‹</button>
+        <div style="min-width:0;flex:1;">
+          <nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><b id="crumb-game-name"></b></nav>
           <div id="play-mode-label" class="hero-kicker" hidden></div>
           <h1 id="play-game-name">Card Table Scorekeeper</h1>
+          <div id="play-context" class="ctx"></div>
         </div>
         <div class="hero-buttons">
           <button id="play-tools-button" type="button" class="tools-button" data-open-tools hidden>Tools</button>
           <button id="open-setup-button" type="button">New game</button>
         </div>
       </div>
-      <div id="status-line" class="status-line"></div>
+      <div id="status-line" class="status-line" hidden></div>
     </header>
+
+    <!-- Hero and running totals. On a laptop they sit in a row above entry and standings;
+         on a phone the hero leads the scoring view and the chart lives under Standings (placePlayCards()). -->
+    <div id="play-top">
+      <section id="play-summary" class="card sk-hero" aria-label="Who leads"></section>
+    </div>
 
     <nav class="play-tabs" role="tablist" aria-label="Game views">
       <button type="button" role="tab" id="tab-score" data-tab-index="0" aria-controls="panel-score">Score</button>
@@ -1300,7 +1417,7 @@
         </div>
 
         <!-- Games that can be played on the phone (mini-games.js): the result is saved as a round. -->
-        <button id="play-on-phone-button" type="button" class="primary play-on-phone-button" hidden>Play on this phone</button>
+        <button id="play-on-phone-button" type="button" class="play-on-phone-button" hidden>Play on this phone</button>
 
         <!-- Word games only: settle a challenge without leaving the app. -->
         <button id="open-word-check-button" type="button" class="word-check-button" hidden>Check a word</button>
@@ -1313,6 +1430,8 @@
           <!-- oneScorer / outGetsZero: "Who won the hand?" with one button per player. -->
           <div id="entry-picker" class="entry-picker" hidden></div>
           <p id="entry-hint" class="entry-hint"></p>
+          <!-- Hearts and other fixed-total games: a hand that doesn't add up, said in one sentence. -->
+          <div id="hand-check" class="anom" role="status" hidden></div>
           <div id="entry-rows" class="entry-rows"></div>
           <div class="entry-actions">
             <!-- Games with no finish line: end here and see the winner (and, for chips, who pays whom). Tapped twice to confirm. -->
@@ -1323,10 +1442,14 @@
             <button id="submit-entry-button" type="submit" class="primary">Next round</button>
           </div>
         </form>
+
+        <!-- Phone: one row per section that drills down, instead of a tab bar. Filled in by renderPlaySections(). -->
+        <nav id="play-sections" class="sys phone-only" aria-label="More about this game"></nav>
       </section>
 
       <!-- Panel 2: every round's scores, tap a round number to fix it. -->
       <section id="panel-rounds" class="play-panel" role="tabpanel" aria-labelledby="tab-rounds">
+        <div class="panel-back"><button type="button" class="back-button" data-tab-index="0" aria-label="Back to scoring">‹</button><nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><button type="button" data-tab-index="0" class="crumb-game-link"></button><span aria-hidden="true">›</span><b>Rounds</b></nav></div>
         <section class="card" aria-label="Rounds">
           <div class="header">
             <h2>Rounds</h2>
@@ -1341,6 +1464,7 @@
 
       <!-- Panel 3: podium, leaderboard and trend chart. -->
       <section id="panel-standings" class="play-panel" role="tabpanel" aria-labelledby="tab-standings">
+        <div class="panel-back"><button type="button" class="back-button" data-tab-index="0" aria-label="Back to scoring">‹</button><nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><button type="button" data-tab-index="0" class="crumb-game-link"></button><span aria-hidden="true">›</span><b>Standings</b></nav></div>
         <section class="card" aria-label="Leaderboard">
           <h2>Leaderboard</h2>
           <div id="podium" class="podium" hidden></div>
@@ -1359,18 +1483,20 @@
           <div id="trend-legend" class="trend-legend"></div>
         </section>
 
-        <div class="play-footer">
-          <span class="section-label">Display</span>
+        <div class="play-footer display-settings">
+          <div><span class="section-label">Display</span>
           <div class="segmented theme-switch" role="group" aria-label="Light or dark">
             <button type="button" data-theme-choice="light">Light</button>
             <button type="button" data-theme-choice="dark">Dark</button>
             <button type="button" data-theme-choice="auto">Auto</button>
-          </div>
+          </div></div>
+          <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
         </div>
       </section>
 
       <!-- Panel 4: how to play this game. -->
       <section id="panel-rules" class="play-panel" role="tabpanel" aria-labelledby="tab-rules">
+        <div class="panel-back"><button type="button" class="back-button" data-tab-index="0" aria-label="Back to scoring">‹</button><nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><button type="button" data-tab-index="0" class="crumb-game-link"></button><span aria-hidden="true">›</span><b>Rules</b></nav></div>
         <div id="play-rules-body"></div>
       </section>
     </div>
@@ -1485,16 +1611,32 @@ const MAXIMUM_SAVED_GAMES = 100;
 /* How many saved games show before "Show all". */
 const SAVED_GAMES_SHOWN_AT_FIRST = 3;
 
-/* Flat palette for players. Names are shown in the normal text color, so any of these is readable. */
+/* Seat colours: the family dashboard standard's data pastels plus sage, rose and sand for big tables.
+   The same eight, in the same order, as House Rules. Names are shown in the normal text colour. */
 const PLAYER_COLORS = [
-  /* Vivid, flat, and dark enough for white names on top (gold, amber and lime take dark text). */
-  "#1F6FE5", /* blue   */ "#E8590C", /* orange */ "#12A150", /* green  */ "#8F3FDB", /* purple */
-  "#E0AA00", /* gold   */ "#E03131", /* red    */ "#0CA5A5", /* teal   */ "#5C6F82", /* slate  */
-  "#E0367F", /* pink   */ "#4553E6", /* indigo */ "#5FB01A", /* lime   */ "#9A5B2C", /* brown  */
-  "#F5643D", /* coral  */ "#1C9DEB", /* sky    */ "#10B88F", /* mint   */ "#7B2CB3", /* plum   */
-  "#F59A0A", /* amber  */ "#1F3D99"  /* navy   */
+  "#9DBBE8", /* blue     */ "#F2CF6B", /* yellow   */ "#86C9BB", /* teal     */ "#BFB0E3", /* lavender */
+  "#D6C3A0", /* tan      */ "#B5CF9A", /* sage     */ "#E6B3C8", /* rose     */ "#E3C9A1"  /* sand     */
 ];
-const PLAYER_COLOR_NAMES = ["blue", "orange", "green", "purple", "gold", "red", "teal", "slate", "pink", "indigo", "lime", "brown", "coral", "sky", "mint", "plum", "amber", "navy"];
+const PLAYER_COLOR_NAMES = ["blue", "yellow", "teal", "lavender", "tan", "sage", "rose", "sand"];
+/* Colours from before December 2026, mapped onto the pastels so saved games keep distinct seats. */
+const OLD_PLAYER_COLORS = ["#1F6FE5", "#E8590C", "#12A150", "#8F3FDB", "#E0AA00", "#E03131", "#0CA5A5", "#5C6F82", "#E0367F",
+  "#4553E6", "#5FB01A", "#9A5B2C", "#F5643D", "#1C9DEB", "#10B88F", "#7B2CB3", "#F59A0A", "#1F3D99"];
+function pastelFor(color) {
+  if (PLAYER_COLORS.includes(color)) return color;
+  const oldPosition = OLD_PLAYER_COLORS.indexOf(String(color).toUpperCase());
+  return PLAYER_COLORS[(oldPosition < 0 ? 0 : oldPosition) % PLAYER_COLORS.length];
+}
+/* Keeps each player's seat distinct after mapping old colours onto the eight pastels. */
+function moveGameToPastels(game) {
+  if (!game || !game.players) return;
+  const used = [];
+  game.players.forEach(function (player, seatIndex) {
+    let color = player.color ? pastelFor(player.color) : PLAYER_COLORS[(player.colorIndex || seatIndex) % PLAYER_COLORS.length];
+    if (used.includes(color)) color = PLAYER_COLORS.find(function (c) { return !used.includes(c); }) || color;
+    player.color = color;
+    used.push(color);
+  });
+}
 
 /*
   Each game type describes:
@@ -20014,6 +20156,10 @@ function loadState() {
 
 /** Upgrades a game saved by an earlier version of this page so nothing is lost. */
 function migrateSavedState(savedState) {
+  /* December 2026: seat colours became the eight pastels. Picks from the old palette are let go, so seats refill with free pastels. */
+  if (savedState.setup && Array.isArray(savedState.setup.playerColors)) {
+    savedState.setup.playerColors = savedState.setup.playerColors.map(function (color) { return PLAYER_COLORS.includes(color) ? color : null; });
+  }
   /* Earlier versions filled the name boxes with "Player 1" as real text, so typing added to it. Those become empty boxes. */
   if (savedState.setup && Array.isArray(savedState.setup.playerNames)) {
     savedState.setup.playerNames = savedState.setup.playerNames.map(function (playerName) {
@@ -20041,6 +20187,7 @@ function migrateSavedState(savedState) {
   for (const player of game.players) {
     if (!player.color) player.color = PLAYER_COLORS[(player.colorIndex || 0) % PLAYER_COLORS.length];
   }
+  moveGameToPastels(game);
 }
 
 function saveState() {
@@ -21416,6 +21563,7 @@ function renderSetupScreen() {
   renderGameCard();
   renderPlayerNameInputs();
   document.getElementById("back-to-game-button").hidden = !appState.game;
+  renderHomeHero();
 
   const isPlayersStep = setupStep === "players";
   document.getElementById("players-card").hidden = !isPlayersStep;
@@ -21489,18 +21637,12 @@ function renderStatusLine(game, view) {
   const roundText = view.isLocked ? "Game over after " + getRoundWord(game) + " " + view.finish.roundNumber : describeRoundNumber(game, view.currentRoundNumber);
   document.getElementById("play-mode-label").textContent = GAME_MODES[rules.modeKey].title;
   document.getElementById("play-game-name").textContent = game.name || "Card Table Scorekeeper";
-  /* Header band in the game's color, with text that reads on it. */
-  const headerColor = game.color || GAME_MODES[rules.modeKey].color;
-  const playHero = document.getElementById("play-hero");
-  playHero.style.setProperty("--hero-color", headerColor);
-  playHero.style.setProperty("--hero-text", chooseTextColorFor(headerColor));
+  document.getElementById("crumb-game-name").textContent = game.name || "Game";
+  /* Context line in mono: round, how it ends, the time. No per-game header colour (dashboard standard). */
+  document.getElementById("play-context").textContent = roundText.toLowerCase() + " · " + describeGoalLine(game, view).toLowerCase() + " · " + describeNow().split(" · ")[1];
   document.getElementById("status-line").innerHTML =
     '<span class="chip tabular">' + roundText + "</span>" +
     (game.rounds.length > 0 ? '<span class="chip tabular">' + escapeHtml(describeLeaderForStatus(game, view)) + "</span>" : '<span class="chip">' + describeModeForStatus(rules) + "</span>");
-  /* Tabs use the game's color too. */
-  const playScreen = document.getElementById("play-screen");
-  playScreen.style.setProperty("--game-color", game.color || GAME_MODES[rules.modeKey].color);
-  playScreen.style.setProperty("--game-text", chooseTextColorFor(game.color || GAME_MODES[rules.modeKey].color));
 }
 
 function renderGameNotice(game, view) {
@@ -21683,11 +21825,11 @@ function renderLeaderboard(game, view) {
     return (
       '<div class="leaderboard-row' + (isLeader ? " is-leader" : "") + '" style="--player-color:' + player.color + '">' +
         '<span class="rank tabular">' + rankedEntry.rank + "</span>" +
-        '<span class="color-dot" style="background:' + player.color + '"></span>' +
-        '<span class="leaderboard-name-block"><span class="leaderboard-name">' + escapeHtml(player.name) + "</span>" +
+        '<span class="leaderboard-name-block"><span class="leaderboard-name"><span class="color-dot" style="background:' + player.color + '"></span>' + escapeHtml(player.name) + "</span>" +
           '<span class="leaderboard-detail tabular">' + (game.rules.modeKey === "chips"
             ? describeChipStanding(rankedEntry.score, game.rules.moneyPerChip) + " · stack " + formatScore(view.scoresByPlayer[player.identifier])
-            : describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted)) + "</span></span>" +
+            : (isLeader && game.rounds.length > 0 ? '<span class="okdot"></span>' : "") + describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted)) + "</span></span>" +
+        roundTicksHtml(game, view, player) +
         '<span class="leaderboard-score tabular">' + (game.rules.modeKey === "chips" ? formatSignedNumber(rankedEntry.score) : formatGameScore(game, rankedEntry.score)) + "</span>" +
       "</div>"
     );
@@ -22108,6 +22250,8 @@ let activePlayTab = 0;
 /** Highlights the tab for the given panel. */
 function markActiveTab(tabIndex) {
   activePlayTab = tabIndex;
+  document.getElementById("play-screen").dataset.view = String(tabIndex);
+  renderRail();
   document.querySelectorAll(".play-tabs [data-tab-index]").forEach(function (tabButton) {
     const isActive = Number(tabButton.dataset.tabIndex) === tabIndex;
     tabButton.setAttribute("aria-selected", String(isActive));
@@ -22118,6 +22262,7 @@ function markActiveTab(tabIndex) {
 /** Shows a panel by jumping the swipe area to it (no animation). */
 function showPlayTab(tabIndex) {
   const panelsElement = document.getElementById("play-panels");
+  if (isWideScreen()) { markActiveTab(tabIndex); return; }
   panelsElement.scrollTo({ left: tabIndex * panelsElement.clientWidth, behavior: "auto" });
   markActiveTab(tabIndex);
 }
@@ -22130,7 +22275,7 @@ document.querySelector(".play-tabs").addEventListener("click", function (clickEv
 /* Swiping: whichever panel is mostly in view becomes the active tab. */
 document.getElementById("play-panels").addEventListener("scroll", function (scrollEvent) {
   const panelsElement = scrollEvent.target;
-  if (panelsElement.clientWidth === 0) return;
+  if (panelsElement.clientWidth === 0 || isWideScreen()) return;
   const visibleIndex = Math.round(panelsElement.scrollLeft / panelsElement.clientWidth);
   if (visibleIndex !== activePlayTab) markActiveTab(visibleIndex);
 }, { passive: true });
@@ -22947,8 +23092,12 @@ function renderPlayScreen() {
   renderLeaderboard(game, view);
   renderSettlement(game, view);
   renderEntryCard(game, view);
+  renderHandCheck();
   renderRoundTable(game, view);
   renderTrendChart(game, view);
+  renderPlaySummary(game, view);
+  renderPlaySections(game, view);
+  placePlayCards();
   renderPlayRules(game);
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
   document.getElementById("open-word-check-button").hidden = !(libraryGame && libraryGame.wordCheck);
@@ -22971,6 +23120,7 @@ function renderEverything() {
   } else {
     renderSetupScreen();
   }
+  renderRail();
   updateScreenWakeLock();
 }
 
@@ -23487,6 +23637,7 @@ function applyThemeChoice() {
   document.querySelectorAll("[data-theme-choice]").forEach(function (themeButton) {
     themeButton.setAttribute("aria-pressed", String(themeButton.dataset.themeChoice === themeChoice));
   });
+  applyAccentChoice();
 }
 document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
   themeSwitch.addEventListener("click", function (clickEvent) {
@@ -23496,6 +23647,270 @@ document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
     saveState();
     applyThemeChoice();
   });
+});
+
+/* ---------- Family dashboard standard (December 2026), shared with House Rules ----------
+   App colour, the left rail on laptops, the hero (who leads and by how much), the hand check,
+   the standings tick strip, and phone drill-down rows in place of tabs. */
+
+/* The same six app colours as House Rules (Settings > Looks there). Gold is the default. */
+const APP_ACCENTS = [
+  { id: "gold", name: "Gold", accent: "#e9b949" },
+  { id: "ocean", name: "Ocean", accent: "#5ab0ff" },
+  { id: "ruby", name: "Ruby", accent: "#ff7583" },
+  { id: "emerald", name: "Emerald", accent: "#4fd18b" },
+  { id: "violet", name: "Violet", accent: "#b48cff" },
+  { id: "sunset", name: "Sunset", accent: "#ff9f43" }
+];
+function applyAccentChoice() {
+  const choice = APP_ACCENTS.some(function (entry) { return entry.id === appState.accentChoice; }) ? appState.accentChoice : "gold";
+  if (choice === "gold") document.documentElement.removeAttribute("data-accent");
+  else document.documentElement.setAttribute("data-accent", choice);
+  document.querySelectorAll(".accent-switch").forEach(function (switchElement) {
+    switchElement.innerHTML = APP_ACCENTS.map(function (entry) {
+      const isOn = entry.id === choice;
+      return '<button type="button" data-accent-choice="' + entry.id + '" style="--swatch:' + entry.accent + '" aria-label="' + entry.name + '" aria-pressed="' + isOn + '">' + (isOn ? "✓" : "") + "</button>";
+    }).join("");
+  });
+}
+document.addEventListener("click", function (clickEvent) {
+  const accentButton = clickEvent.target.closest("[data-accent-choice]");
+  if (!accentButton) return;
+  appState.accentChoice = accentButton.dataset.accentChoice;
+  saveState();
+  applyAccentChoice();
+});
+
+/* Laptops get a left icon rail and a one-screen layout; phones keep one column. */
+const wideScreenQuery = window.matchMedia("(min-width: 900px)");
+function isWideScreen() { return wideScreenQuery.matches; }
+
+const RAIL_ICONS = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  game: '<rect x="4" y="5" width="10" height="15" rx="2"/><path d="M14 7l5 1.5-3 12-4-1"/>',
+  rounds: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  rules: '<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/>',
+  tools: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>'
+};
+function renderRail() {
+  const railElement = document.getElementById("sk-rail");
+  const onPlay = appState.screen === "play" && Boolean(appState.game);
+  const items = [["home", "Home", "data-go-home", onPlay ? "" : "home"]];
+  if (appState.game) {
+    items.push(["game", "Scores and standings", 'data-tab-index="0"', onPlay && (activePlayTab === 0 || activePlayTab === 2) ? "game" : ""]);
+    items.push(["rounds", "Rounds", 'data-tab-index="1"', onPlay && activePlayTab === 1 ? "rounds" : ""]);
+    items.push(["rules", "Rules", 'data-tab-index="3"', onPlay && activePlayTab === 3 ? "rules" : ""]);
+  }
+  items.push(["tools", "Dice and timer", "data-open-tools", ""]);
+  railElement.innerHTML = '<img src="icons/icon-192.png" alt="">' + items.map(function (item) {
+    return '<button type="button" class="' + (item[3] ? "on" : "") + '" ' + item[2] + ' aria-label="' + item[1] + '" title="' + item[1] + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + RAIL_ICONS[item[0]] + "</svg></button>";
+  }).join("");
+}
+
+/* Home from anywhere: the start screen, with the game in progress as its hero. */
+document.addEventListener("click", function (clickEvent) {
+  const homeButton = clickEvent.target.closest("[data-go-home]");
+  if (homeButton) { openSetupScreen(); return; }
+  const tabButton = clickEvent.target.closest("[data-tab-index]");
+  if (tabButton && !tabButton.closest(".play-tabs") && appState.game) {
+    if (appState.screen !== "play") { appState.screen = "play"; saveState(); renderEverything(); }
+    showPlayTab(Number(tabButton.dataset.tabIndex));
+  }
+});
+document.addEventListener("click", function (clickEvent) {
+  if (clickEvent.target.closest("#sk-rail [data-open-tools], #play-sections [data-open-tools]") && typeof openToolsSheet === "function") openToolsSheet();
+});
+
+/** "Thu, Dec 3 · 7:47 PM": the context line's date and time. */
+function describeNow() {
+  const now = new Date();
+  return now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " · " +
+    now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+/** "pts", "chips" or "" for the hero number's unit. */
+function heroUnitFor(game) {
+  const modeKey = game.rules.modeKey;
+  if (modeKey === "chips") return "chips";
+  if (modeKey === "phases" || modeKey === "letters") return "";
+  if (getEntryStyle(game.rules) === "winners") return game.rules.targetScore === 1 ? "win" : "wins";
+  return "pts";
+}
+
+/**
+ * The hero for a game: who leads, the big number, the gap to second place, one sentence, and two label/value rows.
+ * Used on the play screen and, for the game in progress, on Home.
+ */
+function playSummaryHtml(game, view, forHome) {
+  const roundWord = getRoundWord(game);
+  const savedCount = game.rounds.length;
+  if (savedCount === 0) {
+    return '<div class="k">' + (forHome ? escapeHtml(game.name) + " · ready to start" : "No scores yet") + "</div>" +
+      '<div class="hn">0<small>' + roundWord + "s</small></div>" +
+      '<p class="expl">' + escapeHtml(describeGoalLine(game, view)) + ".</p>" +
+      (forHome ? '<div class="actions"><button type="button" class="primary" data-resume-current>Resume</button></div>' : "");
+  }
+  const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  const leaders = ranked.filter(function (entry) { return entry.rank === 1; });
+  const leader = ranked[0];
+  const runnerUp = ranked.find(function (entry) { return entry.rank > 1; });
+  const modeKey = game.rules.modeKey;
+  const leaderNames = joinNames(leaders.map(function (entry) { return entry.player.name; }));
+  const kicker = (forHome ? escapeHtml(game.name) + (view.isLocked ? " · finished · " : " in progress · ") : "") +
+    escapeHtml(view.isLocked ? (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + " won") : (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads"));
+  let bigNumber;
+  if (modeKey === "phases") bigNumber = leader.phasesCompleted >= PHASE_10_PHASES.length ? "Done" : "Phase " + (leader.phasesCompleted + 1);
+  else if (modeKey === "chips") bigNumber = formatSignedNumber(leader.score);
+  else bigNumber = formatScore(leader.score);
+  let gapText = "";
+  if (runnerUp && modeKey !== "phases" && modeKey !== "letters") {
+    const gap = Math.abs(leader.score - runnerUp.score);
+    gapText = formatScore(gap) + " ahead of " + runnerUp.player.name;
+  } else if (leaders.length > 1) {
+    gapText = "Tied at the top";
+  }
+  /* The sentence: how the game ends, and who is closest to the finish when there is one. */
+  let sentence = describeGoalLine(game, view) + ".";
+  const distance = describeDistanceToGoal(game, leader.score);
+  if (!view.isLocked && distance) sentence = describeGoalLine(game, view) + ". " + leader.player.name + ": " + distance + ".";
+  /* Biggest single round, for the label/value rows. */
+  let biggest = null;
+  game.rounds.forEach(function (round, roundIndex) {
+    if (round.isRebuy) return;
+    game.players.forEach(function (player) {
+      const points = Math.abs(view.appliedPointsByRound[roundIndex][player.identifier] || 0);
+      if (!biggest || points > biggest.points) biggest = { points: points, name: player.name, roundNumber: roundIndex + 1 };
+    });
+  });
+  const rows = [[capitalize(roundWord) + "s saved", String(savedCount) + " · " + game.players.length + " players"]];
+  if (biggest && biggest.points > 0) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.points) + " · R" + biggest.roundNumber]);
+  if (forHome) rows.push(["Last saved", describeWhenPlayed(game.updatedAt || Date.now())]);
+  return '<div class="k">' + kicker + "</div>" +
+    '<div class="hn">' + escapeHtml(bigNumber) + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
+    (gapText ? '<span class="delta">' + escapeHtml(gapText) + "</span>" : "") +
+    '<p class="expl">' + escapeHtml(sentence) + "</p>" +
+    '<div class="kv">' + rows.map(function (row) { return "<div><span>" + escapeHtml(row[0]) + "</span><span>" + escapeHtml(row[1]) + "</span></div>"; }).join("") + "</div>" +
+    (forHome ? '<div class="actions"><button type="button" class="primary" data-resume-current>' + (view.isLocked ? "See the result" : "Resume") + "</button></div>" : "");
+}
+
+function renderPlaySummary(game, view) {
+  document.getElementById("play-summary").innerHTML = playSummaryHtml(game, view, false);
+}
+
+/* Home: the game in progress is the hero, with Resume as the one main button. */
+function renderHomeHero() {
+  const heroElement = document.getElementById("home-hero");
+  const game = appState.game;
+  const show = Boolean(game) && setupStep === "game" && !document.documentElement.classList.contains("is-searching-games");
+  heroElement.hidden = !show;
+  document.getElementById("back-to-game-button").hidden = true;
+  /* Resume is the one main button while a game is in progress; Continue steps back. */
+  document.getElementById("setup-next-button").classList.toggle("primary", !show);
+  document.getElementById("install-button").classList.toggle("primary", !show);
+  const libraryCount = Object.keys(GAME_LIBRARY).length;
+  document.getElementById("home-context").textContent = describeNow() + " · this device · " + libraryCount + " games";
+  if (!show) return;
+  heroElement.innerHTML = playSummaryHtml(game, calculateGameView(game), true);
+}
+document.getElementById("home-hero").addEventListener("click", function (clickEvent) {
+  if (!clickEvent.target.closest("[data-resume-current]")) return;
+  appState.screen = "play";
+  saveState();
+  renderEverything();
+  window.scrollTo(0, 0);
+});
+
+/*
+  Hand check: games where every hand has a fixed number of points. Hearts has 26
+  (13 hearts and the queen of spades). Shooting the moon (0 for one player, 26 for the rest) is also right.
+*/
+const HAND_TOTALS = { hearts: 26 };
+function renderHandCheck() {
+  const checkElement = document.getElementById("hand-check");
+  const game = appState.game;
+  const handTotal = game && game.libraryKey ? HAND_TOTALS[game.libraryKey] : null;
+  if (!handTotal || getEntryStyle(game.rules) !== "numbers") { checkElement.hidden = true; return; }
+  const draft = getActiveDraft();
+  const typed = game.players.map(function (player) {
+    const playerDraft = draft[player.identifier];
+    const value = playerDraft ? parseTypedNumber(playerDraft.text) : null;
+    return value === null ? null : (playerDraft.sign === "minus" ? -value : value);
+  });
+  if (typed.some(function (value) { return value === null; })) { checkElement.hidden = true; return; }
+  const total = typed.reduce(function (sum, value) { return sum + value; }, 0);
+  const zeroCount = typed.filter(function (value) { return value === 0; }).length;
+  const shotTheMoon = zeroCount === 1 && typed.every(function (value) { return value === 0 || value === handTotal; });
+  if (total === handTotal || shotTheMoon) { checkElement.hidden = true; return; }
+  const roundNumber = isEditing() ? entryFormState.editingRoundIndex + 1 : game.rounds.length + 1;
+  const gap = handTotal - total;
+  checkElement.innerHTML = '<span class="pill caution">Check</span><p>' + capitalize(getRoundWord(game)) + " " + roundNumber + ' adds up to <span class="mono">' + total +
+    '</span>, but every ' + escapeHtml(game.name) + ' hand has <span class="mono">' + handTotal + "</span> points" +
+    ", so " + '<span class="mono">' + Math.abs(gap) + "</span> " + (Math.abs(gap) === 1 ? "point is " : "points are ") + (gap > 0 ? "missing" : "extra") + ".</p>" +
+    '<button type="button" data-fix-hand>Fix scores</button>';
+  checkElement.hidden = false;
+}
+document.getElementById("hand-check").addEventListener("click", function (clickEvent) {
+  const fixButton = clickEvent.target.closest("[data-fix-hand]");
+  if (!fixButton) return;
+  const box = document.querySelector("#entry-rows input");
+  if (box) { box.focus(); if (typeof selectWholeBox === "function") selectWholeBox(box); }
+});
+document.getElementById("entry-rows").addEventListener("input", function () { renderHandCheck(); });
+
+/** One tick per round for a player, newest right (last 12). Tall means a big round; orange marks half a fixed hand or more. */
+function roundTicksHtml(game, view, player) {
+  const lastRounds = game.rounds.slice(-12);
+  const offset = game.rounds.length - lastRounds.length;
+  let largest = 1;
+  game.players.forEach(function (anyPlayer) {
+    lastRounds.forEach(function (round, index) { largest = Math.max(largest, Math.abs(view.appliedPointsByRound[offset + index][anyPlayer.identifier] || 0)); });
+  });
+  const handTotal = game.libraryKey ? HAND_TOTALS[game.libraryKey] : null;
+  return '<span class="ticks" aria-hidden="true">' + lastRounds.map(function (round, index) {
+    const points = Math.abs(view.appliedPointsByRound[offset + index][player.identifier] || 0);
+    const isBig = handTotal ? points >= handTotal / 2 && points < handTotal : false;
+    const height = points === 0 ? 4 : Math.max(6, Math.round(24 * points / largest));
+    return '<i class="' + (isBig ? "big" : "") + '" style="height:' + height + 'px"></i>';
+  }).join("") + "</span>";
+}
+
+/* Phone: the rows under scoring that drill into each section. */
+function renderPlaySections(game, view) {
+  const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  const standingsText = game.rounds.length === 0 ? "After the first " + getRoundWord(game)
+    : ranked.map(function (entry) { return entry.player.name + " " + (game.rules.modeKey === "chips" ? formatSignedNumber(entry.score) : formatGameScore(game, entry.score)); }).join(" · ");
+  const rows = [
+    ["2", "Standings", standingsText],
+    ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : game.rounds.length + " saved · tap one to fix it"],
+    ["3", "Rules", "How to play " + (game.name || "this game")]
+  ];
+  document.getElementById("play-sections").innerHTML = rows.map(function (row) {
+    return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
+  }).join("") + '<button type="button" data-open-tools><span class="gr"><b>Dice and timer</b><span>Roll, flip, who goes first, timer</span></span><span class="chev" aria-hidden="true">›</span></button>';
+  document.querySelectorAll(".crumb-game-link").forEach(function (link) { link.textContent = game.name || "Game"; });
+}
+
+/* Hero and chart: a row of their own on a laptop; on a phone the hero leads scoring and the chart sits under Standings. */
+function placePlayCards() {
+  const summary = document.getElementById("play-summary");
+  const trend = document.getElementById("trend-card");
+  const top = document.getElementById("play-top");
+  if (isWideScreen()) {
+    if (summary.parentElement !== top) top.appendChild(summary);
+    if (trend.parentElement !== top) top.appendChild(trend);
+  } else {
+    const scorePanel = document.getElementById("panel-score");
+    const afterBack = scorePanel.querySelector("#game-notice");
+    if (summary.parentElement !== scorePanel) scorePanel.insertBefore(summary, afterBack);
+    const standings = document.getElementById("panel-standings");
+    if (trend.parentElement !== standings) standings.insertBefore(trend, standings.querySelector(".play-footer"));
+  }
+}
+wideScreenQuery.addEventListener("change", function () {
+  placePlayCards();
+  renderRail();
+  if (appState.screen === "play" && appState.game) showPlayTab(activePlayTab);
 });
 
 /* ---------- Phone Back gesture or button ----------
