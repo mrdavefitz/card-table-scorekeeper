@@ -3207,12 +3207,14 @@ function gameFitsPlayerCount(gameKey, playerCount) {
 
 /* "How many are playing?" and the sort order, remembered on this phone. */
 const PLAYER_COUNT_FILTER_STORAGE_KEY = "card-table-scorekeeper-player-count-filter";
-const GAME_SORT_STORAGE_KEY = "card-table-scorekeeper-game-sort";
+/* Most played is the default (same as House Rules): the games played most on this phone rise to the top.
+   A new key, so the old A–Z default doesn't stick; a pick made from now on is kept. */
+const GAME_SORT_STORAGE_KEY = "card-table-scorekeeper-game-sort-2";
 let chosenPlayerCountFilter = 0;          // 0 = any number
-let chosenGameSortOrder = "title";        // "title" (A–Z) or "played" (most played first)
+let chosenGameSortOrder = "played";       // "played" (most played first, the default) or "title" (A–Z)
 try {
   chosenPlayerCountFilter = Number(localStorage.getItem(PLAYER_COUNT_FILTER_STORAGE_KEY)) || 0;
-  chosenGameSortOrder = localStorage.getItem(GAME_SORT_STORAGE_KEY) === "played" ? "played" : "title";
+  chosenGameSortOrder = localStorage.getItem(GAME_SORT_STORAGE_KEY) === "title" ? "title" : "played";
 } catch (storageError) { /* Private browsing: start with any number, A–Z. */ }
 
 /** How many times each library game has been played on this phone (saved games plus the one open now). */
@@ -23718,8 +23720,8 @@ function renderGameList() {
     html += '<div class="game-list-tools"><span class="section-label">' +
       (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "All games") + "</span>" +
       '<div class="segmented" role="group" aria-label="Sort games">' +
-        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
         '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
+        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
       "</div></div>";
     getCategoriesForList().forEach(function (category) {
       const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(category.key), playCounts);
