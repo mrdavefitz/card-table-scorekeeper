@@ -1951,6 +1951,96 @@ const RULE_FIELD_DEFINITIONS = {
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
 const GAME_LIBRARY = {
+  colorClash: {
+    title: "Color Clash",
+    aliases: ["uno style", "color match", "colors"],
+    settings: { modeKey: "target", targetScore: 200 },
+    summary: "Winner scores the others' cards · first to 200",
+    note: "Plays like Uno, the same as House Rules' Color Clash. Tap who went out, then type the cards left in everyone else's hands: numbers face value, Skip, Turn Around and Draw Two 20, wilds 50. Everyone else gets 0."
+  },
+  colorClashDare: {
+    title: "Color Clash Dare",
+    aliases: ["uno dare", "dare cards", "color clash dares"],
+    settings: { modeKey: "target", targetScore: 200 },
+    summary: "Winner scores the others' cards · first to 200",
+    note: "Plays like Uno Dare, the same as House Rules' Color Clash Dare. Score like Color Clash: tap who went out and type the cards left in everyone else's hands (numbers face value, actions and Dare cards 20, wilds 50)."
+  },
+  tenSteps: {
+    title: "Ten Steps",
+    aliases: ["phase 10 style", "ten phases", "steps rummy"],
+    settings: { modeKey: "phases" }, fixedRules: true,
+    note: "Plays like Phase 10, the same as House Rules' Ten Steps. Points left in hand: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap \u201CMade it?\u201D for everyone who laid down their step."
+  },
+  flipStreak: {
+    title: "Flip Streak",
+    aliases: ["flip 7 style", "flip seven", "push your luck cards"],
+    settings: { modeKey: "target", targetScore: 200 },
+    summary: "Bank before you bust · first to 200",
+    note: "Plays like Flip 7, the same as House Rules' Flip Streak. Each round, type each player's banked points: numbers (doubled with x2) plus + cards, plus 15 for seven different numbers. A bust scores 0."
+  },
+  mainStreetDeal: {
+    title: "Main Street Deal",
+    aliases: ["monopoly deal style", "property deal", "deal street"],
+    entryStyle: "winners", scoreUnit: { one: "win", many: "wins" }, settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "First to 3 full sets · most wins",
+    note: "Plays like Monopoly Deal, the same as House Rules' Main Street Deal. Each round is one game: tap Won? next to the first player with 3 full sets of different colors, then Next round."
+  },
+  shutTheBox: {
+    title: "Shut the Box",
+    aliases: ["shut the box", "shutbox", "tiles 1 to 9", "canoga"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "lowest" },
+    summary: "Open tiles count · 3 rounds · lowest wins",
+    note: "The same as House Rules' Shut the Box. Each round, everyone takes one turn; type the open tiles added up (0 if they shut the box)."
+  },
+  mainStreet: {
+    title: "Main Street",
+    aliases: ["monopoly style", "property game", "hometown tycoon"],
+    settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" },
+    summary: "Richest at the end wins",
+    note: "Plays like Monopoly, the same as House Rules' Main Street. When you stop, everyone adds up their net worth: cash, plus each street's price (half if mortgaged), plus houses and hotels at cost. Type one number each; a player who went broke scores 0."
+  },
+  bumpHome: {
+    title: "Bump Home",
+    aliases: ["sorry style", "pawn race cards", "bump"],
+    entryStyle: "winners", scoreUnit: { one: "game", many: "games" }, settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "1 a game won · most wins",
+    note: "Plays like Sorry!, the same as House Rules' Bump Home. Each round is one game: tap Won? next to whoever got every pawn Home first, then Next round."
+  },
+  milestones: {
+    title: "Milestones",
+    aliases: ["game of life style", "life game", "spinner road"],
+    settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" },
+    summary: "Most money at Retirement wins",
+    note: "Plays like The Game of Life, the same as House Rules' Milestones. At the end, type each player's total in thousands: cash after selling their home, plus memory tiles, plus 50 per kid."
+  },
+  cakeMystery: {
+    title: "Who Took the Cake?",
+    aliases: ["clue style", "cluedo style", "whodunit", "mystery", "detective"],
+    entryStyle: "winners", scoreUnit: { one: "win", many: "wins" }, settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "First to solve it · most wins",
+    note: "Plays like Clue, the same as House Rules' Who Took the Cake?. Each round is one mystery: tap Won? next to whoever solved it first."
+  },
+  frontier: {
+    title: "Frontier",
+    aliases: ["risk style", "conquest", "territories", "world domination"],
+    entryStyle: "winners", scoreUnit: { one: "win", many: "wins" }, settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Most lands at the end · most wins",
+    note: "Plays like Risk, the same as House Rules' Frontier. Each round is one game: tap Won? next to whoever owns every land, or has the most lands when you stop (most armies breaks a tie)."
+  },
+  lineup: {
+    title: "Lineup",
+    aliases: ["sequence style", "five chips", "card board five in a row"],
+    entryStyle: "winners", scoreUnit: { one: "win", many: "wins" }, settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "First to finish its lines · most wins",
+    note: "Plays like Sequence, the card-board sibling of Five in a Row, the same as House Rules' Lineup. Each round is one game: tap Won? for everyone on the side that finished its lines first."
+  },
+  tumbleTower: {
+    title: "Tumble Tower",
+    aliases: ["jenga style", "uno stacko style", "block tower", "color stack", "stacking"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
+    summary: "1 a tower survived · 3 towers · most wins",
+    note: "Plays like Jenga and Uno Stacko, the same as House Rules' Tumble Tower. Each round is one tower: when it falls, type 1 for everyone except the player who knocked it over (0)."
+  },
   coverYourAssets: { title: "Cover Your Assets", aliases: ["cya"], scoreUnit: { prefix: "$" },
     settings: { modeKey: "target", targetScore: 1000000 },
     note: "Enter each player's asset total for the round." },
@@ -2883,21 +2973,21 @@ const GAME_CATEGORIES = [
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
-    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
     gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
-    gameKeys: ["bunco", "farkle", "rollCall", "yahtzee"] },
+    gameKeys: ["bunco", "farkle", "rollCall", "yahtzee", "shutTheBox"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide", "mainStreet", "bumpHome", "milestones", "cakeMystery", "frontier", "lineup"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
     gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
-    gameKeys: ["bingo", "closestGuess", "familyTrivia"] },
+    gameKeys: ["bingo", "closestGuess", "familyTrivia", "tumbleTower"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
     gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -2910,6 +3000,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
+  colorClash: [2, 8], colorClashDare: [2, 8], tenSteps: [2, 6], flipStreak: [2, 8], mainStreetDeal: [2, 5], shutTheBox: [1, 6], mainStreet: [2, 6], bumpHome: [2, 4], milestones: [2, 6], cakeMystery: [2, 6], frontier: [2, 6], lineup: [2, 6], tumbleTower: [2, 6],
   azul: [2, 4], backgammon: [2, 2], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
@@ -2934,6 +3025,19 @@ const GAME_PLAYER_RANGES = {
   Worked out game by game from the published rules (see the usability review of December 2026).
 */
 const GAME_ROUND_ENTRY = {
+  colorClash: { pattern: "oneScorer", pickerQuestion: "Who went out?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions 20, wilds 50." },
+  colorClashDare: { pattern: "oneScorer", pickerQuestion: "Who went out?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions and Dares 20, wilds 50." },
+  tenSteps: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap Made it? for each step laid down." },
+  flipStreak: { pattern: "everyone", roundHint: "Type each player's banked points: numbers (×2 if they have it), plus + cards, plus 15 for seven numbers. Bust: 0." },
+  mainStreetDeal: { pattern: "winners", roundHint: "Tap who finished 3 full sets first." },
+  shutTheBox: { pattern: "everyone", roundHint: "Type each player's open tiles added up. Shut the box? Type 0." },
+  mainStreet: { pattern: "everyone", roundHint: "Type each player's net worth: cash + street prices (half if mortgaged) + buildings at cost. Broke: 0." },
+  bumpHome: { pattern: "winners", roundHint: "Tap who got every pawn Home first." },
+  milestones: { pattern: "everyone", roundHint: "Type each total in thousands: cash after selling the home + memory tiles + 50 per kid." },
+  cakeMystery: { pattern: "winners", roundHint: "Tap who solved the mystery first." },
+  frontier: { pattern: "winners", roundHint: "Tap who owns every land, or the most lands when you stop." },
+  lineup: { pattern: "winners", roundHint: "Tap everyone on the side that finished its lines first." },
+  tumbleTower: { pattern: "everyone", roundHint: "Tower fell: type 1 for everyone except whoever knocked it over (0)." },
   azul: { pattern: "everyone", roundHint: "Type each player's wall points minus floor penalties (switch +/− to − if negative). End bonuses go last." },
   bananagrams: { pattern: "winners", roundHint: "Tap who called Bananas! with a good grid. They get 1 hand won." },
   bidWhist: { pattern: "oneScorer", pickerQuestion: "Which team bid?", roundHint: "Tap the bidding team. Made it: books over six. Set: switch +/− to − and type the bid. No trump doubles." },
@@ -3226,6 +3330,175 @@ function capitalize(text) {
   ============================================================================
 */
 const GAME_RULES = {
+  colorClash: {
+    like: "Uno",
+    players: "2 to 8 players.",
+    needs: "The Color Clash deck: numbers 0 to 9 in red, blue, green and yellow (two of each, one 0), two Skip, two Turn Around and two Draw Two cards in each color, four Wilds and four Wild Draw Fours (108 cards).",
+    goal: "Be the first to play all your cards. The winner of each hand scores the cards left in everyone else's hands. First to 200 points wins.",
+    setup: ["Shuffle and deal 7 cards to each player.", "Put the rest face down as the deck and turn the top card over to start the pile. If it isn't a number, put it back and turn another."],
+    start: "The player to the dealer's left goes first, then play goes around to the left.",
+    play: ["Play one card that matches the top of the pile: the same color, the same number, or the same symbol. A Wild goes on anything.", "Can't play? Tap the deck to draw one card. If it fits you may play it right away; if not, your turn is over.", "Down to one card? Tap the big \"Clash!\" button straight away. If someone taps \"Catch!\" first, you take 2 cards."],
+    details: ["Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
+    scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around and Draw Two: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
+    tips: ["Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of.", "Watch for players who forget to say \"Clash!\" and catch them."],
+    end: "The first player to reach 200 points wins. You can also play to 500, or just one hand (first one out wins)."
+  },
+  colorClashDare: {
+    like: "Uno Dare",
+    players: "2 to 8 players.",
+    needs: "The Color Clash deck plus eight Dare cards (two in each color), 116 cards.",
+    goal: "Same as Color Clash: be the first to play all your cards, and score what's left in the other hands. First to 200 wins. Along the way, Dare cards hand out silly dares.",
+    setup: ["Shuffle and deal 7 cards to each player.", "Put the rest face down as the deck and turn the top card over to start the pile. If it isn't a number, put it back and turn another."],
+    start: "The player to the dealer's left goes first, then play goes around to the left.",
+    play: ["Play one card that matches the top of the pile: the same color, the same number, or the same symbol. A Wild goes on anything.", "Can't play? Tap the deck to draw one card. If it fits you may play it right away; if not, your turn is over.", "Down to one card? Tap the big \"Clash!\" button straight away. If someone taps \"Catch!\" first, you take 2 cards."],
+    details: ["Dare card: the next player gets a silly dare that everyone can see, like \"Talk like a robot until your next turn\" or \"Do 5 jumping jacks\". Do it and tap \"Did it!\", or take 2 cards instead. Then they take their turn as usual.", "Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
+    scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around, Draw Two and Dare: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
+    tips: ["Every dare is safe at the table and fine for little ones. Doing it saves you 2 cards!", "Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of."],
+    end: "The first player to reach 200 points wins. You can also play to 500, or just one hand (first one out wins)."
+  },
+  tenSteps: {
+    like: "Phase 10",
+    players: "2 to 6 players.",
+    needs: "The Ten Steps deck: numbers 1 to 12 in red, blue, green and yellow (two of each), 8 Wilds and 4 Skips (108 cards).",
+    goal: "Climb all ten steps, one per hand, in order. Each step asks for certain groups of cards. The first to finish step 10 wins.",
+    setup: ["Shuffle and deal 10 cards to each player.", "Put the rest face down as the deck and turn the top card over to start the pile."],
+    start: "Everyone starts on step 1. The player to the dealer's left goes first.",
+    play: ["Take the top card of the deck or the top card of the pile.", "When you hold your step, lay it down. After that you may add cards to any group on the table, yours or anyone's.", "End your turn by throwing one card away on the pile."],
+    details: ["The steps: 1) two sets of 3. 2) a set of 3 and a run of 4. 3) a set of 4 and a run of 4. 4) a run of 7. 5) a run of 8. 6) a run of 9. 7) two sets of 4. 8) seven cards of one color. 9) a set of 5 and a set of 2. 10) a set of 5 and a set of 3.", "A set is cards with the same number (any colors). A run is numbers in a row (any colors). A Wild can stand in for any card, but each group needs at least one number card.", "Throw away a Skip to make a player of your choice miss their next turn. A Skip on the pile can't be picked up, and you can't throw back the card you just took.", "The hand ends as soon as someone has no cards left. Everyone who laid their step down moves up to the next step. Everyone else tries the same step again next hand."],
+    scoring: ["At the end of each hand, the cards left in your hand count against you.", "1 to 9: 5 points. 10 to 12: 10 points. Skip: 15. Wild: 25.", "Each round here is one hand: tap who went out, type the others' leftover points and tap Made it? for each step laid down."],
+    tips: ["Keep Wilds: they fit every step.", "Once your step is down, get rid of cards fast by adding them to groups on the table.", "Skip the player who is closest to finishing.", "Throw away high cards when you're stuck: they cost the most if the hand ends."],
+    end: "The first player to finish step 10 wins. If two players finish it in the same hand, the lower score wins. For a shorter game, play steps 1 to 5."
+  },
+  flipStreak: {
+    like: "Flip 7",
+    players: "2 to 8 players.",
+    needs: "The Flip Streak deck (94 cards): number cards 0 to 12 (each number as many times as it says, one 0), 3 Freeze, 3 Flip Three, 3 Second Chance, and +2, +4, +6, +8, +10 and x2.",
+    goal: "Be the first to reach 200 points (100 in the short game). Each round, flip as many different numbers as you dare.",
+    setup: ["Shuffle the deck and put it face down in the middle.", "Everyone starts each round with an empty row."],
+    start: "A different player goes first each round. Play passes to the left.",
+    play: ["On your turn, flip the top card into your row, or stop and bank what your row is worth.", "Flip a number you already have and you bust: 0 points this round, and you sit out the rest of it.", "Seven different numbers in your row ends the round right away and earns 15 bonus points.", "The round ends when everyone has stopped or busted."],
+    details: ["Freeze: pick a player still flipping (you can pick yourself). They stop and bank now.", "Flip Three: pick a player still flipping. They must flip three cards in a row, and they can bust doing it.", "Second Chance: keep it in your row. If you flip a repeat, the repeat and the Second Chance are thrown away instead of busting. Only one at a time; a spare one goes to the next player without one.", "Plus cards (+2 to +10) and x2 go in your row too. They are not numbers, so they never bust you."],
+    scoring: ["Add up your number cards. Double that if you have the x2. Then add any plus cards.", "Seven different numbers: add 15 more.", "Bust: 0 for the round.", "Bank when the round ends; add it to your total.", "Each round here: type what everyone banked (0 for a bust)."],
+    tips: ["The more numbers you have, the riskier the next flip. High numbers show up more often (there are twelve 12s).", "A Second Chance makes one more flip safe.", "Freeze someone with a small row so they bank only a little."],
+    end: "At the end of a round, if anyone has 200 or more, the highest total wins."
+  },
+  mainStreetDeal: {
+    like: "Monopoly Deal",
+    players: "2 to 5 players.",
+    needs: "The Main Street Deal deck (96 cards): money, streets in 10 color groups, wild streets, rent cards and action cards.",
+    goal: "Be the first to have 3 full sets of streets, each a different color.",
+    setup: ["Shuffle the deck and deal 5 cards to each player.", "Put the rest face down as the draw pile."],
+    start: "A random player goes first. Play passes to the left.",
+    play: ["Start of your turn: draw 2 cards. If your hand is empty, draw 5.", "Play up to 3 cards: put money or action cards in your bank, lay streets in front of you, or use an action or rent card.", "Tap Done when you have finished. You can play fewer than 3.", "End your turn with no more than 7 cards in your hand: put extras back."],
+    details: ["A group is full when it has as many streets as its card shows (most have 2; Cherry has 3, Bus Stops 4).", "Wild streets count as either color shown. An any-color wild joins a group you have already started.", "Rent cards charge for one of your groups: more streets, more rent. Two-color rent: everyone pays. Any-color rent: one player pays.", "Swipe a Street takes one street that isn't in a full set. Swap Streets trades one of yours for one of theirs. Take a Full Set takes a whole set.", "Collect $5: one player pays you 5. Everyone Pays $2: every other player pays you 2. Pass Payday: draw 2 more cards.", "Add a House (+$3) or Hotel (+$4) to a full set to raise its rent. Bus Stops and Utilities can't have them.", "No Thanks! stops a card played against you. The player can answer with their own No Thanks! to make it happen after all. On a phone you get a few seconds to decide; if time runs out, it happens.", "When you owe money, pay with your bank and your streets. You choose what to give. No change is given. If you can't pay it all, you pay everything you have.", "Street cards you pay with go onto the other player's table, not into their bank."],
+    scoring: ["There are no points: the first player with 3 full sets of different colors wins straight away.", "Long game? After 25 rounds (or 60 in the long game), the most full sets wins, then the most money in banks and on the table.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["Bank some money early, so rent doesn't cost you your streets.", "Keep a No Thanks! for when someone tries to take a full set.", "Two of the same color plus a rent card is a big payday."],
+    end: "The first player with 3 full sets of different colors wins."
+  },
+  shutTheBox: {
+    like: "Shut the Box",
+    players: "1 to 6 players. Play alone to beat your best.",
+    needs: "Two dice and a row of tiles (or cards) numbered 1 to 9. Paper and pencil for the scores.",
+    goal: "Shut as many tiles as you can. Your score is the open tiles added up, so low is good.",
+    setup: ["Stand every tile up: 1 to 9 (or 1 to 12 for a longer game)."],
+    start: "Anyone can go first. Then take turns to the left.",
+    play: ["Roll two dice and add them up.", "Shut open tiles that make that number: a 9 can shut 9, or 4 + 5, or 1 + 3 + 5.", "Roll again and keep shutting. When no open tiles make your roll, your turn is over."],
+    details: ["Once every tile from 7 up is shut, roll just one die.", "Shut every tile and you score 0. That is Shut the box!"],
+    scoring: ["At the end of your turn, add up the tiles still open. That is your score for the round.", "Everyone takes one turn each round. Add up your rounds.", "Each round here: type each player's open tiles added up (0 if they shut the box)."],
+    tips: ["Shut the big tiles first: small ones are easier to make later.", "Fewer tiles at a time is usually better: shut 9 rather than 4 + 5.", "Stuck? The game lights up the tiles you can use, and shows one way to make the number."],
+    end: "After the last round (3 unless you picked 1 or 5), the lowest total wins."
+  },
+  mainStreet: {
+    like: "Monopoly",
+    players: "2 to 6 players.",
+    needs: "The Main Street board (32 spaces), two dice, a token per player, play money, little houses and hotels, and the Surprise and Town Fund cards. A Monopoly set works too if you use its money and houses.",
+    goal: "Be the richest when the game ends: cash, plus what your streets cost, plus your houses and hotels.",
+    setup: ["Everyone puts a token on Payday and starts with $1,500.", "Shuffle the Surprise cards and the Town Fund cards and put each pile face down.", "Pick a game length: 12, 20 or 30 rounds, or play until only one player is left."],
+    start: "The youngest player goes first, then turns go around to the left.",
+    play: ["Roll both dice and move your token that many spaces. Passing Payday pays you $200.", "Landed on a street, bus stop or utility nobody owns? Buy it for its price, or pass.", "Landed on someone else's? Pay them the rent on its card. On Surprise or Town Fund, take the top card and do what it says.", "Before you roll or at the end of your turn, you can build, mortgage, or offer a trade. Then pass the dice."],
+    details: ["Own every street of one color and its rent doubles. Then you can build houses on it, evenly: no street gets a second house before every street in the group has one. After 4 houses comes a hotel.", "Bus stops: rent is $25, $50, $100 or $200 for owning 1, 2, 3 or 4 of them. Power Plant and Water Works: 4 times the dice, or 10 times if you own both.", "Rolled doubles? Roll again. Three doubles in a row sends you straight to Time Out.", "In Time Out you are stuck until you roll doubles, pay $50, or use a Free Pass. After three tries, pay $50 and go.", "Short of money? Mortgage a street for half its price (no rent while mortgaged), or sell houses back for half. Paying a mortgage back costs 10% more.", "Trades can swap streets and cash both ways. Streets with houses in their group can't be traded.", "Can't pay what you owe even after selling and mortgaging? You're out, and the player you owe gets everything.", "Optional: with Auctions on, a street someone passes on goes up for auction."],
+    scoring: ["Net worth = cash + the price of each street you own (half if mortgaged) + what you paid for your houses and hotels.", "Scored once at the end: type each player's net worth."],
+    tips: ["Buy early: streets nobody owns are cheap points.", "Finishing a color group is worth a lot. Trade for that last street.", "Three houses is where rent really jumps.", "Keep a little cash so a big rent doesn't knock you out."],
+    end: "After the last round, everyone adds up their net worth and the richest player wins. If someone is the only player left, they win right away."
+  },
+  bumpHome: {
+    like: "Sorry!",
+    players: "2 to 4 players.",
+    needs: "A square track board with 15 squares a side, 4 pawns per color, and a 45-card deck: five 1s, four each of 2, 3, 4, 5, 7, 8, 10, 11, 12, and four Bump! cards.",
+    goal: "Be the first to get all your pawns from Start, round the board, up your safe lane and into Home.",
+    setup: ["Each player picks a color and puts 4 pawns in that color's Start circle (3 for a quicker game).", "Shuffle the cards and put them face down in the middle."],
+    start: "The youngest player goes first. Play goes to the left.",
+    play: ["Draw the top card and do what it says with one of your pawns.", "A 1 or a 2 is the only way out of Start. A 2 also lets you draw again.", "Land on another pawn and it goes back to its Start. You can't land on your own pawn.", "No move you can make? Your turn is over."],
+    details: ["4 moves back 4. 7 can be split between two pawns, like 4 and 3. 10 is forward 10 or back 1.", "11 is forward 11, or swap places with another color's pawn on the track.", "Bump! takes a pawn from your Start and puts it on any other pawn on the track, sending that pawn to its Start.", "Land on the start of another color's slide and zoom to its end, bumping every pawn on the slide back to Start. Your own color's slides don't move you.", "Your safe lane is yours alone. You need the exact count to get into Home."],
+    scoring: ["No points: the first player with every pawn Home wins.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["A 4 or a 10 used backwards near your Start can put a pawn right by your safe lane.", "Keep pawns out of the way of pawns just behind them.", "Save a split 7 to finish one pawn and move another."],
+    end: "The first player with all their pawns Home wins."
+  },
+  milestones: {
+    like: "The Game of Life",
+    players: "2 to 6 players.",
+    needs: "A winding road board from Graduation to Retirement, a 1 to 10 spinner, a car and little pegs for each player, play money, job cards, home cards and memory tiles.",
+    goal: "Retire with the most: cash, plus your memory tiles, plus 50k for every kid in your car.",
+    setup: ["Each player gets a car with their own peg in it and 20k.", "Shuffle the job cards, the home cards and the face-down memory tiles."],
+    start: "On your first turn, pick a job from three job cards, or go to school first: pay 50k, take the school road, and pick a better-paid job at the Job Fair.",
+    play: ["Spin and drive your car that many spaces.", "Passing or landing on a Payday pays your salary.", "Do what the space you land on says: collect or pay money, add a kid peg, or take a memory tile.", "Stop signs (Job Fair, Wedding, Home, Family, the fork and Retirement) stop your car even with spins left."],
+    details: ["Wedding: add a partner peg, and every other player gives you a 10k gift.", "Home: pick one of three home cards and pay for it. You spin to sell it at Retirement.", "Family: a new kid, twins on a spin of 7 to 9, triplets on a 10. A car holds 6 kids.", "The fork: the safe road is shorter with small steady wins; the risky road is longer with big wins, big oopses and more memories.", "Cash can go below zero: it just counts against you at the end.", "The first player to retire takes 2 memory tiles, the second takes 1."],
+    scoring: ["At Retirement, spin to sell your home: its card says what each spin is worth.", "When everyone has retired, turn over the memory tiles (50k to 250k each).", "Total = cash + memory tiles + 50k per kid. Most wins.", "Scored once at the end: type each player's total in thousands."],
+    tips: ["School costs money and time, but the better pay usually wins it back.", "Behind? The risky road gives you a chance to catch up."],
+    end: "When everyone has retired, the biggest total wins."
+  },
+  cakeMystery: {
+    like: "Clue",
+    players: "3 to 6 players. Two can play: Grandma keeps a spare hand of cards and shows them too.",
+    needs: "The 21 mystery cards (6 suspects, 6 hows, 9 places), the house map, a die, a token for each player and a notebook page each.",
+    goal: "Find out who took Grandma's cake, how they did it, and where. The first to solve it wins.",
+    setup: ["Sort the cards into suspects, hows and places. Without looking, put one of each in the Secret Envelope.", "Shuffle the rest together and deal them all out. Some players may get one more card than others.", "Everyone puts their token in the Kitchen, where the cake was."],
+    start: "Look at your own cards and cross them off in your notebook: they can't be in the envelope. The youngest player goes first.",
+    play: ["Roll the die and walk to a place that many steps away or fewer, through the doors. (Quick game: go anywhere.) You must go somewhere new.", "Make a guess about the place you're in: \"It was Rocco Raccoon with the Skateboard in the Attic!\"", "The player on your left shows you one of those cards, secretly. If they have none, the next player tries, and so on. Only you see the card.", "Sure you know? Say \"Solve it!\" and name all three, then peek in the envelope."],
+    details: ["If you hold more than one of the cards, you choose which one to show.", "Everyone else only sees who showed a card, not which one. Players who couldn't show had none of the three: that's a clue too.", "Solve it right and you win. Solve it wrong and you can't win any more, but you keep showing cards when asked.", "A game has a time limit (12 rounds to start). When time's up, the player who found the most clues wins."],
+    scoring: ["No points: the first right Solve it! wins.", "Time's up? Each player still in counts the cards they've crossed off for sure (their own and ones they were shown). Most wins.", "Everyone guessed wrong? Nobody wins: open the envelope together.", "Each round here is one mystery: tap Won? next to whoever solved it."],
+    tips: ["Put one of your own cards in your guess. Then any card you're shown tells you about the other two.", "Watch who can't show a card: they hold none of the three.", "When only one suspect, one how and one place are left un-crossed, that's the answer!"],
+    end: "The game ends when someone solves it, when everyone has guessed wrong, or when time is up."
+  },
+  frontier: {
+    like: "Risk",
+    players: "2 to 6 players. With 2, a gray army holds a third of the map and only defends.",
+    needs: "To play at a real table: a hand-drawn map of 24 lands on 6 islands, counters or coins in a color per player, 5 dice (3 for the attacker, 2 for the defender) and a pencil for stars.",
+    goal: "Own every land on the map. If time runs out first (12 rounds), the player with the most lands wins.",
+    setup: ["Deal the 24 lands out at random. Each land starts with one army.", "Everyone has the same number of starting armies (20 with 2 or 3 players, 16 with 4, 14 with 5, 12 with 6). The rest are spread over your lands for you, or you can choose to place your own."],
+    start: "The first player starts. Turns go round the table, and each turn has three steps: Add, Attack, Move.",
+    play: ["Add: take your lands ÷ 3 in armies (at least 3), plus the bonus for every whole island you hold. Put them on your lands.", "Attack: pick your land with 2 or more armies and an enemy next door (or across a dashed sea line). You roll up to 3 dice, they roll up to 2. Match highest to highest: higher wins, ties go to the defender. Each loss takes one army away.", "Empty the land and it's yours: move at least as many armies in as dice you rolled. Attack as often as you like, or stop.", "Move: once, slide armies from one land to another joined through your own lands (one must stay behind). Then your turn ends."],
+    details: ["Island bonuses: Middle Isle +5, Pinewood +3, Reedmarsh +3, Ember Isle +3, Sunreach +2, Coral Keys +2.", "Your first win in a turn earns a star. Trade 3 stars for armies: 4 the first time anyone trades, then 6, 8, 10, 12, 15, then 5 more each time.", "Knock a player out and you get their stars."],
+    scoring: ["There are no points. When the last round ends, count lands: most lands wins. A tie goes to whoever has more armies on the map.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["Attack with many more armies than they have: 3 dice against 1 or 2 wins most of the time.", "Hold a whole island for its bonus every turn. Small islands are easier to keep.", "Pile your armies on the lands that face enemies, not the ones safely in the middle."],
+    end: "Own every land and you win at once. Otherwise, after the last round (8, 12 or 20 rounds) the most lands wins."
+  },
+  lineup: {
+    like: "Sequence",
+    players: "2 or 3 players on their own, or 4 or 6 players in teams of 2.",
+    needs: "Two regular decks (no jokers), the Lineup board (every card but the jacks twice, four free corners), and chips in a color for each side.",
+    goal: "Make lines of five chips in a row. Two sides need 2 lines to win; three or more sides need 1 line. It's Five in a Row, played with cards.",
+    setup: ["Shuffle both decks together.", "Deal 7 cards each with 2 players, 6 each with 3 or 4, and 5 each with 5 or 6.", "Teams sit so partners take turns in between: Blue, Green, Blue, Green."],
+    start: "Keep your cards secret, even from your partner. The player to the dealer's left goes first.",
+    play: ["Play a card from your hand and put a chip on a space with the same card. Each card is on the board twice: pick either.", "Wild jack (diamonds or clubs): put a chip on any empty space. Bump jack (spades or hearts): take one opponent's chip off.", "Take a new card from the pile. Then it's the next player's turn."],
+    details: ["The four corners are free: they count as a chip for everyone.", "A line is five in a row across, down or on a slant. Chips in a finished line can't be bumped.", "Your second line may share one chip with your first.", "Dead card: both of its spaces are taken. Put it on the discard pile and take a new one, once a turn, then play.", "Don't tell your partner what's in your hand."],
+    scoring: ["No points: the first side to finish its lines wins.", "If the pile runs out again and again, the side with the most lines wins.", "Each round here is one game: tap Won? for the winning side."],
+    tips: ["Block any four in a row right away.", "Save wild jacks for the last space of a line.", "Use a bump jack to break a four the other side is building."],
+    end: "The first side to make its lines wins: 2 lines with two sides, 1 line with three or more."
+  },
+  tumbleTower: {
+    like: "Jenga and Uno Stacko",
+    players: "2 to 6 players.",
+    needs: "A stacking-block tower with blocks in four colors, and a die with those four colors and two stars. (Color stickers on a plain block tower work too.)",
+    goal: "Don't be the one who knocks the tower down. Everyone else scores a point each time the tower falls. Best of 3 towers.",
+    setup: ["Build the tower: 18 levels of three blocks. Lay each level across the one below it.", "Mix the colors so every level has a jumble."],
+    start: "The youngest player goes first. Then take turns to the left.",
+    play: ["Roll the color die. A star means any color.", "Pull one block of that color out of the tower, using one hand. Not from the top full level or above it.", "Put it on top of the tower. Three blocks make a new level.", "If the tower falls, you lose this tower. Everyone else scores a point."],
+    details: ["On screen, the wobble meter shows how risky a block is. A middle block from a full level is safe. An edge block from a level with no middle is very risky.", "On screen, you tap Pull while the needle is in the green: the closer to the middle, the steadier your hand.", "No block of your color can come out? Pull any block.", "A level must keep at least one block, so the last block of a level stays put."],
+    scoring: ["When the tower falls, everyone except the player who toppled it scores 1 point.", "If no block can come out at all, the tower stands and everyone scores 1.", "Each round here is one tower: 1 for everyone except whoever knocked it over."],
+    tips: ["Middle blocks of full levels are the safest pulls.", "Leave tricky levels for the next player.", "Go slow and steady: wait for the needle to reach the middle of the green."],
+    end: "After 3 towers (or as soon as nobody can catch up), the most points wins. Ties share the win."
+  },
   rollCall: {
     like: "Yahtzee",
     players: "2 to 6 players (or practice alone).",
