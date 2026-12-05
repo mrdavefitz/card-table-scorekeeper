@@ -732,6 +732,18 @@
   .rules-sheet-header h2 { font-size: 1.25rem; }
   .rules-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
+  /* ---------- Tell Dave report sheet ---------- */
+  .report-body { display: flex; flex-direction: column; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
+  .report-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .report-kinds button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px 4px; font-size: 0.85rem; line-height: 1.2; white-space: normal; }
+  .report-kinds button span { font-size: 1.4rem; }
+  .report-kinds button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
+  #report-text { box-sizing: border-box; width: 100%; min-height: 120px; font: inherit; font-size: 16px; line-height: 1.5; padding: 12px; border: none; border-radius: 12px; background: var(--surface-muted); color: inherit; resize: vertical; }
+  .report-sent-with { font-size: 0.8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .report-wide { width: 100%; min-height: 48px; }
+  .report-note { margin: 0; font-size: 0.85rem; }
+  .report-open { min-height: 44px; }
+
   /* ---------- Play on this phone, and table tools ---------- */
   .hero-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .play-on-phone-button { width: 100%; min-height: 52px; font-size: 1.05rem; }
@@ -1573,6 +1585,7 @@
         <button type="button" data-sound-choice="on">🔊 On</button>
         <button type="button" data-sound-choice="off">🔇 Off</button>
       </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+      <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
     </div>
 
     <div class="start-bar">
@@ -1726,6 +1739,7 @@
             <button type="button" data-sound-choice="on">🔊 On</button>
             <button type="button" data-sound-choice="off">🔇 Off</button>
           </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+          <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
         </div>
       </section>
 
@@ -1786,6 +1800,28 @@
     <input id="word-check-input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="200" placeholder="e.g. qi za quixotic">
   </form>
   <div id="word-check-results" class="rules-sheet-body word-check-results" aria-live="polite"></div>
+</div>
+
+<!-- Tell Dave (Dec 2026, shared with House Rules' Tell Dave): a bug, a feature idea or a game idea, ready to
+     paste into a chat or file as a GitHub issue. The scorekeeper has no server, so nothing is sent by itself. -->
+<div id="report-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="report-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="report-sheet-title">Tell Dave</h2>
+    <button id="close-report-sheet" type="button">Close</button>
+  </div>
+  <div class="rules-sheet-body report-body">
+    <div class="report-kinds" role="group" aria-label="What is it?">
+      <button type="button" data-report-kind="bug" aria-pressed="true"><span aria-hidden="true">🐞</span>Something's wrong</button>
+      <button type="button" data-report-kind="idea" aria-pressed="false"><span aria-hidden="true">💡</span>Make it better</button>
+      <button type="button" data-report-kind="game" aria-pressed="false"><span aria-hidden="true">🎲</span>A game idea</button>
+    </div>
+    <label class="section-label" for="report-text" id="report-question">What happened?</label>
+    <textarea id="report-text" rows="5" maxlength="600" placeholder="The Next round button did nothing"></textarea>
+    <div class="report-sent-with">Sent with it: <span id="report-context" class="mono"></span></div>
+    <button id="report-copy" type="button" class="primary report-wide"><span aria-hidden="true">📋</span> Copy for Dave</button>
+    <button id="report-github" type="button" class="report-wide"><span aria-hidden="true">🐙</span> Open GitHub</button>
+    <p class="rules-muted report-note">Copy, then paste it into a text to Dave or into the chat. Open GitHub files it as an issue, filled in, if you have a GitHub sign-in.</p>
+  </div>
 </div>
 
 <!-- Teach the table: the guide one step at a time, big, with Back and Next. -->
@@ -25813,6 +25849,99 @@ function closeToolsSheet() {
   document.getElementById("tools-body").innerHTML = "";
   document.documentElement.classList.remove("sheet-open");
 }
+
+/* ---------- Tell Dave (December 2026), shared with House Rules ----------
+   House Rules sends reports to Dave's Control › Reports, where he edits them and files them on GitHub
+   (labels bug / feature / game-idea + approved, which the scheduled fixer picks up). The scorekeeper has no
+   server, so it builds the same text for a chat or text message, or opens GitHub's new-issue page filled in. */
+const REPORT_KINDS = {
+  bug: { icon: "🐞", label: "Bug", label2: "bug", question: "What happened?", example: "The Next round button did nothing" },
+  idea: { icon: "💡", label: "Feature idea", label2: "feature", question: "What would make it better?", example: "Let me pick each player's color" },
+  game: { icon: "🎲", label: "Game idea", label2: "game-idea", question: "What game, and how does it play?", example: "A race game where…" },
+};
+let reportKind = "bug";
+let scorekeeperVersion = "";
+if (window.caches && caches.keys) caches.keys().then(function (keys) {
+  const mine = keys.filter(function (k) { return k.indexOf("card-table-scorekeeper-") === 0; }).pop();
+  if (mine) scorekeeperVersion = mine.replace("card-table-scorekeeper-", "");
+}).catch(function () {});
+const lastScriptErrors = [];
+window.addEventListener("error", function (e) {
+  const text = String((e.message || "Error") + (e.filename ? " @ " + e.filename.split("/").pop() + ":" + e.lineno : "")).slice(0, 160);
+  if (lastScriptErrors[lastScriptErrors.length - 1] !== text) { lastScriptErrors.push(text); if (lastScriptErrors.length > 3) lastScriptErrors.shift(); }
+});
+function reportDevice() {
+  const ua = navigator.userAgent;
+  const os = /iPad/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Win/.test(ua) ? "Windows" : "Other";
+  const browser = /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
+  const homeScreen = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  return [os, browser, homeScreen ? "Home Screen app" : ""].filter(Boolean).join(" ");
+}
+function reportWhere() {
+  if (appState.screen === "play" && appState.game) return "Playing " + (appState.game.name || "a game") + ", round " + ((appState.game.rounds || []).length + 1);
+  return "Setup screen";
+}
+function reportContextLine() {
+  return [reportWhere(), reportDevice(), window.innerWidth + "×" + window.innerHeight, scorekeeperVersion ? "version " + scorekeeperVersion : ""].filter(Boolean).join(" · ");
+}
+function reportText() {
+  const kind = REPORT_KINDS[reportKind];
+  const said = document.getElementById("report-text").value.replace(/\s+/g, " ").trim();
+  return { kind: kind, said: said, title: kind.label + ": " + (said.length > 70 ? said.slice(0, 67).trim() + "…" : said),
+    lines: [kind.icon + " " + kind.label + " in Card Table Scorekeeper: “" + said + "”", "Where: " + reportWhere(), "Device: " + [reportDevice(), window.innerWidth + "×" + window.innerHeight, scorekeeperVersion ? "version " + scorekeeperVersion : ""].filter(Boolean).join(" · "), lastScriptErrors.length ? "Error: " + lastScriptErrors.slice(-2).join(" | ") : ""].filter(Boolean) };
+}
+function renderReportSheet() {
+  document.querySelectorAll("[data-report-kind]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.reportKind === reportKind)); });
+  document.getElementById("report-question").textContent = REPORT_KINDS[reportKind].question;
+  document.getElementById("report-text").placeholder = REPORT_KINDS[reportKind].example;
+  document.getElementById("report-context").textContent = reportContextLine();
+}
+function openReportSheet() {
+  document.getElementById("report-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+  renderReportSheet();
+}
+function closeReportSheet() {
+  document.getElementById("report-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+}
+async function copyReportText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall back below */ }
+  const box = document.createElement("textarea");
+  box.value = text; box.setAttribute("readonly", ""); box.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  document.body.appendChild(box); box.select(); box.setSelectionRange(0, text.length);
+  let copied = false; try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+  box.remove();
+  return copied;
+}
+function reportSaySomethingFirst() {
+  const box = document.getElementById("report-text");
+  if (box.value.trim()) return false;
+  box.focus(); box.placeholder = "Write one line first. e.g. " + REPORT_KINDS[reportKind].example;
+  return true;
+}
+document.querySelectorAll("[data-open-report]").forEach(function (button) { button.addEventListener("click", openReportSheet); });
+document.getElementById("close-report-sheet").addEventListener("click", closeReportSheet);
+document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("report-sheet").hidden) closeReportSheet(); });
+document.querySelector(".report-kinds").addEventListener("click", function (clickEvent) {
+  const b = clickEvent.target.closest("[data-report-kind]"); if (!b) return;
+  reportKind = b.dataset.reportKind; renderReportSheet();
+});
+document.getElementById("report-copy").addEventListener("click", async function () {
+  if (reportSaySomethingFirst()) return;
+  const r = reportText();
+  const ok = await copyReportText("Please look at this in the Card Table Scorekeeper (mrdavefitz/card-table-scorekeeper).\n\n" + r.lines.join("\n"));
+  const btn = document.getElementById("report-copy");
+  btn.innerHTML = ok ? '<span aria-hidden="true">✓</span> Copied. Paste it to Dave' : "Copy didn't work here";
+  setTimeout(function () { btn.innerHTML = '<span aria-hidden="true">📋</span> Copy for Dave'; }, 2600);
+});
+document.getElementById("report-github").addEventListener("click", function () {
+  if (reportSaySomethingFirst()) return;
+  const r = reportText();
+  const body = r.lines.slice(1).map(function (l) { return "- " + l; }).join("\n");
+  const params = new URLSearchParams({ title: r.title, body: "**" + r.kind.label + ":** “" + r.said + "”\n\n" + body + "\n\n**What should happen instead:** \n\n_From Tell Dave in the Card Table Scorekeeper._", labels: r.kind.label2 + ",approved,from-app" });
+  window.open("https://github.com/mrdavefitz/card-table-scorekeeper/issues/new?" + params, "_blank", "noopener");
+});
 
 document.getElementById("play-on-phone-button").addEventListener("click", openMiniGameSheet);
 document.getElementById("close-mini-game").addEventListener("click", closeMiniGameSheet);
