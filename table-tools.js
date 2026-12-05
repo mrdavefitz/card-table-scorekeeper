@@ -11,6 +11,7 @@
  *      coin         Flip a coin and keep a running count of heads and tails.
  *      firstPlayer  Pick a random player to go first.
  *      timer        A countdown timer for turn limits and word games.
+ *      chessClock   A two-sided chess clock with the same time controls as House Rules.
  *      teams        Randomly split the players into balanced teams.
  *
  *  The module has no dependencies and does not touch the rest of the page.
@@ -24,7 +25,7 @@
  *          An array of { key, title, description } for building a menu.
  *
  *      window.TableTools.open({
- *          toolKey:   "dice" | "coin" | "firstPlayer" | "timer" | "teams",
+ *          toolKey:   "dice" | "coin" | "firstPlayer" | "timer" | "chessClock" | "teams",
  *          container: an empty HTMLElement that fills the screen
  *                     (the application supplies its own header and Close
  *                     button outside this element),
@@ -115,6 +116,19 @@
      */
     const TIMER_DISPLAY_REFRESH_INTERVAL_IN_MILLISECONDS = 200;
 
+    /**
+     * Chess clock time controls: minutes each, plus seconds added after every move.
+     * The same list House Rules offers when you set up a game of chess.
+     */
+    const CHESS_CLOCK_CONTROLS = [
+        { value: '5+0', label: '5 min' },
+        { value: '10+0', label: '10 min' },
+        { value: '10+5', label: '10 min +5 s' },
+        { value: '15+10', label: '15 min +10 s' },
+        { value: '30+0', label: '30 min' }
+    ];
+    const CHESS_CLOCK_LOW_TIME_IN_MILLISECONDS = 30 * 1000;
+
     /** The vibration pattern played when the timer reaches zero. */
     const TIMER_FINISHED_VIBRATION_PATTERN = [300, 150, 300];
 
@@ -144,6 +158,9 @@
         },
         timer: {
             chosenDurationInSeconds: DEFAULT_TIMER_DURATION_IN_SECONDS
+        },
+        chessClock: {
+            control: '10+0'
         },
         teams: {
             teamCount: 2,
@@ -463,6 +480,52 @@
     font-size: 1rem;
     font-weight: 600;
 }
+
+/* ---------- Chess clock ----------
+   Two halves facing each player across the table: the top one is turned round.
+   The running half is filled with the ink colour; low time is caution orange
+   with the words "Low time"; out of time is fault coral with "Out of time". */
+.table-tool-root[data-table-tool="chessClock"] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px;
+    height: 100%;
+    min-height: min(560px, 80svh);
+}
+.table-tool-chess-side {
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface-muted);
+    color: var(--text-primary);
+    font: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 120px;
+    padding: 16px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+.table-tool-chess-side.is-top { transform: rotate(180deg); }
+.table-tool-chess-side.is-running { background: var(--text-primary); color: var(--page-background); }
+.table-tool-chess-side.is-low { background: #f0a15b; color: #17181a; }
+.table-tool-chess-side.is-out { background: #e8735f; color: #17181a; }
+.table-tool-chess-name { font-size: 1rem; font-weight: 600; }
+.table-tool-chess-digits {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: min(20vw, 12vh, 6rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+.table-tool-chess-state { font-size: 0.9rem; font-weight: 600; min-height: 1.2em; }
+.table-tool-chess-middle { display: grid; gap: 8px; }
 
 /* ---------- Teams ---------- */
 .table-tool-team-list {
@@ -1780,6 +1843,178 @@
     }
 
     /* ========================================================================
+     *  Chess clock
+     *
+     *  Each player has the same amount of time for the whole game. Tap your
+     *  own half after your move: your clock stops (gaining any extra seconds
+     *  per move) and your opponent's starts. Time is always worked out from
+     *  the wall clock, as in the countdown timer. Running out loses, the same
+     *  rule House Rules plays by.
+     * ======================================================================== */
+
+    function renderChessClockTool(rootElement, players) {
+        const clockMemory = sessionMemory.chessClock;
+        const names = [
+            (players[0] && players[0].name) || 'White',
+            (players[1] && players[1].name) || 'Black'
+        ];
+        const clockState = { left: [0, 0], running: null, since: 0, out: null, started: false, base: 0, increment: 0 };
+        let refreshIdentifier = null;
+        let hasBeenCleanedUp = false;
+
+        function parseControl(control) {
+            const match = /^(\d+)\+(\d+)$/.exec(control) || [null, '10', '0'];
+            return { base: Number(match[1]) * 60000, increment: Number(match[2]) * 1000 };
+        }
+
+        // Side 1 (black) sits at the top, turned to face the far side of the table.
+        const sideButtons = [0, 1].map(function makeSide(side) {
+            const button = createElementWithClass('button', 'table-tool-chess-side' + (side === 1 ? ' is-top' : ''));
+            button.type = 'button';
+            button.appendChild(createElementWithClass('div', 'table-tool-chess-name'));
+            const digits = createElementWithClass('div', 'table-tool-chess-digits');
+            digits.setAttribute('role', 'timer');
+            button.appendChild(digits);
+            const stateLine = createElementWithClass('div', 'table-tool-chess-state');
+            stateLine.setAttribute('aria-live', 'polite');
+            button.appendChild(stateLine);
+            button.addEventListener('click', function handleSideTap() { pressClock(side); });
+            return button;
+        });
+
+        const middle = createElementWithClass('section', 'table-tool-chess-middle');
+        const buttonRow = createElementWithClass('div', 'table-tool-button-row');
+        const pauseButton = createButton('Pause', '', togglePause);
+        const resetButton = createButton('Reset', '', resetClock);
+        buttonRow.appendChild(pauseButton);
+        buttonRow.appendChild(resetButton);
+        const controlRow = createChoiceRow({
+            accessibleLabel: 'Time for each player',
+            choices: CHESS_CLOCK_CONTROLS,
+            selectedValue: clockMemory.control,
+            handleChoice: function handleControlChoice(control) {
+                clockMemory.control = control;
+                resetClock();
+            }
+        });
+        middle.appendChild(buttonRow);
+        middle.appendChild(createLabelledField('Time for each player (+ seconds added per move)', controlRow.element));
+
+        rootElement.appendChild(sideButtons[1]);
+        rootElement.appendChild(middle);
+        rootElement.appendChild(sideButtons[0]);
+
+        function timeLeft(side) {
+            return clockState.left[side] - (clockState.running === side ? Date.now() - clockState.since : 0);
+        }
+
+        function formatClock(milliseconds) {
+            const seconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+            return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+        }
+
+        function resetClock() {
+            const control = parseControl(clockMemory.control);
+            clockState.base = control.base;
+            clockState.increment = control.increment;
+            clockState.left = [control.base, control.base];
+            clockState.running = null;
+            clockState.out = null;
+            clockState.started = false;
+            stopRefresh();
+            refresh();
+        }
+
+        /** Tapping your half ends your turn. Before the start, White's tap is free and starts Black's clock. */
+        function pressClock(side) {
+            if (clockState.out !== null) return;
+            const now = Date.now();
+            if (clockState.running === null && clockState.started) {
+                // Paused: tapping the waiting side's half carries on.
+                return;
+            }
+            if (clockState.running === null) {
+                if (side !== 0) return;          // White moves first.
+                clockState.started = true;
+            } else if (clockState.running === side) {
+                clockState.left[side] = timeLeft(side) + clockState.increment;
+            } else {
+                return;                          // Not your turn: your clock isn't running.
+            }
+            clockState.running = 1 - side;
+            clockState.since = now;
+            startRefresh();
+            refresh();
+        }
+
+        function togglePause() {
+            if (clockState.out !== null || !clockState.started) return;
+            if (clockState.running !== null) {
+                clockState.left[clockState.running] = timeLeft(clockState.running);
+                clockState.pausedSide = clockState.running;
+                clockState.running = null;
+                stopRefresh();
+            } else {
+                clockState.running = clockState.pausedSide;
+                clockState.since = Date.now();
+                startRefresh();
+            }
+            refresh();
+        }
+
+        function refresh() {
+            if (clockState.running !== null && timeLeft(clockState.running) <= 0) {
+                clockState.out = clockState.running;
+                clockState.left[clockState.running] = 0;
+                clockState.running = null;
+                stopRefresh();
+                try { if (navigator.vibrate) navigator.vibrate(TIMER_FINISHED_VIBRATION_PATTERN); } catch (vibrateError) { /* optional */ }
+            }
+            const paused = clockState.started && clockState.running === null && clockState.out === null;
+            pauseButton.textContent = paused ? 'Carry on' : 'Pause';
+            pauseButton.disabled = !clockState.started || clockState.out !== null;
+            [0, 1].forEach(function drawSide(side) {
+                const button = sideButtons[side];
+                const left = timeLeft(side);
+                const running = clockState.running === side;
+                const low = running && left <= CHESS_CLOCK_LOW_TIME_IN_MILLISECONDS;
+                const out = clockState.out === side;
+                button.classList.toggle('is-running', running && !low);
+                button.classList.toggle('is-low', low);
+                button.classList.toggle('is-out', out);
+                button.children[0].textContent = names[side] + ' · ' + (side === 0 ? 'white' : 'black');
+                button.children[1].textContent = formatClock(left);
+                let words = '';
+                if (out) words = 'Out of time · ' + names[1 - side] + ' wins';
+                else if (!clockState.started) words = side === 0 ? 'Make your first move, then tap here' : '';
+                else if (paused) words = 'Paused';
+                else if (low) words = 'Low time · tap after your move';
+                else if (running) words = 'Your move · tap here after it';
+                button.children[2].textContent = words;
+                button.setAttribute('aria-label', names[side] + ', ' + formatClock(left) + ' left' + (words ? ', ' + words : ''));
+            });
+        }
+
+        function startRefresh() {
+            if (refreshIdentifier === null) refreshIdentifier = setInterval(refresh, TIMER_DISPLAY_REFRESH_INTERVAL_IN_MILLISECONDS);
+        }
+        function stopRefresh() {
+            if (refreshIdentifier !== null) { clearInterval(refreshIdentifier); refreshIdentifier = null; }
+        }
+        function handleVisibilityChange() { if (document.visibilityState === 'visible') refresh(); }
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        resetClock();
+
+        return function cleanUpChessClockTool() {
+            if (hasBeenCleanedUp) return;
+            hasBeenCleanedUp = true;
+            stopRefresh();
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }
+
+    /* ========================================================================
      *  Section 11 — Public interface: window.TableTools
      * ======================================================================== */
 
@@ -1808,6 +2043,12 @@
             title: 'Timer',
             description: 'Countdown for turn limits and word games.',
             render: renderTimerTool
+        },
+        {
+            key: 'chessClock',
+            title: 'Chess clock',
+            description: 'Two clocks: tap your side after your move. Running out loses.',
+            render: renderChessClockTool
         },
         {
             key: 'teams',
