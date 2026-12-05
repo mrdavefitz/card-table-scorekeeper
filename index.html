@@ -1671,6 +1671,7 @@
 <script src="saucer-shootout.js"></script>
 <script src="arcade-games.js"></script>
 <script src="maze-hunters.js"></script>
+<script src="maze-chase.js"></script>
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
@@ -2587,6 +2588,46 @@ const GAME_LIBRARY = {
     summary: "Play on this phone \u00b7 most points",
     note: "Tap Play on this phone: up to 4 people sit around the screen, each with their own pad and Fire button. Save result keeps everyone's points."
   },
+  zombieEscape: {
+    title: "Zombie Escape",
+    aliases: ["zombies", "zombie", "zombie game", "escape", "graveyard", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "zombieEscape",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit around the screen, each with their own pad and Blast button. Save result keeps everyone's points."
+  },
+  gemHeist: {
+    title: "Gem Heist",
+    aliases: ["heist", "gems", "sneak", "sneaking", "robbers", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "gem", many: "gems" },
+    playerRange: [1, 4],
+    miniGame: "gemHeist",
+    summary: "Play on this phone \u00b7 most gems",
+    note: "Tap Play on this phone: up to 4 people sit around the screen, each with their own pad and Decoy button. Save result keeps everyone's gems."
+  },
+  yetiTag: {
+    title: "Yeti Tag",
+    aliases: ["freeze tag", "tag", "yeti", "snow tag", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "yetiTag",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit around the screen with their own pads; computer players fill the rest. Or play real freeze tag outside and type the points."
+  },
+  flagRaid: {
+    title: "Flag Raid",
+    aliases: ["capture the flag", "ctf", "flags", "flag game", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "flagRaid",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people round the screen, Blue against Gold; computer players even the teams. Or play real capture the flag outside and type the points."
+  },
   klondike: {
     title: "Klondike",
     aliases: ["solitaire", "patience", "klondike solitaire", "computer solitaire"],
@@ -2852,9 +2893,9 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
-    gameKeys: ["cometDodge", "echo", "mazeHunters", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
+    gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
     gameKeys: ["bingo", "closestGuess", "familyTrivia"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
@@ -2921,6 +2962,10 @@ const GAME_ROUND_ENTRY = {
   starBricks: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
   cometDodge: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
   mazeHunters: { pattern: "everyone", roundHint: "Type each player's points: +1 for every tank they hit, +2 for each round they were last rolling.", emptyMeansZero: true },
+  zombieEscape: { pattern: "everyone", roundHint: "Type each player's points: +5 for escaping, +1 for each zombie blasted, +1 for each survivor caught as a zombie.", emptyMeansZero: true },
+  gemHeist: { pattern: "everyone", roundHint: "Type each player's gems banked (the gold gem counts 3), plus any clean-sweep bonus.", emptyMeansZero: true },
+  yetiTag: { pattern: "everyone", roundHint: "Type each player's points: Yeti +1 a freeze (+2 if everyone froze); runners +1 a thaw, +2 if still free at the end.", emptyMeansZero: true },
+  flagRaid: { pattern: "everyone", roundHint: "Type each player's points: +3 for bringing a flag home, +1 for each tag (up to 3 a raid).", emptyMeansZero: true },
   klondike: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   freecell: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   spider: { pattern: "everyone", roundHint: "Type how many king-to-ace runs each player made (8 is all of them). First to finish: add 2.", emptyMeansZero: true },
@@ -4947,6 +4992,56 @@ const GAME_RULES = {
     scoring: ["+1 for every tank you hit (+3 for a boss hunter).", "+2 for being the last tank rolling, or for clearing a Hunt level."],
     tips: ["Shoot along a long lane and let it bounce back round the corner.", "Don't fire into a wall right next to you: your shell can bounce back at you."],
     end: "Battle: first to the winning score. Hunt: after level 12 or when the tries run out, most points wins."
+  },
+  zombieEscape: {
+    players: "1 to 4 players round this screen; 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Get out of the graveyard maze. Find the key, open the gate, escape before the zombies catch you.",
+    setup: ["Pick 1, 3 or 5 rounds, a speed, and whether it's night (you only see near you)."],
+    start: "Everyone starts in the bottom-left corner. After a 3-second countdown, go!",
+    play: ["Point the pad where you want to go and your person walks there. On a computer use the arrow keys or WASD.", "Find the key: it opens the gate for everyone.", "Run to the gate (top right) to escape."],
+    details: ["Blasters lie around the maze. One gives you 6 shots, and Blast aims at the nearest zombie for you.", "A blasted zombie flops over and snores for 6 seconds, then gets back up.", "Zombies shuffle slowly until they see you, then they chase. At night their eyes glow in the dark, and a red ! means one just spotted you.", "More zombies climb out of the graves every 12 seconds.", "Caught? You turn into a zombie. Now you chase the others, and tap Lunge for a burst of speed."],
+    scoring: ["+5 for escaping.", "+1 for every zombie you blast.", "+1 for every survivor you catch after you turn."],
+    tips: ["Grab a blaster before you go for the key.", "Stick together: two blasters are better than one."],
+    end: "After the last round the most points wins. A round ends when everyone has escaped or turned, or at sunrise (2½ minutes)."
+  },
+  gemHeist: {
+    players: "1 to 4 players round this screen; 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Bank the most gems by carrying them back to the van without getting spotted.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts at the van at the bottom. After a 3-second countdown you have 90 seconds.",
+    play: ["Point the pad where you want to go and your person walks there.", "Walk over gems to pick them up.", "Bring them back to the van to bank them."],
+    details: ["Guard robots walk set routes, shining a yellow flashlight ahead.", "Step into the light (or bump a guard) and you go back to the van and drop the gems you carry.", "Tap Decoy to throw a pebble ahead of you. Guards nearby go to check the noise (3 a round).", "The van is safe: guards can't catch you there."],
+    scoring: ["1 for each gem you bank, 3 for the gold gem.", "Clear every gem and everyone gets 1 for every 10 seconds left."],
+    tips: ["Watch which way a guard is facing and go behind it.", "Bank often: a full bag is a lot to lose."],
+    end: "After the last round the most gems wins."
+  },
+  yetiTag: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 8 in House Rules; any number outside.",
+    needs: "This phone or a tablet laid flat, House Rules on everyone's phones, or a yard to run around in.",
+    like: "Freeze tag",
+    goal: "Stay free when you're running, and freeze everyone when you're the Yeti.",
+    setup: ["Pick 3, 5 or 8 rounds and a speed. The Yeti moves to the next player every round, so everyone gets a turn."],
+    start: "The Yeti starts at the top, the runners at the bottom. After a 3-second countdown the round lasts 60 seconds.",
+    play: ["Point the pad where you want to go.", "Runners: keep away from the Yeti.", "Yeti: touch a runner to freeze them."],
+    details: ["A frozen runner turns into an ice block.", "Stand next to a frozen friend for one second to thaw them; a yellow ring fills up as you do. They're safe for a moment after.", "Tap Dash for a short burst of speed. It recharges in 3 seconds."],
+    scoring: ["Yeti: +1 for each freeze, +2 if everyone is frozen.", "Runners: +1 for each thaw, +2 for being free when time runs out."],
+    tips: ["Thaw friends when the Yeti is busy on the other side.", "Save your Dash for when the Yeti is right behind you."],
+    end: "After the last round the most points wins."
+  },
+  flagRaid: {
+    players: "1 to 4 players round this screen (computer players even the teams); 2 to 8 in House Rules; any number outside.",
+    needs: "This phone or a tablet laid flat, House Rules on everyone's phones, or a yard and two flags.",
+    like: "Capture the flag",
+    goal: "Bring the other team's flag back to your side before they bring yours to theirs.",
+    setup: ["Pick a target (1, 3 or 5 captures) and a speed. Players alternate Blue and Gold; a helper bot evens the teams."],
+    start: "Blue starts at the bottom, Gold at the top. After a 3-second countdown, go!",
+    play: ["Point the pad where you want to go.", "Run into their half and touch their flag to pick it up.", "Carry it back to your own flag ring to score."],
+    details: ["On their side of the dashed line, if one of them touches you, you go back home for 2 seconds and their flag goes back.", "On your side you're the tagger.", "The dashed rings round the flags are safe: nobody can be tagged inside.", "Carrying a flag slows you a little. Tap Dash for a short burst of speed."],
+    scoring: ["+3 for a capture, and a point for your team.", "+1 for a tag (up to 3 a raid)."],
+    tips: ["Go in with a friend: one draws the guards, the other grabs the flag.", "Leave someone home to tag raiders."],
+    end: "The first team to the target wins."
   },
   klondike: {
     players: "1 player, or race up to 8 on the same deal.",
