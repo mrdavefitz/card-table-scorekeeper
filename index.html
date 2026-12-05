@@ -76,7 +76,7 @@
     --ok: #86c9bb;
     --caution: #f0a15b;
     --fault: #e8735f;
-    --lime: #d8ef5f;
+    --attn: #e255b4; /* attention: Needs you only (magenta, matches House Rules) */
     --font-display: "Inter", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -1230,6 +1230,13 @@
   @media (prefers-reduced-motion: reduce) {
     button.primary, .table-tool-button-primary, .mini-game-button-primary { transition: none !important; }
   }
+  /* No clipped words (2026-12-05, kept in step with House Rules): text wraps instead of ending in "…".
+     Player names are capped when they're typed, so a name takes at most two lines; long words break. */
+  .leaderboard-name, .player-name, .entry-name strong, .round-table thead th, .podium-name, .crumb b,
+  .leaderboard-detail, .sys .gr span {
+    white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word;
+  }
+  .round-table thead th { max-width: 7.5em; vertical-align: bottom; }
 </style>
 
 <!-- Left rail (desktop only): Home, the game in progress, rounds, rules, dice and timer. Drawn by renderRail(). -->
@@ -2098,6 +2105,31 @@ const GAME_LIBRARY = {
     summary: "First to 10 points",
     note: "In the first round, enter 2 for everyone (their two starting settlements). After that, each round is one turn around the table: enter points gained (settlement 1, city upgrade +1, Longest Road or Largest Army 2). When a player loses Longest Road or Largest Army, switch +/− to − and enter 2. Victory point cards stay secret: enter them when they are shown."
   },
+  backgammon: {
+    title: "Backgammon",
+    aliases: ["back gammon", "tavla", "tables"],
+    settings: { modeKey: "target", targetScore: 3 },
+    entryStyle: "winners",
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [2, 2],
+    summary: "1 a game, 2 a gammon, 3 a backgammon · first to 3",
+    note: "Each round is one game. Tap Won? next to the winner, then switch to 2 for a gammon (the loser bore off none) or 3 for a backgammon. Same rules as House Rules' Backgammon."
+  },
+  patternHunt: {
+    title: "Pattern Hunt",
+    aliases: ["trios", "pattern race", "spot the trio"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "trio", many: "trios" },
+    summary: "Most trios wins",
+    note: "An original House Rules game. At the table, enter how many trios each player took this game. Same trio rule as House Rules: shape, colour, count and fill each all the same or all different."
+  },
+  wordGrid: { wordCheck: "words",
+    title: "Word Grid",
+    aliases: ["letter grid", "word race", "4x4 words"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "One grid per round · words only you found score · highest wins",
+    note: "House Rules' Word Grid at the table: write a 4×4 grid of letters (or use any letter cubes), set a 2-minute timer, then cross off shared words and enter each player's points."
+  },
   chess: {
     title: "Chess",
     aliases: ["chess match", "kings and queens"],
@@ -2513,16 +2545,15 @@ const GAME_CATEGORIES = [
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
-    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "phase10",
-      "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
-    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords"] },
+    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
     gameKeys: ["bunco", "farkle", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["chipStack", "connectFour", "dotsAndBoxes", "hangman", "hiveHunt", "letterLock", "mancala", "numberPlace", "rockPaperScissors", "saucerShootout", "slidePuzzle", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
@@ -2539,7 +2570,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
-  azul: [2, 4], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
+  azul: [2, 4], backgammon: [2, 2], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
@@ -2568,6 +2599,9 @@ const GAME_ROUND_ENTRY = {
   bidWhist: { pattern: "oneScorer", pickerQuestion: "Which team bid?", roundHint: "Tap the bidding team. Made it: books over six. Set: switch +/− to − and type the bid. No trump doubles." },
   bigTwo: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1 each, 2 each with 10–12 left, 39 for all 13." },
   blackjack: { pattern: "chips", roundHint: "Type each player's chips won, or switch +/− to − for a loss. The dealer gets the opposite of the rest." },
+  backgammon: { pattern: "winners", roundHint: "Tap who won this game. A gammon is 2, a backgammon 3: switch the amount." },
+  patternHunt: { pattern: "everyone", roundHint: "Type how many trios each player took." },
+  wordGrid: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
   cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
@@ -3073,6 +3107,7 @@ const GAME_RULES = {
     end: "First to 100 wins. Optional extras after the game: 100 for winning, 20 for each hand won, and the winning bonus doubles if the loser scored nothing."
   },
   golf: {
+    like: "Skyjo and Play Nine",
     players: "2 to 6 players.",
     needs: "A 52-card deck (shuffle in a second deck for 5 or more players).",
     goal: "Finish with the lowest score. Like real golf, low is good. A game is 9 holes, and each hole is one deal.",
@@ -3100,6 +3135,7 @@ const GAME_RULES = {
     end: "When someone has all six cards face up, everyone else gets one more turn. Then every card is turned over and added up. After 9 holes, the lowest total wins."
   },
   handAndFoot: {
+    like: "Canasta",
     players: "4 players in two teams of two, partners sitting across from each other (6 players make three teams of two).",
     needs: "One standard deck with both jokers per player, plus one extra deck (5 decks for 4 players), shuffled together. Paper or this app to keep score.",
     goal: "With your partner, lay down cards of the same rank and grow them into books of 7, playing through your hand and then your foot.",
@@ -3191,6 +3227,7 @@ const GAME_RULES = {
     end: "After 13 rounds, the lowest total wins. The round header in the scorekeeper shows each round's starting double."
   },
   nertz: {
+    like: "Dutch Blitz",
     players: "2 to about 8 players, each playing for themselves. There are no turns: everyone plays at the same time.",
     needs: "One standard 52-card deck per player, each with a different back so the cards can be sorted after each hand. A big table.",
     goal: "Race to empty your Nertz pile while playing as many cards as you can onto the shared piles in the middle. There are no turns: everyone plays at once.",
@@ -3223,6 +3260,7 @@ const GAME_RULES = {
     end: "Keep playing hands until someone reaches 100. Highest score wins."
   },
   ohHell: {
+    like: "Wizard",
     players: "3 to 7 players, each playing for themselves (4 to 6 is best).",
     needs: "A standard 52-card deck, no jokers. Aces are high. Paper or this app to write down bids.",
     goal: "Each hand, say how many tricks you'll win, then win exactly that many. Not one more, not one fewer.",
@@ -3518,6 +3556,7 @@ const GAME_RULES = {
 
   /* ---------------- Games added with the rules guide ---------------- */
   crazyEights: {
+    like: "Uno",
     players: "2 to 8 players.",
     needs: "A standard 52-card deck. Shuffle two decks together for 6 or more players.",
     goal: "Be the first to get rid of all your cards.",
@@ -3549,6 +3588,7 @@ const GAME_RULES = {
     end: "Lowest total is ahead. The classic game has no fixed end; this preset ends when someone reaches 100. This preset ends when someone reaches 100 and the lowest total wins; change the limit if your group plays to a different number."
   },
   shanghaiRummy: {
+    like: "Phase 10",
     players: "3 to 8 players (best with 3 to 5).",
     needs: "Two standard decks plus 4 jokers (108 cards) for 3 or 4 players. Add a third deck and 2 more jokers for 5 or more.",
     goal: "Each round, lay down that round's contract of sets and runs, then get rid of all your cards. Lowest total after 7 rounds wins.",
@@ -3692,6 +3732,7 @@ const GAME_RULES = {
     end: "Play hands until a side reaches 5,000 points. If more than one side passes 5,000 in the same hand, the higher total wins."
   },
   yaniv: {
+    like: "Cabo",
     players: "2 to 5 players.",
     needs: "A 52-card deck plus 2 jokers (54 cards).",
     goal: "Keep the points in your hand low and call “Yaniv!” when you think you're lowest.",
@@ -3726,6 +3767,7 @@ const GAME_RULES = {
     end: "A player whose total goes over 200 is out. This scorekeeper ends the game when anyone reaches 200 and ranks the lowest score first."
   },
   farkle: {
+    like: "Zilch and 10,000",
     players: "2 or more players.",
     needs: "Six dice, and a cup if you like.",
     goal: "Be the first to bank 10,000 points.",
@@ -3884,6 +3926,7 @@ const GAME_RULES = {
     end: "The first player to reach exactly zero on a double wins."
   },
   bigTwo: {
+    like: "President",
     players: "4 players is best (3 can play, and 2 with a smaller deal).",
     needs: "A standard 52-card deck, no jokers.",
     goal: "Be the first to play all your cards. Each play has to beat the one before it.",
@@ -3974,6 +4017,7 @@ const GAME_RULES = {
     end: "When all 13 books are made, the most books wins. For a longer game, play several deals and add up the books."
   },
   kingsCorner: {
+    like: "Solitaire",
     players: "2 to 4 players are best (more can play).",
     needs: "A standard 52-card deck, no jokers.",
     goal: "Be the first to play every card in your hand onto the piles in the middle, building down one card at a time in alternating colors.",
@@ -4008,6 +4052,7 @@ const GAME_RULES = {
     end: "Play hands until someone reaches the agreed total, such as 25 or 50. Lowest total wins. This preset ends at 25; change the limit for a longer game."
   },
   liverpoolRummy: {
+    like: "Phase 10",
     players: "3 to 8 players.",
     needs: "Standard 52-card decks with their 2 jokers each, shuffled together: 2 decks for 3 or 4 players, 3 decks for 5 or more.",
     goal: "Each round, lay down that round's contract of sets and runs, then get rid of all your cards. Lowest total after 7 rounds wins.",
@@ -4207,6 +4252,7 @@ const GAME_RULES = {
     end: "Players drop out as they lose their last life. The last player left wins. When only one player is left, that player wins, and the app shows them with the fewest lives lost."
   },
   tonk: {
+    like: "Gin Rummy",
     players: "2 to 4 players are best (more can play).",
     needs: "A standard 52-card deck, no jokers. Chips, coins or this app to count the stakes.",
     goal: "Get rid of your cards by laying them down in matching groups, or end the hand with the lowest total. Win chips from the other players.",
@@ -4372,6 +4418,7 @@ const GAME_RULES = {
     end: "After everyone has had the same number of words, the most points wins."
   },
   saucerShootout: {
+    like: "Whac-A-Mole",
     players: "1 to 8 players on this phone; 2 to 6 in House Rules.",
     needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
     goal: "Score the most points over the waves by shooting saucers and aliens. Don't shoot the cow.",
@@ -4473,6 +4520,7 @@ const GAME_RULES = {
     end: "Your run ends when the clock runs out or nothing can move."
   },
   letterLock: {
+    like: "Wordle",
     players: "2 to 8 players.",
     needs: "This phone (Play on this phone), or paper and a pencil.",
     goal: "Crack the secret five-letter word in as few tries as you can. Everyone works on the same word at the same time.",
@@ -4485,6 +4533,7 @@ const GAME_RULES = {
     end: "After the last word, the most points wins."
   },
   secretFace: {
+    like: "Guess Who?",
     players: "2 players.",
     needs: "Two phones with House Rules, or a face-guessing board game.",
     goal: "Find out who the other player's secret person is before they find yours.",
@@ -4494,6 +4543,41 @@ const GAME_RULES = {
     details: ["A wrong guess ends your turn, or loses the game if the room set it that way.", "Questions you've asked stay in the list, marked asked."],
     tips: ["Ask questions that split the faces about in half, like hair colour or glasses.", "Only guess when one or two faces are left."],
     end: "The first player to guess the other's secret person wins."
+  },
+  backgammon: {
+    players: "2 players.",
+    needs: "A backgammon board, 15 checkers of each colour and two dice each (or one pair to share).",
+    goal: "Be first to move all 15 of your checkers around the board, into your home corner and off.",
+    setup: ["Each player starts with 15 checkers: 2 far away, 5 at the middle of the far side, 3 near the middle of your side and 5 in your home corner."],
+    start: "Each player rolls one die. The higher roll goes first and plays both numbers.",
+    play: ["Roll two dice.", "Move one checker by each number, toward your home. Doubles move four times.", "You can't land on a point with two or more of the other colour. Land on one alone and it goes to the bar."],
+    details: ["A checker on the bar must come back in on the far side before you move anything else.", "You must use both numbers if you can. If only one can be used, use the bigger one.", "Once all 15 are home, roll to bear them off. A high number can take off your farthest checker."],
+    scoring: ["A win is 1 point. Win before the other player has borne any off: a gammon, 2. If they also still have a checker on the bar or in your home: a backgammon, 3."],
+    tips: ["Keep checkers in pairs: two on a point can't be hit.", "Build a wall of points in front of a checker you've sent to the bar."],
+    end: "First to bear off all 15 wins the game. Play to 3 points for a short match."
+  },
+  patternHunt: {
+    players: "2 to 6 players.",
+    needs: "House Rules on each phone (it deals the cards). At the table, this just keeps the score.",
+    goal: "Find the most trios before time runs out or the deck is used up.",
+    setup: ["12 cards are laid out. Every card has a shape, a colour, a count (1 to 3) and a fill (solid, striped or empty)."],
+    start: "Everyone plays at once. There are no turns.",
+    play: ["Look for three cards that make a trio.", "A trio: for each of shape, colour, count and fill, the three cards are all the same or all different.", "Claim the three cards. A real trio is yours, and new cards fill the gaps."],
+    details: ["Claim three that aren't a trio and you sit out for 3 seconds.", "If no trio can be made, 3 more cards are added."],
+    tips: ["If two cards match on something, the third must match too. If they differ, the third must be the remaining kind.", "Pick any two cards: only one card in the whole deck completes their trio. Look for it."],
+    end: "When time's up, or the deck runs out with no trio left, most trios wins."
+  },
+  wordGrid: {
+    players: "2 to 6 players.",
+    needs: "A 4×4 grid of letters (write one, or use letter cubes), a timer, and paper and a pencil each.",
+    goal: "Score the most points with words nobody else found.",
+    setup: ["Everyone looks at the same 4×4 grid of letters. Set the timer for 1, 2 or 3 minutes."],
+    start: "Everyone plays at once when the timer starts.",
+    play: ["Find a word of 3 or more letters by joining letters that touch: across, down or on a slant.", "Use each square only once in a word. Qu counts as two letters.", "Write the word down. Find as many as you can before time runs out."],
+    details: ["Words found by more than one player score nothing.", "Only real words count; no names, and no rude words."],
+    scoring: ["3 or 4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more 11. Shared words 0."],
+    tips: ["Look for endings like -ING, -ED and -ER to stretch short words.", "Long words are worth far more, and nobody else is likely to find them."],
+    end: "After the last round, the highest total wins."
   },
   chess: {
     players: "2 players.",
@@ -5080,6 +5164,7 @@ const GAME_RULES = {
     end: "The first to win 3 rounds wins the match."
   },
   californiaSpeed: {
+    like: "Speed",
     players: "2 players.",
     needs: "A standard 52-card deck (no jokers).",
     goal: "Be the first to get rid of all 26 of your cards by covering matching cards. No turns: both play at once.",
@@ -5340,6 +5425,7 @@ const GAME_RULES = {
     end: "When anyone reaches 100 at the end of a hand, the lowest score wins."
   },
   spiteAndMalice: {
+    like: "Skip-Bo",
     players: "2 players. 3 or 4 can play with a third deck.",
     needs: "Two standard 52-card decks of the same size, shuffled together, no jokers (104 cards). Add a third deck for 3 or 4 players.",
     goal: "Be the first to play every card in your pay-off pile onto the shared center piles, which everyone builds up from ace to queen.",
@@ -22158,6 +22244,9 @@ function findGames(searchText) {
     const otherNames = libraryGame.aliases || [];
     if (otherNames.some(function (name) { return normalizeForSearch(name).startsWith(query) || wordsOf(name).some(function (word) { return word.startsWith(query); }); })) return 3;
     if (query.length >= 4 && title.includes(query)) return 4;
+    /* 5: the familiar game it plays like starts with the search ("phase 10" → Liverpool Rummy) */
+    const playsLike = (GAME_RULES[gameKey] || {}).like;
+    if (playsLike && (normalizeForSearch(playsLike).startsWith(query) || wordsOf(playsLike).some(function (word) { return word.startsWith(query); }))) return 5;
     return null;
   };
   return GAME_LIBRARY_KEYS_BY_TITLE
@@ -22209,7 +22298,8 @@ function gameRowHtml(gameKey) {
   const title = isCustom ? "Custom game" : GAME_LIBRARY[gameKey].title;
   const playerRangeText = isCustom ? "" : describePlayerRange(getPlayerRange(gameKey));
   const summary = isCustom ? "Set your own scoring: points, wins, chips, letters, rounds or a countdown"
-    : summarizeLibraryGame(GAME_LIBRARY[gameKey]) + (playerRangeText ? " · " + playerRangeText : "");
+    : summarizeLibraryGame(GAME_LIBRARY[gameKey]) + (playerRangeText ? " · " + playerRangeText : "") +
+      ((GAME_RULES[gameKey] || {}).like ? " · Plays like " + GAME_RULES[gameKey].like : "");
   const color = isCustom ? "#6B7A86" : getLibraryGameColor(gameKey);
   const badgeText = isCustom ? "+" : getGameBadgeText(title);
   const isFavorite = !isCustom && (appState.favoriteGameKeys || []).includes(gameKey);
@@ -23607,7 +23697,7 @@ function buildGuideSteps(libraryKey, finishInfo) {
     title: "The game",
     visualHtml: '<div class="ex-hero"><span class="game-badge ex-badge' + (badgeText.length >= 4 ? " is-long" : "") + '">' + escapeHtml(badgeText) + "</span>" +
       '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(guide.goal) + "</div></div></div>",
-    textHtml: paragraph(guide.players) + paragraph(guide.needs)
+    textHtml: (guide.like ? paragraph("Plays like " + guide.like + ".") : "") + paragraph(guide.players) + paragraph(guide.needs)
   });
   steps.push({
     title: "Set up",
