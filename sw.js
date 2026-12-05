@@ -27,6 +27,7 @@ const APP_FILES = [
   "./saucer-shootout.js",
   "./solo-puzzles.js",
   "./mini-games.js",
+  "./grid-games.js",
   "./table-tools.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

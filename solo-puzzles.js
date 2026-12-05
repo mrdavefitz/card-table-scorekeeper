@@ -712,14 +712,14 @@ function drawOver() {
     over.hidden = false;
     over.innerHTML = `<div class="card-ov"><div class="gi">${ICON[c.game] || '★'}</div>${counting
       ? `<div class="count mono">${Math.max(1, Math.ceil((c.startAt - now()) / 1000))}</div><div class="s">Get ready…</div>`
-      : `<div class="t">${(c.race || []).length ? 'Same puzzle for everyone' : 'Just you and the clock'}</div><div class="s">${c.day ? `Today's puzzle · ${esc(c.day)}` : 'A new puzzle'} · ${Math.round(c.limit / 60)} min</div>`}</div>`;
+      : `<div class="t">${(c.race || []).length ? 'Same puzzle for everyone' : 'Just you and the clock'}</div><div class="s">${c.day ? `Today's, the same for the family · ${esc(c.day)}` : 'A new one'} · ${Math.round(c.limit / 60)} min</div>`}</div>`;
     return;
   }
   const board2 = (c.extra?.daily?.rows || []);
   if (c.done && c.res) {
     over.hidden = false;
     const won = c.res.solved;
-    const rows = board2.length ? `<div class="daily"><div class="dh">Today's puzzle · best first</div>${board2.slice(0, 5).map((r, i) => `<div class="dr"><span class="mono">${i + 1}</span><b>${esc(r.name)}</b><span class="mono">${r.solved ? clock(r.secs) : esc(r.label)}</span></div>`).join('')}</div>` : '';
+    const rows = board2.length ? `<div class="daily"><div class="dh">Today's ${esc(c.extra?.title || 'board')} · best first</div>${board2.slice(0, 5).map((r, i) => `<div class="dr"><span class="mono">${i + 1}</span><b>${esc(r.name)}</b><span class="mono">${r.solved ? clock(r.secs) : esc(r.label)}</span></div>`).join('')}</div>` : '';
     over.innerHTML = `<div class="card-ov small ${won ? 'won' : ''}"><div class="t">${won ? `Finished in <span class="mono">${clock(c.res.secs)}</span>` : esc(c.res.over && c.game === 'hive-hunt' ? 'A hive got you' : c.res.label)}</div>
       <div class="s">${won ? `${c.mine?.moves ?? 0} moves${c.res.penalty ? ` · includes +${c.res.penalty} s` : ''}` : c.game === 'chip-stack' ? 'Highest score wins' : 'Furthest along wins if nobody finishes'}</div>${rows}
       <button class="btn ghost sm" data-t="peek">See the board</button></div>`;
