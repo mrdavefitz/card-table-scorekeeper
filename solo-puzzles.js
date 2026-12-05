@@ -281,6 +281,7 @@ const klondike = {
         p.waste = []; p.passes++;
       } else fail('The draw pile is empty.');
       p.moves++;
+      autoHome(p);
       return;
     }
     if (mv.t === 'auto') { if (!autoHome(p, true)) fail('No cards can go home right now.'); p.moves++; return; }
