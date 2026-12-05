@@ -1284,7 +1284,7 @@
         <div id="game-finder" class="game-finder">
           <div class="search-field">
             <span class="search-icon" aria-hidden="true"></span>
-            <input id="game-search-input" type="search" placeholder="Search 89 games, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+            <input id="game-search-input" type="search" placeholder="Search 91 games, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
           </div>
           <!-- Section chips: jump to a kind of game. Filled in by renderCategoryChips(). -->
           <div id="game-category-chips" class="category-chips" role="group" aria-label="Jump to a kind of game"></div>
@@ -2292,6 +2292,16 @@ const GAME_LIBRARY = {
     summary: "1 per round won · first to 3",
     note: "Each round is one deal: tap the player who played all their cards first and called Speed!. First to 3 wins (best of 5); change the target under Adjust rules or name."
   },
+  californiaSpeed: {
+    title: "California Speed",
+    aliases: ["california speed card game", "cover the pairs", "speed pairs"],
+    settings: { modeKey: "target", targetScore: 3 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    summary: "1 per round won · first to 3",
+    note: "Each round is one deal: tap the player who covered with their last card first. First to 3 wins (best of 5); change the target under Adjust rules or name."
+  },
   spit: {
     title: "Spit",
     aliases: ["spit card game", "spit speed"],
@@ -2391,7 +2401,7 @@ const GAME_CATEGORIES = [
     gameKeys: ["bigTwo", "canasta", "crazyEights", "cribbage", "euchre", "fiveHundred", "ginRummy", "goFish", "golf", "handAndFoot", "hearts",
       "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
       "tonk", "trash", "yaniv",
-      "poker", "blackjack", "war", "speed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
+      "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "phase10",
@@ -2511,6 +2521,7 @@ const GAME_ROUND_ENTRY = {
   sleepingQueens: { pattern: "winners", roundHint: "Tap who reached the queen goal (or had the most queen points if every queen woke)." },
   spades: { pattern: "teams", roundHint: "Each team: 10 per trick bid plus 1 per bag, nil ±100. Set? Switch +/− to −. At 10 bags take 100 off." },
   speed: { pattern: "winners", roundHint: "Tap who played all their cards first and called Speed!" },
+  californiaSpeed: { pattern: "winners", roundHint: "Tap who used up their pile first by covering a match with their last card." },
   spit: { pattern: "winners", roundHint: "Tap who got rid of all their cards. Enter nothing between deals; one round is one whole game." },
   spiteAndMalice: { pattern: "oneScorer", pickerQuestion: "Who emptied their pile?", roundHint: "Tap who emptied their pay-off pile, then type 5 plus 1 per card left in the other piles. Stuck? Nobody." },
   splendor: { pattern: "everyone", roundHint: "Type the points each player gained this turn: card points plus 3 for a noble. 0 if none.", emptyMeansZero: true },
@@ -2635,7 +2646,7 @@ function getGameBadgeText(title) {
 /* Badge text for titles whose automatic badge would match another game's. */
 const BADGE_TEXT_OVERRIDES = { "Cabo": "Cb", "Racko": "Rk", "Rage": "Rg", "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc",
   "Carcassonne": "Cc", "Catan": "Ct", "Splendor": "Sl", "Yahtzee": "Yz", "Scattergories": "Sg",
-  "Speed": "Spd", "Spit": "Spt", "Spoons": "Spn", "Slapjack": "Slp", "Casino": "Cs", "Rummy (basic)": "Rmy", "Spite and Malice": "S&M" };
+  "Speed": "Spd", "California Speed": "CSp", "Spit": "Spt", "Spoons": "Spn", "Slapjack": "Slp", "Casino": "Cs", "Rummy (basic)": "Rmy", "Spite and Malice": "S&M" };
 
 /* Phase 10's phases, from the Mattel instructions. */
 const PHASE_10_PHASES = [
@@ -4805,6 +4816,38 @@ const GAME_RULES = {
     tips: [
       "Look for chains: 6, 7, 8 down in one go.",
       "Watch both piles, not just one."
+    ],
+    end: "The first to win 3 rounds wins the match."
+  },
+  californiaSpeed: {
+    players: "2 players.",
+    needs: "A standard 52-card deck (no jokers).",
+    goal: "Be the first to get rid of all 26 of your cards by covering matching cards. No turns: both play at once.",
+    setup: [
+      "Deal the whole deck: 26 cards each, face down. Don't look at them: this is your pile.",
+      "Sit facing each other with room for a row of 4 cards in front of each of you."
+    ],
+    start: "Say “Go!” and both deal 4 cards face up from your pile in a row in front of you. That makes 8 face-up cards, 4 on each side.",
+    play: [
+      "Spot two or more face-up cards of the same rank, anywhere on the table. Suits don't matter.",
+      "Cover each of them with a card from your pile, face up. Either player can cover any card, on either side.",
+      "The new cards can make new matches: keep covering as fast as you can.",
+      "No match left anywhere? Both pick up your own 4 stacks, put them face down under your pile and deal 4 new cards."
+    ],
+    details: [
+      "Only the top card of each stack counts.",
+      "Once a match is started, its other cards stay fair game until they're covered, even after one is gone.",
+      "If you both reach the same card, whoever got there first keeps it; take your card back.",
+      "Cover a card that doesn't match and you take it back and keep your hands off the table for a count of two."
+    ],
+    scoring: [
+      "There are no points. The first to play their last card wins the round.",
+      "Tap Won? next to that player, then tap Next round; the other player gets 0.",
+      "First to 3 wins is best of 5. For a longer match, change the target under Adjust rules or name."
+    ],
+    tips: [
+      "Look at the whole table, not just your own row.",
+      "Three of a kind is three cards to cover: start on the one nearest you."
     ],
     end: "The first to win 3 rounds wins the match."
   },
@@ -15328,6 +15371,32 @@ const GAME_EXAMPLES = {
       "result": "Tap Won? next to you · opponent gets nothing"
     }
   ],
+  californiaSpeed: [
+    {
+      "title": "Your last card covers a match",
+      "hands": [
+        {
+          "who": "You",
+          "total": "Out of cards",
+          "groups": [
+            { "faces": ["9♠", "9♦"], "label": "Two 9s showing: a match" },
+            { "faces": ["Q♣"], "label": "Your last card, on the 9♦", "counts": true }
+          ]
+        },
+        {
+          "who": "Opponent",
+          "total": "Still holding 6",
+          "groups": [
+            { "faces": ["", "", "", "", "", ""], "label": "Pile" }
+          ]
+        }
+      ],
+      "math": [
+        "You covered with all 26 of your cards first."
+      ],
+      "result": "Tap Won? next to you · opponent gets nothing"
+    }
+  ],
   spit: [
     {
       "title": "Stock cleared with nothing left: you win",
@@ -20412,6 +20481,31 @@ const GAME_EXPLAINERS = {
       { faces: ["K♥", "A♠", "2♣"], points: "Around the corner" },
       { faces: ["8♣", "8♥"], points: "✕ Same rank" },
       { label: "Called Speed! first", points: "1 win" },
+      { label: "Other player", points: "0" }
+    ]
+  },
+  californiaSpeed: {
+    deck: ["A♠", "K♥", "Q♣", "J♦", "10♠", "8♥", "6♣", "4♦", "2♠"],
+    setup: [
+      { stack: 26, label: "26-card pile each, face down" },
+      { grid: [2, 4], up: 8, faces: ["7♣", "K♦", "3♠", "9♥", "Q♠", "7♥", "2♦", "9♣"], label: "4 face up in front of each player" }
+    ],
+    turn: [
+      "No turns: play as fast as you can",
+      "Spot two cards of the same rank",
+      "Cover each one from your pile",
+      "No match? Pick up your 4 and deal 4 new",
+      "Last card down wins"
+    ],
+    special: [
+      { face: "7♥", label: "Matches any other 7, on either side of the table" },
+      { face: "9♣", label: "Three of a kind: cover all three" }
+    ],
+    values: [
+      { faces: ["7♣", "7♥"], points: "Match: cover both" },
+      { faces: ["9♥", "9♣", "9♠"], points: "Three: cover all three" },
+      { faces: ["7♣", "8♣"], points: "✕ Not a match" },
+      { label: "Out of cards first", points: "1 win" },
       { label: "Other player", points: "0" }
     ]
   },
