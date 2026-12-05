@@ -2696,47 +2696,75 @@ const GAME_RULES = {
   canasta: {
     players: "4 players in two teams; partners sit across from each other (2 to 6 with variations).",
     needs: "Two 52-card decks plus 4 jokers, shuffled together (108 cards).",
-    goal: "Your team lays down melds (groups of three or more cards of the same rank) and builds canastas (melds of seven or more) to score points.",
+    goal: "With your partner, lay down groups of cards of the same rank and build them into canastas (groups of 7) for big points. First team to 5,000 wins.",
+    setup: [
+      "Shuffle two decks with 4 jokers (108 cards). Deal 11 cards each.",
+      "Put the rest face down as the stock and turn the top card face up to start the discard pile. If it's a wild card or a red 3, turn another on top: the pile is frozen.",
+      "The player to the dealer's left goes first, then play goes left."
+    ],
+    start: "Lay any red 3s face up in front of you and draw a card to replace each one.",
     play: [
-      "Deal 11 cards to each player. Put the rest face down as the stock and turn its top card face up to start the discard pile. If that card is a wild or a red 3, turn another card on top and the pile is frozen. Any red 3s in your hand go face up in front of you and you draw a replacement for each.",
-      "The player to the dealer's left goes first, then play passes to the left. On your turn: draw the top stock card (or take the whole discard pile), lay down melds if you want, then discard one card face up.",
-      "A meld is three or more cards of the same rank, like three 9s. Suits don't matter. 2s and jokers are wild. Every meld needs at least two real (natural) cards and at most three wilds. Your team keeps one meld per rank, and both partners add to it.",
-      "A canasta is a meld of seven or more cards. With no wilds it is a natural canasta; with any wild it is a mixed canasta.",
-      "Your team's first meld of the hand must add up to a minimum card count: 50 if your team's score is 0 to 1,495, 90 at 1,500 to 2,995, 120 at 3,000 or more, and 15 if your score is below zero.",
-      "Taking the discard pile: you must use its top card right away, either with two matching natural cards from your hand, or with one matching natural card plus a wild, or by adding it to one of your team's melds. Then you take the rest of the pile.",
-      "The pile is frozen while your team has not melded yet, or when a wild card has been discarded into it. A frozen pile can only be taken with two matching natural cards from your hand.",
-      "Red 3s are bonus cards: whenever you get one, lay it face up and draw a replacement. Black 3s are blockers: when one is on top of the pile, the next player can't take the pile. Black 3s can only be melded on the turn you go out, three or four of them with no wilds.",
-      "Going out: your team needs at least one canasta. Meld all your cards, or all but one and discard the last. You may ask your partner “May I go out?” first, and their answer counts. Going out ends the hand.",
-      "If the stock runs out, play continues only by taking discards. The hand ends when a player can't or won't take the discard pile."
+      "Draw the top card of the stock, or take the whole discard pile (see Good to know).",
+      "Lay down melds if you can: 3 or more cards of the same rank, like three 9s. Suits don't matter.",
+      "Throw one card face up on the discard pile."
+    ],
+    details: [
+      "2s and jokers are wild. Every meld needs at least 2 real cards and no more than 3 wilds. Your team has one meld per rank, and both partners add to it.",
+      "A canasta is a meld of 7 or more. No wilds in it: natural canasta. Any wild: mixed canasta.",
+      "Your team's first meld each hand must add up to a minimum: 50 if your score is 0 to 1,495, 90 at 1,500 to 2,995, 120 at 3,000 or more, 15 if your score is below zero.",
+      "To take the discard pile you must use its top card right away: with two matching real cards from your hand, with one matching card plus a wild, or by adding it to one of your team's melds. Then take the rest of the pile.",
+      "The pile is frozen before your team has melded, or once a wild has been thrown on it. A frozen pile can only be taken with two matching real cards from your hand.",
+      "Red 3s are bonus cards: lay them down and draw a replacement. Black 3s block: when one is on top, the next player can't take the pile. Black 3s can only be melded when you go out (three or four, no wilds).",
+      "Going out: your team needs at least one canasta. Meld all your cards, or all but one and discard it. You may ask your partner “May I go out?” first, and their answer counts.",
+      "If the stock runs out, play goes on only by taking discards. The hand ends when someone can't or won't take the pile."
     ],
     scoring: [
-      "Card values: jokers 50, aces and 2s 20, 8 through king 10, 4 through 7 and black 3s 5.",
-      "Bonuses: natural canasta 500, mixed canasta 300, going out 100 (200 if you meld your whole hand in one turn without having melded before).",
-      "Red 3s: 100 each, or 800 for all four. If your team has no melds when the hand ends, they count minus instead.",
+      "Card values: jokers 50, aces and 2s 20, 8 to king 10, 4 to 7 and black 3s 5.",
+      "Bonuses: natural canasta 500, mixed canasta 300, going out 100 (200 if you meld your whole hand at once without having melded before).",
+      "Red 3s are 100 each, or 800 for all four. If your team hasn't melded when the hand ends, they count against you.",
+      "Your team's hand score = cards you melded + bonuses − cards still in both partners' hands.",
       "Team score for the hand = value of all melded cards + bonuses − value of cards still in both partners' hands. Switch +/− to − if it comes out negative."
     ],
-    end: "Play hands until a team reaches 5,000. If both teams pass 5,000 in the same hand, the higher total wins."
+    tips: [
+      "Taking a big discard pile early can win the hand.",
+      "Throw a black 3 to block the next player from taking the pile.",
+      "Talk with your partner before going out: you need a canasta first."
+    ],
+    end: "Play hands until a team reaches 5,000. If both pass 5,000 in the same hand, the higher total wins."
   },
   cribbage: {
     players: "2 players (3 or 4 with variations).",
     needs: "A 52-card deck and a cribbage board (or this scorekeeper).",
-    goal: "Be the first to reach 121 points.",
+    goal: "Be the first to reach 121 points. You score while playing cards and again when you count your hand.",
+    setup: [
+      "Cut the deck: the lower card deals first. The deal switches every hand.",
+      "Deal 6 cards each. Each player puts 2 face down into the crib, an extra hand that scores for the dealer.",
+      "The non-dealer cuts and the dealer turns up the top card of the bottom half: the starter. If it's a jack, the dealer scores 2 (“his heels”)."
+    ],
     play: [
-      "Cut the deck; the lower card deals first. Deal 6 cards to each player. Each player puts 2 cards face down into the crib, an extra hand that scores for the dealer. The deal switches every hand.",
-      "The non-dealer cuts the deck and the dealer turns up the top card of the bottom half: this is the starter. If it is a jack, the dealer scores 2 right away (“his heels”).",
-      "The play: the non-dealer starts. Take turns laying one card face up in front of you and saying the running total. Aces count 1, number cards their number, and jacks, queens and kings 10. The total can never go over 31.",
-      "Score as you play: 2 for making the total exactly 15, 2 for making exactly 31, 2 for playing the same rank as the card just played (a pair), 6 for a third card of that rank in a row, 12 for a fourth. A run of three or more ranks in a row, in any order, scores 1 per card.",
-      "If you can't play without going over 31, say “go”. Your opponent keeps playing as long as they can. Whoever played the last card scores 1 (or 2 if the total is exactly 31). The total then goes back to 0, and the other player starts the next count.",
-      "Keep going until both players have played all 4 cards. Then pick your cards back up.",
-      "The show: the non-dealer counts their hand first, then the dealer counts their hand, then the dealer counts the crib. Every hand includes the starter card."
+      "The play: take turns laying one card in front of you and saying the running total. The total can't go over 31.",
+      "Score as you go: 2 for making 15, 2 for making 31, 2 for a pair, 1 per card for a run of 3 or more.",
+      "Can't play without going over 31? Say “go”. Whoever plays the last card scores 1, then the count starts again from 0.",
+      "The show: once all cards are played, count your hand with the starter. The non-dealer counts first, then the dealer, then the dealer's crib."
+    ],
+    details: [
+      "Aces count 1, number cards their number, jacks, queens and kings 10.",
+      "During the play, three of the same rank in a row scores 6, and four scores 12. A run counts in any order (5, 3, 4 is a run).",
+      "Making exactly 31 scores 2, instead of 1 for the last card.",
+      "The non-dealer leads the first card of the play."
     ],
     scoring: [
-      "In the show: 2 for each different group of cards adding to 15, 2 for each pair (three of a kind is 6, four of a kind is 12), and 1 per card in each run of three or more.",
-      "Flush: 4 if all four hand cards are one suit, 5 if the starter matches too. The crib only scores a flush if all four crib cards and the starter are one suit (5).",
-      "1 for holding the jack of the same suit as the starter (“his nobs”).",
+      "In the show: 2 for each different group of cards adding to 15, 2 for each pair (three of a kind 6, four of a kind 12), and 1 per card in each run of 3 or more.",
+      "Flush: 4 if all four hand cards are one suit, 5 if the starter matches too. The crib only scores a flush with all five cards one suit (5).",
+      "1 for holding the jack of the starter's suit (“his nobs”).",
       "Enter each player's total for the hand: points from the play, plus their hand, plus the crib for the dealer."
     ],
-    end: "The first player to reach 121 wins at that moment, even in the middle of a hand. Because the non-dealer counts first, they can win before the dealer counts. Stop counting once someone reaches 121 and enter only the points scored up to then."
+    tips: [
+      "Keep 5s and cards that add to 15 together; give awkward cards to the crib (or your opponent's crib).",
+      "Avoid leading a 5: your opponent can easily make 15.",
+      "Watch the count near 31 so you get the go point."
+    ],
+    end: "The first to 121 wins on the spot, even mid-hand. The non-dealer counts first, so they can win before the dealer counts. Stop counting once someone reaches 121 and enter only the points scored up to then."
   },
   dutchBlitz: {
     players: "2 to 4 players (up to 8 with the expansion).",
@@ -2762,22 +2790,34 @@ const GAME_RULES = {
   euchre: {
     players: "4 players in two teams; partners sit across from each other.",
     needs: "24 cards: the 9, 10, jack, queen, king and ace of each suit.",
-    goal: "Win tricks. The team that picks the trump suit must win at least 3 of the 5 tricks.",
+    goal: "With your partner, win tricks. The team that picks trump must win at least 3 of the 5 tricks. First team to 10 wins.",
+    setup: [
+      "Use 24 cards: the 9, 10, J, Q, K and A of each suit.",
+      "Deal 5 cards each, in groups of 3 and 2. Put the last 4 face down in the middle and turn the top one face up.",
+      "The deal moves one seat left each hand."
+    ],
+    start: "Pick trump (the suit that beats all others this hand). Round 1: going left from the dealer, each player passes or says “pick it up”, making the face-up card's suit trump; the dealer takes that card and discards one. Round 2: if all pass, each player may name any other suit, or pass. All pass again: deal again.",
     play: [
-      "Deal 5 cards to each player, in groups of 3 and 2. Put the last 4 cards face down in the middle and turn the top one face up. The deal moves one seat to the left each hand.",
-      "A trick: one player leads (plays) a card, then each player in turn plays one card. The best card wins all four, and the winner leads the next trick. Trump is the suit that beats every other suit for this hand.",
-      "Picking trump, first round: starting left of the dealer, each player either passes or says “pick it up” to make the turned-up card's suit trump. If anyone does, the dealer adds that card to their hand and discards one face down.",
-      "Picking trump, second round: if all four pass, turn the card face down. Starting left of the dealer, each player may name any other suit as trump, or pass. If all pass again, throw the cards in and the next player deals.",
-      "The team that picked trump are the makers. The player who picked it may say “alone”: their partner lays their cards face down and sits out the hand.",
-      "Card order in trump, highest first: the jack of trump (right bower), the other jack of the same color (left bower), then ace, king, queen, 10, 9. The left bower counts as a trump card, not as its printed suit. Other suits rank ace, king, queen, jack, 10, 9.",
-      "The player to the dealer's left leads the first trick (if that player's partner is going alone, the next player leads). You must play the suit that was led if you can. If you can't, play any card, including a trump.",
-      "The highest trump played wins the trick. If no trump was played, the highest card of the suit that was led wins."
+      "The player left of the dealer leads a card. Everyone plays one card in turn.",
+      "You must play the suit that was led if you can. If you can't, play anything, even trump.",
+      "The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "Trump order, highest first: the jack of trump (right bower), the other jack of the same color (left bower), then A, K, Q, 10, 9. The left bower counts as trump, not its printed suit.",
+      "Other suits rank A, K, Q, J, 10, 9.",
+      "The team that picked trump are the makers. The player who picked it can go “alone”: their partner sits out the hand.",
+      "If the lone player's partner would lead first, the next player leads instead."
     ],
     scoring: [
-      "Makers win 3 or 4 tricks: 1 point. All 5 tricks (a march): 2 points.",
-      "Going alone: 3 or 4 tricks scores 1, all 5 tricks scores 4.",
-      "Makers win fewer than 3 tricks: they are euchred and the other team scores 2.",
+      "Makers win 3 or 4 tricks: 1 point. All 5 (a march): 2.",
+      "Going alone: 3 or 4 tricks 1 point, all 5 tricks 4.",
+      "Makers win fewer than 3: they're euchred and the other team scores 2.",
       "In the app, tap the team that scored and type its points; the other team gets 0."
+    ],
+    tips: [
+      "Only call trump when you hold a bower or several trumps.",
+      "Lead trump early if your team made it.",
+      "Count the trumps that have been played."
     ],
     end: "First team to 10 wins (some groups play to 5, 7 or 11)."
   },
@@ -2805,26 +2845,37 @@ const GAME_RULES = {
   fiveHundred: {
     players: "4 players in two teams; partners sit across from each other (other player counts with variations).",
     needs: "A 43-card deck: take out the 2s, 3s and black 4s, and add one joker.",
-    goal: "Bid how many tricks your team will win, then win at least that many.",
+    goal: "Bid how many tricks your team will win, then win at least that many. First team to 500 wins.",
+    setup: [
+      "Make a 43-card deck: take out the 2s, 3s and black 4s, and add one joker.",
+      "Deal 10 cards each and put 3 face down in the middle: the kitty.",
+      "The deal moves left each hand."
+    ],
+    start: "Bid: going left from the dealer, each player bids or passes. A bid is 6 to 10 tricks plus a trump suit or “no trumps”. Each bid must beat the last. Once you pass you're out. The last bidder wins, picks up the kitty and throws away 3 cards.",
     play: [
-      "Deal 10 cards to each player and put 3 cards face down in the middle: the kitty. The deal moves left each hand.",
-      "A trick: one player leads (plays) a card, then each player in turn plays one card. The best card wins all four, and the winner leads the next trick. Trump is the suit that beats every other suit for this hand.",
-      "Bidding: starting left of the dealer, each player bids or passes. A bid is a number of tricks from 6 to 10 plus a trump suit or “no trumps”. Each bid must beat the last: more tricks always beats fewer, and for the same number spades is lowest, then clubs, diamonds, hearts, and no trumps highest.",
-      "Once you pass, you are out of the bidding. When three players have passed, the last bidder wins. If all four pass, throw the cards in and deal again.",
-      "Misère is a bid to win no tricks at all, playing alone while your partner sits out. It can only be bid after someone has bid 7, and it beats any 7 bid. Open misère is the same but your cards are shown face up after the first trick.",
-      "The winning bidder picks up the kitty, discards any 3 cards face down, and leads the first trick.",
-      "Card order in trump, highest first: the joker, the jack of trump (right bower), the other jack of the same color (left bower), then ace, king, queen, 10, 9 and down. The left bower counts as a trump card, not as its printed suit.",
-      "You must play the suit that was led if you can. If you can't, play any card, including a trump. The highest trump wins the trick; if no trump was played, the highest card of the suit led wins.",
-      "In no trumps, the joker is the highest card. You can only play it when you can't follow the suit led, or lead it and name the suit others must follow."
+      "The winning bidder leads. Everyone plays one card in turn.",
+      "Play the suit that was led if you can. If you can't, play anything, even trump.",
+      "The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "More tricks always beats fewer. For the same number, spades is lowest, then clubs, diamonds, hearts, and no trumps highest.",
+      "If all four pass, throw the cards in and deal again.",
+      "Misère: win no tricks at all, playing alone while your partner sits out. It can only be bid after someone bids 7, and beats any 7. Open misère: your cards are shown face up after the first trick.",
+      "Trump order, highest first: the joker, the jack of trump (right bower), the other jack of the same color (left bower), then A, K, Q, 10, 9 and down.",
+      "In no trumps the joker is the top card. You can only play it when you can't follow suit, or lead it and name the suit others must follow."
     ],
     scoring: [
-      "Bid values for 6 tricks: spades 40, clubs 60, diamonds 80, hearts 100, no trumps 120. Each extra trick bid adds 100, so 10 no trumps is 520.",
-      "Misère is worth 250 and open misère 500.",
-      "If the bidders win at least their bid, they score its value (winning all 10 tricks scores at least 250). If they fall short, they lose that value.",
-      "The other team scores 10 for each trick they win, either way.",
+      "Bids for 6 tricks: spades 40, clubs 60, diamonds 80, hearts 100, no trumps 120. Each extra trick adds 100, so 10 no trumps is 520.",
+      "Misère is worth 250, open misère 500.",
+      "Make your bid: score its value (winning all 10 tricks scores at least 250). Fall short: lose that value.",
+      "The other team scores 10 for each trick they win.",
       "Add teams as players and switch +/− to − when a team loses its bid."
     ],
-    end: "A team wins by reaching 500 on a hand where it made its own bid. Points from the other team's bids can't win it for you. A team at −500 or below loses."
+    tips: [
+      "Count your sure winners before you bid, and add one or two for your partner.",
+      "The joker and both bowers are the strongest cards: bid trump in a suit where you hold them."
+    ],
+    end: "A team wins by reaching 500 on a hand where it made its own bid. A team at −500 or below loses."
   },
   flip7: {
     players: "3 or more players (up to 18 with one deck).",
@@ -2850,24 +2901,36 @@ const GAME_RULES = {
   ginRummy: {
     players: "2 players.",
     needs: "A 52-card deck.",
-    goal: "Arrange your cards into melds so the leftover cards (deadwood) add up to as little as possible.",
+    goal: "Group your cards into sets and runs so the leftover cards (deadwood) add up to as little as possible. First to 100 wins.",
+    setup: [
+      "Cut the deck: the lower card deals. After that, the winner of each hand deals.",
+      "Deal 10 cards each. Turn the next card face up to start the discard pile and put the rest face down as the stock."
+    ],
+    start: "The non-dealer may take the face-up card first. If they pass, the dealer may. If both pass, the non-dealer draws from the stock.",
     play: [
-      "Cut the deck; the lower card deals. Deal 10 cards each, one at a time. Turn the next card face up to start the discard pile and put the other 31 face down beside it as the stock. After that, the winner of each hand deals the next.",
-      "First turn: the non-dealer may take the face-up card. If they pass, the dealer may take it. If both pass, the non-dealer draws from the stock and play goes on normally.",
-      "Each turn, draw one card from the stock or the top of the discard pile, then discard one card face up. You can't discard the card you just took from the discard pile.",
-      "A meld is three or four cards of the same rank, or three or more cards in a row in one suit. Aces are always low (ace, 2, 3 works; queen, king, ace doesn't). Each card can be in only one meld. Cards not in a meld are deadwood.",
-      "Knock: after you draw, if your deadwood adds up to 10 or less, you may discard face down and lay out your hand, melds and deadwood shown. The face-down discard doesn't count. Going gin means knocking with no deadwood at all.",
-      "Your opponent then lays out their melds and may add (lay off) their deadwood onto your melds, such as the 8 of spades onto your 5, 6, 7 of spades. They can't lay off if you went gin, and the knocker never lays off.",
-      "When only 2 cards are left in the stock and the player who just drew discards without knocking, the hand is a draw: nobody scores and the same dealer deals again."
+      "Take one card: the top of the stock or the top of the discard pile.",
+      "Throw one card face up on the discard pile (not the one you just picked up from it).",
+      "When your deadwood is 10 or less, you may knock instead: throw your discard face down and lay out your hand."
+    ],
+    details: [
+      "A meld is 3 or 4 cards of the same rank, or 3 or more in a row in one suit. Aces are low: A-2-3 works, Q-K-A doesn't. Each card can only be in one meld.",
+      "Gin means knocking with no deadwood at all.",
+      "After a knock, the other player lays out their melds and can add (lay off) deadwood onto the knocker's melds, like the 8♠ onto 5♠ 6♠ 7♠. No laying off after gin. The knocker never lays off.",
+      "If only 2 cards are left in the stock and the player who just drew throws one away without knocking, the hand is a draw. Same dealer deals again."
     ],
     scoring: [
-      "Card values: aces 1, jacks, queens and kings 10, other cards their number. Only deadwood counts.",
-      "Knocker wins: they score the difference between the two deadwood totals. You knock with 7, they have 19: you score 12.",
-      "Gin: 20 plus the opponent's deadwood. Gin can't be undercut.",
-      "Undercut: if the opponent's deadwood is equal to or lower than the knocker's (after laying off), the opponent scores the difference plus 10. You knock with 8, they have 5: they score 13.",
+      "Card values: aces 1, jacks, queens and kings 10, others their number. Only deadwood counts.",
+      "Knocker wins: they score the difference. Knock with 7, they have 19: you score 12.",
+      "Gin: 20 plus the other player's deadwood. Gin can't be undercut.",
+      "Undercut: if the other player's deadwood is the same or lower than the knocker's, they score the difference plus 10. Knock with 8, they have 5: they score 13.",
       "In the app: tap who won the hand, then type their points. The other player gets 0. A drawn hand: tap Nobody (a draw). Many groups use 25 for gin and 25 for an undercut instead."
     ],
-    end: "First to 100 wins. Optional extras added after the game: 100 for winning, 20 for each hand won, and the winning bonus doubles if the loser scored nothing."
+    tips: [
+      "Throw away high cards (jacks, queens, kings) that don't fit a meld.",
+      "Watch what your opponent picks up from the discard pile, and don't feed them.",
+      "Knock early when you can: waiting for gin is risky."
+    ],
+    end: "First to 100 wins. Optional extras after the game: 100 for winning, 20 for each hand won, and the winning bonus doubles if the loser scored nothing."
   },
   golf: {
     players: "2 to 6 players.",
@@ -2899,46 +2962,72 @@ const GAME_RULES = {
   handAndFoot: {
     players: "4 players in two teams of two, partners sitting across from each other (6 players make three teams of two).",
     needs: "One standard deck with both jokers per player, plus one extra deck (5 decks for 4 players), shuffled together. Paper or this app to keep score.",
-    goal: "With your partner, lay down sets of cards of the same rank and grow them into seven-card books, while playing through both your hand and your foot.",
+    goal: "With your partner, lay down cards of the same rank and grow them into books of 7, playing through your hand and then your foot.",
+    setup: [
+      "Shuffle one deck with both jokers per player, plus one extra deck (5 decks for 4 players).",
+      "Deal each player two face-down piles of 11: the hand (pick it up) and the foot (leave it face down until your hand is gone).",
+      "Put the rest face down as the stock and turn the top card over to start the discard pile. If it's a 2, joker or red 3, bury it and turn another.",
+      "The player to the left of the dealer goes first."
+    ],
     play: [
-      "Deal each player two face-down piles of 11 cards: the hand, which you pick up and play first, and the foot, which you leave face down until your hand is gone. Put the rest face down as the stock and turn its top card over to start the discard pile (if it is a 2, a joker or a red 3, bury it and turn another). The player to the left of the dealer goes first.",
-      "Your turn: draw 2 cards from the stock, lay down any cards you can, then discard 1 card face up on the discard pile.",
-      "A meld is 3 to 7 cards of the same rank laid face up in front of your team, such as three 9s. Either partner can add to the team's melds. 2s and jokers are wild: they can stand in for any rank, but natural cards must always outnumber wild cards in a meld.",
-      "A book is a meld that reaches 7 cards. A clean book has no wild cards; a dirty book has some. Square it up into one pile, red card on top for clean, black card on top for dirty.",
-      "First meld of each hand: your team's first lay-down must add up to at least 50 card points in hand 1, 90 in hand 2, 120 in hand 3 and 150 in hand 4. Card points are listed under Scoring; book bonuses don't count toward it.",
-      "Instead of drawing, you may take the top 7 cards of the discard pile, but only if you hold two natural cards that match its top card and lay those three down at once. You can't take the pile when a 3 is on top.",
-      "Red 3s are never played in melds: when you get one, lay it face up beside your melds right away and draw a replacement. Black 3s can't be melded either; discarding one stops the next player from taking the pile.",
-      "When your hand is used up, pick up your foot and keep playing from it. If you melded all but one card, discard that card and pick up your foot on your next turn.",
-      "Going out ends the hand: your team needs at least one clean book and one dirty book (many families ask for two of each), and you should ask your partner first. Lay down or discard your last card.",
-      "If the stock runs out and a player needs to draw, the hand ends and no one gets the going-out bonus."
+      "Draw 2 cards from the stock.",
+      "Lay down any melds you can: 3 to 7 cards of the same rank, like three 9s. Either partner can add to the team's melds.",
+      "Throw one card face up on the discard pile."
+    ],
+    details: [
+      "2s and jokers are wild, but real cards must always outnumber wilds in a meld.",
+      "A book is a meld of 7. Clean book: no wilds. Dirty book: some wilds. Stack it with a red card on top for clean, black for dirty.",
+      "Your team's first lay-down each hand must add up to at least 50 points in hand 1, 90 in hand 2, 120 in hand 3 and 150 in hand 4. Book bonuses don't count toward it.",
+      "Instead of drawing, you may take the top 7 discards, but only if you hold two real cards matching the top card and lay all three down at once. Not when a 3 is on top.",
+      "Red 3s are never melded: lay one beside your melds right away and draw a replacement. Black 3s can't be melded either; throwing one blocks the next player from the pile.",
+      "When your hand is used up, pick up your foot and keep playing. If you melded all but one card, discard it and pick up your foot next turn.",
+      "Going out ends the hand: your team needs at least one clean and one dirty book (many families ask for two of each). Ask your partner first.",
+      "If the stock runs out when someone needs to draw, the hand ends with no going-out bonus."
     ],
     scoring: [
-      "Card points: jokers 50, aces and 2s 20, 8 through king 10, 4 through 7 5, black 3s 5.",
+      "Card points: jokers 50, aces and 2s 20, 8 to king 10, 4 to 7 5, black 3s 5.",
       "Bonuses: clean book 500, dirty book 300, each red 3 laid down 100, going out 100.",
+      "Team score = cards your team laid down + bonuses − cards still in both partners' hands and feet. A red 3 stuck in a hand or foot costs 100.",
       "Team score for the hand = points of every card your team laid down + bonuses − points of cards still in both partners' hands and feet. A red 3 stuck in a hand or foot costs 100. Switch +/− to − if the total is negative."
     ],
-    end: "Play 4 hands, with the first-meld minimum rising each hand. The team with the highest total after hand 4 wins."
+    tips: [
+      "Get into your foot early: cards stuck in it count against you.",
+      "Keep wild cards for finishing books.",
+      "Talk to your partner before going out."
+    ],
+    end: "Play 4 hands, with the first-meld minimum rising each hand. Highest total after hand 4 wins."
   },
   hearts: {
     players: "4 players, each playing for themselves (3 to 6 can play with small changes).",
     needs: "A standard 52-card deck, no jokers. Aces are high.",
-    goal: "Avoid winning hearts and the queen of spades. Every heart you take is a point against you, and the lowest score wins.",
+    goal: "Avoid taking hearts and the queen of spades. Each one counts against you, and the lowest score wins.",
+    setup: [
+      "Deal all 52 cards, so everyone has 13. Aces are high.",
+      "Pass 3 cards face down: left on hand 1, right on hand 2, across on hand 3, no pass on hand 4. Then repeat."
+    ],
+    start: "Whoever holds the 2♣ leads it to start the first trick.",
     play: [
-      "Deal all 52 cards, one at a time, so everyone has 13. Before play, everyone picks 3 cards to pass face down: to the left on hand 1, to the right on hand 2, across the table on hand 3, and no pass on hand 4. Then the cycle repeats.",
-      "The game is played in tricks. A trick is one card from each player, played in turn to the left; the highest card of the suit that was led wins all four cards.",
-      "Whoever holds the 2 of clubs leads it to start the first trick.",
-      "You must play the suit that was led if you can. If you can't, play any card; that is your chance to dump hearts or the queen of spades on someone else. A card of a different suit never wins the trick.",
-      "Whoever wins a trick puts the cards face down in front of them and leads the next trick.",
-      "Most groups play no points on the first trick: nobody may play a heart or the queen of spades to it unless they have nothing else.",
-      "You can't lead a heart until a heart has been played on an earlier trick (called breaking hearts), unless you have nothing but hearts.",
-      "The hand ends after all 13 tricks. Pass the deal to the left."
+      "Play the suit that was led if you can.",
+      "If you can't, play anything: your chance to dump hearts or the Q♠ on someone else.",
+      "The highest card of the suit that was led wins the trick. The winner leads next."
+    ],
+    details: [
+      "No points on the first trick: nobody may play a heart or the Q♠ to it unless they have nothing else.",
+      "You can't lead a heart until one has been played (hearts are broken), unless you have only hearts.",
+      "The hand ends after 13 tricks. The deal passes left."
     ],
     scoring: [
-      "Count the cards in the tricks you won: each heart is 1 point and the queen of spades is 13. That makes 26 points in every hand.",
+      "Each heart you take is 1 point, the Q♠ is 13. That's 26 points every hand.",
+      "Shooting the moon: take all 13 hearts and the Q♠ and you get 0, everyone else 26.",
       "Shooting the moon: if one player wins all 13 hearts and the queen of spades, enter 0 for them and 26 for everyone else.",
       "In the app, everyone types the points they took this hand."
     ],
-    end: "At the end of the hand in which anyone reaches 100 or more, the game is over and the lowest score wins."
+    tips: [
+      "Pass away the Q♠, A♠ and K♠ unless you have lots of low spades.",
+      "Get rid of a whole suit early so you can dump hearts later.",
+      "Keep low cards for when hearts are being played."
+    ],
+    end: "When anyone reaches 100 at the end of a hand, the game ends and the lowest score wins."
   },
   mexicanTrain: {
     players: "2 to 8 players, each playing for themselves.",
@@ -2964,42 +3053,66 @@ const GAME_RULES = {
   nertz: {
     players: "2 to about 8 players, each playing for themselves. There are no turns: everyone plays at the same time.",
     needs: "One standard 52-card deck per player, each with a different back so the cards can be sorted after each hand. A big table.",
-    goal: "Race to empty your Nertz pile, while playing as many of your cards as you can onto the shared piles in the middle.",
+    goal: "Race to empty your Nertz pile while playing as many cards as you can onto the shared piles in the middle. There are no turns: everyone plays at once.",
+    setup: [
+      "Each player needs their own deck with a different back.",
+      "Deal yourself a Nertz pile of 13 (12 face down, the 13th face up) and 4 face-up cards in a row: your work piles. Hold the other 35 face down as your stock.",
+      "Leave space in the middle and someone says “Go!”"
+    ],
     play: [
-      "Each player shuffles their own deck and deals a Nertz pile of 13 cards: 12 face down with the 13th face up on top. Next to it, deal 4 cards face up in a row: these start your work piles. Hold the other 35 cards face down as your stock. Leave space in the middle for everyone. Someone says “Go!”",
-      "Middle piles: any ace can be played to the middle to start a pile. Anyone may add to any middle pile, one card at a time, in the same suit and going up: ace, 2, 3 and so on to king. If two cards land at once, the first one down stays.",
-      "Work piles: build down in alternating colors, such as a red 6 on a black 7. You may move one card or a whole run of cards from one work pile to another. Fill an empty work pile with any card.",
-      "Your playable cards are the top of your Nertz pile, the bottom card of each work pile, and the top face-up card from your stock.",
-      "Stock: turn your stock over 3 cards at a time onto a face-up pile and play its top card if you can. When the stock runs out, flip the face-up pile over and go through it again.",
-      "Use only one hand to play cards. If everyone is stuck, each player moves the top card of their stock to the bottom and play goes on.",
-      "The first player to play the last card of their Nertz pile calls “Nertz!” and everyone stops at once."
+      "Play any ace to the middle. Anyone may add to any middle pile: same suit, going up, A to K.",
+      "Build your own work piles down in alternating colors, like a red 6 on a black 7.",
+      "Turn your stock 3 cards at a time and play the top card if you can."
+    ],
+    details: [
+      "Your playable cards: the top of your Nertz pile, the bottom card of each work pile, and the top face-up stock card.",
+      "Move one card or a whole run from one work pile to another. Fill an empty work pile with any card.",
+      "If two cards land on a middle pile at once, the first one down stays.",
+      "Use only one hand. If everyone is stuck, each player moves the top card of their stock to the bottom.",
+      "The first to empty their Nertz pile calls “Nertz!” and everyone stops."
     ],
     scoring: [
       "Sort the middle piles back to their owners by card back.",
-      "Each player scores +1 for each of their cards in the middle and −2 for each card still in their Nertz pile.",
+      "+1 for each of your cards in the middle, −2 for each card still in your Nertz pile.",
       "Switch +/− to − when a hand comes out negative."
     ],
-    end: "Keep playing hands until someone reaches 100 or more. The highest score wins."
+    tips: [
+      "Empty your Nertz pile first: each card left costs 2.",
+      "Keep an eye on the middle for cards you can add."
+    ],
+    end: "Keep playing hands until someone reaches 100. Highest score wins."
   },
   ohHell: {
     players: "3 to 7 players, each playing for themselves (4 to 6 is best).",
     needs: "A standard 52-card deck, no jokers. Aces are high. Paper or this app to write down bids.",
-    goal: "Each hand, guess exactly how many tricks you will win, then win exactly that many: no more, no fewer.",
+    goal: "Each hand, say how many tricks you'll win, then win exactly that many. Not one more, not one fewer.",
+    setup: [
+      "Deal 10 cards each in the first hand (8 with 6 players, 7 with 7), then one fewer every hand down to 1.",
+      "Turn the next card face up: its suit is trump (it beats all other suits) this hand. If no cards are left over, play with no trump."
+    ],
+    start: "Bid: going left from the dealer, each player says how many tricks they'll win. Zero is allowed. The dealer bids last and can't make the bids add up to the number of tricks.",
     play: [
-      "Deal 10 cards each in the first hand (8 each with 6 players, 7 each with 7), then one fewer card every hand down to 1. Turn the next undealt card face up: its suit is trump for this hand. If no cards are left over, play that hand without trump.",
-      "A trick is one card from each player, played in turn to the left. Trump is the strongest suit: any trump card beats every card of the other suits.",
-      "Bidding: starting left of the dealer, each player says how many tricks they expect to win. Zero is allowed. Write the bids down.",
-      "The dealer bids last and may not make the bids add up to the number of tricks in the hand, so at least one player must miss.",
-      "The player left of the dealer leads the first trick with any card. You must play the suit that was led if you can; if you can't, play any card, including a trump.",
-      "The highest trump wins the trick. If no trump was played, the highest card of the suit led wins. The winner leads the next trick.",
-      "After the last trick, pass the deal to the left. Many groups go back up after the 1-card hand (for example 7 down to 1 and back to 7); set the number of rounds to match."
+      "The player left of the dealer leads any card. Everyone plays one card in turn.",
+      "Play the suit that was led if you can. If you can't, play anything, even trump.",
+      "The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "Aces are high.",
+      "The deal passes left each hand.",
+      "Many groups go back up after the 1-card hand (7 down to 1 and back to 7)."
     ],
     scoring: [
-      "Common scoring: 1 point for each trick you win, plus 10 bonus points if you won exactly the number you bid.",
+      "1 point for each trick you win, plus 10 if you won exactly what you bid.",
+      "Some groups subtract points for a missed bid instead.",
       "If your group subtracts points for a missed bid instead, switch +/− to −.",
       "In the app, everyone types their points for the hand."
     ],
-    end: "Highest total after the last hand wins. 10 down to 1 is 10 rounds; with 6 players it is 8, with 7 players 7. Going back up adds more (7 down to 1 and back to 7 is 13)."
+    tips: [
+      "Count sure winners: aces and high trumps.",
+      "Bidding 0 is often safest with a hand of low cards.",
+      "Once you have your tricks, throw your highest cards when you can't follow suit."
+    ],
+    end: "Highest total after the last hand wins."
   },
   phase10: {
     players: "2 to 6 players, each playing for themselves.",
@@ -3043,20 +3156,33 @@ const GAME_RULES = {
   rummy500: {
     players: "2 to 8 players, each playing for themselves (3 to 5 is best).",
     needs: "A standard 52-card deck (two decks shuffled together for 5 or more players). Jokers are optional as wild cards.",
-    goal: "Score points by laying cards down on the table. Cards you lay down count for you; cards still in your hand when the hand ends count against you. First to 500 wins.",
+    goal: "Score points by laying cards down. Cards you lay down count for you; cards left in your hand count against you. First to 500 wins.",
+    setup: [
+      "Deal 7 cards each (13 each with 2 players). Use two decks for 5 or more players; jokers are optional wild cards.",
+      "Put the rest face down as the stock. Turn the top card over and spread the discards in an overlapping row so every card shows.",
+      "The player to the left of the dealer goes first."
+    ],
     play: [
-      "Deal 7 cards each (13 each with two players). Put the rest face down as the stock and turn its top card over to start the discard pile. Spread the discards out in an overlapping row so every card can be seen. The player to the left of the dealer goes first.",
-      "Your turn: 1) draw, 2) lay down cards if you can, 3) discard one card onto the end of the row.",
-      "Drawing: take the top card of the stock, or take any card from the discard row. Taking a card from the row means you also take every card on top of it, and you must lay down the deepest card you took on this same turn.",
-      "Melds are what you lay down: a set is 3 or 4 cards of the same rank (three 8s); a run is 3 or more cards in a row in one suit (5, 6, 7 of hearts). An ace can be low (A-2-3) or high (Q-K-A) but not both (no K-A-2).",
-      "Laying off: you may add a card to any meld on the table, yours or another player's. Keep the card in front of you so it scores for you.",
-      "The hand ends when a player gets rid of their last card, by laying it down or discarding it, or when the stock is empty and the next player doesn't want a discard."
+      "Draw: the top card of the stock, or any card from the discard row plus every card on top of it.",
+      "Lay down melds, or add cards to any meld on the table.",
+      "Throw one card onto the end of the discard row."
+    ],
+    details: [
+      "If you take from the discard row, you must lay down the deepest card you took that same turn.",
+      "A set is 3 or 4 cards of the same rank (three 8s). A run is 3 or more in a row in one suit (5♥ 6♥ 7♥). Aces are low (A-2-3) or high (Q-K-A), not both.",
+      "When you add to someone else's meld, keep the card in front of you so it scores for you.",
+      "The hand ends when someone plays their last card, or when the stock is empty and the next player doesn't want a discard."
     ],
     scoring: [
-      "Card points: kings, queens, jacks and 10s are 10; 2 through 9 are 5; aces are 15, but only 5 in a low A-2-3 run (some groups say 1); jokers are 15.",
+      "Card points: kings, queens, jacks and 10s 10; 2 to 9 5; aces 15 (only 5 in a low A-2-3 run; some groups say 1); jokers 15.",
+      "Your hand score = cards you laid down − cards left in your hand.",
       "Your hand score = points of the cards you laid down − points of the cards left in your hand. Switch +/− to − if negative."
     ],
-    end: "At the end of the hand in which anyone reaches 500, the highest score wins. If two players pass 500 in the same hand, the one who went out wins."
+    tips: [
+      "Digging deep into the discard row can win big, but only if you can use the cards.",
+      "Lay down aces and face cards early: they're worth the most."
+    ],
+    end: "When anyone reaches 500 at the end of a hand, the highest score wins. If two pass 500 in the same hand, the one who went out wins."
   },
   skipBo: {
     players: "2 to 6 players, each playing for themselves (4 or 6 can also play as partners).",
@@ -3123,26 +3249,35 @@ const GAME_RULES = {
   spades: {
     players: "4 players in two teams of two. Partners sit across from each other.",
     needs: "A standard 52-card deck, no jokers.",
-    goal: "Your team guesses how many tricks it will win, then tries to win at least that many. First team to 500 wins.",
+    goal: "With your partner, say how many tricks you'll win, then win at least that many. First team to 500 wins.",
+    setup: [
+      "Deal all 52 cards one at a time, so everyone has 13.",
+      "The deal moves one seat left each hand."
+    ],
+    start: "Bid: going left from the dealer, each player says how many tricks they'll win, from 1 to 13. Partners' bids add up to the team's bid. You can bid 0 (nil): a promise that you alone win no tricks.",
     play: [
-      "Deal all 52 cards one at a time, clockwise, starting left of the dealer, so everyone has 13. The deal moves one seat left each hand.",
-      "A trick is one card from each player, played clockwise. The best card wins all four cards, and that player leads the next trick.",
-      "Bidding: starting left of the dealer, each player says how many tricks they expect to win, from 1 to 13. You can't pass. Partners' bids add up to the team's bid.",
-      "Nil: you may bid 0 instead, called nil. It is a promise that you personally will win no tricks. Your partner's bid still stands on its own.",
-      "The player left of the dealer leads the first trick. Spades are trump: a spade beats any card of another suit.",
-      "You must play the same suit that was led if you have it. If you don't, you may play any card, including a spade.",
-      "The highest spade wins the trick. If no spade was played, the highest card of the suit led wins. Aces are high.",
-      "You can't lead a spade until a spade has been played on another suit (spades are 'broken'), unless you have only spades left."
+      "The player left of the dealer leads. Everyone plays one card, going left.",
+      "Play the suit that was led if you can. If you can't, play anything, even a spade.",
+      "The highest spade wins the trick; with no spade, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "Spades are trump: any spade beats every other suit. Aces are high.",
+      "You can't lead a spade until one has been played on another suit (spades are broken), unless you only have spades.",
+      "Blind nil (optional): bid nil before looking, then trade 2 cards face down with your partner."
     ],
     scoring: [
-      "Team made its bid: 10 points for each trick bid, plus 1 point for each extra trick. Extra tricks are called bags.",
-      "Team missed its bid (it is 'set'): lose 10 points for each trick bid.",
-      "Bags add up from hand to hand. Every time a team reaches 10 bags, it loses 100 points.",
-      "Nil: +100 if the nil bidder wins no tricks, −100 if they win any. Tricks won by a failed nil bidder don't help their partner's bid, but they count as bags.",
-      "Optional blind nil: bid nil before looking at your cards, then trade 2 cards face down with your partner. Worth +200 or −200.",
+      "Make your bid: 10 per trick bid, plus 1 for each extra trick (a bag).",
+      "Miss it: lose 10 per trick bid.",
+      "Every 10 bags a team collects costs 100.",
+      "Nil: +100 if made, −100 if not. Blind nil: +200 or −200.",
       "Add each team as a player. For a minus score, switch the +/− button to − before entering it."
     ],
-    end: "First team to 500 wins. If both teams reach 500 in the same hand, the higher score wins. Some groups also say a team at −200 loses."
+    tips: [
+      "Count aces, kings and high spades when you bid.",
+      "Don't overshoot: bags add up to a 100-point loss.",
+      "Help a nil-bidding partner by winning tricks for them."
+    ],
+    end: "First team to 500 wins. If both reach 500 in the same hand, the higher score wins. Some groups say a team at −200 loses."
   },
   sushiGo: {
     players: "2 to 5 players.",
@@ -3169,21 +3304,32 @@ const GAME_RULES = {
   swoop: {
     players: "3 to 8 players.",
     needs: "Standard decks with 2 jokers each: 2 decks for 3 or 4 players, 3 decks for 5 or 6, 4 decks for 7 or 8. Suits don't matter.",
-    goal: "Be first to get rid of every card: your hand and your table cards. Cards left over count against you.",
+    goal: "Be the first to get rid of every card: your hand and your table cards. Cards left over count against you.",
+    setup: [
+      "Use decks with 2 jokers each: 2 decks for 3 or 4 players, 3 for 5 or 6, 4 for 7 or 8. Suits don't matter.",
+      "Deal 19 each. Without looking, lay 4 face down in a row, then 4 face up on top of them. The other 11 are your hand.",
+      "Everyone draws from the leftovers: the highest card starts. In later rounds the start moves one seat left. Play goes clockwise."
+    ],
     play: [
-      "Deal 19 cards to each player. Without looking, lay 4 face down in a row in front of you. Lay 4 face up, one on top of each. The other 11 are your hand. Set the leftover cards aside.",
-      "To pick who starts, everyone draws a card from the leftovers; highest card goes first. In later rounds, the starting seat moves one player left. Play goes clockwise.",
-      "On your turn, play 1 to 4 cards of the same rank onto the middle pile. They can come from your hand, from your face-up table cards, or both. Aces are low, Kings are high.",
-      "If your cards are equal to or lower than the top card of the pile, just put them on. If they are higher, first pick up the whole pile into your hand, then lay your cards down to start a new pile.",
-      "Swoop: when the top 4 cards of the pile are the same rank (cards already on the pile count), or when anyone plays a 10 or a joker, the whole pile is removed from the game. Whoever swooped takes another turn.",
-      "A face-down card can be played only once the face-up card on top of it is gone, and only as the first play of your turn. Turn it over and play it; if it is higher than the pile, pick up the pile first.",
-      "There can never be more than 4 cards of one rank in a row on the pile."
+      "Play 1 to 4 cards of the same rank on the middle pile, from your hand, your face-up table cards, or both.",
+      "Same or lower than the top card? Just put them on.",
+      "Higher? Pick up the whole pile first, then lay your cards down to start a new one."
+    ],
+    details: [
+      "Aces are low, kings high.",
+      "Swoop: when the top 4 cards of the pile are the same rank, or someone plays a 10 or a joker, the pile is removed from the game and that player goes again.",
+      "A face-down card can only be played once the card on top of it is gone, and only as the first play of your turn. Turn it over and play it; if it's higher than the pile, pick up the pile first.",
+      "There can never be more than 4 of one rank in a row on the pile."
     ],
     scoring: [
-      "The round ends as soon as one player has no cards left anywhere. Tap that player: they score 0.",
-      "Everyone else types the total of all their leftover cards: aces 1, 2 through 9 face value, Jacks, Queens and Kings 10, 10s and jokers 50."
+      "The round ends when one player has no cards left anywhere. They score 0.",
+      "Everyone else adds up leftover cards: aces 1, 2 to 9 their number, J, Q, K 10, 10s and jokers 50."
     ],
-    end: "When anyone's total reaches 500 or more, the game ends and the lowest total wins."
+    tips: [
+      "Save 10s and jokers to clear a big pile.",
+      "Play matching cards together to set up a swoop."
+    ],
+    end: "When anyone reaches 500, the game ends and the lowest total wins."
   },
   uno: {
     players: "2 to 10 players.",
@@ -3234,67 +3380,98 @@ const GAME_RULES = {
   crazyEights: {
     players: "2 to 8 players.",
     needs: "A standard 52-card deck. Shuffle two decks together for 6 or more players.",
-    goal: "Be first to get rid of all your cards.",
+    goal: "Be the first to get rid of all your cards.",
+    setup: [
+      "Deal 5 cards each (7 each with 2 players). Use two decks for 6 or more players.",
+      "Put the rest face down as the stock and turn the top card face up to start the discard pile.",
+      "The player left of the dealer goes first, and play goes clockwise. If the first card turned up is an 8, the dealer picks the suit."
+    ],
     play: [
-      "Deal 5 cards each (7 each with 2 players). Put the rest face down as the stock and turn the top card face up to start the discard pile.",
-      "The player left of the dealer goes first and play goes clockwise. If the first card turned up is an 8, the dealer names the suit to play.",
-      "On your turn, play one card that matches the top card's suit or rank (for example, any heart or any 7 on the 7 of hearts).",
-      "An 8 can be played on anything. When you play one, name the suit the next player must play (or they play another 8).",
-      "If you can't play, draw one card from the stock. Play it if it fits; otherwise your turn is over. (Some groups keep drawing until they can play.)",
+      "Play one card that matches the top card's suit or number. On the 7♥, any heart or any 7 works.",
+      "8s are wild: play one on anything and pick the suit the next player has to follow.",
+      "Can't play? Draw one card. Play it if it fits; if not, your turn is over."
+    ],
+    details: [
       "If the stock runs out, keep the top discard and shuffle the rest into a new stock.",
-      "When you have one card left, say “last card.” If the next player takes their turn before you say it, draw 2."
+      "Down to one card? Say “last card”. If the next player starts their turn before you say it, draw 2.",
+      "Some groups keep drawing until they can play."
     ],
     scoring: [
-      "The round ends when someone plays their last card. That player scores 0.",
-      "Everyone else adds penalty points for the cards left in their hand: 8s 50, Kings, Queens, Jacks and 10s 10, aces 1, other cards face value.",
+      "The player who goes out scores 0.",
+      "Everyone else takes penalty points for cards left: 8s 50, kings, queens, jacks and 10s 10, aces 1, others their number.",
       "In the app, tap who went out (they get 0), then type everyone else's penalty."
     ],
-    end: "The classic rules have no fixed end. This preset ends when someone reaches 100 and the lowest total wins; change the limit if your group plays to a different number."
+    tips: [
+      "Save your 8s for when you're stuck.",
+      "Get rid of high cards early: they cost the most if someone goes out.",
+      "Change the suit to one you have lots of."
+    ],
+    end: "Lowest total is ahead. The classic game has no fixed end; this preset ends when someone reaches 100. This preset ends when someone reaches 100 and the lowest total wins; change the limit if your group plays to a different number."
   },
   shanghaiRummy: {
     players: "3 to 8 players (best with 3 to 5).",
     needs: "Two standard decks plus 4 jokers (108 cards) for 3 or 4 players. Add a third deck and 2 more jokers for 5 or more.",
-    goal: "Lay down each round's contract, then get rid of all your cards. Lowest total after 7 rounds wins.",
+    goal: "Each round, lay down that round's contract of sets and runs, then get rid of all your cards. Lowest total after 7 rounds wins.",
+    setup: [
+      "Shuffle two decks plus 4 jokers for 3 or 4 players; add a third deck and 2 more jokers for 5 or more.",
+      "Deal 11 cards each. Put the rest face down as the stock and turn the top card face up as the discard pile.",
+      "The player left of the dealer goes first. The deal moves left each round."
+    ],
     play: [
-      "Deal 11 cards each. Put the rest face down as the stock and turn the top card face up to start the discard pile. The player left of the dealer goes first, and the deal moves one seat left each round.",
-      "A set is 3 or more cards of the same rank, any suits. A run is 4 or more cards in a row in one suit. Aces are high only: Queen, King, Ace works; Ace, 2, 3, 4 does not. Sets and runs laid on the table are called melds.",
-      "Each round has a contract, the melds you must lay down: round 1 two sets, round 2 one set and one run, round 3 two runs, round 4 three sets, round 5 two sets and one run, round 6 one set and two runs, round 7 three runs.",
-      "Your turn: draw one card (from the stock or the top discard), then discard one card face up.",
-      "After drawing, you may lay down your contract, all of it at once, face up in front of you. You can't lay down part of it.",
-      "Jokers are wild: a joker can stand for any card, but only one joker per meld.",
-      "Buying: when a card is discarded and it isn't your turn, you may say “May I?” If the next player doesn't take it, you take it plus 2 penalty cards from the stock. If several players ask, the one next in turn gets it. Each player may buy 2 times per round.",
-      "Once your contract is down, on your later turns you may add cards to any meld on the table, yours or other players'.",
-      "Go out by getting rid of your last card, by laying it on a meld or discarding it. In round 7 you must lay down all your cards at once, with no discard.",
+      "Draw one card from the stock or the top discard.",
+      "If you hold this round's whole contract, you may lay it all down at once.",
+      "Throw one card face up on the discard pile."
+    ],
+    details: [
+      "A set is 3 or more of the same rank. A run is 4 or more in a row in one suit. Aces are high only: Q-K-A works, A-2-3-4 doesn't.",
+      "Contracts: round 1 two sets; 2 a set and a run; 3 two runs; 4 three sets; 5 two sets and a run; 6 a set and two runs; 7 three runs.",
+      "Jokers are wild, one per meld.",
+      "Buying: when a card is thrown away and it's not your turn, say “May I?” If the next player doesn't take it, you get it plus 2 penalty cards. The next in turn wins ties. Up to 2 buys per round.",
+      "Once your contract is down, you may add cards to any meld on the table.",
+      "Go out by playing or discarding your last card. In round 7 you must lay everything down at once, with no discard.",
       "If the stock runs out, keep the top discard and shuffle the rest into a new stock."
     ],
     scoring: [
       "Tap who went out: they score 0.",
-      "Everyone else types the cards left in their hand: 2 through 7 are 5, 8 through King are 10, aces 20, jokers 50."
+      "Everyone else adds up cards left: 2 to 7 are 5, 8 to king 10, aces 20, jokers 50."
+    ],
+    tips: [
+      "Use your buys early, while you're building the contract.",
+      "After you go down, get rid of jokers and aces first."
     ],
     end: "After 7 rounds, the lowest total wins."
   },
   pinochle: {
     players: "4 players in two teams of two. Partners sit across from each other.",
     needs: "A 48-card pinochle deck: two each of 9, 10, Jack, Queen, King and Ace in every suit.",
-    goal: "Score points by showing melds (card combinations from your hand) and by winning tricks. The team that wins the bid must reach its bid.",
+    goal: "With your partner, score points from melds (card combinations in your hand) and from winning tricks. If your team wins the bid, you must reach it.",
+    setup: [
+      "Use a 48-card pinochle deck: two each of 9, 10, J, Q, K and A in every suit.",
+      "Deal all 48, a few at a time, so everyone has 12. The deal moves left each hand."
+    ],
+    start: "Bid: going left from the dealer, each player bids the points their team will score this hand, or passes. Bidding usually starts at 150 and goes up by 10. The highest bidder names trump. Then everyone lays down their melds to be counted, and picks them back up.",
     play: [
-      "Deal all 48 cards, a few at a time, so everyone has 12. The deal moves one seat left each hand.",
-      "Card order, highest first: Ace, 10, King, Queen, Jack, 9. Note that the 10 beats the King.",
-      "Bidding: starting left of the dealer, each player bids the total points their team will score this hand (melds plus tricks), or passes. Bidding usually opens at 150 and goes up by at least 10. Once you pass, you are out of the bidding.",
-      "The highest bidder names trump: a suit that beats every other suit for this hand.",
-      "Melds: everyone lays their melds face up so all can see (see the meld table under Scoring). One card may count in two different kinds of meld, but not twice in the same kind. Write down each team's meld total, then pick the cards back up.",
-      "Tricks: the high bidder leads the first card. Everyone plays one card, clockwise. The best card wins all four, and that player leads the next trick.",
-      "You must play the suit led if you can. If you can't, you must play a trump if you have one. When you can, play a card that beats the best card so far.",
-      "The highest trump wins the trick. If no trump was played, the highest card of the suit led wins. If two identical cards tie, the one played first wins."
+      "The high bidder leads. Everyone plays one card, going left.",
+      "Play the suit led if you can; if you can't, play trump if you have it. When you can, beat the best card so far.",
+      "The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "Card order, high to low: A, 10, K, Q, J, 9. The 10 beats the king.",
+      "One card can count in two different kinds of meld, but not twice in the same kind.",
+      "If two identical cards tie, the one played first wins."
     ],
     scoring: [
-      "Meld table: run in trump (A 10 K Q J of trump) 150. Marriage (King and Queen of one suit) 40 in trump, 20 in other suits. Nine of trump 10. Pinochle (Jack of diamonds and Queen of spades) 40, double pinochle 300. Arounds (one of a rank in every suit): Aces 100, Kings 80, Queens 60, Jacks 40.",
-      "Trick points, counted from the cards each team won: Ace 11, 10 is 10, King 4, Queen 3, Jack 2, 9 is 0, plus 10 for winning the last trick. That makes 250 per hand.",
-      "Each team adds its meld and its trick points.",
-      "If the bidding team's total is less than its bid, it is set: it scores nothing for the hand and loses the amount of its bid. Switch the +/− button to − and enter the bid.",
-      "The other team always scores its meld plus its trick points."
+      "Melds: run in trump (A 10 K Q J) 150. Marriage (K and Q of a suit) 40 in trump, 20 otherwise. Nine of trump 10. Pinochle (J♦ and Q♠) 40, double 300. One of a rank in every suit: aces 100, kings 80, queens 60, jacks 40.",
+      "Tricks: ace 11, 10 is 10, king 4, queen 3, jack 2, 9 is 0, plus 10 for the last trick. 250 per hand.",
+      "Each team adds its melds and trick points.",
+      "If the bidding team falls short, it scores nothing and loses its bid. The other team always scores its points.",
+      "If the bidding team's total is less than its bid, it is set: it scores nothing for the hand and loses the amount of its bid. Switch the +/− button to − and enter the bid."
     ],
-    end: "First team to 1,000 wins. Many tables play to 1,500, or to 150 using simple counting (meld and trick points with the last zero dropped). Change the target to match."
+    tips: [
+      "Count your meld before bidding: it's points in the bank.",
+      "Aces and 10s are worth the most: try to win tricks that hold them."
+    ],
+    end: "First team to 1,000 wins. Many tables play to 1,500, or to 150 with simple counting (drop the last zero)."
   },
   rook: {
     players: "4 players in two teams of two. Partners sit across from each other.",
@@ -3320,26 +3497,34 @@ const GAME_RULES = {
   pitch: {
     players: "2 to 7 players, each playing alone (3 to 5 is best). Four players can also play as two teams, partners sitting across.",
     needs: "A standard 52-card deck. Aces are high, twos are low.",
-    goal: "Win the points you bid each hand: High, Low, Jack and Game.",
+    goal: "Win the points you bid each hand: High, Low, Jack and Game. First to 11 wins.",
+    setup: [
+      "Cut for the first dealer. Deal 6 cards each, 3 at a time. The rest aren't used.",
+      "The deal passes left each hand."
+    ],
+    start: "Bid: going left from the dealer, each player gets one chance to bid 1, 2, 3 or 4, or pass. Each bid must be higher. If everyone passes, deal again. The highest bidder is the pitcher.",
     play: [
-      "Cut for the first dealer. The dealer deals 6 cards to each player, 3 at a time. The rest of the deck is not used this hand. The deal passes to the left after each hand.",
-      "Bidding: starting left of the dealer, each player gets one chance to bid 1, 2, 3 or 4, or to pass. Each bid must be higher than the last. A bid is how many of the four points you promise to win.",
-      "If everyone passes, the same dealer shuffles and deals again. (Some groups instead make the dealer take a bid of 1.)",
-      "The highest bidder is the pitcher. The pitcher plays the first card. Its suit becomes trump for the hand: the most powerful suit.",
-      "Play goes in tricks. A trick is one card from each player, going left. The first card played to a trick is called the lead.",
-      "You must play the suit that was led if you have it, but you may play a trump instead at any time. If you have neither, play any card.",
-      "The highest trump in the trick wins it. If no trump was played, the highest card of the suit led wins. The winner takes the cards and leads the next trick.",
-      "Play all 6 tricks, then score the hand."
+      "The pitcher leads, and that card's suit is trump (it beats all other suits).",
+      "Play the suit that was led if you have it, or trump any time. If you have neither, play anything.",
+      "The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next. Play all 6 tricks."
+    ],
+    details: [
+      "Aces are high, twos are low.",
+      "Some groups make the dealer take a bid of 1 if everyone passes."
     ],
     scoring: [
-      "High (1 point): whoever was dealt the highest trump played this hand.",
-      "Low (1 point): whoever was dealt the lowest trump played this hand.",
-      "Jack (1 point): whoever wins the trick holding the jack of trump. If nobody was dealt that jack, no one scores it.",
-      "Game (1 point): add up the cards in your won tricks: each ten 10, ace 4, king 3, queen 2, jack 1. The highest total scores the point. A tie means no one scores Game.",
-      "If the pitcher wins at least the points they bid, they score every point they won. If not, they are set back: they lose the amount they bid. Switch +/− to − and enter the bid.",
-      "Every other player always scores the points they won. Scores can go below zero."
+      "High: 1 point to whoever was dealt the highest trump played.",
+      "Low: 1 point to whoever was dealt the lowest trump played.",
+      "Jack: 1 point to whoever wins the jack of trump in a trick (none if it wasn't dealt).",
+      "Game: 1 point for the most card points in your tricks: 10s 10, aces 4, kings 3, queens 2, jacks 1. A tie scores nothing.",
+      "If the pitcher wins at least what they bid, they score all they won. If not, they lose their bid. Others always score what they won.",
+      "If the pitcher wins at least the points they bid, they score every point they won. If not, they are set back: they lose the amount they bid. Switch +/− to − and enter the bid."
     ],
-    end: "First to 11 wins (7, 15 and 21 are also common). If more than one player reaches 11 in the same hand, count the pitcher's points first; if the pitcher does not get there, count High, then Low, then Jack, then Game, and the first player to reach 11 wins."
+    tips: [
+      "Bid in a suit where you hold the ace or the jack.",
+      "Save your 10s for tricks you can win: they decide Game."
+    ],
+    end: "First to 11 wins (7, 15 and 21 are common too). If several reach it in one hand, the pitcher's points count first, then High, Low, Jack and Game."
   },
   milleBornes: {
     players: "2 to 6 players. With 2 or 3, everyone plays alone. With 4, play two teams of 2; with 6, three teams of 2. Partners share one set of piles on the table.",
@@ -3369,43 +3554,67 @@ const GAME_RULES = {
   yaniv: {
     players: "2 to 5 players.",
     needs: "A 52-card deck plus 2 jokers (54 cards).",
-    goal: "Keep your hand's points low and call “Yaniv” when you think you are lowest.",
+    goal: "Keep the points in your hand low and call “Yaniv!” when you think you're lowest.",
+    setup: [
+      "Use a 52-card deck plus 2 jokers. Deal 5 cards each.",
+      "Put the rest face down as the stock and turn the top card face up as the discard pile.",
+      "Pick a random first player; play goes left. The winner of a hand starts the next."
+    ],
     play: [
-      "Deal 5 cards to each player, one at a time. Put the rest face down as the stock, and turn its top card face up to start the discard pile. Pick a random first player; play goes left.",
-      "Card points: ace 1, two to ten their number, jack, queen and king 10, joker 0.",
-      "On your turn, first discard, then draw. Discard one of these: a single card, two or more cards of the same rank, or a run of three or more cards in a row in one suit (ace is low only). A joker can fill any gap in a run.",
-      "Then take one card: the top card of the stock, or one of the cards the player before you just discarded. If they threw a set or a run, you may only take the first or last card of it.",
-      "If the stock runs out, shuffle the discard pile (except its top card) to make a new stock.",
-      "Calling Yaniv: at the start of your turn, before discarding, if your hand totals 5 points or less, you may call “Yaniv!” instead of playing. Everyone shows their hand. You never have to call.",
-      "The winner of a hand starts the next one."
+      "Throw away first: one card, two or more of the same rank, or a run of 3 or more in one suit.",
+      "Then take one card: the top of the stock, or one of the cards the player before you just threw away.",
+      "Or, at the start of your turn, if your hand totals 5 or less, call “Yaniv!” instead. Everyone shows their hand."
+    ],
+    details: [
+      "Card points: ace 1, 2 to 10 their number, J Q K 10, joker 0.",
+      "Aces are low only in runs. A joker can fill any gap in a run.",
+      "If the player before you threw a set or a run, you may only take its first or last card.",
+      "If the stock runs out, shuffle the discards (except the top card) into a new stock.",
+      "You never have to call Yaniv."
     ],
     scoring: [
-      "If the caller has the lowest hand, the caller scores 0 and everyone else scores their hand's points.",
-      "If anyone ties or beats the caller, that is called Assaf: the caller scores 30 plus their hand, and everyone else (including the player who beat them) scores their own hand.",
+      "If the caller is lowest, they score 0 and everyone else scores their hand.",
+      "If anyone ties or beats the caller (Assaf), the caller scores 30 plus their hand, and everyone else scores their own hand.",
+      "Land on exactly 100 and you drop to 50; exactly 200 drops to 100.",
       "If your total lands on exactly 100, it drops to 50; exactly 200 drops to 100. Enter the result for the hand: for example, from 180 with 20 in hand you would hit 200 and drop to 100, so switch +/− to − and enter 80."
     ],
-    end: "A player whose total goes over 200 is out. This scorekeeper ends the game when anyone reaches 200 and ranks the lowest score first. To play to the last player standing, choose Keep playing."
+    tips: [
+      "Throw away high cards in groups to drop fast.",
+      "Keep jokers and aces: they're nearly free.",
+      "Wait to call until you're sure: Assaf costs 30."
+    ],
+    end: "A player whose total goes over 200 is out. This scorekeeper ends the game when anyone reaches 200 and ranks the lowest score first."
   },
   farkle: {
     players: "2 or more players.",
     needs: "Six dice, and a cup if you like.",
     goal: "Be the first to bank 10,000 points.",
+    setup: [
+      "You need six dice, and a cup if you like.",
+      "Everyone rolls one die; the highest roll goes first. Play goes left. Each round in this scorekeeper is one turn for each player, always starting with the same first player."
+    ],
     play: [
-      "Everyone rolls one die; the highest roll goes first. Play goes left. Each round in this scorekeeper is one turn for each player, always starting with the same first player.",
-      "Start your turn by rolling all six dice.",
-      "After every roll you must set aside at least one scoring die (see Scoring). Combinations only count when they appear in a single roll; you cannot add new dice to dice you already set aside.",
-      "Then choose: bank, which ends your turn and adds this turn's points to your score, or roll the dice you have left to try for more.",
-      "Farkle: if a roll has no scoring dice at all, your turn ends and you lose every point from this turn. Points banked on earlier turns are safe.",
-      "Hot dice: if all six dice have been set aside as scoring dice, you may pick up all six and keep rolling, adding to the same turn's total."
+      "Roll all six dice.",
+      "Set aside at least one scoring die (a 1, a 5, or a combination).",
+      "Bank your points to end your turn, or roll the dice you have left to try for more."
+    ],
+    details: [
+      "Farkle: a roll with no scoring dice ends your turn, and you lose this turn's points. Points you banked earlier are safe.",
+      "Combinations only count within a single roll. You can't add new dice to dice you already set aside.",
+      "Hot dice: if all six dice have scored, pick them all up and keep rolling, adding to the same turn."
     ],
     scoring: [
       "Each 1 is 100 and each 5 is 50. Other single numbers score nothing.",
       "Three of a kind: three 1s are 1,000; any other number is 100 times that number (three 4s are 400).",
-      "Four of a kind 1,000, five of a kind 2,000, six of a kind 3,000. Three pairs 1,500. A straight (1, 2, 3, 4, 5, 6) 2,500.",
+      "Four of a kind 1,000, five of a kind 2,000, six of a kind 3,000. Three pairs 1,500. A straight (1 to 6) 2,500.",
       "Scoring varies between groups; agree on the table before you start.",
       "Enter each player's banked points for their turn, or 0 for a farkle. Some groups require a turn of at least 500 before your first bank."
     ],
-    end: "When a player reaches 10,000, finish the round so everyone after them gets one last turn. The highest total wins."
+    tips: [
+      "With only one or two dice left, banking is usually safer.",
+      "You don't have to keep every scoring die: setting aside fewer leaves more dice to roll."
+    ],
+    end: "When a player reaches 10,000, everyone after them gets one last turn. The highest total wins."
   },
   rummikub: {
     players: "2 to 4 players.",
@@ -3537,25 +3746,39 @@ const GAME_RULES = {
   bigTwo: {
     players: "4 players is best (3 can play, and 2 with a smaller deal).",
     needs: "A standard 52-card deck, no jokers.",
-    goal: "Be the first to get rid of all your cards by beating the last play with higher cards.",
+    goal: "Be the first to play all your cards. Each play has to beat the one before it.",
+    setup: [
+      "Deal out the whole deck one card at a time: 13 each for 4 players. With 3 players, deal 17 each and give the leftover card to whoever has the 3♦.",
+      "Whoever has the 3♦ starts. After the first hand, the winner of each hand deals the next.",
+      "Traditionally play goes to the right, but many American groups go left. Agree first."
+    ],
+    start: "The first play must include the 3♦, alone or as part of a combination.",
     play: [
-      "Deal out the whole deck one card at a time, so each of 4 players gets 13 cards. With 3 players, deal 17 each and give the one card left over to whoever holds the 3 of diamonds. The player holding the 3 of diamonds starts: they must play it, alone or as part of a combination. Traditionally play goes to the right (counterclockwise), but many American groups go to the left, so agree first. After the first hand, the winner of each hand deals the next.",
-      "Card order, from high to low: 2, Ace, King, Queen, Jack, 10 and so on down to 3. The 2 is the highest card, which gives the game its name. When two cards are the same rank, the suit decides: spades beat hearts, hearts beat clubs, clubs beat diamonds. So the 2 of spades is the best single card and the 3 of diamonds the lowest.",
-      "What you can play: a single card; a pair (2 cards of the same rank); three of a kind (3 cards of the same rank); or a five-card hand. A higher pair beats a lower pair; between two pairs of the same rank, the pair with the higher suit in it wins. Three of a kind is beaten only by a higher three of a kind.",
-      "Five-card hands, from weakest to strongest: a straight (5 ranks in a row, mixed suits); a flush (5 cards of one suit); a full house (three of a kind plus a pair); four of a kind plus any fifth card; a straight flush (5 in a row, all one suit). Any stronger kind beats any weaker kind.",
-      "Between two five-card hands of the same kind: the higher top card wins for straights and straight flushes (then the top card's suit); the higher suit wins for flushes (then the higher top card); the higher three of a kind wins for full houses; the higher four wins for four of a kind.",
-      "In straights, 2s count low, just below the 3: the highest straight is Ace, King, Queen, Jack, 10 and the lowest is 5, 4, 3, 2, Ace. An Ace can be at either end but never in the middle, so 2, Ace, King, Queen, Jack is not a straight.",
-      "Your turn: play cards face up in the middle that beat the last play, using the same number of cards (a single beats only a single, a pair only a pair, a five-card hand only a five-card hand), or pass. Passing doesn't stop you from playing the next time your turn comes around.",
-      "When everyone else passes in a row, the last player who played clears the middle and starts fresh with any single, pair, three of a kind or five-card hand.",
-      "The hand ends the moment someone plays their last card. Nobody gets to answer that last play.",
-      "Common house rules: once you pass, you can't play again until someone starts fresh; bigger penalties (double with 8 or 9 cards left, triple with 10 to 12, four times with 13). Pusoy Dos ranks the suits diamonds, hearts, spades, clubs, and the 3 of clubs starts."
+      "Beat the last play with the same number of cards: a single beats a single, a pair beats a pair, a five-card hand beats a five-card hand.",
+      "Or pass. Passing now doesn't stop you playing next time round.",
+      "When everyone else passes, whoever played last clears the middle and starts fresh with anything they like."
+    ],
+    details: [
+      "Card order, high to low: 2, A, K, Q, J, 10 … 3. So 2s are the best cards.",
+      "Same rank? The suit decides: ♠ beats ♥ beats ♣ beats ♦. The 2♠ is the best single card and the 3♦ the lowest.",
+      "You can play a single, a pair, three of a kind, or a five-card hand. A pair of the same rank is won by the one holding the higher suit.",
+      "Five-card hands, weakest to strongest: straight (5 in a row), flush (5 of one suit), full house (three of a kind plus a pair), four of a kind plus any card, straight flush. A stronger kind always beats a weaker one.",
+      "Same kind of five-card hand: the higher top card wins straights; the higher suit wins flushes; the higher three of a kind wins full houses; the higher four wins four of a kind.",
+      "In straights, 2s count low: A-K-Q-J-10 is the highest straight, 5-4-3-2-A the lowest. 2-A-K-Q-J isn't a straight.",
+      "The hand ends the moment someone plays their last card. Nobody answers that play.",
+      "House rules some groups use: once you pass you're out until someone starts fresh; bigger penalties for lots of cards left. Pusoy Dos ranks suits ♦ ♥ ♠ ♣ and starts with the 3♣."
     ],
     scoring: [
       "The winner scores 0.",
-      "Everyone else gets penalty points for the cards left in their hand: 1 per card if they hold 9 or fewer, 2 per card with 10, 11 or 12 cards, and 3 per card (39) if they never played a card.",
+      "Everyone else takes penalty points for cards left: 1 per card with 9 or fewer, 2 per card with 10 to 12, and 3 per card (39) if they never played.",
       "In the app, tap who went out (they get 0), then type everyone else's penalty."
     ],
-    end: "The traditional game has no fixed end: play as many hands as you like, and the lowest total is ahead. This preset ends when someone reaches 100 penalty points, and the lowest total wins. Change the limit for a longer or shorter game."
+    tips: [
+      "Save your 2s and aces for when you need to take control.",
+      "Get rid of low singles early, while others are still playing low.",
+      "A five-card hand can dump lots of cards at once."
+    ],
+    end: "Lowest total is ahead. There's no fixed end in the traditional game; this preset ends when someone reaches 100 penalty points. This preset ends when someone reaches 100 penalty points, and the lowest total wins."
   },
   cabo: {
     players: "2 to 4 players (Bezier Games edition, 2019).",
@@ -3584,64 +3807,101 @@ const GAME_RULES = {
   goFish: {
     players: "2 or more players. Best with 3 to 5.",
     needs: "A standard 52-card deck with the jokers taken out.",
-    goal: "Collect the most books. A book is all four cards of one rank, like four 9s or four kings.",
-    play: [
-      "Shuffle and deal one card at a time, face down: 7 cards each with 2 or 3 players, 5 cards each with 4 or more. Spread the rest face down in the middle: this is the stock, also called the pond. Pick up your cards and keep them secret. The player to the dealer's left goes first, and play passes to the left.",
-      "On your turn, ask one player, by name, for one rank, like “Sam, do you have any 7s?” You must already hold at least one card of that rank.",
-      "If they have any, they must hand over every card of that rank, and you ask again: any player, any rank you hold.",
-      "If they have none, they say “Go fish!” and you draw the top card of the stock. If it is the rank you asked for, show it and ask again. If not, keep it, and your turn is over.",
-      "As soon as you hold all four cards of one rank, show them and lay them face down in front of you. That is a book. Then take another turn.",
-      "If your hand is empty on your turn, draw a card from the stock and ask for that rank. If the stock is empty too, you are out of the game, but your books still count.",
-      "Keep going until all 13 books have been made."
+    goal: "Collect the most books. A book is all four cards of one rank, like four 9s.",
+    setup: [
+      "Deal 7 cards each with 2 or 3 players, 5 each with 4 or more.",
+      "Spread the rest face down in the middle: the pond.",
+      "The player to the dealer's left goes first, then play goes left."
     ],
-    scoring: ["Each book is worth 1. Every player counts their books: anywhere from 0 to 13.", "Enter each player's number of books for the deal."],
-    end: "When all 13 books are made, the player with the most books wins. For a longer game, play several deals: the books add up, and the most books in total wins."
+    play: [
+      "Ask one player for one rank you already hold: “Sam, do you have any 7s?”",
+      "If they have any, they give you all of them, and you ask again.",
+      "If not, they say “Go fish!” and you draw from the pond. Drew the rank you asked for? Show it and ask again. If not, your turn is over."
+    ],
+    details: [
+      "When you have all four of a rank, show them and lay them down as a book. Then take another turn.",
+      "Hand empty on your turn? Draw a card and ask for that rank. If the pond is empty too, you're out, but your books still count.",
+      "Keep going until all 13 books are made."
+    ],
+    scoring: [
+      "Each book is worth 1.",
+      "Enter each player's number of books for the deal."
+    ],
+    tips: [
+      "Remember what others ask for: they have that rank.",
+      "Ask for ranks you have two or three of."
+    ],
+    end: "When all 13 books are made, the most books wins. For a longer game, play several deals and add up the books."
   },
   kingsCorner: {
     players: "2 to 4 players are best (more can play).",
     needs: "A standard 52-card deck, no jokers.",
-    goal: "Be the first to play every card from your hand onto the piles in the middle, building each pile down one card at a time with red and black taking turns.",
+    goal: "Be the first to play every card in your hand onto the piles in the middle, building down one card at a time in alternating colors.",
+    setup: [
+      "Deal 7 cards each. Put the rest face down in the middle as the stock.",
+      "Turn 4 cards face up, one on each side of the stock, making a cross: the starting piles. The 4 corners start empty, for kings only.",
+      "The player to the dealer's left goes first, and play goes left. The deal moves left each hand."
+    ],
     play: [
-      "Deal 7 cards to each player. Put the rest face down in the middle as the stock (the draw pile). Turn 4 cards from the stock face up and put one on each side of it, above, below, left and right, making a cross: these are the 4 starting piles. The 4 corner spaces between them start empty, and only Kings can go there. The player to the dealer's left goes first, then play goes clockwise (to the left). The deal moves one seat to the left each hand.",
-      "Card order, from high to low: King, Queen, Jack, 10, 9 and so on down to 2, then Ace. The Ace is the lowest card, so nothing can be played on an Ace.",
-      "Building: play a card from your hand onto a pile if it is one lower than the pile's top card and the opposite color. A red 10 goes on a black Jack, then a black 9 on the red 10. Overlap the cards so they all show.",
-      "Kings in the corners: put a King from your hand in an empty corner to start a new pile, then build down on it the same way: a red Queen on a black King, a black Jack on the red Queen, and so on.",
-      "Moving a pile: you may move a whole pile onto another pile if its bottom card fits on that pile's top card. A pile of a red 4 and a black 3 can move onto a black 5. This leaves an empty space.",
-      "Empty spaces: if one of the 4 starting spaces (not a corner) is empty, you may play any card from your hand there to start a new pile.",
-      "On your turn, make as many of these plays as you like, in any order. Then you must draw 1 card from the stock, which ends your turn. If you can't or don't want to play, just draw. If you play your last card, you win the hand right away.",
-      "On the first turn of a hand, if a King was dealt to a starting space, or a starting card fits on another starting pile, the first player may move it and fill the empty space with a card from their hand.",
+      "Play cards on the piles: one lower and the other color. A red 10 on a black J, then a black 9 on the red 10.",
+      "Put a king in an empty corner to start a new pile there.",
+      "Play as many cards as you like, then draw 1 from the stock to end your turn."
+    ],
+    details: [
+      "Card order: K Q J 10 … 2 A. Nothing goes on an ace.",
+      "You may move a whole pile onto another if its bottom card fits on that pile's top card. A red 4 with a black 3 can move onto a black 5.",
+      "An empty starting space (not a corner) can take any card from your hand.",
+      "On the first turn, if a king was dealt to a starting space, or a starting card fits on another, the first player may move it and fill the gap.",
+      "Play your last card and you win the hand right away.",
       "When the stock is empty, keep playing without drawing. If nobody can play, the hand ends.",
-      "Common house rules: draw at the start of your turn instead of the end; draw 2 cards instead of 1; pay a chip each time you draw without playing; count Aces 25, picture cards 10 and other cards their number, and play to 100 or more."
+      "House rules some groups use: draw at the start of your turn; draw 2; pay a chip for drawing without playing; count aces 25, picture cards 10, others their number."
     ],
     scoring: [
       "The player who goes out scores 0.",
-      "Everyone else gets penalty points for the cards left in their hand: 10 for each King and 1 for every other card.",
+      "Everyone else takes penalty points for cards left: 10 for each king, 1 for every other card.",
       "In the app, tap who went out (they get 0), then type everyone else's penalty."
     ],
-    end: "Play hands until someone reaches the total you agreed on, such as 25 or 50. Then the lowest total wins. This preset ends at 25; change the limit for a longer game."
+    tips: [
+      "Move piles together to open spaces for your cards.",
+      "Play kings to corners as soon as you can: they cost 10 if you're caught."
+    ],
+    end: "Play hands until someone reaches the agreed total, such as 25 or 50. Lowest total wins. This preset ends at 25; change the limit for a longer game."
   },
   liverpoolRummy: {
     players: "3 to 8 players.",
     needs: "Standard 52-card decks with their 2 jokers each, shuffled together: 2 decks for 3 or 4 players, 3 decks for 5 or more.",
-    goal: "Each round, lay down that round's contract of sets and runs, then get rid of all your cards. Cards left in your hand count against you. The lowest total after 7 rounds wins.",
+    goal: "Each round, lay down that round's contract of sets and runs, then get rid of all your cards. Lowest total after 7 rounds wins.",
+    setup: [
+      "Shuffle 2 decks with jokers for 3 or 4 players, 3 decks for 5 or more. The player to the dealer's right cuts.",
+      "Deal 10 cards each in rounds 1 to 4, 12 each in rounds 5 to 7. Put the rest face down as the stock and turn the top card face up as the discard pile.",
+      "The player to the dealer's left goes first, then play goes left. The deal moves left each round.",
+      "If the cutter lifts off exactly the cards needed for the deal plus the first face-up card, they take 50 off their score."
+    ],
     play: [
-      "Before the deal, the player to the dealer's right cuts the deck. Deal 10 cards to each player in rounds 1 to 4, and 12 cards each in rounds 5 to 7. Put the rest face down as the stock (the draw pile) and turn its top card face up to start the discard pile. The player to the dealer's left goes first, then play goes clockwise (to the left). The deal moves one seat to the left each round. If the cutter lifted off exactly the cards needed for the deal plus that first face-up card, they take 50 points off their score.",
-      "A set (also called a book) is 3 or more cards of the same rank, any suits: three 8s. A run is 4 or more cards in a row in one suit: 3, 4, 5, 6 of hearts. Aces can be high or low but a run can't wrap around: Ace, 2, 3, 4 and Jack, Queen, King, Ace work; King, Ace, 2, 3 does not. Sets and runs on the table are called melds.",
-      "The contract is the melds you must lay down each round: round 1 two sets; round 2 one set and one run; round 3 two runs; round 4 three sets; round 5 two sets and one run; round 6 one set and two runs; round 7 three runs. Contract sets are 3 cards and contract runs 4 cards; you can add more cards later.",
-      "Your turn: take the top card of the stock or the top discard. If you have the whole contract, you may lay it face up in front of you, all at once (this is called going down). You can't lay down part of it. Then discard one card face up.",
-      "Buying: when the player whose turn it is doesn't want the top discard, anyone else may buy it by calling “I'll buy that!” The buyer takes it plus one extra card from the stock as the price. If several players call, the first to call gets it (calmer groups give it to whoever is next in turn). Buying ends once the player whose turn it is draws from the stock.",
-      "Jokers are wild: a joker can stand for any card. A set must have at least 2 real cards, and a run at least 3 real cards in its first 4. On the turn you go down, you may swap the real card for a joker in another player's run, as long as you use that joker somewhere before your turn ends.",
-      "Once you have gone down, on your turns you may add cards to any meld on the table, yours or anyone's (playing off).",
-      "After you've gone down, your discard must not fit any meld on the table. If it does, anyone may call “Rummy!” before the next player's turn starts; you take the card back plus 1 extra card from the stock.",
-      "Going out: get rid of your last card by discarding it. The round ends right away. If your last card goes onto a meld so you have nothing to discard, you are floating: keep taking turns, drawing from the stock, until you can discard a card that doesn't fit anywhere. You may never take the top discard and throw it straight back.",
-      "If you start laying down and find you can't finish the contract, add 50 points to your score.",
-      "Common house rules: each player may buy only 3 times a round; round 7 must be laid down all at once with no discard, using all 12 cards; some groups play round 7 as one run of 7 cards."
+      "Take the top card of the stock or the top discard.",
+      "If you hold this round's whole contract, you may lay it all down at once (go down).",
+      "Throw one card face up on the discard pile."
+    ],
+    details: [
+      "A set is 3 or more cards of the same rank (three 8s). A run is 4 or more in a row in one suit (3♥ 4♥ 5♥ 6♥). Aces are high or low, but runs don't wrap: K-A-2-3 isn't a run.",
+      "Contracts: round 1 two sets; 2 a set and a run; 3 two runs; 4 three sets; 5 two sets and a run; 6 a set and two runs; 7 three runs.",
+      "Buying: if the player whose turn it is doesn't want the top discard, anyone else may call “I'll buy that!” and take it plus one extra card from the stock. Buying ends once that player draws from the stock.",
+      "Jokers are wild. A set needs at least 2 real cards, and a run at least 3 real cards in its first 4. On the turn you go down, you may swap the real card for a joker in someone's run if you use the joker that turn.",
+      "Once you've gone down, you may add cards to any meld on the table.",
+      "After you've gone down, your discard mustn't fit any meld. If it does, anyone may call “Rummy!”: you take it back plus 1 card from the stock.",
+      "Going out: discard your last card and the round ends. If your last card goes onto a meld, keep drawing until you can discard one that fits nowhere.",
+      "Start laying down and can't finish the contract? Add 50 to your score.",
+      "House rules some groups use: buy only 3 times a round; lay round 7 down all at once with no discard; play round 7 as one run of 7."
     ],
     scoring: [
       "The player who goes out scores 0.",
-      "Everyone else adds up the cards left in their hand: 2 through 9 are 5 points each; 10, Jack, Queen and King 10 each; Aces and jokers 15 each.",
+      "Everyone else adds up cards left: 2 to 9 are 5 each; 10, J, Q, K 10 each; aces and jokers 15 each.",
       "Add 50 for a lay down you couldn't finish. For the perfect cut, switch +/− to − and enter 50 (plus or minus anything else that round).",
       "In the app, tap who went out (they get 0), then type everyone else's total."
+    ],
+    tips: [
+      "Buy cards early in a round, when you need them for the contract.",
+      "After you go down, shed high cards first."
     ],
     end: "After round 7, the lowest total wins."
   },
@@ -3775,71 +4035,104 @@ const GAME_RULES = {
   thirtyOne: {
     players: "2 to 9 players (best with 3 or more).",
     needs: "A standard 52-card deck, no jokers. Three coins, chips or tokens for each player to count lives.",
-    goal: "Hold three cards of one suit that add up as close to 31 as you can, and don't be the lowest hand when the hand ends. Lose all your lives and you're out. The last player left wins.",
+    goal: "Hold three cards of one suit that add up as close to 31 as you can. Don't have the lowest hand when the hand ends. Last player with lives left wins.",
+    setup: [
+      "Give each player 3 coins: their lives.",
+      "Deal 3 cards each. Turn the next card face up as the discard pile and put the rest face down as the draw pile.",
+      "The player to the dealer's left goes first, then play goes left. The deal moves left each hand."
+    ],
     play: [
-      "Give each player 3 coins: these are their lives. Deal 3 cards to each player, one at a time, face down. Turn the next card face up to start the discard pile and put the rest face down beside it as the draw pile (the stock). The player to the dealer's left goes first, then play goes clockwise (to the left). The deal moves one seat to the left each hand.",
-      "Card values: Ace 11; King, Queen and Jack 10 each; every other card its number.",
-      "Your hand counts only one suit: add up your cards of the same suit, and use whichever suit gives the most. Three hearts add all three. Two clubs and a spade count the two clubs (unless the spade alone is worth more). Three different suits count only the highest card. The best hand is 31: an Ace plus two 10-point cards, all one suit.",
-      "On your turn, take the top card of the draw pile or the top card of the discard pile, then discard one card face up, so you always hold 3. If you took the discard, you can't throw that same card back on the same turn.",
-      "Knocking: instead of drawing, you may knock on the table when you think your hand won't be the lowest. You keep your cards as they are, and every other player gets one last turn. Then everyone shows their cards.",
-      "31: the moment you hold exactly 31 (even straight from the deal), show it. You win the hand at once and every other player loses a life, including someone who knocked.",
-      "After a knock, the lowest hand loses a life: that player puts 1 coin in the middle. If the knocker is lowest all alone, the knocker loses 2. If the knocker ties for lowest, the knocker is safe and the others who tied each lose 1. If two or more other players tie for lowest, each of them loses 1.",
-      "If the draw pile runs out, keep playing as long as each player takes the last discard. When someone won't, the hand ends and the lowest hand loses a life.",
-      "With no coins left you are “on the county”: you are still in the game. Lose one more life and you're out. A knocker with only 1 coin who loses 2 is out too.",
-      "Common house rules: three of a kind counts 30 (or 30½, which beats everything except 31); no knocking on the first time around the table; a knocker who is lowest loses only 1 life."
+      "Take the top card of the draw pile or the discard pile.",
+      "Throw one card face up, so you always hold 3. Not the card you just took from the discard pile.",
+      "Or, instead of drawing, knock if you think you're not lowest. Everyone else gets one last turn, then all hands are shown."
+    ],
+    details: [
+      "Card values: ace 11, K Q J 10, others their number.",
+      "Only one suit counts: add up your cards of one suit and use the best suit. Three different suits count only the highest card. The best hand is 31: an ace plus two 10-point cards, all one suit.",
+      "Hold exactly 31 at any time (even from the deal)? Show it: you win the hand and everyone else loses a life.",
+      "After a knock, the lowest hand loses a life. A knocker who is lowest alone loses 2. If the knocker ties for lowest, they're safe and the others who tied lose 1.",
+      "If the draw pile runs out, play on while each player takes the last discard. When someone won't, the hand ends.",
+      "With no coins left you're “on the county”: still playing. Lose one more life and you're out.",
+      "House rules some groups use: three of a kind counts 30 (or 30½); no knocking on the first time round; a lowest knocker loses only 1."
     ],
     scoring: [
-      "Thirty-One has no points: you only lose lives.",
+      "There are no points: you only lose lives.",
       "Each hand, enter 1 for every player who lost a life, 2 for a knocker who was lowest all alone, and 0 for everyone else. When someone shows 31, enter 1 for every other player.",
       "Each player's total in the app is their lives lost. The 4th life lost (3 coins plus one “on the county”) puts that player out."
     ],
-    end: "Players drop out as they lose their last life; keep entering 0 for them. When only one player is left, that player wins, and the app shows them with the fewest lives lost. Groups that play without the county are out on their 3rd life lost."
+    tips: [
+      "Pick one suit early and stick to it.",
+      "Knock when your hand is about 25 or more."
+    ],
+    end: "Players drop out as they lose their last life. The last player left wins. When only one player is left, that player wins, and the app shows them with the fewest lives lost."
   },
   tonk: {
     players: "2 to 4 players are best (more can play).",
     needs: "A standard 52-card deck, no jokers. Chips, coins or this app to count the stakes.",
-    goal: "Get rid of your cards by laying them down in matching groups, or end the hand holding the lowest total. Win chips from the other players.",
+    goal: "Get rid of your cards by laying them down in matching groups, or end the hand with the lowest total. Win chips from the other players.",
+    setup: [
+      "Agree on a stake (say one chip). Deal 5 cards each. Turn the next card face up as the discard pile and put the rest face down as the stock.",
+      "Anyone dealt 49 or 50 points must show it: that's a tonk, and they win 2 chips from every player without playing. If two players have one, nobody is paid and the next player deals.",
+      "The player to the dealer's left goes first, then play goes left."
+    ],
     play: [
-      "Agree on the stake: one chip, the amount each loser pays the winner of a hand. Deal 5 cards to each player, one at a time. Turn the next card face up to start the discard pile, and put the rest face down as the draw pile (the stock). Before anyone plays, a player whose 5 cards add up to 49 or 50 (Aces 1, Jacks, Queens and Kings 10, other cards their number) must show them: that's a tonk, and they win 2 chips from every player without playing. If two players have one, nobody is paid and the next player deals. Otherwise, the player to the dealer's left goes first, then play goes clockwise (to the left).",
-      "Card values: Ace 1; 2 to 10 their number; Jack, Queen and King 10 each. Your total is the value of the cards still in your hand.",
-      "A spread is a group of cards laid face up on the table. It can be a book, 3 or 4 cards of the same rank (three Queens), or a run, 3 or more cards in a row in one suit (4, 5, 6 of hearts). Aces are low only: Ace, 2, 3 is a run; Queen, King, Ace is not. Cards in spreads no longer count against you.",
-      "Your turn: take the top card of the stock or the top discard. Then lay down any spreads you like, and hit any spread on the table. Hitting means adding a card to a spread, yours or another player's (a fourth Queen on three Queens, or the 7 of hearts on 4, 5, 6 of hearts). Then discard one card face up.",
-      "Dropping: at the very start of your turn, before you draw, you may drop: lay your cards face up and say your total is the lowest. Everyone shows their cards and the hand ends.",
-      "Going out: if your last card goes into a spread or onto someone's spread, that's a tonk and you win double. If you get rid of your last card by discarding it, you win the normal stake.",
-      "If the stock runs out, keep playing as long as each player takes the last discard. When someone would have to draw from the empty stock, the hand ends and the lowest total wins the normal stake.",
-      "Common house rules: after laying a spread you must wait 3 turns before you may drop, and after someone hits your spread you wait 1 turn; some groups deal 7 cards instead of 5."
+      "Take the top card of the stock or the top discard.",
+      "Lay down spreads and hit (add to) any spread on the table.",
+      "Throw one card face up.",
+      "Or, at the very start of your turn, drop: show your cards and claim the lowest total. The hand ends."
+    ],
+    details: [
+      "Card values: ace 1, 2 to 10 their number, J Q K 10. Your total is the cards still in your hand.",
+      "A spread is 3 or 4 of the same rank, or 3 or more in a row in one suit. Aces are low only: A-2-3 yes, Q-K-A no.",
+      "Going out by spreading or hitting with your last card is a tonk: you win double. Going out by discarding wins the normal stake.",
+      "If the stock runs out, play on while each player takes the last discard. When someone would have to draw, the hand ends and the lowest total wins.",
+      "House rules some groups use: wait 3 turns after spreading before you may drop, or 1 turn after someone hits your spread; deal 7 instead of 5."
     ],
     scoring: [
-      "The winner collects from every other player: 1 chip normally, or 2 chips for a tonk (49 or 50 on the deal, or going out by spreading or hitting with your last card).",
+      "The winner collects from every other player: 1 chip normally, 2 for a tonk.",
       "Drop with the lowest total: 1 chip from every player.",
-      "Drop and get caught (someone else's total is as low or lower): the dropper pays 2 chips to every player whose total is the same or lower. The lowest player also gets 1 chip from each other player. If two players tie for lowest, both are paid this way.",
+      "Drop and get caught (someone is as low or lower): pay 2 chips to each of them. The lowest player also gets 1 chip from everyone else.",
       "In the app: each player who paid switches +/− to − and enters the chips they paid; each player who collected enters the chips they collected (a player who both paid and collected enters the difference). Each hand's numbers add up to 0."
     ],
-    end: "Tonk has no fixed end: play as long as you like. The player who has won the most chips is ahead. To finish at a set point, change the scoring to a target score or a set number of hands."
+    tips: [
+      "Keep your total low: get rid of face cards first.",
+      "Only drop when your total is very low."
+    ],
+    end: "There's no fixed end. Whoever has won the most chips is ahead."
   },
   trash: {
     players: "2 or more players (best with 2 to 4).",
     needs: "Standard 52-card decks with the jokers taken out: one deck for 2 players, two decks shuffled together for 3 or 4 players, three decks for 5 or 6.",
-    goal: "Be the first to turn every card in your layout face up in its right spot, Ace through 10. Each round you win, your layout gets one card smaller. The first player to win a round with just one card wins the game.",
+    goal: "Be the first to turn every card in your layout face up in its right spot, ace through 10. Each round you win, your layout gets one card smaller.",
+    setup: [
+      "Use one deck for 2 players, two for 3 or 4, three for 5 or 6, no jokers.",
+      "Deal each player 10 cards face down in two rows of five, without looking: your layout. Top row is spots A, 2, 3, 4, 5; bottom row 6, 7, 8, 9, 10.",
+      "Put the rest face down as the draw pile. The player to the dealer's left goes first; later, the last round's winner goes first. Play goes left."
+    ],
     play: [
-      "Deal each player 10 cards face down in two rows of five, without looking at them: this is your layout. The spots are numbered left to right: the top row is Ace, 2, 3, 4, 5 and the bottom row is 6, 7, 8, 9, 10. Put the rest of the cards face down in the middle as the draw pile, with room beside it for a face-up discard pile. The player to the dealer's left goes first in the first round, then play goes clockwise (to the left). In later rounds, the winner of the last round goes first.",
-      "Card values: an Ace counts as 1, and the number cards 2 to 10 count their number. Each number has one spot in your layout.",
-      "On your turn, take the top card of the draw pile, or the top card of the discard pile if you can use it.",
-      "If the card fits a spot that is still face down, put it there face up. Pick up the face-down card that was in that spot and look at it.",
-      "Keep going with the card you just picked up: if it fits another face-down spot, put it there and pick up the card underneath, and so on. One lucky draw can fill several spots in a row.",
-      "Your turn ends when you hold a card you can't place: a Queen or a King, a number whose spot is already face up, or a number your layout doesn't have (a 9 when your layout only goes to 8). Put it face up on the discard pile. The next player may take it.",
-      "Jacks are wild: a Jack can go in any face-down spot. Pick up the card that was there and keep going. Later, if you get the real card for a spot that holds a Jack, put the real card there and move the Jack to any spot that is still face down (picking up the card under it).",
-      "If the draw pile runs out, keep the top card of the discard pile, shuffle the rest and turn it face down as a new draw pile.",
-      "The round ends the moment one player has every spot in their layout face up, with the right card or a Jack in each. That player calls “Trash!” and wins the round.",
-      "Next round, shuffle all the cards together and deal again. Every player gets one card fewer for each round they have won: after one win your layout is Ace to 9 (top row Ace to 5, bottom row 6 to 9), after two wins Ace to 8, and so on. Players who haven't won a round keep getting 10.",
-      "Common house rules: Kings are wild instead of Jacks (then Jacks and Queens end your turn); jokers are added as extra wild cards; for a shorter game, the first player to win with 6 cards wins."
+      "Take the top card of the draw pile, or the top discard if you can use it.",
+      "If it fits a face-down spot (a 4 goes in spot 4), put it there face up and pick up the card that was there.",
+      "Keep going with the card you picked up. When you can't place a card, throw it face up on the discard pile."
+    ],
+    details: [
+      "Aces count 1; 2 to 10 their number. Queens and kings always end your turn.",
+      "Jacks are wild: they go in any face-down spot. If you later get the real card for that spot, swap it in and move the jack to another face-down spot.",
+      "A card ends your turn if its spot is already face up or your layout doesn't have it (a 9 when you only go to 8).",
+      "If the draw pile runs out, keep the top discard and shuffle the rest into a new draw pile.",
+      "The round ends the moment someone has every spot face up. They call “Trash!” and win the round.",
+      "Next round, everyone who has won gets one card fewer per win: after one win you get 9 cards (A to 9).",
+      "House rules some groups use: kings wild instead of jacks; jokers as extra wilds; first to win with 6 cards wins."
     ],
     scoring: [
-      "Trash has no points. Each round has one winner.",
+      "There are no points. Each round has one winner.",
       "Tap Won? next to the player who called Trash!, then tap Next round. Everyone else gets 0, so your total in the app is the number of rounds you have won.",
       "To see how many cards to deal yourself next round: 10 minus your total. A total of 3 means 7 cards, Ace to 7."
     ],
-    end: "When a player is down to a single spot (the Ace) and fills it with an Ace or a Jack, they win the game. That is their tenth round won, so the app shows them reaching 10. For the shorter game (first to win with 6 cards), change the target to 5."
+    tips: [
+      "Grab discards that fill one of your face-down spots.",
+      "Play a jack in the spot you're least likely to fill."
+    ],
+    end: "When a player is down to one spot (the ace) and fills it, they win the game. That is their tenth round won, so the app shows them reaching 10."
   },
   azul: {
     players: "2 to 4 players.",
@@ -4140,16 +4433,30 @@ const GAME_RULES = {
     players: "2 players.",
     needs: "A mancala board (two rows of 6 pits and a large store at each end) and 48 stones. Stone colors don't matter.",
     goal: "Collect more stones in your store than your opponent.",
-    play: [
-      "Put the board between you, long sides facing you. The 6 pits nearest you are yours, and so is the store on your right. Put 4 stones in each of the 12 pits (48 in all); both stores start empty. Flip a coin to see who goes first.",
-      "On your turn, pick up every stone from one of your pits that has stones. Moving counterclockwise (to your right), drop one stone in each pit after it. When you reach your own store, drop one in it too, then keep going into your opponent's pits if you still have stones. Skip your opponent's store.",
-      "If your last stone lands in your own store, take another turn.",
-      "Capture: if your last stone lands in an empty pit on your side and the pit straight across has stones, put that last stone and all the stones across into your store. If the pit across is empty, nothing is captured.",
-      "Otherwise your turn ends where your last stone lands, and your opponent plays.",
-      "The game ends as soon as all 6 pits on one side are empty. The other player moves every stone left on their side into their own store. (A few boxes give those stones to the player who ran out instead; follow your box if it says so.)"
+    setup: [
+      "The 6 pits nearest you are yours, and so is the store on your right.",
+      "Put 4 stones in each of the 12 pits (48 in all). Both stores start empty.",
+      "Flip a coin to see who goes first."
     ],
-    scoring: ["Count the stones in your store. The two counts always add up to 48.", "Enter each player's count for the game."],
-    end: "More stones wins the game; 24 each is a tie. Playing several games, the higher total wins."
+    play: [
+      "Pick up all the stones from one of your pits.",
+      "Going counterclockwise, drop one in each pit after it, including your own store but not your opponent's.",
+      "Last stone in your store? Go again. Last stone in an empty pit on your side? Capture it and the stones straight across."
+    ],
+    details: [
+      "A capture only happens if the pit across has stones. Both go into your store.",
+      "Otherwise your turn ends where your last stone lands.",
+      "The game ends when all 6 pits on one side are empty. The other player puts every stone left on their side in their own store. (Some boxes say the other way round; follow your box.)"
+    ],
+    scoring: [
+      "Count the stones in your store. The two counts always add up to 48.",
+      "Enter each player's count for the game."
+    ],
+    tips: [
+      "Count stones before you pick: aim to land your last one in your store.",
+      "Watch for empty pits on your side across from big piles."
+    ],
+    end: "More stones wins; 24 each is a tie."
   },
   taboo: {
     players: "4 or more players in two teams.",
@@ -4174,35 +4481,57 @@ const GAME_RULES = {
     players: "2 players.",
     needs: "This phone, or a Connect Four game: the upright grid of 7 columns and 6 rows, and 21 discs in each of two colors.",
     goal: "Be the first to line up four of your discs in a row: across, up and down, or on a slant.",
+    setup: [
+      "On the phone: start the game with both names, tap Play on this phone and pass it back and forth.",
+      "With the real game: stand the grid up with the slide closed. Each player takes the 21 discs of one color. Decide who goes first."
+    ],
     play: [
-      "On the phone: start the game with both names, then tap Play on this phone and pass it back and forth. With the real game: stand the grid up with the slide at the bottom closed, and each player takes the 21 discs of one color. Decide who goes first.",
-      "On your turn, drop one disc into the top of any column that isn't full. It falls to the lowest empty space.",
-      "The first player with four of their discs in a row, in any direction, wins.",
+      "Drop one disc into any column that isn't full. It falls to the lowest empty space.",
+      "Four of yours in a row, any direction, wins."
+    ],
+    details: [
       "If all 42 spaces fill with no four in a row, it's a draw.",
-      "Play again, and let the other player go first."
+      "Next game, let the other player go first."
     ],
     scoring: [
       "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). With the real game, tap Won? next to the winner, then tap Next round.",
+      "A draw scores nothing. On the phone, Save result records 0 for both; with the real game, don't save a round, or tap Won? for both if you count a draw as a win each.",
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). With the real game, tap Won? next to the winner, then tap Next round.",
       "A draw scores nothing. On the phone, Save result records 0 for both; with the real game, don't save a round, or tap Won? for both if you count a draw as a win each."
     ],
-    end: "Play as many games as you like; most wins leads. Tap End game when you're done."
+    tips: [
+      "Take the middle column early: it's part of the most lines.",
+      "Before every move, check whether your opponent has three in a row to block.",
+      "Set up two threats at once: they can only block one."
+    ],
+    end: "Play as many games as you like; the most wins leads. Tap End game when you're done."
   },
   dotsAndBoxes: {
     players: "2 to 4 players.",
     needs: "This phone, or paper and a pencil.",
     goal: "Finish more boxes than anyone else.",
+    setup: [
+      "On the phone: start the game with everyone's names, tap Play on this phone, pick a grid size and pass the phone around.",
+      "On paper: draw a grid of dots, say 4 by 4 (9 boxes) or 5 by 5 (16 boxes). Decide who goes first."
+    ],
     play: [
-      "On the phone: start the game with everyone's names, tap Play on this phone, pick a grid size (the phone counts boxes: 3 × 3 is 9 boxes) and pass the phone around. On paper: draw a grid of dots, for example 4 dots by 4 dots (9 boxes) or 5 by 5 (16 boxes). Decide who goes first.",
-      "On your turn, draw one line between two dots that are next to each other, across or up and down (never corner to corner).",
-      "If your line finishes the fourth side of a box, write your initial in it and take another turn. Keep going as long as you finish a box.",
-      "If your line doesn't finish a box, the next player goes.",
+      "Draw one line between two dots next to each other, across or up and down.",
+      "Finish the fourth side of a box? It's yours, and you go again.",
+      "Didn't finish a box? The next player goes."
+    ],
+    details: [
+      "Never draw corner to corner.",
       "The game ends when every box is finished."
     ],
     scoring: [
       "Each box you finish is worth 1.",
       "Each round is one game. On the phone, tap Save result when the game ends and everyone's boxes are saved as a round (Play again without saving skips it). On paper, type how many boxes each player won (0 if none), then tap Next round."
     ],
-    end: "Most boxes wins each game. Play several games and the totals add up; tap End game when you're done."
+    tips: [
+      "Avoid drawing the third side of a box: the next player takes it.",
+      "Late in the game, giving away a few boxes can win you a long chain."
+    ],
+    end: "Most boxes wins the game. Over several games, the totals add up. Play several games and the totals add up; tap End game when you're done."
   },
   rockPaperScissors: {
     players: "2 players.",
@@ -4223,344 +4552,514 @@ const GAME_RULES = {
     players: "2 players.",
     needs: "This phone, or paper and a pencil.",
     goal: "Get three of your marks in a row: across, down or corner to corner.",
+    setup: [
+      "On the phone: start the game with both names, tap Play on this phone and pass it back and forth.",
+      "On paper: draw two lines down and two across to make 9 squares. One player is X, the other O. X goes first."
+    ],
     play: [
-      "On the phone: start the game with both names, then tap Play on this phone and pass the phone back and forth. On paper: draw two lines down and two across to make 9 squares. One player is X and the other is O; X goes first.",
-      "Take turns putting your mark in any empty square.",
-      "The first to get three in a row wins. If all 9 squares fill up with no three in a row, it's a draw.",
-      "Play again and swap who goes first."
+      "Put your mark in any empty square.",
+      "Three in a row wins. All 9 squares full with no three in a row is a draw."
+    ],
+    details: [
+      "Next game, swap who goes first."
     ],
     scoring: [
       "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). Playing on paper, tap Won? next to the winner, then tap Next round.",
+      "A draw scores nothing. On the phone, Save result records 0 for both; on paper, don't save a round, or tap Won? for both if you count a draw as a win each.",
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). Playing on paper, tap Won? next to the winner, then tap Next round.",
       "A draw scores nothing. On the phone, Save result records 0 for both; on paper, don't save a round, or tap Won? for both if you count a draw as a win each."
     ],
-    end: "Play as many games as you like; most wins leads. Tap End game when you're done."
+    tips: [
+      "Start in the middle or a corner.",
+      "Always block your opponent's two in a row."
+    ],
+    end: "Play as many games as you like; the most wins leads. Tap End game when you're done."
   },
   blackjack: {
     players: "2 to 8: one dealer and up to 7 players. Each player plays only against the dealer, never against each other. In a home game the dealer is one of you, and the job passes around the table.",
     needs: "A standard 52-card deck (no jokers); with more than 5 players, shuffle two decks together. About 100 chips per player.",
     goal: "Beat the dealer: finish closer to 21 than the dealer without going over.",
+    setup: [
+      "Give everyone 100 chips and agree on the smallest and biggest bet (say 2 to 10, in even numbers).",
+      "Draw for the first dealer; the highest card deals. The deal passes left every 5 hands.",
+      "Everyone but the dealer bets. Deal each player two cards face up, and the dealer one face up and one face down (the hole card)."
+    ],
     play: [
-      "Give everyone 100 chips. Agree on the smallest and biggest bet, for example 2 to 10 chips, and bet in even numbers so a blackjack's 3 to 2 payout comes out even. Everyone draws a card; the highest card is the first dealer. The deal passes one seat to the left every 5 hands (or however many you agree), so everyone takes a turn as the dealer. Before each hand, every player except the dealer puts a bet in front of them. The dealer shuffles and deals one card face up to each player and one face up to themselves, then a second card face up to each player and a second card face down to themselves (the hidden hole card). Shuffle again when the deck runs low, before a hand starts.",
-      "Card values: 2 to 10 count their number. Jacks, queens and kings count 10. An ace counts 1 or 11, whichever is better for the hand. A hand with an ace counted as 11 is called soft (ace and 6 is a soft 17).",
-      "Blackjack: an ace and a 10, jack, queen or king as your first two cards. If the dealer's face-up card is an ace or worth 10, the dealer peeks at the hole card. If the dealer has blackjack, it is turned up at once and every player loses their bet, except a player who also has blackjack, who ties (a push).",
-      "Your turn: starting on the dealer's left, each player plays out their whole hand. Hit (tap the table) to take another card face up, as many times as you like. Stand (wave your hand flat over your cards) to stop. Go over 21 and you bust: you lose your bet at once, even if the dealer busts later.",
-      "Double down: on your first two cards, put out a second bet equal to your first, take exactly one more card, and stop. It works best on 10 or 11.",
-      "Split: if your first two cards are worth the same (two 8s, or a king and a jack), you may put out a second bet equal to your first and split them into two hands. Each hand gets a second card and is played on its own. Split aces get only one card each. An ace and a 10-value card after a split counts as 21, not blackjack.",
-      "Insurance (optional; most players skip it): when the dealer's face-up card is an ace, before the dealer peeks, each player may bet up to half their bet that the dealer has blackjack. It pays 2 to 1 if the dealer does; otherwise it is lost.",
-      "Dealer's turn: once every player is done, the dealer turns over the hole card. The dealer has no choices: hit on 16 or less, stand on 17 or more, including a soft 17. (Some games make the dealer hit a soft 17; agree before you start.)",
-      "Settling: if the dealer busts, every player still in wins. Otherwise, the hand closer to 21 wins. A win is paid 1 to 1 (bet 4, win 4). A blackjack is paid 3 to 2 (bet 4, win 6). A tie is a push: you keep your bet. A loss: the dealer takes your bet."
+      "Hit to take another card, as many times as you like.",
+      "Stand to stop. Go over 21 and you bust: you lose your bet right away.",
+      "Or, on your first two cards, double down (double your bet, take exactly one more card) or split a pair into two hands."
+    ],
+    details: [
+      "Card values: 2 to 10 their number, J Q K 10, ace 1 or 11, whichever is better.",
+      "Blackjack: an ace plus a 10-value card as your first two cards. Pays 3 to 2.",
+      "If the dealer shows an ace or a 10, they peek. Dealer blackjack beats everyone except another blackjack (a tie).",
+      "Split aces get one card each. A split ace and 10 counts 21, not blackjack.",
+      "Insurance (optional): when the dealer shows an ace, bet up to half your bet that they have blackjack. Pays 2 to 1.",
+      "The dealer has no choices: hit on 16 or less, stand on 17 or more (agree whether to hit a soft 17)."
     ],
     scoring: [
+      "Win: paid 1 to 1. Blackjack: 3 to 2. Tie: keep your bet. Lose or bust: the dealer takes your bet.",
       "Each round in this app is one hand. Type each player's chips won or lost on that hand, then tap Next hand.",
       "Win: type your bet (bet 4, type 4). Blackjack: 1½ times your bet (bet 4, type 6). Push: 0. Loss or bust: your bet, switching +/− to − (bet 4, type −4).",
       "Doubled, split or bought insurance? Add up everything you won and lost that hand. Example: you split 8s with 4 chips on each, won one hand and lost the other: type 0.",
       "The dealer types the opposite of everyone else's total. If the players won 10 between them, the dealer types −10; if they lost 6 between them, the dealer types 6. The hand must add up to 0, or the app warns you.",
       "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust rules or name."
     ],
-    end: "Play as long as you like, ideally until everyone has been the dealer the same number of times (the dealer has the edge). Tap End game: the Standings tab shows who pays whom."
+    tips: [
+      "Stand on 12 to 16 when the dealer shows 2 to 6: they may bust.",
+      "Always split aces and 8s.",
+      "Double down on 10 or 11."
+    ],
+    end: "Play as long as you like, ideally until everyone has dealt the same number of times. Tap End game: the Standings tab shows who pays whom."
   },
   egyptianRatscrew: {
     players: "2 to 8 players.",
     needs: "A standard 52-card deck. Jokers are optional.",
     goal: "Win every card, by winning face-card challenges and by slapping the pile at the right moment.",
+    setup: [
+      "Deal out the whole deck face down as evenly as you can. Jokers are optional.",
+      "Don't look: square your cards into a face-down pile.",
+      "Agree which slaps count (at least doubles and sandwiches) and whether a wrong slap costs 1 or 2 cards."
+    ],
     play: [
-      "Shuffle and deal out the whole deck face down, one card at a time, as evenly as you can. Don't look at your cards: square them into a face-down pile in front of you. Before you start, agree which slaps count (at least doubles and sandwiches, below) and whether a wrong slap costs 1 or 2 cards.",
-      "Starting on the dealer's left and going left, each player in turn turns their top card face up onto one pile in the middle. Flip it away from you, so everyone sees it at the same moment.",
-      "Face cards: when someone plays a jack, queen, king or ace, the next player has a few chances to turn up a face card or ace of their own: 1 card for a jack, 2 for a queen, 3 for a king, 4 for an ace. If they turn one up in time, the challenge passes to the next player in the same way. If they don't, the player who played the last face card or ace takes the whole pile.",
-      "Won cards go face down, unshuffled, under your pile. The player who won the pile starts the next one.",
-      "Slaps: anyone may slap the pile the moment its top cards make a slap. The first hand on the pile (the hand at the bottom, if several land) takes it, even in the middle of a face-card challenge. Double: two cards of the same rank in a row (7 then 7). Sandwich: the same rank with one card between (7, 4, 7). Popular extras, if agreed: top bottom (the top card matches the first card of the pile), tens (two cards in a row that add up to 10; aces count 1), marriage (a king and a queen in a row), four in a row (like 5, 6, 7, 8), and any joker.",
-      "Wrong slap: put 1 or 2 of your cards (as agreed) face down at the bottom of the middle pile, then play carries on.",
-      "Out of cards? You are still in: slap a good slap and you win that pile and start playing again.",
-      "The game ends when one player has all the cards."
+      "In turn, flip your top card face up onto the middle pile.",
+      "Face card or ace? The next player gets a few tries to flip one too: 1 for a jack, 2 for a queen, 3 for a king, 4 for an ace. Fail, and whoever played the last face card takes the pile.",
+      "Slap the pile when the top cards make a slap. The first hand on it takes the pile."
+    ],
+    details: [
+      "Double: two of the same rank in a row (7 then 7). Sandwich: the same rank with one card between (7, 4, 7).",
+      "Popular extras, if agreed: top bottom (top card matches the bottom card), tens (two in a row adding to 10), marriage (K and Q in a row), four in a row (5 6 7 8), any joker.",
+      "A slap wins even in the middle of a face-card challenge. If several hands land, the bottom one wins.",
+      "Won cards go under your pile, unshuffled. The winner starts the next pile.",
+      "Wrong slap: put 1 or 2 cards face down under the middle pile.",
+      "Out of cards? You're still in: a good slap gets you back in."
     ],
     scoring: [
-      "Egyptian Ratscrew has no points. The player who wins all the cards wins the game.",
+      "There are no points. Whoever wins all the cards wins.",
       "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0."
     ],
-    end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
+    tips: [
+      "Watch the cards, not the players: slaps come fast."
+    ],
+    end: "The game ends when one player has all the cards. Play as many games as you like, then tap End game."
   },
   oldMaid: {
     players: "2 to 8 players; great for young kids. With more than 6, shuffle two decks together and take out 1 queen.",
     needs: "A standard 52-card deck with 1 queen taken out (51 cards). Or use 1 joker as the Old Maid, or a special Old Maid deck.",
     goal: "Get rid of your cards in pairs, and don't be the one left holding the Old Maid.",
+    setup: [
+      "Take one queen out without showing anyone: its partner is now the Old Maid.",
+      "Deal out every card face down. Some players get one more.",
+      "Everyone lays down their pairs (two 7s). Three of a kind: lay down two, keep one."
+    ],
     play: [
-      "Take one queen out of the deck and put it away without showing anyone: the queen with no partner is now the Old Maid. Shuffle and deal out every card face down, one at a time; some players will get one more card. Everyone looks at their own cards and lays down every pair in front of them (two cards of the same rank, like two 7s). Three of a kind? Lay down two and keep one. Four of a kind? Lay down both pairs.",
-      "The dealer fans their cards face down and holds them out to the player on their left, who takes one without seeing it. If it makes a pair with a card they hold, they lay the pair down. Then that player holds their cards out to the player on their left, and so on around the table.",
-      "Run out of cards and you're safe for this hand: sit back and watch. Keep a straight face: whoever has the Old Maid wants someone to take it!",
-      "Play goes on until every card is paired except the Old Maid. The player left holding it is the Old Maid and loses the hand.",
-      "Lay down two cards that aren't a pair by mistake? That leaves cards nobody can match, so the player who did it is the Old Maid for this hand.",
-      "Next hand: put all the cards back (still without the one queen), pass the deal to the left and play again."
+      "Hold your cards face down to the player on your left. They take one without looking.",
+      "If it makes a pair, they lay the pair down.",
+      "Then they hold their cards out to the next player."
+    ],
+    details: [
+      "Run out of cards and you're safe for this hand.",
+      "Keep a straight face: whoever has the Old Maid wants someone to take it!",
+      "Lay down two cards that aren't a pair by mistake and you're the Old Maid this hand.",
+      "Next hand, pass the deal left."
     ],
     scoring: [
-      "Old Maid has a loser instead of a winner, so this app gives out letters. Each hand, tap Lost? next to the player left holding the Old Maid, then tap Next round. They get the next letter of M-A-I-D.",
-      "Spell the whole word MAID and you're out of the game; deal the next hands without you.",
-      "Just want one quick hand? Play once: whoever holds the Old Maid loses."
+      "Each hand, the player left with the Old Maid gets the next letter of M-A-I-D. Spell MAID and you're out.",
+      "Old Maid has a loser instead of a winner, so this app gives out letters. Each hand, tap Lost? next to the player left holding the Old Maid, then tap Next round. They get the next letter of M-A-I-D."
+    ],
+    tips: [
+      "Shuffle your hand after someone takes a card."
     ],
     end: "The last player who hasn't spelled MAID wins."
   },
   poker: {
     players: "2 to 10 players; 5 to 8 is best. Other poker games, like 5-card draw, 7-card stud or Omaha, deal and bet differently but keep score exactly the same way.",
     needs: "A standard 52-card deck (no jokers), poker chips (about 100 per player), and a dealer button or any small marker. Agree what a chip is worth in money, if anything.",
-    goal: "Win chips from the other players: have the best five-card hand at the showdown, or bet so that everyone else folds.",
+    goal: "Win chips: have the best five-card hand at the showdown, or bet so everyone else folds. This is Texas Hold'em.",
+    setup: [
+      "Give everyone the same chips, say 100. Agree on blinds: small 1, big 2.",
+      "Draw for the dealer button; the highest card gets it. It moves one seat left each hand.",
+      "Before each hand, the player left of the button puts in the small blind and the next player the big blind. Deal 2 cards face down to each player: your hole cards."
+    ],
     play: [
-      "Give every player the same buy-in: 100 chips, for example 10 white worth 1, 8 red worth 5 and 5 blue worth 10. Agree on the blinds: a small blind of 1 and a big blind of 2 works well. Everyone draws a card; the highest card takes the dealer button. Before each hand, the player on the button's left puts the small blind in the middle and the next player on the left puts in the big blind (with only 2 players, the button puts in the small blind). The dealer shuffles and deals 2 cards face down to each player, one at a time, starting on the button's left. These are your hole cards: look at them and keep them hidden. After each hand the button moves one seat to the left.",
-      "Betting: on your turn you may check (pass, only if nobody has bet yet this round), bet, call (put in just enough to match the biggest bet), raise (match it and put in more), or fold (throw your cards in face down and give up the hand, along with anything you already put in). A bet is at least the big blind, and a raise must be at least as big as the last bet or raise. Chips go into the pot in the middle. A betting round ends when everyone still in has put in the same amount.",
-      "1. Preflop: the player on the big blind's left acts first, then play goes left around the table. The blinds count as bets, so if nobody raised, the big blind may check.",
-      "2. Flop: the dealer burns a card (puts the top card aside face down), then turns 3 cards face up in the middle. These community cards belong to everyone. Bet again, starting with the first player still in on the button's left.",
-      "3. Turn: burn a card, turn up a 4th community card, and bet again the same way.",
-      "4. River: burn a card, turn up the 5th and last community card, and bet one last time.",
-      "5. Showdown: if 2 or more players are still in, they turn their hole cards up; the last player who bet or raised on the river shows first (if nobody bet on the river, the first player still in on the button's left). Each makes the best 5-card hand they can from their 2 hole cards and the 5 on the table, using both, one or none of their own cards. The best hand takes the pot: the hand ranking chart is in this guide. If everyone else folds earlier, the last player in takes the pot without showing.",
-      "Same kind of hand? The higher cards win: a pair of kings beats a pair of 9s, and with the same pair, the highest other card (the kicker) decides. Exactly equal hands split the pot. Suits never break a tie. An ace counts high (10-J-Q-K-A) or low (A-2-3-4-5) in a straight, but a straight cannot wrap around (Q-K-A-2-3 is not one).",
-      "All in: you may always bet all your chips. If you go all in for less than someone else's bet, you can win from each other player only as much as you put in yourself. The extra chips go into a side pot that only the players who matched them can win.",
-      "Out of chips? Buy more (tap Buy more chips) or sit out."
+      "On your turn: check (if no one has bet), call (match the bet), raise (match and add more), or fold (give up the hand).",
+      "Bet in four rounds: after the deal, after 3 shared cards are turned up (the flop), after a 4th (the turn) and after the 5th (the river).",
+      "Showdown: players still in show their cards. The best five-card hand from your 2 cards plus the 5 shared ones wins the pot."
+    ],
+    details: [
+      "Before the flop, the player left of the big blind acts first. After that, the first player still in on the button's left starts.",
+      "A bet is at least the big blind; a raise is at least the last bet or raise. A round ends when everyone still in has put in the same amount.",
+      "Hands, best first: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.",
+      "Same kind of hand? Higher cards win; with the same pair, the next highest card (the kicker) decides. Exact ties split the pot. Suits never break ties.",
+      "An ace is high (10-J-Q-K-A) or low (A-2-3-4-5) in a straight, but straights don't wrap.",
+      "If everyone else folds, the last player in takes the pot without showing.",
+      "All in: you can always bet all your chips. You can only win as much from each player as you put in; extra chips go into a side pot."
     ],
     scoring: [
+      "The winner takes the pot. Chips are the score.",
       "Each round in this app is one hand. When the pot has been pushed to the winner, type each player's net chips for that hand, then tap Next hand.",
       "The winner types the pot minus the chips they put in themselves. Example: you put in 10 and won a pot of 30, so type 20.",
       "Everyone else types the chips they put in, blinds included, and switches +/− to −. Example: you called 10 and lost, so type −10. A player who folded without putting anything in types 0.",
       "Split pot: each winner types their share minus what they put in. A side pot counts the same way.",
       "A hand must add up to 0. If the app warns you, someone miscounted.",
       "Rather not enter every hand? At a break, count each stack and type the difference from the total the app shows. It still adds up to 0.",
-      "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust rules or name.",
-      "5-card draw, 7-card stud and other poker games are scored exactly the same way: one round per hand."
+      "Tap Buy more chips when a player buys in again. To see money, set a value per chip under Adjust rules or name."
     ],
-    end: "Play as long as you like, then tap End game. The Standings tab shows each player's chips won or lost and who pays whom (in money too, if you set a value per chip under Adjust rules or name)."
+    tips: [
+      "Fold most hands before the flop: play pairs, high cards and suited connectors.",
+      "Watch how others bet: big bets usually mean strong hands."
+    ],
+    end: "Play as long as you like. Whoever has won the most chips is ahead. Play as long as you like, then tap End game. The Standings tab shows each player's chips won or lost and who pays whom (in money too, if you set a value per chip under Adjust rules or name)."
   },
   slapjack: {
     players: "2 to 8 players; great for young kids.",
     needs: "A standard 52-card deck (no jokers).",
-    goal: "Win all the cards by being the first to slap every jack.",
+    goal: "Win all the cards by being first to slap every jack.",
+    setup: [
+      "Deal out the whole deck face down. It's fine if some get one more card.",
+      "Don't look: square your cards into a face-down pile."
+    ],
     play: [
-      "Shuffle and deal out the whole deck face down, one card at a time; it's fine if some players get one more card. Don't look at your cards: square them into a face-down pile in front of you.",
-      "Starting on the dealer's left and going left, each player in turn takes the top card of their pile and turns it face up onto one pile in the middle. Turn it away from you, so you don't see it before everyone else.",
-      "Slap: when a jack lands on the pile, everyone races to slap it. The first hand on the jack (the hand at the bottom, if several land) takes the jack and every card under it. Put them face down under your own pile and shuffle your pile.",
-      "Wrong slap: slap any card that isn't a jack, and you give one of your cards, face down, to the player who turned that card.",
-      "Out of cards: you stay in until the next jack. Slap it first and you're back in with that pile; miss it and you're out of the game.",
-      "The game ends when one player has all the cards."
+      "In turn, flip your top card face up onto the middle pile, away from you so everyone sees it at once.",
+      "When a jack lands, race to slap it. The first hand on it takes the whole pile.",
+      "Slap anything that isn't a jack and you give a card to the player who flipped it."
+    ],
+    details: [
+      "If several hands land, the bottom hand wins.",
+      "Put won cards under your pile and shuffle it.",
+      "Out of cards? Stay in until the next jack. Slap it first and you're back in; miss it and you're out."
     ],
     scoring: [
-      "Slapjack has no points. The player who wins all the cards wins the game.",
+      "There are no points. Whoever wins all the cards wins.",
       "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0."
     ],
-    end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
+    tips: [
+      "Keep a hand ready, but don't slap too early."
+    ],
+    end: "The game ends when one player has all the cards. Play as many games as you like, then tap End game."
   },
   speed: {
     players: "2 players.",
     needs: "A standard 52-card deck (no jokers).",
-    goal: "Be the first to play all 20 of your cards onto the two piles in the middle.",
+    goal: "Be the first to play all 20 of your cards onto the two piles in the middle. No turns: both play at once.",
+    setup: [
+      "Deal each player 20 face down: pick up 5 as your hand and keep 15 as your draw pile.",
+      "Put 2 face down in the middle and a pile of 5 on each side of them: the side piles.",
+      "Say “Speed!” and both turn a middle card face up at once."
+    ],
     play: [
-      "Shuffle. Deal each player 20 cards face down: pick up 5 as your hand and put the other 15 face down beside you as your draw pile. From the 12 cards left, put 2 face down side by side in the middle between you, and a face-down pile of 5 on each side of them: these are the side piles. When you are both ready, say “Speed!” and each turn one of the 2 middle cards face up at the same moment.",
-      "There are no turns: you both play at the same time, as fast as you can, one card at a time.",
-      "Play a card from your hand onto either middle pile if it is one rank higher or one lower than the top card there. Suits don't matter. An ace goes on a king or a 2, and a king or a 2 goes on an ace.",
-      "After you play, take cards from your draw pile to get back to 5. You may never hold more than 5. When your draw pile is used up, keep playing from your hand.",
-      "Stuck: when neither of you can play, you both turn the top card of your side pile onto a middle pile at the same moment, then carry on. If the side piles are used up and you are stuck again, gather the two middle piles, shuffle them, and make new face-down side piles.",
-      "The first player to get rid of every card, hand and draw pile, slaps the table and calls “Speed!” to win the round."
+      "Play a card on either middle pile if it's one higher or one lower. Suits don't matter.",
+      "Refill your hand from your draw pile, up to 5.",
+      "When neither of you can play, both flip a side-pile card onto the middle at the same moment."
+    ],
+    details: [
+      "Aces go on kings or 2s, and kings or 2s go on aces.",
+      "You can never hold more than 5.",
+      "If the side piles run out and you're stuck, shuffle the middle piles into new side piles.",
+      "Play every card, hand and draw pile, then slap the table and call “Speed!”"
     ],
     scoring: [
-      "Speed has no points. The player who calls Speed! first wins the round.",
+      "There are no points. First to call Speed! wins the round.",
       "Tap Won? next to that player, then tap Next round; the other player gets 0.",
       "First to 3 wins is best of 5. For a longer match, change the target under Adjust rules or name."
     ],
-    end: "The first player to win 3 rounds wins the match."
+    tips: [
+      "Look for chains: 6, 7, 8 down in one go.",
+      "Watch both piles, not just one."
+    ],
+    end: "The first to win 3 rounds wins the match."
   },
   spit: {
     players: "2 players.",
     needs: "A standard 52-card deck (no jokers).",
-    goal: "Get rid of all your cards, over several deals.",
+    goal: "Get rid of all your cards, over several deals. No turns: both play at once.",
+    setup: [
+      "Deal 26 each. Lay out 5 stock piles in a row: 1, 2, 3, 4 and 5 cards, top card of each face up.",
+      "Hold your other 11 face down: your spit cards.",
+      "Say “Spit!” together and each turn a spit card face up in the middle. These start the 2 spit piles."
+    ],
     play: [
-      "Shuffle and deal 26 cards to each player. Each of you lays out 5 stock piles in a row in front of you: 1 card, 2 cards, 3, 4 and 5 (15 cards in all), and turns the top card of each pile face up. Hold your other 11 cards face down: these are your spit cards. Leave room for 2 piles in the middle. When you are both ready, say “Spit!” together and each turn your top spit card face up in the middle, side by side: these start the 2 spit piles.",
-      "There are no turns: you both play at once, using one hand and moving one card at a time. You may put the face-up top card of one of your stock piles onto either spit pile if it is one rank higher or one lower (any suit; an ace goes on a king or a 2); turn over a face-down card on top of one of your stock piles; or move a face-up card into an empty space, so you never have more than 5 stock piles. Once a card touches a spit pile, it is played.",
-      "Stuck: when neither of you can play, say “Spit!” again and each turn a spit card onto the pile you started. If one of you has no spit cards left, the other spits alone onto one pile, and you both use only that pile until you are stuck again.",
-      "End of a deal: when a player has cleared all their stock piles (or you are both stuck with no spit cards left), both of you slap the spit pile you think is smaller. Different piles: each of you takes the one you slapped. The same pile: the hand underneath gets it, and the other player takes the other pile.",
-      "Next deal: add your leftover stock and spit cards to the pile you took, shuffle, and lay out new stock piles. With fewer than 15 cards, lay out as many stock piles as you can; you have no spit cards, so only one spit pile is used, started by the other player.",
-      "With only one spit pile, the first player to clear their stock takes nothing; the other player takes the spit pile and their own leftover stock. If you clear your stock with no spit cards and nothing to take, you have no cards left: you win."
+      "Put a face-up stock card on either spit pile if it's one higher or one lower. Suits don't matter.",
+      "Turn over a face-down stock card, or move a card into an empty space (never more than 5 piles).",
+      "When neither of you can play, say “Spit!” and each turn a new spit card onto your pile."
+    ],
+    details: [
+      "Use one hand and move one card at a time. Once a card touches a spit pile, it's played.",
+      "An ace goes on a king or a 2.",
+      "If one of you has no spit cards left, the other spits alone onto one pile, and you both use only that pile.",
+      "End of a deal: when someone clears their stock piles, both slap the spit pile you think is smaller. Different piles: each takes the one they slapped. Same pile: the hand underneath gets it.",
+      "Next deal: add your leftovers to the pile you took, shuffle, and lay out new stock piles. With under 15 cards, lay out what you can and use only one spit pile.",
+      "If you clear your stock with no spit cards and nothing to take, you've won."
     ],
     scoring: [
-      "Spit has no points. The player who gets rid of all their cards wins the game.",
+      "There are no points. Whoever gets rid of all their cards wins the game.",
       "Each round in this app is one whole game, however many deals it takes. Tap Won? next to the winner, then tap Next round; the other player gets 0."
     ],
-    end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
+    tips: [
+      "Slap the smaller pile: fewer cards to get rid of next deal.",
+      "Turn over face-down cards as soon as you can."
+    ],
+    end: "Play as many games as you like. The most wins is champion. Play as many games as you like, then tap End game."
   },
   spoons: {
     players: "3 to 12 players; 4 to 7 is best.",
     needs: "A standard 52-card deck and spoons: one fewer than the number of players (4 players, 3 spoons). Any small objects work.",
-    goal: "Collect four of a kind, grab a spoon, and never be the one left without one.",
+    goal: "Collect four of a kind, grab a spoon, and don't be the one left without one.",
+    setup: [
+      "Put spoons in the middle: one fewer than players.",
+      "Deal 4 cards each. The rest go face down beside the dealer as the draw pile."
+    ],
     play: [
-      "Put the spoons in a small circle in the middle of the table, where everyone can reach: one fewer spoon than players. Shuffle and deal 4 cards to each player, face down, and everyone picks them up. The rest of the deck goes face down beside the dealer as the draw pile.",
-      "The dealer takes the top card of the draw pile, so they hold 5, and passes 1 card they don't want face down to the player on their left. Everyone does the same, all at once and as fast as you can: pick up the card passed to you, keep the 4 you want, and pass 1 to your left. Never hold more than 5 cards. The player on the dealer's right puts their passed card face down on a discard pile instead.",
-      "If the draw pile runs out, shuffle the discard pile and use it as the new draw pile.",
-      "When you hold four of a kind (four cards of the same rank, like four 9s), take a spoon. You can take it quietly and see who notices. As soon as one spoon is gone, everyone may grab one, whether or not they have four of a kind. Nobody may touch a spoon before someone has four of a kind.",
-      "The player left without a spoon loses the deal and gets a letter.",
-      "Put the spoons back, pass the deal to the left and play again. When a player spells SPOON they're out: take away one spoon, so there is always one fewer than the players still in."
+      "Everyone at once: pick up the card passed to you, keep 4, pass 1 to your left.",
+      "The dealer draws from the pile; the player on the dealer's right throws their extra card on a discard pile.",
+      "Get four of a kind? Take a spoon. Once a spoon is gone, everyone grabs one."
+    ],
+    details: [
+      "Never hold more than 5 cards.",
+      "If the draw pile runs out, shuffle the discards into a new one.",
+      "You can take a spoon quietly and see who notices.",
+      "Nobody may touch a spoon before someone has four of a kind."
     ],
     scoring: [
+      "The player left without a spoon gets the next letter of S-P-O-O-N. Spell it and you're out, and one spoon is taken away.",
       "Each round in this app is one deal. Tap Lost? next to the player left without a spoon, then tap Next round.",
-      "They get the next letter of S-P-O-O-N. Spell all five letters and that player is out of the game.",
       "Touched a spoon before anyone had four of a kind? Agree before you start whether that player gets the letter instead (then tap Lost? next to them)."
     ],
-    end: "The last player who hasn't spelled SPOON wins. With 2 players left, there is 1 spoon."
+    tips: [
+      "Keep one eye on the spoons."
+    ],
+    end: "The last player who hasn't spelled SPOON wins."
   },
   war: {
     players: "2 players; 3 or 4 can play too.",
     needs: "A standard 52-card deck (no jokers).",
     goal: "Win all the cards.",
+    setup: [
+      "Deal out the whole deck face down: 26 each with 2 players, 17 with 3, 13 with 4.",
+      "Don't look: square your cards into a face-down pile."
+    ],
     play: [
-      "Shuffle and deal out the whole deck face down, one card at a time: 26 each with 2 players, 17 each with 3 (put the 1 card left over aside), 13 each with 4. Don't look at your cards: square them into a face-down pile in front of you.",
-      "Cards rank ace (highest), king, queen, jack, 10, 9 and so on down to 2. Suits don't matter.",
-      "Battle: everyone turns their top card face up at the same moment. The highest card takes all the cards turned up. Put them face down at the bottom of your pile.",
-      "War: if the highest cards tie, it's war. Each player puts one card face down, then turns one card face up. The highest of the new face-up cards takes every card on the table (6 cards with 2 players). Tie again? Repeat, one card down and one up, until someone wins them all.",
-      "With 3 or 4 players, if two or more tie for highest, everyone takes part in the war, not just the tied players.",
-      "Run out of cards and you're out. If you can't finish a war because you ran out, you lose.",
-      "Variation: put 3 cards face down in a war instead of 1, saying “W-A-R” as you lay them.",
-      "A game can take a long time. If you like, agree on a time limit: when time is up, count the piles and the player with the most cards wins."
+      "Everyone turns their top card face up at once.",
+      "The highest card takes all the cards turned up, to the bottom of their pile.",
+      "A tie for highest means war: each player puts one card face down and one face up. The highest new card takes everything."
+    ],
+    details: [
+      "Aces are high, 2s low. Suits don't matter.",
+      "Tie again? Repeat, one down and one up.",
+      "With 3 or 4 players, everyone takes part in a war, not just the tied players.",
+      "Run out of cards and you're out, even mid-war.",
+      "Variation: put 3 cards face down in a war, saying “W-A-R”.",
+      "A game can be long: agree on a time limit if you like, and count piles when time is up."
     ],
     scoring: [
-      "War has no points. The player who wins all the cards wins the game.",
+      "There are no points. Whoever wins all the cards wins.",
       "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0.",
       "Played to a time limit? Count the piles and tap Won? next to the player with the most cards."
     ],
-    end: "Play as many games as you like, then tap End game. The player with the most wins is the champion."
+    tips: [
+      "It's all luck: sit back and enjoy the wars."
+    ],
+    end: "The player who wins all the cards wins the game. Play as many games as you like, then tap End game."
   },
   bidWhist: {
     players: "4 players in two teams of two. Partners sit across from each other.",
     needs: "A standard 52-card deck plus two jokers you can tell apart: one is the big joker, the other the little joker (mark one if they look alike). 54 cards in all.",
-    goal: "A trick is called a book. Win the bidding by promising to take more than six of the 13 books, then take at least that many. First team to 7 points wins; a team that sinks to −7 loses.",
+    goal: "With your partner, win the bid by promising more than six of the 13 tricks (books), then take at least that many. First team to 7 wins; a team at −7 loses.",
+    setup: [
+      "Use 52 cards plus two jokers you can tell apart: the big joker and the little joker.",
+      "Deal 12 cards each, one at a time, and 6 face down in the middle as the kitty (not from the first or last four cards dealt).",
+      "The deal moves one seat left each hand."
+    ],
+    start: "Bid once around, going left from the dealer: a number from 3 to 7 (books over six) and uptown (high wins), downtown (low wins) or no trump. Each bid must be higher, or pass. If three pass, the dealer must bid. The winner names trump, takes the kitty and sets 6 cards aside as their first book.",
     play: [
-      "Pick a dealer. The dealer deals one card at a time, face down, clockwise, starting on their left, until everyone has 12 cards. Along the way the dealer also deals 6 cards face down into the middle, one at a time: this is the kitty. The first four and the last four cards of the deal can't go into the kitty. The deal moves one seat to the left each hand.",
-      "A bid is a number from 3 to 7 and a way of playing. The number counts books over six: bidding 4 promises 10 of the 13 books, 7 promises all 13. The way is uptown (high cards win), downtown (low cards win), or no trump.",
-      "Bidding goes once around the table, starting left of the dealer. Each player bids higher than the last bid or passes. A bigger number always beats a smaller one. With the same number, no trump beats uptown or downtown; uptown and downtown are equal, so 4 downtown doesn't beat 4 uptown. If the first three players pass, the dealer must bid, usually 3.",
-      "The winning bidder names the trump suit (for an uptown or downtown bid), or says uptown or downtown (for no trump). They pick up the kitty, then put any 6 cards face down in front of them. Those 6 cards count as their team's first book.",
-      "The bidder leads the first book. You must play the suit that was led if you have it; if you don't, play any card, including a trump. The highest trump wins; if no trump was played, the best card of the suit led wins. The winner leads the next book.",
-      "Uptown, best card first: big joker, little joker, then Ace, King, Queen, Jack, 10 down to 2 of trump. Both jokers count as trump. In the other suits: Ace, King down to 2.",
-      "Downtown, best card first: big joker, little joker, then Ace, 2, 3 up to King of trump. The Ace stays the best card of its suit. In the other suits: Ace, 2, 3 up to King.",
-      "No trump: no suit is trump, and every suit uses the uptown or downtown order the bidder named. The jokers are worth nothing and can never win a book. You may play a joker only when you can't follow suit. If a joker is led, the first real card played after it sets the suit.",
-      "Renege: not following suit when you could have. The team that did it hands 3 of its books to the other team (if it has fewer than 3, score the hand as if the other team won all 13).",
-      "Common house rules: the dealer may take the bid by matching the high bid; when the bidders are set, the other team scores the bid; a bid of 7 (a Boston) that takes all 13 books wins the whole game, and losing even one book loses it."
+      "The bidder leads. Everyone plays one card in turn.",
+      "Play the suit that was led if you can. If you can't, play anything, even trump.",
+      "The highest trump wins the book; with no trump, the best card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "A bigger number beats a smaller one. With the same number, no trump beats uptown or downtown.",
+      "Uptown order: big joker, little joker, then A K Q J 10 … 2 of trump. Both jokers are trump.",
+      "Downtown order: big joker, little joker, then A 2 3 … K of trump. The ace stays best in its suit.",
+      "No trump: no suit is trump and every suit uses the order the bidder named. Jokers can never win; play one only when you can't follow suit.",
+      "Renege (not following suit when you could): your team gives 3 books to the other team.",
+      "House rules some groups use: the dealer can take the bid by matching it; when the bidders are set, the other team scores the bid; a 7 bid (a Boston) that takes all 13 wins the game."
     ],
     scoring: [
-      "Only the bidding team scores. Count its books, with the kitty as one of them. Each book over six is 1 point.",
-      "Made the bid: score the books over six you actually won. Bid 4 and win 11 books: 5 points.",
-      "Set (won fewer than the bid): lose the amount you bid, whatever you won. Bid 5 and win 10 books: −5.",
-      "No trump doubles the hand either way. 4 no trump with 11 books scores 10; set, it costs 8.",
-      "The team that didn't bid scores nothing in that hand.",
+      "Only the bidding team scores. Each book over six is 1 point; the kitty counts as one book.",
+      "Made it: score the books over six you won. Bid 4, win 11: 5 points.",
+      "Set: lose the amount you bid. Bid 5, win 10: −5.",
+      "No trump doubles the score either way.",
       "In the app: tap the bidding team, then type its points. If it was set, switch +/− to − and type the bid (twice the bid for no trump). The other team gets 0. Then tap Next round."
     ],
-    end: "The first team to reach 7 or more wins. A team at −7 or lower loses the game right away: the app only watches for 7, so check for −7 yourselves: when a team gets there, the other team has won and you can stop."
+    tips: [
+      "Count the jokers and aces in your hand before you bid.",
+      "Downtown is strong when you hold lots of low cards and aces."
+    ],
+    end: "First team to 7 or more wins. A team at −7 or lower loses right away. A team at −7 or lower loses the game right away: the app only watches for 7, so check for −7 yourselves: when a team gets there, the other team has won and you can stop."
   },
   casino: {
     players: "2 to 4 players. Two is the classic game; three each play alone; four play as two teams of two, partners across from each other.",
     needs: "A standard 52-card deck, no jokers.",
-    goal: "Capture cards from the table with cards from your hand. Points go for capturing the most cards, the most spades, the aces and two special cards, the 10♦ and the 2♠. First to 21 wins.",
+    goal: "Capture cards from the table with cards from your hand. Points go for the most cards, the most spades, the aces, the 10♦ and the 2♠. First to 21 wins.",
+    setup: [
+      "Deal two at a time until each player has 4 cards and 4 cards are face up on the table.",
+      "Put the rest of the deck aside. The player to the dealer's left goes first, then play goes left.",
+      "When every hand is empty, deal 4 more each (none to the table) until the deck runs out."
+    ],
     play: [
-      "Pick a dealer. The dealer deals two cards at a time: two face down to each other player, two face up to the table, two face down to themselves, then all of that once more. Now everyone has 4 cards and 4 cards lie face up in the middle. Put the rest of the deck face down to one side. The player to the dealer's left goes first, then play goes clockwise.",
-      "Card values: an Ace is 1 and the cards 2 to 10 count their number. Jacks, Queens and Kings have no number.",
-      "On your turn, play one card from your hand. It has to do one of three things: capture, build, or trail.",
-      "Capture: a card from your hand takes every table card of the same rank (a 7 takes a 7) and any groups of table cards that add up to it (a 9 takes a 5 with a 4). It can do both at once: a 9 can take a 9, plus a 6 with a 3. A Jack, Queen or King only takes one card of the same rank. Put your card and the cards you took face down in a pile in front of you.",
-      "Build: put a card from your hand on a table card to make a total you will capture next turn, and say it out loud. Holding a 9, put a 4 on a 5 and say “building 9”. You must hold a card of that number. A build can only be taken whole, by a card of its number, and anyone holding that card may take it.",
-      "Adding to a build: put a card on it to raise the total, if you hold a card of the new total (a 2 on a build of 7 makes 9). Or add cards that make the same total (a 5 with a 4 put on a build of 9): that makes a double build, and its number can't change any more. Cards already in a build are never split up.",
-      "Trail: put a card face up on the table and do nothing else. You may trail even when you could capture, but not while a build you were the last to make or add to is still on the table: then you must capture, build, or add to a build.",
-      "When every hand is empty, the dealer deals 4 more cards to each player, two at a time, but none to the table. Keep going until the deck is used up: 6 deals in all with 2 players, 4 with 3, 3 with 4. The dealer says “last” when dealing the final cards.",
-      "After the very last card is played, whoever made the last capture takes any cards still on the table. That ends the hand: count up and enter the points. The next hand is dealt by the player on the dealer's left.",
-      "Common house rule: a sweep, taking every card on the table in one capture, is worth 1 point. Turn one card of the sweep face up in your pile to remember it."
+      "Play one card from your hand. It must capture, build or trail.",
+      "Capture: take table cards of the same rank, or groups that add up to your card (a 9 takes a 5 and a 4).",
+      "Build: put a card on a table card to make a total you'll capture next turn, and say it (“building 9”). Trail: just lay a card face up."
+    ],
+    details: [
+      "Card values: ace 1, 2 to 10 their number. Jacks, queens and kings have no number: each only takes one card of the same rank.",
+      "One card can capture several things at once: a 9 can take a 9 plus a 6 and a 3.",
+      "You must hold a card of a build's total. A build is only taken whole, by its number, and anyone holding that card may take it.",
+      "You can raise a build (a 2 on a 7 makes 9) if you hold the new total, or add cards making the same total for a double build, which can't change any more.",
+      "You may trail even when you could capture, but not while a build you last made or raised is on the table.",
+      "After the last card, whoever made the last capture takes the cards left on the table.",
+      "House rule: a sweep (taking every table card at once) is worth 1."
     ],
     scoring: [
-      "Most cards: 3. Most spades: 1. Big Casino, the 10♦: 2. Little Casino, the 2♠: 1. Each ace: 1. That is 11 points in every hand.",
-      "If players tie for the most cards or the most spades, nobody gets those points.",
+      "Most cards 3. Most spades 1. Big Casino (10♦) 2. Little Casino (2♠) 1. Each ace 1. That's 11 points every hand.",
+      "Ties for most cards or most spades score nothing.",
       "Each round in this app is one hand, the whole deck. Enter each player's (or team's) points for it, plus 1 for each sweep if you play that rule. Players with nothing enter 0. Then tap Next round."
     ],
-    end: "The first player or team with 21 or more at the end of a hand wins. If two reach 21 in the same hand, the higher total wins; if they are still tied, play another hand."
+    tips: [
+      "Grab spades and aces when you can.",
+      "Don't trail a card that lets the next player add up to a capture."
+    ],
+    end: "The first to 21 at the end of a hand wins. If two reach it, the higher total wins."
   },
   president: {
     players: "4 to 7 players is best; 3 can play.",
     needs: "A standard 52-card deck, no jokers.",
-    goal: "Get rid of all your cards before anyone else. The order you finish in sets your rank for the next hand: first out is the President, last out is the Scum, and the Scum has to hand over their best cards.",
+    goal: "Get rid of all your cards before anyone else. Finish first and you're President; finish last and you're the Scum, who has to hand over their best cards.",
+    setup: [
+      "Deal out the whole deck. It's fine if some get one more card.",
+      "In the first hand, the player to the dealer's left starts. Play goes left."
+    ],
+    start: "From the second hand: the Scum gives the President their two best cards and gets two unwanted cards back. The Vice-Scum and Vice-President swap one. The President leads.",
     play: [
-      "Pick a dealer. Deal out the whole deck one card at a time, clockwise; it's fine if some players get one card more than others. In the first hand nobody has a rank yet, so the player to the dealer's left starts. Play goes clockwise.",
-      "Card order, high to low: 2, Ace, King, Queen, Jack, 10 down to 3. The 2 is the best card and the 3 the lowest. Suits don't matter.",
-      "The starting player leads: they put a single card, or a set of cards of the same rank (a pair, three of a kind, four of a kind), face up in the middle.",
-      "Going clockwise, each player either passes or beats what was played last: a higher single card on a single, a higher set with the same number of cards on a set. Two 6s can be beaten by two 7s or two Kings, but not by one King and not by three 7s.",
-      "You may always pass, even when you could play, and passing doesn't stop you from playing when your turn comes round again.",
-      "When everyone else passes after someone's play, the middle is cleared: turn those cards face down and set them aside. The player who played last leads anything they like. If that player has just run out of cards, the next player who still has cards leads.",
-      "When you play your last card, you are out of this hand, and you are skipped from then on. Keep playing until only one player is left holding cards.",
-      "Ranks: the first player out is the President, the second the Vice-President, the middle players are Citizens, the second-to-last is the Vice-Scum and the last player left is the Scum.",
-      "Next hand: the Scum deals. Before play starts, the Scum gives the President their two highest cards, and the President gives back any two cards they don't want. The Vice-Scum gives the Vice-President their highest card and gets any one card back. With 3 players, only the President and the Scum swap. The President leads first.",
-      "Common house rules: the 3♣ starts the first hand; playing the same rank as the card just played skips the next player; a 2 clears the middle at once; jokers are added as the very highest cards; players change seats so the President sits in the best chair."
+      "Beat the last play with the same number of cards: a higher single on a single, a higher pair on a pair.",
+      "Or pass. Passing now doesn't stop you playing next time round.",
+      "When everyone else passes, the middle is cleared and whoever played last leads anything they like."
+    ],
+    details: [
+      "Card order, high to low: 2, A, K, Q, J, 10 … 3. Suits don't matter.",
+      "Two 6s are beaten by two 7s, but not by one king or three 7s.",
+      "Play your last card and you're out of the hand. Keep going until one player is left.",
+      "Ranks: first out is President, second Vice-President, the middle are Citizens, second-to-last Vice-Scum, last the Scum.",
+      "House rules some groups use: the 3♣ starts; matching the last card skips the next player; a 2 clears the middle; jokers are top cards."
     ],
     scoring: [
-      "After each hand: the President scores 2, the Vice-President 1, everyone else 0.",
+      "Each hand: President 2, Vice-President 1, everyone else 0.",
+      "Some groups give minus points to the bottom ranks.",
       "Enter 2 for the President, 1 for the Vice-President and 0 for everyone else, then tap Next round.",
       "Some groups give minus points to the bottom ranks: with 5 players 2, 1, 0, −1, −2. For a minus score, switch +/− to −."
     ],
-    end: "The first player to reach 11 points wins. Pick a different target under Adjust rules or name for a shorter or longer game."
+    tips: [
+      "Save 2s and aces to take control.",
+      "Play low singles and pairs early."
+    ],
+    end: "The first to 11 points wins. Pick a different target under Adjust rules or name for a shorter or longer game."
   },
   rummy: {
     players: "2 to 6 players, each playing for themselves (best with 2 to 4).",
     needs: "A standard 52-card deck, no jokers.",
-    goal: "Get rid of all your cards by laying them down in sets and runs. When someone goes out, everyone else counts the cards still in their hand as penalty points. When someone reaches 100, the lowest score wins.",
+    goal: "Get rid of all your cards by laying them down in sets and runs. Cards left in your hand count against you. When someone reaches 100, the lowest score wins.",
+    setup: [
+      "Deal 10 cards each for 2 players, 7 for 3 or 4, 6 for 5 or 6.",
+      "Put the rest face down as the stock and turn the top card face up as the discard pile.",
+      "The player to the dealer's left goes first. The deal moves left each hand."
+    ],
     play: [
-      "Pick a dealer. Deal cards one at a time, face down, clockwise: 10 each for 2 players, 7 each for 3 or 4, 6 each for 5 or 6. Put the rest face down as the draw pile (the stock) and turn its top card face up beside it to start the discard pile. The player to the dealer's left goes first, then play goes clockwise. The deal moves one seat to the left each hand.",
-      "Your turn has three parts: 1) draw a card, 2) lay down cards if you can and want to, 3) discard a card.",
-      "Draw: take the top card of the stock, or the top card of the discard pile.",
-      "Melds are what you lay down. A set is 3 or 4 cards of the same rank (three 8s). A run is 3 or more cards in a row in one suit (4, 5, 6 of hearts). Aces are low: A-2-3 is a run, Q-K-A is not. Lay down as many melds as you like, face up in front of you.",
-      "Laying off: add cards from your hand to any meld on the table, yours or anyone else's: the fourth 8 to a set of 8s, or the 3 or the 7 of hearts to that 4-5-6.",
-      "Discard: end your turn by putting one card face up on the discard pile. You can't throw away the card you just took from the discard pile.",
-      "Going out: the hand ends the moment someone gets rid of their last card, by laying it down or by discarding it. If your last cards all go down as melds, you don't need to discard.",
-      "If the stock runs out, the next player may take the top discard, or turn the discard pile over, without shuffling, to make a new stock.",
-      "Going rummy: laying down your whole hand in one turn, when you haven't laid down or laid off anything earlier in the hand, doubles everyone's penalty that hand.",
-      "Common house rules: Aces can be high or low (Q-K-A is a run, and Aces count 15); only one meld per turn; you must always finish with a discard. Gin Rummy and Rummy 500 are different games with their own guides."
+      "Take the top card of the stock or the discard pile.",
+      "Lay down sets and runs, or add cards to any meld on the table.",
+      "Throw one card face up on the discard pile (not the one you just took from it)."
+    ],
+    details: [
+      "A set is 3 or 4 of the same rank (three 8s). A run is 3 or more in a row in one suit (4♥ 5♥ 6♥). Aces are low: A-2-3 yes, Q-K-A no.",
+      "The hand ends the moment someone gets rid of their last card. If your last cards all go down as melds, you don't need to discard.",
+      "If the stock runs out, turn the discard pile over (don't shuffle) to make a new one.",
+      "Going rummy (laying your whole hand down in one turn without having melded before) doubles everyone's penalty.",
+      "House rules some groups use: aces high or low (and worth 15); one meld per turn; you must finish with a discard."
     ],
     scoring: [
-      "Card values: Jacks, Queens and Kings 10; Aces 1; 2 to 10 their number.",
+      "Card values: J, Q, K 10; aces 1; 2 to 10 their number.",
+      "The player who goes out scores 0. Everyone else scores the cards still in their hand.",
       "Tap who went out: they get 0. Everyone else types the total of the cards still in their hand, even cards that would make a meld. If the winner went rummy, double those numbers. Then tap Next round.",
       "The classic way counts the other way round: the winner scores everyone else's cards and the highest score wins. To play like that, change the scoring to a target score (100 is common) and Each round to Only the winner scores under Adjust rules or name, then tap who went out and type everyone else's total."
     ],
-    end: "When anyone reaches 100 or more at the end of a hand, the game is over. The lowest score wins."
+    tips: [
+      "Get rid of high cards that don't fit anything.",
+      "Watch what others pick up so you don't feed them."
+    ],
+    end: "When anyone reaches 100 at the end of a hand, the lowest score wins."
   },
   spiteAndMalice: {
     players: "2 players. 3 or 4 can play with a third deck.",
     needs: "Two standard 52-card decks of the same size, shuffled together, no jokers (104 cards). Add a third deck for 3 or 4 players.",
-    goal: "Be the first to play every card of your pay-off pile onto the shared center piles, which everyone builds up from Ace to Queen.",
+    goal: "Be the first to play every card in your pay-off pile onto the shared center piles, which everyone builds up from ace to queen.",
+    setup: [
+      "Shuffle two decks together, no jokers (a third for 3 or 4 players).",
+      "Deal each player a pay-off pile of 20 face down and turn its top card up. Deal 5 cards each as your hand. The rest is the draw pile.",
+      "The higher pay-off card goes first. Play goes left."
+    ],
     play: [
-      "Shuffle the decks together. Deal each player a pay-off pile of 20 cards face down, and turn its top card face up. Then deal each player a hand of 5 cards. Put the rest face down in the middle as the draw pile. Leave room in the middle for the center piles, and in front of each player for up to 4 side piles of their own. Whoever shows the higher pay-off card goes first; if they tie, shuffle the pay-off piles and turn up new top cards. Play goes clockwise.",
-      "Card order: Ace, 2, 3 up to 10, Jack, Queen. Suits don't matter. Kings are wild.",
-      "Start your turn by drawing from the draw pile until you hold 5 cards.",
-      "Then play as many cards as you can onto the center piles. A center pile must start with an Ace, and every card on it must be exactly one higher than the card on top. You can play from your hand, from the top of your pay-off pile, or from the top of any of your side piles.",
-      "Kings are wild: a King on a center pile counts as the next number up. A King can't start a pile in place of an Ace.",
-      "When you play the top card of your pay-off pile, turn the next one face up. Getting these into the middle is the whole point of the game.",
-      "If you play all 5 cards from your hand, draw 5 more and keep going.",
-      "You must end your turn by putting one card from your hand on one of your side piles. You can have up to 4; any card can go on any of them, covering what's there. Only the top card of a side pile can be played. You can't move cards between side piles or put a pay-off card on one.",
-      "When a center pile reaches a Queen (or a King standing for a Queen), it's finished: shuffle it into the draw pile.",
-      "Agree before you start how many center piles may be open at once: pagat's main rules say 3, many families allow 4, some no limit.",
-      "With 3 or 4 players, play clockwise. Four can play as partners sitting across from each other: you may play from your partner's pay-off pile and side piles to the center, but you only discard on your own side piles. A team wins when both pay-off piles are empty."
+      "Draw until you hold 5 cards.",
+      "Play cards onto center piles: each starts with an ace and goes up by one. Play from your hand, your pay-off pile or your side piles.",
+      "End your turn by putting one card from your hand on one of your 4 side piles."
+    ],
+    details: [
+      "Card order: A, 2 … 10, J, Q. Suits don't matter.",
+      "Kings are wild: a king on a center pile counts as the next card. It can't start a pile.",
+      "Play the top of your pay-off pile and turn the next one up. That's the whole point of the game.",
+      "Play all 5 cards in your hand and you draw 5 more.",
+      "Only the top card of a side pile can be played. You can't move cards between side piles.",
+      "A center pile that reaches a queen is finished: shuffle it into the draw pile.",
+      "Agree how many center piles may be open at once (3 or 4 is common)."
     ],
     scoring: [
-      "Only the winner scores: 5 points, plus 1 for each card left in the other player's pay-off pile (with more players, in all the other pay-off piles). Winning with 6 cards left in the other pile scores 11.",
-      "Tap who emptied their pay-off pile and type their points, then tap Next round. Everyone else gets 0.",
-      "If the draw pile runs out and can't be refilled, the game is a draw: nobody scores, so don't save a round; just deal again."
+      "Only the winner scores: 5 points plus 1 for each card left in the other pay-off piles.",
+      "Tap who emptied their pay-off pile and type their points, then tap Next round. Everyone else gets 0."
     ],
-    end: "Play games until someone reaches 25 points. Many families play to 50 or 100; change the target under Adjust rules or name. For a single game, whoever empties their pay-off pile first wins."
+    tips: [
+      "Don't play a card that lets the next player play their pay-off card.",
+      "Keep side piles in order so you can play several in a row."
+    ],
+    end: "Play games until someone reaches 25 (many families play to 50 or 100). Many families play to 50 or 100; change the target under Adjust rules or name."
   },
   whist: {
     players: "4 players in two teams of two. Partners sit across from each other.",
     needs: "A standard 52-card deck, no jokers. This guide is American short whist: no honours, game to 7. English short whist plays to 5 and adds honours (see the last step).",
-    goal: "Win more of the 13 tricks than the other team. There is no bidding: every trick your team wins past six scores a point. First team to 7 points wins.",
+    goal: "With your partner, win more of the 13 tricks than the other team. Every trick past six scores a point. First team to 7 wins.",
+    setup: [
+      "Deal all 52 cards face down, one at a time, so everyone has 13.",
+      "The dealer turns their last card face up: its suit is trump (it beats all other suits) this hand. It goes into their hand on their first turn.",
+      "The deal moves one seat left each hand."
+    ],
     play: [
-      "Pick a dealer. The dealer deals all 52 cards face down, one at a time, clockwise, starting on their left, so everyone has 13. The dealer turns the very last card (their own) face up: its suit is trump for this hand. It stays face up on the table until the dealer's first turn to play, then goes into the dealer's hand. The deal moves one seat to the left each hand.",
-      "A trick is one card from each player, played clockwise. The player to the dealer's left leads (plays first) to the first trick, and may play any card.",
-      "You must play a card of the suit that was led if you have one. If you don't, you may play any card: a trump to try to win, or a card you don't need.",
-      "The highest trump wins the trick. If nobody played a trump, the highest card of the suit that was led wins. Aces are high: A, K, Q, J, 10 down to 2.",
-      "The winner of a trick picks up the four cards, puts them face down in front of their team, and leads the next trick. Keep each trick as its own little stack so they are easy to count.",
-      "Play all 13 tricks. Partners don't show each other their cards or talk about them.",
-      "Revoke: not following suit when you could have. The traditional penalty is that your team hands 3 of its tricks to the other team.",
-      "English short whist: play to 5 instead of 7, and score honours too. If one team was dealt all four of the Ace, King, Queen and Jack of trump between its two partners, it scores 4; three of them scores 2. A team already at 4 points can't score honours, and tricks are counted before honours."
+      "The player left of the dealer leads any card. Everyone plays one card in turn.",
+      "Play the suit that was led if you can. If you can't, play anything, even trump.",
+      "The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "Aces are high.",
+      "Partners don't show or talk about their cards.",
+      "Revoke (not following suit when you could): your team gives 3 tricks to the other team.",
+      "English short whist: play to 5 and score honours. A team dealt all four of A K Q J of trump scores 4; three of them scores 2."
     ],
     scoring: [
-      "Count your team's tricks. The first six score nothing. Each trick past six (an “odd trick”) is 1 point: 7 tricks is 1, 9 tricks is 3, all 13 is 7.",
-      "Only one team can score for tricks in a hand, because only one team can win more than six tricks.",
+      "The first six tricks score nothing. Each trick past six is 1 point: 7 tricks is 1, 13 tricks is 7.",
       "Add teams as players. Tap the team that won 7 or more tricks and type its tricks minus 6; the other team gets 0. Then tap Next round.",
       "Playing English rules: add honours to the team's number when the trick winners also held them. If the other team held the honours, both teams score that hand: switch Each round to Everyone types a score under Adjust rules or name, and type both numbers."
     ],
-    end: "The first team to reach 7 points wins. Many players go on to a rubber: the first team to win two games. For English short whist, change the target to 5 under Adjust rules or name."
+    tips: [
+      "Lead from your longest suit.",
+      "Watch which trumps have gone."
+    ],
+    end: "The first team to 7 points wins. Many play a rubber: first to win two games. For English short whist, change the target to 5 under Adjust rules or name."
   }
 };
 
@@ -22611,7 +23110,10 @@ function buildGuideSteps(libraryKey, finishInfo) {
     visualHtml: turnFlowHtml(explainer.turn),
     /* Plain guides list a turn as a few short numbered steps; older guides keep the full wording one tap away. */
     textHtml: guide.setup
-      ? '<ol class="guide-turn-steps">' + guide.play.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ol>"
+      ? '<ol class="guide-turn-steps">' + guide.play.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ol>" +
+        (Array.isArray(guide.details) && guide.details.length > 0
+          ? '<details class="guide-details"><summary>Good to know (' + guide.details.length + ")</summary>" + bulletList(guide.details) + "</details>"
+          : "")
       : guide.play.length > 1
         ? '<details class="guide-details"><summary>Every rule, in words (' + (guide.play.length - 1) + ")</summary>" + bulletList(guide.play.slice(1)) + "</details>"
         : ""
