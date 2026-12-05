@@ -265,6 +265,12 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+.mini-game-result-lead {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
 .mini-game-result-rows {
   display: flex;
   flex-direction: column;
@@ -947,6 +953,7 @@
      * @param {number[]} outcome.pointsByPosition Points per player, turn order.
      * @param {string} outcome.summary           Passed to onFinish.
      * @param {string} [outcome.detail]          Optional extra line.
+     * @param {string} [outcome.lead]            Optional line above the headline.
      */
     showFinishedResult(outcome) {
       const session = this;
@@ -962,6 +969,10 @@
         className: 'mini-game-result-panel',
         attributes: { 'aria-live': 'polite', 'data-mini-game-finished': 'true' }
       });
+      /* A reveal that belongs before the winner ("The word was APPLE!"), so the ending reads in order. */
+      if (outcome.lead) {
+        panel.appendChild(createElement('p', { className: 'mini-game-result-lead', text: outcome.lead }));
+      }
       panel.appendChild(createElement('h2', { className: 'mini-game-result-headline', text: outcome.headline }));
       if (outcome.detail) {
         panel.appendChild(createElement('p', { className: 'mini-game-setup-text', text: outcome.detail }));
@@ -2571,9 +2582,10 @@
         if (state.misses >= lives) {
           if (state.setter !== null) {
             scores[state.setter] += HANGMAN_STUMP_POINTS;
-            endWord('Nobody got it. ' + session.players[state.setter].name + ' stumped everyone (+' + HANGMAN_STUMP_POINTS + ')');
+            endWord('Nobody got it. ' + session.players[state.setter].name + ' stumped everyone (+' + HANGMAN_STUMP_POINTS + ')',
+              session.players[state.setter].name + ' stumped everyone (+' + HANGMAN_STUMP_POINTS + ')');
           } else {
-            endWord('Nobody got it.');
+            endWord('Nobody got it.', '');
           }
           return;
         }
@@ -2612,16 +2624,19 @@
       session.sidePanelElement.appendChild(stage);
     }
 
-    function endWord(line) {
+    /* lastLine: how the line reads on the game's final word. An unsolved last word just gets its reveal,
+       because "Nobody got it" next to the winner reads as a contradiction (House Rules PR 98). */
+    function endWord(line, lastLine) {
       const finished = state.wordNumber >= count;
+      if (finished && lastLine !== undefined) { line = lastLine; }
       session.buildEmptyScreen({ hasBoard: false });
       session.sidePanelElement.appendChild(session.createScoreChips(scores));
       session.sidePanelElement.appendChild(session.createMessageLine('The word was ' + state.word.toUpperCase() + '. ' + line));
       session.sidePanelElement.appendChild(wordStage(true));
       if (finished) {
         session.showFinishedResult({
+          lead: 'The word was ' + state.word.toUpperCase() + '!' + (line ? ' ' + line : ''),
           headline: buildHighestScoreHeadline(session.players, scores),
-          detail: 'The last word was ' + state.word.toUpperCase() + '. ' + line,
           summary: buildScoreListSummary(session.players, scores),
           pointsByPosition: scores.slice()
         });
