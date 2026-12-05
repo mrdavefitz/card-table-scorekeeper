@@ -12,6 +12,7 @@
  *      firstPlayer  Pick who goes first with a quick mini game (first-pick.js, shared with House Rules).
  *      timer        A countdown timer for turn limits and word games.
  *      chessClock   A two-sided chess clock with the same time controls as House Rules.
+ *      patternCards Ring Rush pattern cards (Easy or Hard) with a race clock.
  *      teams        Randomly split the players into balanced teams.
  *
  *  The module has no dependencies and does not touch the rest of the page.
@@ -25,7 +26,7 @@
  *          An array of { key, title, description } for building a menu.
  *
  *      window.TableTools.open({
- *          toolKey:   "dice" | "coin" | "firstPlayer" | "timer" | "chessClock" | "teams",
+ *          toolKey:   "dice" | "coin" | "firstPlayer" | "timer" | "chessClock" | "patternCards" | "teams",
  *          container: an empty HTMLElement that fills the screen
  *                     (the application supplies its own header and Close
  *                     button outside this element),
@@ -164,6 +165,13 @@
         },
         chessClock: {
             control: '10+0'
+        },
+        patternCards: {
+            level: 'easy',
+            posts: null,                // The card on show: six posts of color numbers, bottom first.
+            cardNumber: 0,
+            startedAt: null,            // Date.now() when Start turned the card over, or null.
+            stoppedAt: null             // Date.now() when Stop was tapped, or null.
         },
         teams: {
             teamCount: 2,
@@ -554,6 +562,23 @@
 }
 .table-tool-chess-state { font-size: 0.9rem; font-weight: 600; min-height: 1.2em; }
 .table-tool-chess-middle { display: grid; gap: 8px; }
+
+/* ---------- Pattern cards (Ring Rush) ----------
+   The card fills the width; the race clock is as big as the timer's digits. */
+.table-tool-ring-display { gap: 10px; padding: 16px 12px; }
+.table-tool-ring-label { font-weight: 700; font-size: 1rem; }
+.table-tool-ring-card-holder { width: 100%; }
+.table-tool-ring-card { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.table-tool-ring-digits {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: min(18vw, 10vh, 5.5rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+.table-tool-ring-digits.is-running { color: var(--accent); }
+.table-tool-choice-row.table-tool-ring-levels > .table-tool-button { flex: 1 1 40%; }
 
 /* ---------- Teams ---------- */
 .table-tool-team-list {
@@ -2125,6 +2150,189 @@
     }
 
     /* ========================================================================
+     *  Section 10b — Tool: Pattern cards (Ring Rush)
+     *
+     *  For families with a real ring-and-post toy (plays like Color Stack
+     *  Challenge). Deals a pattern card the table races to build: six posts,
+     *  rings in four colors, each color with its own shape so it works without
+     *  telling colors apart. The same cards and look as House Rules' Ring Rush:
+     *    Easy  three rings of one color on four posts, two posts empty.
+     *    Hard  sixteen rings (four of each color) mixed on four posts, 3 to 5
+     *          high, every post with two colors or more, two posts empty.
+     *  The card is dealt face down; Start turns it over and starts the race
+     *  clock (counting up, from the wall clock), Stop freezes it.
+     * ======================================================================== */
+
+    const RING_COLORS = [
+        { name: 'red', shape: 'circle', fill: '#e5534b', ink: '#5a1512', mark: '<circle cx="5" cy="5" r="3.4"/>' },
+        { name: 'yellow', shape: 'triangle', fill: '#f2cf6b', ink: '#5c4510', mark: '<path d="M5 1.4 L8.9 8.4 H1.1 Z"/>' },
+        { name: 'green', shape: 'square', fill: '#59b36b', ink: '#123d1c', mark: '<rect x="1.9" y="1.9" width="6.2" height="6.2" rx=".6"/>' },
+        { name: 'blue', shape: 'diamond', fill: '#4f8fe8', ink: '#0f2c57', mark: '<path d="M5 .9 L9.1 5 L5 9.1 L.9 5 Z"/>' }
+    ];
+    const RING_HARD_HEIGHTS = [[4, 4, 4, 4], [5, 4, 4, 3], [5, 5, 3, 3], [3, 5, 4, 4], [4, 3, 5, 4]];
+
+    /** A new pattern card: six posts, each a list of color numbers from the bottom up. */
+    function dealPatternCard(level) {
+        const posts = [[], [], [], [], [], []];
+        const usedPosts = createShuffledCopy([0, 1, 2, 3, 4, 5]).slice(0, 4).sort(function byNumber(a, b) { return a - b; });
+        if (level !== 'hard') {
+            const colors = createShuffledCopy([0, 1, 2, 3]);
+            usedPosts.forEach(function fillPost(post, index) { posts[post] = [colors[index], colors[index], colors[index]]; });
+            return posts;
+        }
+        const heights = RING_HARD_HEIGHTS[getFairRandomWholeNumberBelow(RING_HARD_HEIGHTS.length)];
+        for (;;) {
+            const bag = createShuffledCopy([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
+            usedPosts.forEach(function fillPost(post, index) { posts[post] = bag.splice(0, heights[index]); });
+            const everyPostMixed = usedPosts.every(function isMixed(post) { return new Set(posts[post]).size >= 2; });
+            if (everyPostMixed) return posts;
+        }
+    }
+
+    /** The card as a picture: a cream card, a base, six posts and the rings. */
+    function drawPatternCard(posts, level, faceDown) {
+        const ringHeight = level === 'hard' ? 26 : 32;
+        const postsHeight = (level === 'hard' ? 5 : 3) * ringHeight + 18;
+        const width = 360;
+        const height = postsHeight + 30;
+        const step = 56;
+        const left = (width - step * 6) / 2;
+        let inside = '<rect x="2" y="2" width="' + (width - 4) + '" height="' + (height - 4) + '" rx="18" fill="#fbf6ec" stroke="#e6dac4" stroke-width="3"/>';
+        if (faceDown) {
+            inside += '<text x="' + width / 2 + '" y="' + (height / 2 + 8) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#17181a" font-family="system-ui, sans-serif">Tap Start to turn it over</text>';
+        } else {
+            const baseY = height - 24;
+            inside += '<rect x="14" y="' + baseY + '" width="' + (width - 28) + '" height="12" rx="6" fill="#d8cbb3"/>';
+            posts.forEach(function drawPost(rings, postIndex) {
+                const centerX = left + step * postIndex + step / 2;
+                inside += '<rect x="' + (centerX - 4) + '" y="' + (baseY - postsHeight + 6) + '" width="8" height="' + (postsHeight - 6) + '" rx="4" fill="#d8cbb3"/>';
+                rings.forEach(function drawRing(color, ringIndex) {
+                    const ring = RING_COLORS[color];
+                    const top = baseY - (ringIndex + 1) * ringHeight + 1;
+                    const markSize = ringHeight * 0.62;
+                    inside += '<rect x="' + (centerX - 23) + '" y="' + top + '" width="46" height="' + (ringHeight - 2) + '" rx="' + (ringHeight - 2) / 2 + '" fill="' + ring.fill + '"/>' +
+                        '<svg x="' + (centerX - markSize / 2) + '" y="' + (top + (ringHeight - 2 - markSize) / 2) + '" width="' + markSize + '" height="' + markSize + '" viewBox="0 0 10 10" fill="' + ring.ink + '">' + ring.mark + '</svg>';
+                });
+            });
+        }
+        return '<svg class="table-tool-ring-card" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + describePatternCard(posts, faceDown) + '">' + inside + '</svg>';
+    }
+
+    function describePatternCard(posts, faceDown) {
+        if (faceDown) return 'Pattern card, face down. Tap Start to turn it over.';
+        return 'Pattern card. ' + posts.map(function describePost(rings, postIndex) {
+            return 'Post ' + (postIndex + 1) + ': ' + (rings.length ? rings.map(function nameRing(color) { return RING_COLORS[color].name + ' ' + RING_COLORS[color].shape; }).join(', ') + ' (top)' : 'empty');
+        }).join('. ') + '.';
+    }
+
+    function renderPatternCardsTool(rootElement) {
+        const cardMemory = sessionMemory.patternCards;
+        if (!cardMemory.posts) cardMemory.posts = dealPatternCard(cardMemory.level);
+        let refreshIdentifier = null;
+        let hasBeenCleanedUp = false;
+
+        const display = createElementWithClass('section', 'table-tool-display table-tool-ring-display');
+        const cardHolder = createElementWithClass('div', 'table-tool-ring-card-holder');
+        const cardLabel = createElementWithClass('div', 'table-tool-ring-label');
+        const digits = createElementWithClass('div', 'table-tool-ring-digits');
+        digits.setAttribute('role', 'timer');
+        const statusLine = createElementWithClass('div', 'table-tool-timer-status');
+        statusLine.setAttribute('aria-live', 'polite');
+        display.appendChild(cardLabel);
+        display.appendChild(cardHolder);
+        display.appendChild(digits);
+        display.appendChild(statusLine);
+
+        const controls = createElementWithClass('div', 'table-tool-controls');
+        const startButton = createButton('Start', 'table-tool-button-primary table-tool-button-large', toggleRace);
+        const newCardButton = createButton('New card', '', dealNewCard);
+        const levelRow = createChoiceRow({
+            accessibleLabel: 'Card level',
+            choices: [{ value: 'easy', label: 'Easy · one color a post' }, { value: 'hard', label: 'Hard · mixed posts' }],
+            selectedValue: cardMemory.level,
+            handleChoice: function handleLevelChoice(level) {
+                cardMemory.level = level;
+                dealNewCard();
+            }
+        });
+        levelRow.element.classList.add('table-tool-ring-levels');
+        controls.appendChild(startButton);
+        controls.appendChild(newCardButton);
+        controls.appendChild(createLabelledField('Cards', levelRow.element));
+        rootElement.appendChild(display);
+        rootElement.appendChild(controls);
+
+        function elapsedMilliseconds() {
+            if (cardMemory.startedAt === null) return 0;
+            return (cardMemory.stoppedAt === null ? Date.now() : cardMemory.stoppedAt) - cardMemory.startedAt;
+        }
+        function formatRaceTime(milliseconds) {
+            const tenths = Math.floor(milliseconds / 100);
+            return formatSecondsAsMinutesAndSeconds(Math.floor(tenths / 10)).replace(/^0/, '') + '.' + (tenths % 10);
+        }
+
+        function dealNewCard() {
+            cardMemory.posts = dealPatternCard(cardMemory.level);
+            cardMemory.cardNumber += 1;
+            cardMemory.startedAt = null;
+            cardMemory.stoppedAt = null;
+            stopRefresh();
+            refresh();
+        }
+
+        /** Start turns the card over and starts the clock; Stop freezes it; after that, Start deals the next card. */
+        function toggleRace() {
+            if (cardMemory.startedAt === null) {
+                cardMemory.startedAt = Date.now();
+                cardMemory.stoppedAt = null;
+                playAppSound('turn');
+                try { if (navigator.vibrate) navigator.vibrate(40); } catch (vibrateError) { /* optional */ }
+                startRefresh();
+            } else if (cardMemory.stoppedAt === null) {
+                cardMemory.stoppedAt = Date.now();
+                playAppSound('win');
+                stopRefresh();
+            } else {
+                dealNewCard();
+                return;
+            }
+            refresh();
+        }
+
+        function refresh() {
+            const started = cardMemory.startedAt !== null;
+            const stopped = cardMemory.stoppedAt !== null;
+            cardLabel.textContent = (cardMemory.level === 'hard' ? 'Hard card' : 'Easy card') + ' · ' + (cardMemory.cardNumber + 1);
+            cardHolder.innerHTML = drawPatternCard(cardMemory.posts, cardMemory.level, !started);
+            digits.textContent = formatRaceTime(elapsedMilliseconds());
+            digits.classList.toggle('is-running', started && !stopped);
+            startButton.textContent = !started ? 'Start' : !stopped ? 'Stop · matched!' : 'Next card';
+            if (!started) statusLine.textContent = 'Everyone builds this card. First to match it calls it.';
+            else if (!stopped) statusLine.textContent = 'Go! One ring at a time, top ring only.';
+            else statusLine.textContent = 'Matched in ' + formatRaceTime(elapsedMilliseconds()) + '. Record who was first.';
+        }
+
+        function startRefresh() {
+            if (refreshIdentifier === null) refreshIdentifier = setInterval(refresh, 100);
+        }
+        function stopRefresh() {
+            if (refreshIdentifier !== null) { clearInterval(refreshIdentifier); refreshIdentifier = null; }
+        }
+        function handleVisibilityChange() { if (document.visibilityState === 'visible') refresh(); }
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        if (cardMemory.startedAt !== null && cardMemory.stoppedAt === null) startRefresh();
+        refresh();
+
+        return function cleanUpPatternCardsTool() {
+            if (hasBeenCleanedUp) return;
+            hasBeenCleanedUp = true;
+            stopRefresh();
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }
+
+    /* ========================================================================
      *  Section 11 — Public interface: window.TableTools
      * ======================================================================== */
 
@@ -2159,6 +2367,12 @@
             title: 'Chess clock',
             description: 'Two clocks: tap your side after your move. Running out loses.',
             render: renderChessClockTool
+        },
+        {
+            key: 'patternCards',
+            title: 'Pattern cards',
+            description: 'Ring Rush: deal an Easy or Hard card and time the race to build it.',
+            render: renderPatternCardsTool
         },
         {
             key: 'teams',
