@@ -1142,6 +1142,8 @@
         gameState.isFinished = true;
         gameState.winningLine = winningLine;
         render();
+        /* A gold stroke through the three in a row (fx.js, as in House Rules). */
+        if (window.FX) window.FX.strike(board, winningLine.map(function cellAt(cellNumber) { return board.children[cellNumber]; }));
         const winner = session.players[moverPosition];
         session.showFinishedResult({
           headline: winner.name + ' wins',
@@ -1209,7 +1211,7 @@
     session.sidePanelElement.appendChild(messageLine);
     const board = createElement('div', {
       className: 'mini-game-connect-four-board',
-      attributes: { 'aria-label': 'Connect Four board' }
+      attributes: { 'aria-label': 'Four in a Row board' }
     });
     session.boardAreaElement.appendChild(board);
 
@@ -2790,7 +2792,7 @@
     },
     {
       key: 'connectFour',
-      title: 'Connect Four',
+      title: 'Four in a Row',
       playerRange: [2, 2],
       description: 'Drop discs into a 7 × 6 grid. Four in a row in any direction wins.',
       start: startConnectFour

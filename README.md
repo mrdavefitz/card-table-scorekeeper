@@ -26,6 +26,7 @@ The app follows the family dashboard standard, shared with House Rules (see `doc
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole app: styles, screens and scoring logic, with comments throughout |
+| `fx.js` | Game-feel motion shared with House Rules (`public/fx.js` there): scores count up with a floating +N, the winner screen's confetti, the gold stroke through a winning line. Off under Reduce motion |
 | `sw.js` | Offline support. Raise `APP_VERSION` when releasing changes |
 | `manifest.webmanifest` | Name, icons and colors used when the app is installed |
 | `fonts/` | Inter (300 to 800) and Space Grotesk (SIL Open Font License) |

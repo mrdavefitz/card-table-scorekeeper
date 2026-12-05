@@ -264,6 +264,29 @@
   .history-list li.score-entry { background: color-mix(in srgb, var(--player-color) 7%, transparent); padding-right: 10px; }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* Winner screen (showFinishScreen), the same beats as House Rules: crown, name, total counting up, Nice try! */
+  .finish-show { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 420px); place-content: center; align-items: center; padding: 16px; background: #0000008c; }
+  .finish-card { box-sizing: border-box; width: 100%; min-width: 0; max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--surface); color: var(--text-primary); border-radius: 16px; padding: 24px 20px 16px; text-align: center; }
+  .finish-crown { font-size: 56px; line-height: 1; }
+  .finish-kicker { margin: 8px 0 0; font: 600 0.8rem/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+  .finish-name { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 4px; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
+  .finish-name span { display: inline-flex; align-items: center; gap: 8px; }
+  .finish-name .color-dot { width: 14px; height: 14px; display: inline-block; }
+  .finish-score { font: 700 3rem/1 var(--font-display); margin-top: 8px; }
+  .finish-score b { font-weight: inherit; }
+  .finish-score small { font-size: 1rem; font-weight: 500; color: var(--text-secondary); margin-left: 6px; }
+  .finish-reason { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+  .finish-others { margin-top: 16px; text-align: left; border-top: 1px solid var(--divider); padding-top: 12px; }
+  .finish-nice { margin: 0 0 8px; font: 600 1.1rem/1.2 var(--font-display); text-align: center; }
+  .finish-row { display: grid; grid-template-columns: 24px 12px 1fr auto; align-items: center; gap: 8px; padding: 6px 0; }
+  .finish-row .color-dot { display: inline-block; }
+  .finish-row b { overflow-wrap: anywhere; }
+  .finish-place { color: var(--text-secondary); text-align: center; }
+  .finish-stat { color: var(--text-secondary); font-size: 0.85rem; text-align: right; }
+  .finish-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .finish-actions .primary { flex: 1; }
+  .finish-actions button { min-height: 48px; }
 </style>
 <style>
   /* ---------- Play screen: round entry, editing, round table ---------- */
@@ -1579,6 +1602,7 @@
 </div>
 
 <!-- Games played on the phone, and table tools (dice, timer…). The app still works if either fails to load. -->
+<script src="fx.js"></script>
 <script src="game-art.js"></script>
 <script src="saucer-shootout.js"></script>
 <script src="arcade-games.js"></script>
@@ -2285,8 +2309,8 @@ const GAME_LIBRARY = {
     note: "Add the two teams as players. Each round is one turn for each team. A team's number is the cards it guessed on its own turn plus the cards the other team skipped or got squeaked on during theirs."
   },
   connectFour: {
-    title: "Connect Four",
-    aliases: ["connect 4", "four in a row", "4 in a row"],
+    title: "Four in a Row",
+    aliases: ["connect four", "connect 4", "four in a row", "4 in a row"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     entryStyle: "winners",
     scoreUnit: { one: "win", many: "wins" },
@@ -2725,7 +2749,7 @@ const GAME_PLAYER_RANGES = {
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
   racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 2], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
   scattergories: [2, 6], scrabble: [2, 4], shanghaiRummy: [3, 8], sixNimmt: [2, 10], skipBo: [2, 6], skullKing: [2, 8],
-  skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [3, 8], taboo: [4, 99],
+  skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
   thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], uno: [2, 10], upwords: [2, 4],
   wizard: [3, 6], yahtzee: [1, 99], yaniv: [2, 5]
 };
@@ -3647,8 +3671,8 @@ const GAME_RULES = {
     end: "Highest total after 3 rounds wins. On a tie, the player with more pudding cards wins."
   },
   swoop: {
-    players: "3 to 8 players.",
-    needs: "Standard decks with 2 jokers each: 2 decks for 3 or 4 players, 3 decks for 5 or 6, 4 decks for 7 or 8. Suits don't matter.",
+    players: "2 to 8 players.",
+    needs: "Standard decks with 2 jokers each: 2 decks for 2 to 4 players, 3 decks for 5 or 6, 4 decks for 7 or 8. Suits don't matter.",
     goal: "Be the first to get rid of every card: your hand and your table cards. Cards left over count against you.",
     setup: [
       "Use decks with 2 jokers each: 2 decks for 3 or 4 players, 3 for 5 or 6, 4 for 7 or 8. Suits don't matter.",
@@ -5134,8 +5158,9 @@ const GAME_RULES = {
     end: "Stop when every player has been describer the same number of times (with uneven teams, agree on how many rounds before you start). The team with more points wins. Tied: each team takes one more turn, then the higher total wins."
   },
   connectFour: {
+    like: "Connect Four",
     players: "2 players.",
-    needs: "This phone, or a Connect Four game: the upright grid of 7 columns and 6 rows, and 21 discs in each of two colors.",
+    needs: "This phone, or a real four-in-a-row game: the upright grid of 7 columns and 6 rows, and 21 discs in each of two colors.",
     goal: "Be the first to line up four of your discs in a row: across, up and down, or on a slant.",
     setup: [
       "On the phone: start the game with both names, tap Play on this phone and pass it back and forth.",
@@ -23310,7 +23335,7 @@ function renderLeaderboard(game, view) {
             ? describeChipStanding(rankedEntry.score, game.rules.moneyPerChip) + " · stack " + formatScore(view.scoresByPlayer[player.identifier])
             : (isLeader && game.rounds.length > 0 ? '<span class="okdot"></span>' : "") + describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted)) + "</span></span>" +
         roundTicksHtml(game, view, player) +
-        '<span class="leaderboard-score tabular">' + (game.rules.modeKey === "chips" ? formatSignedNumber(rankedEntry.score) : formatGameScore(game, rankedEntry.score)) + "</span>" +
+        '<span class="leaderboard-score tabular" data-total-for="' + player.identifier + '" data-total-of="standing">' + (game.rules.modeKey === "chips" ? formatSignedNumber(rankedEntry.score) : formatGameScore(game, rankedEntry.score)) + "</span>" +
       "</div>"
     );
   }).join("");
@@ -23448,7 +23473,7 @@ function renderEntryCard(game, view) {
       const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
       return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
         ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
-        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + "</strong><span>" + escapeHtml(standing) + "</span>" +
+        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + '</strong><span data-total-for="' + player.identifier + '" data-total-of="stack">' + escapeHtml(standing) + "</span>" +
           goalProgressBarHtml(game, scoresGoingIn[player.identifier]) + "</span>" +
         '<span class="pick-mark">' + mark + "</span></button>";
     }).join("");
@@ -23465,7 +23490,7 @@ function renderEntryCard(game, view) {
     const isLastBox = player.identifier === lastPlayerIdentifier;
 
     /* Under the name: the score going in. Phase 10 also shows which phase and what it needs. */
-    let nameDetailsHtml = '<span class="tabular">' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : (game.rules.modeKey === "chips" ? "Stack " : "Score ")) +
+    let nameDetailsHtml = '<span class="tabular"' + (isEditing() ? "" : ' data-total-for="' + player.identifier + '" data-total-of="stack"') + '>' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : (game.rules.modeKey === "chips" ? "Stack " : "Score ")) +
       formatScore(scoresGoingIn[player.identifier]) + "</span>" +
       (isEditing() ? "" : goalProgressBarHtml(game, scoresGoingIn[player.identifier]));
     /* oneScorer: only the winner's box is open. outGetsZero: the player who went out is locked at 0. */
@@ -24591,6 +24616,134 @@ function renderPlayScreen() {
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
   document.getElementById("open-word-check-button").hidden = !(libraryGame && libraryGame.wordCheck);
   renderPlayOnPhoneButton(game, view);
+  animatePlayChanges(game, view);
+}
+
+/*
+  ---------------------------------------------------------------------------
+  Game feel (fx.js, the same helpers as House Rules): a saved round counts each
+  total up with a "+N" floating off it; the game ending opens the winner screen.
+  ---------------------------------------------------------------------------
+*/
+let lastPlayRender = null;
+function animatePlayChanges(game, view) {
+  const previous = lastPlayRender;
+  lastPlayRender = {
+    game: game, roundCount: game.rounds.length, isLocked: Boolean(view.isLocked),
+    stack: Object.assign({}, view.scoresByPlayer), standing: Object.assign({}, view.standingsScoresByPlayer)
+  };
+  /* Only a change made just now in this game: never on opening the app or another game. */
+  if (!previous || previous.game !== game || !window.FX) return;
+  if (game.rounds.length === previous.roundCount + 1) {
+    const now = lastPlayRender;
+    requestAnimationFrame(function () {
+      game.players.forEach(function (player) {
+        const id = player.identifier;
+        const delta = now.stack[id] - previous.stack[id];
+        let floated = false;
+        document.querySelectorAll('[data-total-for="' + id + '"]').forEach(function (element) {
+          if (!element.getClientRects().length) return;
+          const kind = element.dataset.totalOf;
+          const from = previous[kind][id], to = now[kind][id];
+          if (from === to) return;
+          if (Number.isInteger(from) && Number.isInteger(to)) window.FX.countUp(element, from);
+          if (!floated && delta) {
+            floated = true;
+            /* Float from the row's empty box (or tick), so the "+N" never covers the name. */
+            const row = element.closest(".entry-row, .pick-row");
+            const anchor = (row && row.querySelector("input, .locked-zero, .pick-mark")) || element;
+            window.FX.floater(anchor, (delta > 0 ? "+" : "−") + formatScore(Math.abs(delta)), delta < 0 ? "minus" : "");
+          }
+        });
+      });
+      window.FX.pop(document.querySelector("#play-summary .hn"), 1.08);
+    });
+  }
+  if (!previous.isLocked && view.isLocked && !isEditing()) showFinishScreen(game, view);
+}
+
+/** How many rounds each player had the best score in (ties count for everyone tied). */
+function countRoundsWonByPlayer(game, view) {
+  const wins = {};
+  game.players.forEach(function (player) { wins[player.identifier] = 0; });
+  const lowest = game.rules.winningRule === "lowest";
+  game.rounds.forEach(function (round, roundIndex) {
+    if (round.isRebuy) return;
+    const points = view.appliedPointsByRound[roundIndex];
+    const values = game.players.map(function (player) { return points[player.identifier] || 0; });
+    const best = lowest ? Math.min.apply(null, values) : Math.max.apply(null, values);
+    if (values.every(function (value) { return value === best; })) return;
+    game.players.forEach(function (player) { if ((points[player.identifier] || 0) === best) wins[player.identifier] += 1; });
+  });
+  return wins;
+}
+
+/**
+ * The winner screen, as in House Rules: confetti, the winner big with their total counting up from 0,
+ * then everyone else under "Nice try!" with their place, total and rounds won. Rematch, standings or close.
+ */
+function showFinishScreen(game, view) {
+  const oldFinish = document.getElementById("finish-show");
+  if (oldFinish) oldFinish.remove();
+  const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  if (ranked.length === 0) return;
+  const winners = ranked.filter(function (entry) { return entry.rank === 1; });
+  const others = ranked.filter(function (entry) { return entry.rank !== 1; });
+  const roundsWon = countRoundsWonByPlayer(game, view);
+  const roundWord = getRoundWord(game);
+  const isChips = game.rules.modeKey === "chips";
+  const scoreText = function (entry) { return isChips ? formatSignedNumber(entry.score) : formatGameScore(game, entry.score); };
+  const wonText = function (id) { const n = roundsWon[id]; return n === 1 ? "won 1 " + roundWord : "won " + n + " " + roundWord + "s"; };
+  const isTie = winners.length > 1;
+  const overlay = document.createElement("div");
+  overlay.id = "finish-show";
+  overlay.className = "finish-show";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "finish-show-title");
+  overlay.innerHTML =
+    '<div class="finish-card">' +
+      '<div class="finish-crown" aria-hidden="true">' + (isTie ? "🤝" : "👑") + "</div>" +
+      '<p class="finish-kicker">' + (isTie ? "It's a tie!" : "Winner!") + "</p>" +
+      '<h2 id="finish-show-title" class="finish-name">' + winners.map(function (entry) {
+        return '<span><i class="color-dot" style="background:' + entry.player.color + '"></i>' + escapeHtml(entry.player.name) + "</span>";
+      }).join("") + "</h2>" +
+      '<div class="finish-score tabular"><b>' + escapeHtml(scoreText(winners[0])) + "</b>" + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
+      '<p class="finish-reason">' + escapeHtml(view.finish ? view.finish.reason : "") + "</p>" +
+      (others.length ? '<div class="finish-others"><p class="finish-nice">Nice try!</p>' + others.map(function (entry) {
+        return '<div class="finish-row"><span class="finish-place tabular">' + entry.rank + '</span><i class="color-dot" style="background:' + entry.player.color + '"></i>' +
+          '<b>' + escapeHtml(entry.player.name) + "</b>" +
+          '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + " · " + wonText(entry.player.identifier) + "</span></div>";
+      }).join("") + "</div>" : "") +
+      '<div class="finish-actions">' +
+        '<button type="button" class="primary" data-finish="rematch">↻ Rematch</button>' +
+        '<button type="button" data-finish="standings">🏆 Standings</button>' +
+        '<button type="button" class="quiet" data-finish="close" aria-label="Close">✕</button>' +
+      "</div>" +
+    "</div>";
+  document.body.appendChild(overlay);
+  const close = function () { overlay.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = function (keyEvent) { if (keyEvent.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  overlay.addEventListener("click", function (clickEvent) {
+    const button = clickEvent.target.closest("[data-finish]");
+    if (!button && clickEvent.target !== overlay) return;
+    const action = button ? button.dataset.finish : "close";
+    close();
+    if (action === "rematch") document.getElementById("rematch-button").click();
+    if (action === "standings") showPlayTab(2);
+  });
+  overlay.querySelector('[data-finish="rematch"]').focus({ preventScroll: true });
+  if (window.FX && !window.FX.reduceMotion()) {
+    const card = overlay.querySelector(".finish-card");
+    card.animate([{ transform: "translateY(24px) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.25,1)" });
+    const scoreElement = overlay.querySelector(".finish-score b");
+    if (Number.isInteger(winners[0].score)) window.FX.countUp(scoreElement, 0, 900);
+    window.FX.celebrate(overlay.querySelector(".finish-crown"));
+    overlay.querySelectorAll(".finish-row").forEach(function (row, index) {
+      row.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 700 + index * 140, fill: "backwards" });
+    });
+  }
 }
 
 function renderEverything() {
