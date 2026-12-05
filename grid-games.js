@@ -180,7 +180,7 @@
 .grid-game-cell.grid-game-new { animation: gg-claim .45s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes gg-claim { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: .55; } }
 .grid-game-squares { display: grid; gap: 4px; width: var(--mini-game-square-board-width, min(100%, 420px)); padding: 4px; border-radius: 14px; background: var(--surface-muted); }
-.grid-game-square { aspect-ratio: 1; border: 0; padding: 0; border-radius: 8px; background: var(--surface); display: flex; align-items: center; justify-content: center; font: 700 18px/1 var(--font-body); color: var(--text-secondary); min-width: 0; touch-action: manipulation; }
+.grid-game-square { aspect-ratio: 1; border: 0; padding: 0; border-radius: 8px; background: var(--surface); display: flex; align-items: center; justify-content: center; font: 700 18px/1 var(--font-body); color: var(--text-secondary); min-width: 0; min-height: 0; touch-action: manipulation; }
 .grid-game-square:disabled { cursor: default; }
 .grid-game-square.grid-game-arrow { background: transparent; color: var(--accent); }
 .grid-game-square.grid-game-arrow:disabled { color: var(--surface); }
@@ -250,6 +250,13 @@
       handles.scores = fresh;
     };
     return handles;
+  }
+  /* A gold stroke through the winning four, after the last disc lands (fx.js, as in House Rules). */
+  function strikeWin(grid, delayMs) {
+    if (!window.FX) return;
+    /* Measure the squares, not the discs: the last disc is still mid-drop or mid-slide. */
+    const pieces = Array.prototype.slice.call(grid.querySelectorAll('.grid-game-win')).map(function (piece) { return piece.parentElement; });
+    window.FX.strike(grid, pieces, reduceMotion() ? 0 : delayMs);
   }
   function finishWithWinner(session, position, detail) {
     const winner = session.players[position];
@@ -377,7 +384,7 @@
     const cells = new Array(R * C).fill(null);
     const state = { current: session.startingPosition(), last: null, win: null, over: false, moves: 0, popped: false };
     const ui = screen(session, pop ? 'Tap a column to drop a disc, or one of your bottom discs to pop it out.' : 'Tap a column to drop a disc.');
-    const grid = el('div', { className: 'grid-game-squares', attributes: { 'aria-label': 'Connect Four board' } });
+    const grid = el('div', { className: 'grid-game-squares', attributes: { 'aria-label': 'Four in a Row board' } });
     grid.style.gridTemplateColumns = 'repeat(' + C + ', 1fr)';
     grid.style.background = '#1f4fa8';
     session.boardAreaElement.appendChild(grid);
@@ -404,8 +411,8 @@
     function after(side) {
       const mine = state.win = (state.last !== null && lineOf(cells, state.last, R, C, 4)) || anyLine(side);
       const theirs = state.popped ? anyLine(1 - side) : null;
-      if (mine) { state.over = true; render(); finishWithWinner(session, side, 'Four in a row.'); return; }
-      if (theirs) { state.win = theirs; state.over = true; render(); finishWithWinner(session, 1 - side, 'The pop made four for them.'); return; }
+      if (mine) { state.over = true; render(); strikeWin(grid, 450); finishWithWinner(session, side, 'Four in a row.'); return; }
+      if (theirs) { state.win = theirs; state.over = true; render(); strikeWin(grid, 0); finishWithWinner(session, 1 - side, 'The pop made four for them.'); return; }
       if ((cells.every(function (x) { return x !== null; }) && !pop) || state.moves >= R * C * 3) { state.over = true; render(); finishDraw(session, 'The board filled up.'); return; }
       state.current = 1 - side;
       if (pop && cells.every(function (x) { return x !== null; }) && cells.slice((R - 1) * C).indexOf(state.current) < 0) { state.over = true; render(); finishDraw(session, 'The board filled up.'); return; }
@@ -488,7 +495,7 @@
       if (at < 0) return;
       cells[at] = state.current; state.last = at; state.from = from;
       const line = lineOf(cells, at, N, N, 4);
-      if (line) { state.win = line; state.over = true; render(); finishWithWinner(session, state.current, 'Four in a row.'); return; }
+      if (line) { state.win = line; state.over = true; render(); strikeWin(grid, 450); finishWithWinner(session, state.current, 'Four in a row.'); return; }
       if (cells.every(function (x) { return x !== null; })) { state.over = true; render(); finishDraw(session, 'The board filled up.'); return; }
       state.current = 1 - state.current;
       render();
@@ -765,7 +772,7 @@
   }
 
   MG.register({ key: 'dotsAndBoxes', title: 'Dots and Boxes', playerRange: [2, 4], description: 'Draw lines between dots. Close a shape to claim it and go again. Squares, triangles, honeycombs, hearts and more.', start: startDotsAndBoxes });
-  MG.register({ key: 'connectFour', title: 'Connect Four', playerRange: [2, 2], description: 'Drop discs and line up four. Classic or big board, with an optional Pop out rule.', start: startConnectFour });
+  MG.register({ key: 'connectFour', title: 'Four in a Row', playerRange: [2, 2], description: 'Drop discs and line up four. Classic or big board, with an optional Pop out rule.', start: startConnectFour });
   MG.register({ key: 'fourWinds', title: 'Four Winds', playerRange: [2, 2], description: 'Slide discs in from any side. They glide until they hit something. Four in a row wins.', start: startFourWinds });
   MG.register({ key: 'linkUp', title: 'Link Up', playerRange: [2, 2], description: 'Claim hexagons and join your two sides of the board. No draws.', start: startLinkUp });
   MG.register({ key: 'spread', title: 'Spread', playerRange: [2, 2], description: 'Grow or jump, and turn your neighbours your colour. Most pieces wins.', start: startSpread });

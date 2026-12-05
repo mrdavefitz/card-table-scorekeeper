@@ -14,7 +14,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-05-arcade-4";
+const APP_VERSION = "2026-12-05-game-feel-1";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
@@ -24,6 +24,8 @@ const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./fx.js",
+  "./game-art.js",
   "./saucer-shootout.js",
   "./arcade-games.js",
   "./solo-puzzles.js",
@@ -36,6 +38,7 @@ const APP_FILES = [
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
   "./icons/favicon-32-dark.png",
+  "./fonts/fredoka-latin.woff2",
   "./fonts/inter-latin-300-normal.woff2",
   "./fonts/inter-latin-400-normal.woff2",
   "./fonts/inter-latin-500-normal.woff2",
