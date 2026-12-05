@@ -2097,6 +2097,31 @@ const GAME_LIBRARY = {
     summary: "First to 10 points",
     note: "In the first round, enter 2 for everyone (their two starting settlements). After that, each round is one turn around the table: enter points gained (settlement 1, city upgrade +1, Longest Road or Largest Army 2). When a player loses Longest Road or Largest Army, switch +/− to − and enter 2. Victory point cards stay secret: enter them when they are shown."
   },
+  backgammon: {
+    title: "Backgammon",
+    aliases: ["back gammon", "tavla", "tables"],
+    settings: { modeKey: "target", targetScore: 3 },
+    entryStyle: "winners",
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [2, 2],
+    summary: "1 a game, 2 a gammon, 3 a backgammon · first to 3",
+    note: "Each round is one game. Tap Won? next to the winner, then switch to 2 for a gammon (the loser bore off none) or 3 for a backgammon. Same rules as House Rules' Backgammon."
+  },
+  patternHunt: {
+    title: "Pattern Hunt",
+    aliases: ["trios", "pattern race", "spot the trio"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "trio", many: "trios" },
+    summary: "Most trios wins",
+    note: "An original House Rules game. At the table, enter how many trios each player took this game. Same trio rule as House Rules: shape, colour, count and fill each all the same or all different."
+  },
+  wordGrid: { wordCheck: "words",
+    title: "Word Grid",
+    aliases: ["letter grid", "word race", "4x4 words"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "One grid per round · words only you found score · highest wins",
+    note: "House Rules' Word Grid at the table: write a 4×4 grid of letters (or use any letter cubes), set a 2-minute timer, then cross off shared words and enter each player's points."
+  },
   chess: {
     title: "Chess",
     aliases: ["chess match", "kings and queens"],
@@ -2445,16 +2470,15 @@ const GAME_CATEGORIES = [
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
-    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "phase10",
-      "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
-    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords"] },
+    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
     gameKeys: ["bunco", "farkle", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["connectFour", "dotsAndBoxes", "hangman", "letterLock", "mancala", "rockPaperScissors", "saucerShootout", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
@@ -2469,7 +2493,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
-  azul: [2, 4], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
+  azul: [2, 4], backgammon: [2, 2], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
@@ -2498,6 +2522,9 @@ const GAME_ROUND_ENTRY = {
   bidWhist: { pattern: "oneScorer", pickerQuestion: "Which team bid?", roundHint: "Tap the bidding team. Made it: books over six. Set: switch +/− to − and type the bid. No trump doubles." },
   bigTwo: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1 each, 2 each with 10–12 left, 39 for all 13." },
   blackjack: { pattern: "chips", roundHint: "Type each player's chips won, or switch +/− to − for a loss. The dealer gets the opposite of the rest." },
+  backgammon: { pattern: "winners", roundHint: "Tap who won this game. A gammon is 2, a backgammon 3: switch the amount." },
+  patternHunt: { pattern: "everyone", roundHint: "Type how many trios each player took." },
+  wordGrid: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
   cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
@@ -4328,6 +4355,41 @@ const GAME_RULES = {
     details: ["A wrong guess ends your turn, or loses the game if the room set it that way.", "Questions you've asked stay in the list, marked asked."],
     tips: ["Ask questions that split the faces about in half, like hair colour or glasses.", "Only guess when one or two faces are left."],
     end: "The first player to guess the other's secret person wins."
+  },
+  backgammon: {
+    players: "2 players.",
+    needs: "A backgammon board, 15 checkers of each colour and two dice each (or one pair to share).",
+    goal: "Be first to move all 15 of your checkers around the board, into your home corner and off.",
+    setup: ["Each player starts with 15 checkers: 2 far away, 5 at the middle of the far side, 3 near the middle of your side and 5 in your home corner."],
+    start: "Each player rolls one die. The higher roll goes first and plays both numbers.",
+    play: ["Roll two dice.", "Move one checker by each number, toward your home. Doubles move four times.", "You can't land on a point with two or more of the other colour. Land on one alone and it goes to the bar."],
+    details: ["A checker on the bar must come back in on the far side before you move anything else.", "You must use both numbers if you can. If only one can be used, use the bigger one.", "Once all 15 are home, roll to bear them off. A high number can take off your farthest checker."],
+    scoring: ["A win is 1 point. Win before the other player has borne any off: a gammon, 2. If they also still have a checker on the bar or in your home: a backgammon, 3."],
+    tips: ["Keep checkers in pairs: two on a point can't be hit.", "Build a wall of points in front of a checker you've sent to the bar."],
+    end: "First to bear off all 15 wins the game. Play to 3 points for a short match."
+  },
+  patternHunt: {
+    players: "2 to 6 players.",
+    needs: "House Rules on each phone (it deals the cards). At the table, this just keeps the score.",
+    goal: "Find the most trios before time runs out or the deck is used up.",
+    setup: ["12 cards are laid out. Every card has a shape, a colour, a count (1 to 3) and a fill (solid, striped or empty)."],
+    start: "Everyone plays at once. There are no turns.",
+    play: ["Look for three cards that make a trio.", "A trio: for each of shape, colour, count and fill, the three cards are all the same or all different.", "Claim the three cards. A real trio is yours, and new cards fill the gaps."],
+    details: ["Claim three that aren't a trio and you sit out for 3 seconds.", "If no trio can be made, 3 more cards are added."],
+    tips: ["If two cards match on something, the third must match too. If they differ, the third must be the remaining kind.", "Pick any two cards: only one card in the whole deck completes their trio. Look for it."],
+    end: "When time's up, or the deck runs out with no trio left, most trios wins."
+  },
+  wordGrid: {
+    players: "2 to 6 players.",
+    needs: "A 4×4 grid of letters (write one, or use letter cubes), a timer, and paper and a pencil each.",
+    goal: "Score the most points with words nobody else found.",
+    setup: ["Everyone looks at the same 4×4 grid of letters. Set the timer for 1, 2 or 3 minutes."],
+    start: "Everyone plays at once when the timer starts.",
+    play: ["Find a word of 3 or more letters by joining letters that touch: across, down or on a slant.", "Use each square only once in a word. Qu counts as two letters.", "Write the word down. Find as many as you can before time runs out."],
+    details: ["Words found by more than one player score nothing.", "Only real words count; no names, and no rude words."],
+    scoring: ["3 or 4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more 11. Shared words 0."],
+    tips: ["Look for endings like -ING, -ED and -ER to stretch short words.", "Long words are worth far more, and nobody else is likely to find them."],
+    end: "After the last round, the highest total wins."
   },
   chess: {
     players: "2 players.",
