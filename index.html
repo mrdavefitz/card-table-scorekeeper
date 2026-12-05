@@ -1924,6 +1924,12 @@ const GAME_LIBRARY = {
   golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
     note: "Switch +/− to − for a negative hole." },
+  fairway: { title: "Fairway", aliases: ["fairway golf", "8 card golf", "eight card golf", "play nine with cards"],
+    settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
+    note: "Two decks and four jokers. Switch +/− to − for a negative hole (jokers, matching bonuses)." },
+  summit: { title: "Summit", aliases: ["12 card golf", "twelve card golf", "skyjo with cards"],
+    settings: { modeKey: "limit", limitScore: 100 },
+    note: "Two decks and four jokers. Switch +/− to − for a negative round. Ended the round without the lowest score? Double their points." },
   handAndFoot: {
     title: "Hand and Foot",
     aliases: ["hand & foot", "hand n foot"],
@@ -2720,7 +2726,7 @@ const GAME_LIBRARY_KEYS_BY_TITLE = Object.keys(GAME_LIBRARY).sort(function (firs
 */
 const GAME_CATEGORIES = [
   { key: "playing-cards", label: "Playing cards", description: "Games for a regular deck of cards",
-    gameKeys: ["bigTwo", "canasta", "crazyEights", "cribbage", "euchre", "fiveHundred", "ginRummy", "goFish", "golf", "handAndFoot", "hearts",
+    gameKeys: ["bigTwo", "canasta", "crazyEights", "cribbage", "euchre", "fiveHundred", "ginRummy", "goFish", "golf", "fairway", "summit", "handAndFoot", "hearts",
       "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
       "tonk", "trash", "yaniv",
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
@@ -2757,7 +2763,7 @@ const GAME_PLAYER_RANGES = {
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
-  golf: [2, 6], handAndFoot: [4, 6], hearts: [3, 6], kingsCorner: [2, 6], liverpoolRummy: [3, 8], lostCities: [2, 2],
+  golf: [2, 6], fairway: [2, 6], summit: [2, 6], handAndFoot: [4, 6], hearts: [3, 6], kingsCorner: [2, 6], liverpoolRummy: [3, 8], lostCities: [2, 2],
   loveLetter: [2, 6], mancala: [2, 2], mexicanTrain: [2, 8], milleBornes: [2, 6], nertz: [2, 8], noThanks: [3, 7],
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
   racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 2], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
@@ -2835,6 +2841,8 @@ const GAME_ROUND_ENTRY = {
   ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." },
   goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). A book is all 4 of one card, like four 7s. The books add up to 13." },
   golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −." },
+  fairway: { pattern: "everyone", roundHint: "Everyone types their hole total: jokers −5, K 0, A 1, J 11, Q 12, matched columns 0, two or more matched columns of one number −5 each more. Below 0? Switch +/− to −." },
+  summit: { pattern: "everyone", roundHint: "Everyone types the cards left on their table: jokers −2, K 0, A 1, J 11, Q 12. Ended it without the lowest score? Double it. Below 0? Switch +/− to −." },
   handAndFoot: { pattern: "teams", roundHint: "Each team types its hand total: cards laid down plus bonuses, minus cards left. Below 0? Switch +/− to −." },
   hearts: { pattern: "everyone", roundHint: "Everyone types points taken: hearts 1 each, queen of spades 13. Shot the moon? 0 for them, 26 for the rest." },
   kingsCorner: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (they get 0). Everyone else types 1 per card left in hand, 10 per King." },
@@ -3337,6 +3345,74 @@ const GAME_RULES = {
       "Don't turn your last card face up too soon: everyone else gets one more turn after you."
     ],
     end: "When someone has all six cards face up, everyone else gets one more turn. Then every card is turned over and added up. After 9 holes, the lowest total wins."
+  },
+  fairway: {
+    like: "Play Nine",
+    players: "2 to 6 players.",
+    needs: "Two regular decks with four jokers (108 cards).",
+    goal: "Finish with the lowest score. Like real golf, low is good. A game is 9 holes, and each hole is one deal.",
+    setup: [
+      "Shuffle two decks together with four jokers.",
+      "Deal eight cards face down to each player. Without looking, lay them in two rows of four.",
+      "Put the rest face down as the draw pile and turn its top card face up to start the discard pile."
+    ],
+    start: "Before anyone plays, each player turns any two of their own cards face up. The player to the dealer's left goes first.",
+    play: [
+      "Take one card: the top of the draw pile (a surprise) or the top of the discard pile (you can see it).",
+      "Swap it for any one of your eight cards. Your old card goes face up on the discard pile.",
+      "Drew from the draw pile and don't want it? Throw it away and turn one of your face-down cards up instead. A card from the discard pile has to be kept."
+    ],
+    details: [
+      "With only one face-down card left, you may throw away and keep that last card face down.",
+      "When someone has all eight cards face up, everyone else gets one last turn. Then every card is turned up and the hole is scored."
+    ],
+    scoring: [
+      "Jokers minus 5, kings 0, aces 1, 2 to 10 their number, jacks 11, queens 12.",
+      "The same number above and below in one column cancels to 0. Two jokers in a column don't cancel: they're still minus 10.",
+      "Bonus: two matching columns of the same number score minus 10 more, three score minus 15, four score minus 20.",
+      "Switch +/− to − for a negative hole."
+    ],
+    tips: [
+      "Get rid of jacks and queens first.",
+      "Take a discard that matches one of your face-up cards, and put it in the same column.",
+      "Two columns of the same number are worth a bonus, so a second pair of 6s beats a lone low card.",
+      "Don't turn your last card up too soon: everyone else gets one more turn after you."
+    ],
+    end: "After 9 holes, the lowest total wins."
+  },
+  summit: {
+    like: "Skyjo",
+    players: "2 to 6 players.",
+    needs: "Two regular decks with four jokers (108 cards).",
+    goal: "Keep your total low. When anyone reaches 100 points, the game ends and the lowest total wins.",
+    setup: [
+      "Shuffle two decks together with four jokers.",
+      "Deal twelve cards face down to each player. Without looking, lay them in three rows of four.",
+      "Put the rest face down as the draw pile and turn its top card face up to start the discard pile."
+    ],
+    start: "Before anyone plays, each player turns any two of their own cards face up. The player to the dealer's left goes first.",
+    play: [
+      "Take one card: the top of the draw pile (a surprise) or the top of the discard pile (you can see it).",
+      "Swap it for any one of your cards. Your old card goes face up on the discard pile.",
+      "Drew from the draw pile and don't want it? Throw it away and turn one of your face-down cards up instead. A card from the discard pile has to be kept.",
+      "Three face-up cards of the same number in one column? Put all three on the discard pile. That column is gone and scores nothing."
+    ],
+    details: [
+      "When someone has every card face up, everyone else gets one last turn. Then every card is turned up and the round is scored.",
+      "Careful: if the player who ended the round doesn't have the lowest score that round, their points count double."
+    ],
+    scoring: [
+      "Jokers minus 2, kings 0, aces 1, 2 to 10 their number, jacks 11, queens 12.",
+      "Add up every card still on the table. Cleared columns score nothing.",
+      "Ended the round but someone scored the same or lower? Your points count double (only if they're above 0).",
+      "Switch +/− to − for a negative round."
+    ],
+    tips: [
+      "Two of a number in a column? Hunt for the third: the whole column vanishes.",
+      "Throw away high cards from the draw pile and turn a card up instead.",
+      "Only finish when you're sure you're lowest, or the double will hurt."
+    ],
+    end: "When anyone reaches 100 points at the end of a round, the game ends. The lowest total wins."
   },
   handAndFoot: {
     like: "Canasta",
@@ -10637,6 +10713,199 @@ const GAME_EXAMPLES = {
         "Cy −2 − 2 = −4"
       ],
       "result": "Ann 4 · Ben 21 · Cy −4 (switch to −, type 4)"
+    }
+  ],
+  fairway: [
+    {
+      "title": "One hole: score each column",
+      "hands": [
+        {
+          "who": "Ann",
+          "total": "−3",
+          "groups": [
+            {
+              "faces": [
+                "9♠",
+                "9♥"
+              ],
+              "label": "Column pair",
+              "sum": "0"
+            },
+            {
+              "faces": [
+                "4♣",
+                "4♦",
+                "4♠",
+                "4♥"
+              ],
+              "label": "Two columns of 4s: both 0, bonus",
+              "counts": true,
+              "sum": "−10"
+            },
+            {
+              "faces": [
+                "K♥",
+                "7♣"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "0 + 7 = 7"
+            }
+          ]
+        },
+        {
+          "who": "Ben",
+          "total": "23",
+          "groups": [
+            {
+              "faces": [
+                "Q♦",
+                "J♠"
+              ],
+              "label": "Not a pair",
+              "counts": true,
+              "sum": "12 + 11 = 23"
+            },
+            {
+              "faces": [
+                { "face": "JK", "ink": "red" },
+                "3♥"
+              ],
+              "label": "Joker is −5",
+              "counts": true,
+              "sum": "−5 + 3 = −2"
+            },
+            {
+              "faces": [
+                "A♣",
+                "A♦"
+              ],
+              "label": "Column pair",
+              "sum": "0"
+            },
+            {
+              "faces": [
+                "2♠",
+                "K♣"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "2 + 0 = 2"
+            }
+          ]
+        }
+      ],
+      "math": [
+        "Each pair of cards is one column, top card first",
+        "Ann 0 − 10 + 7 = −3",
+        "Ben 23 − 2 + 0 + 2 = 23"
+      ],
+      "result": "Ann −3 (switch to −, type 3) · Ben 23"
+    }
+  ],
+  summit: [
+    {
+      "title": "One round: add what's left",
+      "hands": [
+        {
+          "who": "Ann",
+          "total": "10",
+          "groups": [
+            {
+              "faces": [
+                "8♠",
+                "8♥",
+                "8♦"
+              ],
+              "label": "Three alike: column gone",
+              "sum": "0"
+            },
+            {
+              "faces": [
+                "K♥",
+                { "face": "JK", "ink": "red" },
+                "A♣"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "0 − 2 + 1 = −1"
+            },
+            {
+              "faces": [
+                "3♠",
+                "2♦",
+                "K♣"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "3 + 2 + 0 = 5"
+            },
+            {
+              "faces": [
+                "5♥",
+                "A♠",
+                "K♦"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "5 + 1 + 0 = 6"
+            }
+          ]
+        },
+        {
+          "who": "Ben (ended the round)",
+          "total": "24",
+          "groups": [
+            {
+              "faces": [
+                "4♠",
+                "2♥",
+                "K♠"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "4 + 2 + 0 = 6"
+            },
+            {
+              "faces": [
+                "A♥",
+                "3♦",
+                "K♦"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "1 + 3 + 0 = 4"
+            },
+            {
+              "faces": [
+                "2♣",
+                "A♦",
+                "K♥"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "2 + 1 + 0 = 3"
+            },
+            {
+              "faces": [
+                { "face": "JK", "ink": "red" },
+                "A♣",
+                "K♣"
+              ],
+              "label": "Column",
+              "counts": true,
+              "sum": "−2 + 1 + 0 = −1"
+            }
+          ]
+        }
+      ],
+      "math": [
+        "Each group is one column, top card first",
+        "Ann 0 − 1 + 5 + 6 = 10",
+        "Ben 6 + 4 + 3 − 1 = 12",
+        "Ben ended the round but Ann is lower, so Ben's 12 doubles to 24"
+      ],
+      "result": "Ann 10 · Ben 24"
     }
   ],
   handAndFoot: [
@@ -18973,6 +19242,58 @@ const GAME_EXPLAINERS = {
       { faces: ["K♥"], points: "0" },
       { faces: ["7♠", "7♥"], points: "Pair in a column: 0" },
       { faces: ["K♠", "2♦", "A♣"], points: "0 − 2 + 1 = −1" }
+    ]
+  },
+  fairway: {
+    deck: ["9♠", "K♥", "Q♦", "4♣", { face: "JK", ink: "red" }, "J♠", "A♦", "7♣", "2♥", "10♠"],
+    setup: [
+      { grid: [2, 4], up: 2, faces: ["9♠", "4♣"], label: "8 cards face down, 2 rows of 4. Turn any 2 up" },
+      { stack: 30, label: "Draw pile (two decks and four jokers)" },
+      { stack: 1, up: true, label: "Discard pile" },
+      { note: "Left of the dealer goes first" }
+    ],
+    turn: ["Take the discard, or draw", "Swap it in, or throw it away and turn one up", "One card left down: you may skip", "All 8 up: everyone else gets one last turn"],
+    special: [
+      { face: "JK", ink: "red", label: "Jokers are minus 5, and two in a column don't cancel" },
+      { face: "K♥", label: "Every king is zero" },
+      { face: "9♠", label: "Same number above and below: the column scores 0" },
+      { face: "4♣", label: "Two or more columns of the same number: −5 each more (−10, −15, −20)" }
+    ],
+    values: [
+      { faces: [{ face: "JK", ink: "red" }], points: "−5" },
+      { faces: ["K♥"], points: "0" },
+      { faces: ["A♦"], points: "1" },
+      { faces: ["2♠", "…", "10♣"], points: "Face value" },
+      { faces: ["J♠"], points: "11" },
+      { faces: ["Q♦"], points: "12" },
+      { faces: ["9♠", "9♥"], points: "Pair in a column: 0" },
+      { faces: ["4♠", "4♥", "4♣", "4♦"], points: "Two columns of 4s: −10" }
+    ]
+  },
+  summit: {
+    deck: ["8♠", "K♥", "Q♦", "3♣", { face: "JK", ink: "red" }, "J♠", "A♦", "5♣", "2♥", "10♠"],
+    setup: [
+      { grid: [3, 4], up: 2, faces: ["8♠", "3♣"], label: "12 cards face down, 3 rows of 4. Turn any 2 up" },
+      { stack: 30, label: "Draw pile (two decks and four jokers)" },
+      { stack: 1, up: true, label: "Discard pile" },
+      { note: "Left of the dealer goes first" }
+    ],
+    turn: ["Take the discard, or draw", "Swap it in, or throw it away and turn one up", "3 alike in a column? Discard them", "All up: everyone else gets one last turn", "Ender not lowest? Their points double"],
+    special: [
+      { face: "JK", ink: "red", label: "Jokers are minus 2" },
+      { face: "K♥", label: "Every king is zero" },
+      { face: "8♠", label: "Three face-up cards of the same number in a column leave the table" },
+      { face: "Q♦", label: "Queens are 12: swap them out fast" }
+    ],
+    values: [
+      { faces: [{ face: "JK", ink: "red" }], points: "−2" },
+      { faces: ["K♥"], points: "0" },
+      { faces: ["A♦"], points: "1" },
+      { faces: ["2♠", "…", "10♣"], points: "Face value" },
+      { faces: ["J♠"], points: "11" },
+      { faces: ["Q♦"], points: "12" },
+      { faces: ["8♠", "8♥", "8♦"], points: "Column gone: 0" },
+      { label: "Ended it, not lowest", points: "Double" }
     ]
   },
   handAndFoot: {

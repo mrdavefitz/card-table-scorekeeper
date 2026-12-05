@@ -55,7 +55,7 @@ const ART = {
   'go-fish': ['custom', 'fish'], 'old-maid': ['cards', ['Q♣']], president: ['cards', ['2♠', '2♥']], blackjack: ['cards', ['A♠', 'K♥']],
   rummy: ['cards', ['5♣', '5♥', '5♠']], 'rummy-500': ['cards', ['A♥', '2♥', '3♥']], 'liverpool-rummy': ['cards', ['9♠', '9♥', '9♦']], 'shanghai-rummy': ['cards', ['4♣', '5♣', '6♣']],
   cribbage: ['custom', 'crib'], checkers: ['board', 'checkers'], chess: ['board', 'chess'], 'four-in-a-row': ['board', 'four'], 'dots-and-boxes': ['board', 'dots'],
-  mancala: ['board', 'mancala'], 'tic-tac-toe': ['board', 'ttt'], golf: ['cards', ['K♦', 'back', 'A♣']], trash: ['cards', ['A♠', '2♥', '3♣']], yaniv: ['cards', ['A♣', '2♦']],
+  mancala: ['board', 'mancala'], 'tic-tac-toe': ['board', 'ttt'], golf: ['cards', ['K♦', 'back', 'A♣']], fairway: ['cards', ['9♠', '9♥', 'back']], summit: ['cards', ['8♣', '8♦', '8♠']], trash: ['cards', ['A♠', '2♥', '3♣']], yaniv: ['cards', ['A♣', '2♦']],
   tonk: ['cards', ['K♣', 'K♦']], 'big-two': ['cards', ['2♠']], 'kings-corner': ['cards', ['K♥', 'Q♠']], 'thirty-one': ['cards', ['A♥', 'K♥', 'Q♥']], war: ['cards', ['K♠', 'K♦']],
   okey: ['tiles', [['7', '#e8735f'], ['8', '#4a78c9'], ['9', '#f2cf6b']]], 'manipulation-rummy': ['cards', ['6♠', '6♥', '7♥']], canasta: ['cards', ['2♣', 'A♦', 'A♠']], 'hand-and-foot': ['cards', ['back', 'back', '2♥']],
   poker: ['cards', ['A♠', 'A♥']], casino: ['cards', ['10♦', '2♠']], 'spite-and-malice': ['cards', ['A♣', 'back']], 'five-hundred': ['cards', ['★', 'J♠']], pinochle: ['cards', ['Q♠', 'J♦']],
