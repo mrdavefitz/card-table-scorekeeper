@@ -179,6 +179,18 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+/* Whose turn: a gold ring with a slow glow, as House Rules' turn ring (still under Reduce motion). */
+.mini-game-score-chip.is-turn {
+  box-shadow: 0 0 0 3px #e9b949, 0 0 12px 3px rgba(233, 185, 73, 0.5);
+  animation: mini-game-turn-ring 1.4s ease-in-out infinite;
+}
+@keyframes mini-game-turn-ring {
+  0%, 100% { box-shadow: 0 0 0 3px #e9b949, 0 0 6px 2px rgba(233, 185, 73, 0.4); }
+  50% { box-shadow: 0 0 0 3px #e9b949, 0 0 16px 6px rgba(233, 185, 73, 0.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-game-score-chip.is-turn { animation: none; box-shadow: 0 0 0 3px #e9b949; }
+}
 .mini-game-score-chip-value {
   font-family: var(--font-display);
   font-weight: 700;
@@ -903,7 +915,21 @@
         attributes: { 'aria-live': 'polite', 'data-current-player': player.identifier }
       });
       paintWithPlayerColor(banner, player);
+      // The gold turn ring (House Rules round 8) goes on this player's score chip, once the chips are on screen.
+      const session = this;
+      session.turnIdentifier = player.identifier;
+      setTimeout(function markTurnLater() { session.markTurn(); }, 0);
       return banner;
+    }
+
+    /** Puts the gold turn ring on the score chip of the player whose turn it is (none once the game is over). */
+    markTurn() {
+      if (!this.rootElement) return;
+      const turnIdentifier = this.turnIdentifier;
+      const hasBanner = Boolean(this.rootElement.querySelector('.mini-game-turn-banner'));
+      this.rootElement.querySelectorAll('.mini-game-score-chip').forEach(function ring(chip) {
+        chip.classList.toggle('is-turn', hasBanner && turnIdentifier !== null && turnIdentifier !== undefined && chip.dataset.player === String(turnIdentifier));
+      });
     }
 
     /**
@@ -928,8 +954,10 @@
      */
     createScoreChips(scoresByPosition) {
       const list = createElement('ul', { className: 'mini-game-score-list', attributes: { 'aria-label': 'Scores' } });
+      const session = this;
+      setTimeout(function markTurnLater() { session.markTurn(); }, 0);
       this.players.forEach(function addChip(player, position) {
-        const chip = createElement('li', { className: 'mini-game-score-chip' });
+        const chip = createElement('li', { className: 'mini-game-score-chip', attributes: { 'data-player': player.identifier } });
         paintWithPlayerColor(chip, player);
         chip.appendChild(createElement('span', { text: player.name }));
         chip.appendChild(createElement('span', {
@@ -957,6 +985,7 @@
      */
     showFinishedResult(outcome) {
       const session = this;
+      session.turnIdentifier = null;
       const pointsByPlayer = {};
       session.players.forEach(function recordPoints(player, position) {
         pointsByPlayer[player.identifier] = outcome.pointsByPosition[position];
