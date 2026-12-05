@@ -5,7 +5,7 @@
 */
 (function () {
 'use strict';
-if (!document.getElementById('sk-arena-css')) { const st = document.createElement('style'); st.id = 'sk-arena-css'; st.textContent = ".sk-arena{display:flex;flex-direction:column;gap:8px;flex:1;height:min(86vh,900px);height:min(86dvh,900px);min-height:420px;background:#22283a;color:#f4f4f1;border-radius:16px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-arena .ska-row{display:flex;justify-content:space-between;gap:16px}\n.sk-arena .ska-row:empty{display:none}\n.sk-arena .ska-box{position:relative;flex:1;min-height:0;touch-action:none}\n.sk-arena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.sk-arena .ska-ctl{display:flex;align-items:center;gap:16px;touch-action:none}\n.sk-arena .ska-ctl.flip{transform:rotate(180deg)}\n.sk-arena .ska-ctl.swap{flex-direction:row-reverse}\n.sk-arena .ska-swap{margin-top:4px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(244,244,241,.12);color:#f4f4f1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}\n.sk-arena .ska-swap:active{transform:scale(.97)}\n.sk-arena .ska-row .ska-ctl:only-child{margin:0 auto}\n.sk-arena .ska-pad{width:96px;height:96px;border-radius:50%;background:rgba(244,244,241,.12);position:relative;flex:none;touch-action:none;box-shadow:inset 0 0 0 3px var(--c)}\n.sk-arena .ska-pad span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--c)}\n.sk-arena .ska-name{display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:15px;max-width:96px;overflow-wrap:anywhere;text-align:center}\n.sk-arena .ska-name b{font:500 20px ui-monospace,\"SF Mono\",Menlo,monospace;font-variant-numeric:tabular-nums}\n.sk-arena .ska-ctl.out .ska-name{opacity:.45}\n.sk-arena .ska-fire{width:88px;height:88px;border-radius:50%;border:0;background:#e8735f;color:#17181a;font-weight:700;font-size:18px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.25),0 8px 20px -8px rgba(232,115,95,.55);transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-fire.on{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}\n.sk-arena .ska-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:16px}\n.sk-arena .ska-count{font:300 88px/1 -apple-system,\"Segoe UI\",Inter,sans-serif;font-variant-numeric:tabular-nums}\n.sk-arena .ska-tip,.sk-arena .ska-banner{background:rgba(23,24,26,.82);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;max-width:90%;overflow-wrap:break-word}\n.sk-arena .ska-banner{font-size:20px;padding:12px 24px}\n@media (max-width:520px){.sk-arena .ska-pad{width:80px;height:80px}.sk-arena .ska-pad span{width:36px;height:36px;margin:-18px}.sk-arena .ska-fire{width:72px;height:72px;font-size:16px}.sk-arena .ska-ctl{gap:8px}}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-fire{transition:none}}\n"; document.head.appendChild(st); }
+if (!document.getElementById('sk-arena-css')) { const st = document.createElement('style'); st.id = 'sk-arena-css'; st.textContent = ".sk-arena{display:flex;flex-direction:column;gap:8px;flex:1;height:min(86vh,900px);height:min(86dvh,900px);min-height:420px;background:#22283a;color:#f4f4f1;border-radius:16px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-arena .ska-row{display:flex;justify-content:space-between;gap:16px}\n.sk-arena .ska-row:empty{display:none}\n.sk-arena .ska-box{position:relative;flex:1;min-height:0;touch-action:none}\n.sk-arena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.sk-arena .ska-ctl{display:flex;align-items:center;gap:16px;touch-action:none}\n.sk-arena .ska-ctl.flip{transform:rotate(180deg)}\n.sk-arena .ska-ctl.swap{flex-direction:row-reverse}\n.sk-arena .ska-swap{margin-top:4px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(244,244,241,.12);color:#f4f4f1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}\n.sk-arena .ska-swap:active{transform:scale(.97)}\n.sk-arena .ska-row .ska-ctl:only-child{margin:0 auto}\n.sk-arena .ska-pad{width:96px;height:96px;border-radius:50%;background:rgba(244,244,241,.12);position:relative;flex:none;touch-action:none;box-shadow:inset 0 0 0 3px var(--c)}\n.sk-arena .ska-pad span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--c)}\n.sk-arena .ska-name{display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:15px;max-width:96px;overflow-wrap:anywhere;text-align:center}\n.sk-arena .ska-name b{font:500 20px ui-monospace,\"SF Mono\",Menlo,monospace;font-variant-numeric:tabular-nums}\n.sk-arena .ska-ctl.out .ska-name{opacity:.45}\n.sk-arena .ska-fire{width:88px;height:88px;border-radius:50%;border:0;background:#e8735f;color:#17181a;font-weight:700;font-size:18px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.25),0 8px 20px -8px rgba(232,115,95,.55);transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-fire.on{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}\n.sk-arena .ska-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:16px}\n.sk-arena .ska-count{font:300 88px/1 -apple-system,\"Segoe UI\",Inter,sans-serif;font-variant-numeric:tabular-nums}\n.sk-arena .ska-tip,.sk-arena .ska-banner{background:rgba(23,24,26,.82);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;max-width:90%;overflow-wrap:break-word}\n.sk-arena .ska-banner{font-size:20px;padding:12px 24px}\n@media (max-width:520px){.sk-arena .ska-pad{width:80px;height:80px}.sk-arena .ska-pad span{width:36px;height:36px;margin:-18px}.sk-arena .ska-fire{width:72px;height:72px;font-size:16px}.sk-arena .ska-ctl{gap:8px}}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-fire{transition:none}}\n.sk-arena .ska-pad{transition:transform 200ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-pad span{transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-pad.held,.sk-arena .ska-pad.held span{transition:none}\n.sk-arena .ska-ctl{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-pad,.sk-arena .ska-pad span{transition:none}}\n.sk-arena .ska-row .ska-ctl{flex:1 1 0;max-width:440px;justify-content:space-between}\n.sk-arena .ska-pad{z-index:1}\n.sk-arena .ska-fire{position:relative;z-index:2}\n.sk-arena .ska-ctl:has(.ska-pad.held) .ska-name{opacity:.3}\n.sk-arena .ska-ctl:has(.ska-pad.held) .ska-swap{pointer-events:none}\n"; document.head.appendChild(st); }
 // ---- public/arena/core.js
 const __m1 = (() => {
 
@@ -159,6 +159,72 @@ function drive(m, b, ix, iy, dt, o) {
   }
 }
 
+/**
+ * Walking on foot, for the maze chase games (Dave, 2026-12-05: players found the old controls
+ * clunky). Plays like a modern top-down game rather than a tank:
+ * - you move the way you push straight away (no turning on the spot first, no slow-down to turn);
+ * - a small dead zone, and full speed from half a push, so a thumb never crawls by accident;
+ * - you stop when you let go, and walls stop you without a bounce;
+ * - corridor help: push into a wall and it finds the way you mean. Along a lane a slanted push
+ *   follows the lane, and a push toward a side lane that opens a little further along walks you
+ *   there and turns you in (like an early turn in an arcade maze game), so kids can just hold the
+ *   way they want to go.
+ * o = { speed, rad }. b gets x, y, a (facing), vx, vy.
+ */
+function walk(m, b, ix, iy, dt, o) {
+  const mag = Math.min(1, Math.hypot(ix, iy));
+  const pw = mag < 0.15 ? 0 : Math.min(1, 0.4 + ((mag - 0.15) / 0.35) * 0.6);
+  let dx = 0, dy = 0;
+  if (pw) [dx, dy] = guide(m, b, ix / Math.hypot(ix, iy), iy / Math.hypot(ix, iy), o.rad);
+  const k = Math.min(1, (pw ? 24 : 30) * dt);
+  b.vx = (b.vx || 0) + (dx * o.speed * pw - (b.vx || 0)) * k;
+  b.vy = (b.vy || 0) + (dy * o.speed * pw - (b.vy || 0)) * k;
+  const nx = b.x + b.vx * dt;
+  if (!hitWall(m, nx, b.y, o.rad)) b.x = nx; else b.vx = 0;
+  const ny = b.y + b.vy * dt;
+  if (!hitWall(m, b.x, ny, o.rad)) b.y = ny; else b.vy = 0;
+  if (dx || dy) { const d = angDiff(Math.atan2(dy, dx) - b.a); b.a = angDiff(b.a + Math.sign(d) * Math.min(Math.abs(d), 22 * dt)); }
+}
+/** Which way to really go for a push (dx, dy) (a unit vector), given the walls round you. */
+function guide(m, b, dx, dy, rad) {
+  if (!hitWall(m, b.x + dx * 4, b.y + dy * 4, rad)) return [dx, dy];
+  const [c, r] = cellOf(m, b.x, b.y), [cx, cy] = centre(c, r);
+  const horiz = Math.abs(dx) >= Math.abs(dy);
+  const D = horiz ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+  const minor = horiz ? dy : dx;
+  const S = Math.abs(minor) > 0.2 ? (horiz ? [0, Math.sign(dy)] : [Math.sign(dx), 0]) : null;
+  // Go `dir`, easing sideways onto the middle of the lane so corners don't catch you.
+  const along = (dir, tx = cx, ty = cy) => {
+    if (!hitWall(m, b.x + dir[0] * 4, b.y + dir[1] * 4, rad)) return dir; // clear ahead: slide along at full speed
+    const e = dir[0] ? b.y - ty : b.x - tx, fix = Math.abs(e) < 1.5 ? 0 : -Math.sign(e) * Math.min(1, Math.abs(e) / 10);
+    const v = dir[0] ? [dir[0], fix] : [fix, dir[1]], n = Math.hypot(v[0], v[1]);
+    return [v[0] / n, v[1] / n];
+  };
+  if (canPass(m, c, r, ...D)) return along(D);
+  if (S && canPass(m, c, r, ...S)) return along(S);
+  // The way you push is shut here: look a few cells along the lane for where it opens.
+  const side = horiz ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+  const pref = S ? (horiz ? Math.sign(dy) : Math.sign(dx)) : Math.sign(horiz ? b.vy || 0 : b.vx || 0);
+  let best = null;
+  for (const st of side) {
+    let cc = c, rr = r;
+    for (let n = 1; n <= 3; n++) {
+      if (!canPass(m, cc, rr, ...st)) break;
+      cc += st[0]; rr += st[1];
+      if (canPass(m, cc, rr, ...D)) {
+        const sc = n - ((st[0] || st[1]) === pref ? 0.5 : 0);
+        if (!best || sc < best.sc) best = { sc, st, cc, rr };
+        break;
+      }
+    }
+  }
+  if (best) {
+    const [tx, ty] = centre(best.cc, best.rr), toGo = best.st[0] ? tx - b.x : ty - b.y;
+    return Math.abs(toGo) < 2 ? along(D, tx, ty) : along(best.st[0] ? [Math.sign(toGo), 0] : [0, Math.sign(toGo)]);
+  }
+  return [dx, dy];
+}
+
 /** Move a bouncing shot along; returns how many walls it bounced off this step. */
 function flyShot(m, s, dt, rad) {
   let bounces = 0;
@@ -189,11 +255,97 @@ function traceShot(m, x, y, a, { rad = 3.5, maxB = 3, steps = 110, stepLen = 6 }
   return null;
 }
 
-return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, flyShot, traceShot };
+return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, walk, guide, flyShot, traceShot };
+})();
+
+// ---- public/arena/stick.js
+const __m2 = (() => {
+
+// Touch and controller input shared by the maze games (Maze Hunters, Zombie Escape, Gem Heist,
+// Yeti Tag, Flag Raid) in House Rules and the scorekeeper.
+// Dave, 2026-12-05: players complained about the controls. Modern phone games use a floating
+// stick: put your thumb down anywhere in the stick area and the stick appears under it, and if
+// your thumb slides past the edge the stick follows it. The old pad only worked if you hit a
+// 112 px circle, and drifting off it stopped you dead.
+
+/**
+ * zone: the element you can put a thumb on (buttons inside it keep their own taps).
+ * base: the stick's ring (rests where CSS puts it), knob: the dot inside it.
+ * flip: the controls are turned upside down (a scorekeeper seat across the table).
+ * onMove([x, y]): the push in screen directions, each -1..1, [0, 0] when let go.
+ */
+function floatStick({ zone, base, knob, flip = false, onMove }) {
+  let id = null, off = [0, 0], rest = null, Z = null;
+  const put = (el, x, y) => { el.style.transform = x || y ? `translate(${flip ? -x : x}px, ${flip ? -y : y}px)` : ''; };
+  const clampOff = (x, y) => [
+    Math.max(Z.left - rest.left, Math.min(Z.right - rest.right, x)),
+    Math.max(Z.top - rest.top, Math.min(Z.bottom - rest.bottom, y)),
+  ];
+  const lim = () => rest.width / 2 - 8;
+  const track = (e) => {
+    const cx = rest.left + rest.width / 2 + off[0], cy = rest.top + rest.height / 2 + off[1];
+    let dx = e.clientX - cx, dy = e.clientY - cy;
+    const L = lim(), d = Math.hypot(dx, dy);
+    if (d > L) {
+      // Past the edge: the stick follows your thumb (as far as the area allows).
+      off = clampOff(off[0] + (dx - (dx / d) * L), off[1] + (dy - (dy / d) * L));
+      put(base, off[0], off[1]);
+      dx = e.clientX - (rest.left + rest.width / 2 + off[0]); dy = e.clientY - (rest.top + rest.height / 2 + off[1]);
+    }
+    const m = Math.hypot(dx, dy), k = m > L ? L / m : 1;
+    put(knob, dx * k, dy * k);
+    onMove([(dx * k) / L, (dy * k) / L]);
+  };
+  zone.addEventListener('pointerdown', (e) => {
+    if (id != null || e.target.closest('button')) return;
+    e.preventDefault();
+    id = e.pointerId;
+    try { zone.setPointerCapture(id); } catch { /* already gone */ }
+    base.classList.add('held');
+    put(base, 0, 0);
+    rest = base.getBoundingClientRect(); Z = zone.getBoundingClientRect();
+    off = clampOff(e.clientX - (rest.left + rest.width / 2), e.clientY - (rest.top + rest.height / 2));
+    put(base, off[0], off[1]);
+    track(e);
+  });
+  zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) track(e); });
+  const end = (e) => {
+    if (e && e.pointerId !== id) return;
+    id = null; off = [0, 0];
+    base.classList.remove('held');
+    put(base, 0, 0); put(knob, 0, 0);
+    onMove([0, 0]);
+  };
+  zone.addEventListener('pointerup', end);
+  zone.addEventListener('pointercancel', end);
+  return { reset: () => end() };
+}
+
+/**
+ * A game controller (Xbox, PlayStation, Switch and most others in a browser): left stick or
+ * d-pad to move, A / Cross, a shoulder button or a trigger for the action button.
+ * Returns { x, y, act } for controller i, or null when there is none.
+ */
+function readPad(i = 0) {
+  const all = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+  const p = [...all].filter(Boolean)[i];
+  if (!p) return null;
+  const b = (n) => !!p.buttons[n]?.pressed;
+  let x = Math.abs(p.axes[0] || 0) > 0.15 ? p.axes[0] : 0, y = Math.abs(p.axes[1] || 0) > 0.15 ? p.axes[1] : 0;
+  if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1;
+  return { x, y, act: b(0) || b(1) || b(5) || b(7) };
+}
+
+/** A tiny buzz on phones that have one (Android); quiet everywhere else and under reduced motion. */
+function buzz(ms = 12) {
+  try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(ms); } catch { /* not supported */ }
+}
+
+return { floatStick, readPad, buzz };
 })();
 
 // ---- public/arena/maze-hunters.js
-const __m2 = (() => {
+const __m3 = (() => {
 const { CELL, makeMaze, wallRects, hitWall, cellOf, centre, findPath, drive, flyShot, traceShot, rnd, angDiff, r1 } = __m1;
 // Maze Hunters: an original Arcade game. Little tanks in one shared maze; shells bounce off the
 // walls; last tank rolling takes the round. Modes: Battle (everyone for themselves), Teams, and
@@ -645,7 +797,8 @@ return { R, SHELL_R, SPEEDS, TEAM_ROUNDS, HUNT_LEVELS, LEVELS, SEAT_COLOURS, TEA
 // ---- scripts/scorekeeper-arena/entry.js
 const __m0 = (() => {
 const { drive, CELL } = __m1;
-const MH = __m2;
+const { floatStick, readPad, buzz } = __m2;
+const MH = __m3;
 // Maze Hunters on one tablet or phone, for the scorekeeper's "Play on this phone": 1 to 4 people
 // round the same screen, each with their own drive pad and Fire button (players 2 and 4 sit
 // across, so their buttons are upside down for them). Same world and rules as House Rules.
@@ -677,23 +830,15 @@ function play(container, o) {
   const keys = new Set();
   box.querySelectorAll('.ska-ctl').forEach((c) => {
     const i = Number(c.dataset.p), pad = c.querySelector('.ska-pad'), knob = pad.querySelector('span'), flip = i % 2 === 1;
-    const mv = (e) => {
-      const r = pad.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const lim = r.width / 2 - 14, m = Math.hypot(dx, dy) || 1, k = Math.min(1, lim / m);
-      knob.style.transform = `translate(${(flip ? -dx : dx) * k}px, ${(flip ? -dy : dy) * k}px)`;
-      // The pad is drawn upside down for the player across the table, but their "up" is the maze's down.
-      sticks[i] = [Math.max(-1, Math.min(1, dx / lim)), Math.max(-1, Math.min(1, dy / lim))];
-    };
-    const end = () => { sticks[i] = [0, 0]; knob.style.transform = ''; };
-    pad.addEventListener('pointerdown', (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); mv(e); });
-    pad.addEventListener('pointermove', (e) => { if (pad.hasPointerCapture(e.pointerId)) mv(e); });
-    pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+    // A floating stick: thumb down anywhere on your own strip (not just the ring) and slide.
+    // Your strip is turned round if you sit across the table; the push still reads in screen directions.
+    floatStick({ zone: c, base: pad, knob, flip, onMove: (v) => { sticks[i] = v; } });
     // Left-handed? Swap this player's pad and Fire sides (remembered per seat on this device).
     const key = `sk.mhSwap${i}`;
     try { c.classList.toggle('swap', localStorage.getItem(key) === '1'); } catch { /* private mode */ }
     c.querySelector('.ska-swap').addEventListener('click', () => { const on = !c.classList.contains('swap'); c.classList.toggle('swap', on); try { localStorage.setItem(key, on ? '1' : '0'); } catch { /* private mode */ } });
     const fb = c.querySelector('.ska-fire');
-    fb.addEventListener('pointerdown', (e) => { e.preventDefault(); fb.classList.add('on'); fireFor(i); });
+    fb.addEventListener('pointerdown', (e) => { e.preventDefault(); fb.classList.add('on'); buzz(); fireFor(i); });
     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => fb.classList.remove('on'));
   });
   const onKey = (e) => {
@@ -707,8 +852,12 @@ function play(container, o) {
   };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   function fireFor(i) { const t = w.tanks[i]; if (t) MH.fire(w, t); }
+  const padWas = humans.map(() => false);
   function inputFor(i) {
     let [x, y] = sticks[i];
+    // Controller i steers player i (left stick or d-pad; A, a shoulder or a trigger for the button).
+    const gp = readPad(i);
+    if (gp) { x += gp.x; y += gp.y; if (gp.act && !padWas[i]) fireFor(i); padWas[i] = gp.act; }
     const m = KEYS[i];
     if (m) { if (keys.has(m.left)) x -= 1; if (keys.has(m.right)) x += 1; if (keys.has(m.up)) y -= 1; if (keys.has(m.down)) y += 1; }
     const d = Math.hypot(x, y);
