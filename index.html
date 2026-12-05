@@ -2299,6 +2299,38 @@ const GAME_LIBRARY = {
     summary: "13 turns · highest wins",
     note: "Each round is one turn each: enter what you wrote in the box you filled (0 if you scratched one). When a player's top section reaches 63, add 35 to that turn. Keep a Yahtzee score sheet to see which boxes are used."
   },
+  rollCall: {
+    title: "Roll Call",
+    aliases: ["five dice", "dice sheet", "yacht dice", "yahtzee style"],
+    settings: { modeKey: "rounds", roundLimit: 13, winningRule: "highest" },
+    summary: "13 turns · highest wins",
+    note: "Plays like Yahtzee, the same as House Rules' Roll Call. Each round is one turn each: enter what you wrote in the box you filled (0 for a scratch). Top section reaches 63? Add 35 to that turn."
+  },
+  pegJump: {
+    title: "Peg Jump",
+    aliases: ["triangle peg game", "peg solitaire", "peg game", "peg board", "golf tee game", "cross peg"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "lowest" },
+    summary: "Pegs left · lowest wins",
+    note: "Everyone plays the same board (on their own board, or one after another). Each round, type the pegs each player had left when no jump was possible. One peg is perfect. Same rules as House Rules' Peg Jump."
+  },
+  starHop: {
+    title: "Star Hop",
+    aliases: ["chinese checkers", "star checkers", "sternhalma", "marble jump", "hop"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "game", many: "games" },
+    summary: "1 a game won · most wins",
+    note: "Plays like Chinese Checkers, the same as House Rules' Star Hop. Each round is one game: tap Won? next to whoever filled their far point first, then Next round."
+  },
+  homeStretch: {
+    title: "Home Stretch",
+    aliases: ["parcheesi", "ludo", "pachisi", "race home", "pawn race"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "game", many: "games" },
+    summary: "1 a game won · most wins",
+    note: "Plays like Parcheesi or Ludo, the same as House Rules' Home Stretch. Each round is one game: tap Won? next to whoever got every pawn home first, then Next round."
+  },
   bananagrams: { entryStyle: "winners", scoreUnit: { one: "hand", many: "hands" }, wordCheck: "words",
     title: "Bananagrams",
     aliases: ["banana grams", "bananas", "speed scrabble"],
@@ -2401,7 +2433,7 @@ const GAME_LIBRARY = {
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     entryStyle: "winners",
     scoreUnit: { one: "match", many: "matches" },
-    playerRange: [2, 2],
+    playerRange: [2, 6],
     miniGame: "rockPaperScissors",
     summary: "Play on this phone · best of 3 or 5",
     note: "Tap Play on this phone: each player picks in secret while the other looks away, then the phone shows both. Tap Save result to keep the match winner. Playing with hands? Tap Won? next to the match winner, then Next round."
@@ -2738,9 +2770,9 @@ const GAME_CATEGORIES = [
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
-    gameKeys: ["bunco", "farkle", "yahtzee"] },
+    gameKeys: ["bunco", "farkle", "rollCall", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
@@ -2766,7 +2798,7 @@ const GAME_PLAYER_RANGES = {
   golf: [2, 6], fairway: [2, 6], summit: [2, 6], handAndFoot: [4, 6], hearts: [3, 6], kingsCorner: [2, 6], liverpoolRummy: [3, 8], lostCities: [2, 2],
   loveLetter: [2, 6], mancala: [2, 2], mexicanTrain: [2, 8], milleBornes: [2, 6], nertz: [2, 8], noThanks: [3, 7],
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
-  racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 2], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
+  racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 6], rollCall: [1, 6], pegJump: [1, 6], starHop: [2, 6], homeStretch: [2, 4], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
   scattergories: [2, 6], scrabble: [2, 4], shanghaiRummy: [3, 8], sixNimmt: [2, 10], skipBo: [2, 6], skullKing: [2, 8],
   skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
   thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], uno: [2, 10], upwords: [2, 4],
@@ -2789,6 +2821,10 @@ const GAME_ROUND_ENTRY = {
   bigTwo: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1 each, 2 each with 10–12 left, 39 for all 13." },
   blackjack: { pattern: "chips", roundHint: "Type each player's chips won, or switch +/− to − for a loss. The dealer gets the opposite of the rest." },
   backgammon: { pattern: "winners", roundHint: "Tap who won this game. A gammon is 2, a backgammon 3: switch the amount." },
+  rollCall: { pattern: "everyone", roundHint: "Type the score each player wrote this turn (0 for a scratch). Top section hit 63? Add 35." },
+  pegJump: { pattern: "everyone", roundHint: "Type the pegs each player had left when no jump was possible. Fewest wins: 1 is perfect." },
+  starHop: { pattern: "winners", roundHint: "Tap who filled their far point first." },
+  homeStretch: { pattern: "winners", roundHint: "Tap who got every pawn home first." },
   patternHunt: { pattern: "everyone", roundHint: "Type how many trios each player took." },
   wordGrid: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
@@ -3057,6 +3093,57 @@ function capitalize(text) {
   ============================================================================
 */
 const GAME_RULES = {
+  rollCall: {
+    like: "Yahtzee",
+    players: "2 to 6 players (or practise alone).",
+    needs: "5 dice and a score sheet with 13 boxes for each player.",
+    goal: "Fill all 13 boxes on your sheet with the biggest scores you can roll.",
+    setup: ["Everyone gets an empty score sheet: 6 top boxes (Ones to Sixes) and 7 bottom boxes."],
+    start: "Pick someone to go first. Play goes round the table, 13 turns each.",
+    play: ["Roll all 5 dice.", "Keep any dice you like and roll the rest. You get up to 3 rolls in all.", "Then write a score in one empty box on your sheet. Nothing fits? Score 0 in a box."],
+    details: ["Each box is used once. After 13 turns your sheet is full.", "Another Roll Call! after 50 in that box: a 100 bonus, and full house and the runs count in full."],
+    scoring: ["Top boxes: add up just the dice of that number (three 4s in Fours = 12). Top boxes adding up to 63 or more: 35 bonus.", "3 of a kind and 4 of a kind: total of all 5 dice. Full house (3 alike + 2 alike): 25.", "Small run (4 in a row): 30. Big run (5 in a row): 40. Roll Call! (all 5 alike): 50. Chance: any dice, their total.", "Each round here is one turn for each player: enter what you wrote in the box (0 for a scratch). Add 35 on the turn your top section reaches 63, and 100 for each extra Roll Call! bonus."],
+    tips: ["Aim for three of each number up top: that's the 63 for the bonus.", "Save Chance for a bad turn.", "Early on, chase Roll Call! and the big run; scratch Ones if you must."],
+    end: "After 13 turns each, the biggest total wins."
+  },
+  pegJump: {
+    like: "Triangle Peg Game",
+    players: "2 to 6 players (or practise alone).",
+    needs: "A peg board: the triangle (15 holes) or the cross (33 holes), full of pegs except one hole.",
+    goal: "Jump pegs until none can jump. Fewest pegs left wins. One peg left is perfect.",
+    setup: ["Fill every hole with a peg except one: the top of the triangle, or the middle of the cross.", "Everyone gets the same board and plays their own at the same time."],
+    start: "There are no turns. Everyone starts jumping together.",
+    play: ["Pick a peg next to another peg, with an empty hole just past it.", "Jump over that peg into the empty hole, in a straight line.", "Take the peg you jumped over off the board.", "Keep jumping until no peg can jump any more."],
+    scoring: ["Count the pegs left on your board. Fewest wins; a tie shares the win.", "1 peg: genius. 2: very smart. 3: pretty good. 4: not bad. 5 or more: keep practising.", "Each round here is one board: type the pegs each player had left. Fewest pegs after the last round wins."],
+    tips: ["Work from the edges in: pegs stuck in corners are the hardest to clear.", "Before you jump, check you aren't leaving one peg all alone.", "On the triangle, start by jumping into the empty top hole."],
+    end: "When nobody can jump, the fewest pegs left wins."
+  },
+  starHop: {
+    like: "Chinese Checkers",
+    players: "2, 3, 4 or 6 players (5 works too).",
+    needs: "A six-pointed star board and 6 marbles each (quick) or 10 each (classic), one colour per player.",
+    goal: "Be first to move all your marbles into the point of the star straight across from where you start.",
+    setup: ["Each player fills one point of the star with their marbles. Two players sit opposite each other; three use every other point."],
+    start: "Pick someone to go first. Play goes round the table.",
+    play: ["Move one marble to an empty hole right next to it.", "Or hop over one marble (anyone's) into the empty hole just past it, in a straight line.", "After a hop you may keep hopping with the same marble, in any direction, as far as the hops go.", "Nothing is captured: hopped marbles stay where they are."],
+    details: ["You can pass through other points, but you can only stop in the middle, your own point or your goal.", "A rival marble left in your goal can't block you: fill every other hole and you win.", "A long game has a move limit; then whoever has the most marbles home wins."],
+    scoring: ["The first player with a full goal wins.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["Build ladders: leave marbles one gap apart so others can hop down them in one long chain.", "Don't leave a marble behind; the last one takes the longest to bring home.", "Hopping over a rival's marble is free: use their marbles as stepping stones."],
+    end: "First to fill their goal point wins."
+  },
+  homeStretch: {
+    like: "Parcheesi or Ludo",
+    players: "2 to 4 players.",
+    needs: "A cross-shaped race board, 4 pawns each (2 for a quick game), and two dice.",
+    goal: "Be first to race all your pawns round the board and up your coloured lane into the middle.",
+    setup: ["Every pawn starts in its nest, the big coloured corner.", "Each colour has a start square next to its nest and a coloured lane leading home."],
+    start: "Pick someone to go first. Play goes round the table.",
+    play: ["Roll both dice. Use each die to move a pawn: one pawn twice, or two pawns.", "A 5 brings a pawn out of the nest onto your start square. So do two dice that add up to 5.", "Land on a rival to send it back to its nest; then move any pawn 20 more. Getting a pawn home gives a 10 bonus.", "Rolled doubles? Roll again after you move."],
+    details: ["Squares with a star are safe: you can't land on a rival there.", "Two of your pawns on one square make a wall. Nobody can pass it, not even your own pawns.", "You need the exact number to get home. A die nobody can use is lost.", "Three doubles in a row end your turn."],
+    scoring: ["First player with every pawn home wins.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["Bring pawns out early so you have choices for every roll.", "Stay on star squares when a rival is close behind you.", "A wall right in front of a rival can hold them up for turns."],
+    end: "First to get every pawn home wins."
+  },
   coverYourAssets: {
     players: "2 to 6 players (best with 4 to 6).",
     needs: "A Cover Your Assets deck. For the classic game, take out the Swap, Move and Penny Jar cards.",
@@ -5412,13 +5499,14 @@ const GAME_RULES = {
     end: "When the board is full or nobody can move, the most pieces wins."
   },
   rockPaperScissors: {
-    players: "2 players.",
+    players: "2 or more players (the phone game is for 2; House Rules plays up to 6).",
     needs: "This phone, or just your hands.",
     goal: "Win more throws than your opponent: best of 3 or best of 5.",
     play: [
       "On the phone: start the game with both names, tap Play on this phone and choose best of 3 or 5. Each player picks Rock, Paper or Scissors while the other looks away, then the phone shows both. With hands: face each other, each make a fist, and count “Rock, paper, scissors, shoot!”, showing your hand on “shoot”.",
       "Rock (a fist) beats scissors. Scissors (two fingers) beat paper. Paper (a flat hand) beats rock.",
       "The same throw from both players is a tie: throw again.",
+      "More than two of you? Everyone shows at once. A round counts when exactly two shapes show: everyone with the winning shape scores a point. One shape all round, or all three, is a tie.",
       "The first to win 2 throws (best of 3) or 3 throws (best of 5) wins the match."
     ],
     scoring: [
