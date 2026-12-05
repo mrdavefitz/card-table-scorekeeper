@@ -1230,6 +1230,13 @@
   @media (prefers-reduced-motion: reduce) {
     button.primary, .table-tool-button-primary, .mini-game-button-primary { transition: none !important; }
   }
+  /* No clipped words (2026-12-05, kept in step with House Rules): text wraps instead of ending in "…".
+     Player names are capped when they're typed, so a name takes at most two lines; long words break. */
+  .leaderboard-name, .player-name, .entry-name strong, .round-table thead th, .podium-name, .crumb b,
+  .leaderboard-detail, .sys .gr span {
+    white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word;
+  }
+  .round-table thead th { max-width: 7.5em; vertical-align: bottom; }
 </style>
 
 <!-- Left rail (desktop only): Home, the game in progress, rounds, rules, dice and timer. Drawn by renderRail(). -->
