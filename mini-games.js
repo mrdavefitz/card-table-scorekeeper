@@ -2353,6 +2353,69 @@
   }
 
   /* ======================================================================
+     4e4. Maze Hunters — up to 4 people round one tablet or phone, each
+     with their own pad and Fire button (engine from maze-hunters.js,
+     generated from House Rules public/arena/)
+     ====================================================================== */
+
+  function startMazeHunters(session) {
+    if (!window.MazeHunters) {
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createMessageLine('Maze Hunters could not load. Reload the app and try again.'));
+      return;
+    }
+    const people = session.players.length;
+    session.showSetupChoice({
+      title: 'Which game?',
+      text: people === 1 ? 'You drive against two computer tanks, or hunt hunter tanks through 12 levels.' : 'Everyone sits round this screen with their own pad and Fire button.',
+      settingName: 'mazeHuntersMode',
+      choices: [{ label: 'Battle', value: 'battle' }, { label: 'Hunt together', value: 'hunt' }],
+      onChoose: function chooseMode(mode) {
+        const speed = function askSpeed(target) {
+          session.showSetupChoice({
+            title: 'Speed',
+            text: 'Gentle is good for little ones.',
+            settingName: 'mazeHuntersSpeed',
+            choices: [{ label: 'Gentle', value: 'gentle' }, { label: 'Normal', value: 'normal' }, { label: 'Fast', value: 'fast' }],
+            onChoose: function chooseSpeed(value) { playMazeHunters(session, mode, target, value); }
+          });
+        };
+        if (mode === 'hunt') { speed(10); return; }
+        session.showSetupChoice({
+          title: 'Win at',
+          text: '+1 for every tank you hit, +2 for being the last one rolling.',
+          settingName: 'mazeHuntersTarget',
+          choices: [{ label: '5 points', value: 5 }, { label: '10 points', value: 10 }, { label: '15 points', value: 15 }],
+          onChoose: speed
+        });
+      }
+    });
+  }
+
+  function playMazeHunters(session, mode, target, speed) {
+    session.buildEmptyScreen();
+    session.sidePanelElement.appendChild(session.createMessageLine(session.players.length > 1
+      ? 'Push your pad toward where you want to go. Fire bounces off the walls.'
+      : 'Push the pad toward where you want to go. On a keyboard: WASD to drive, Space to fire.'));
+    window.MazeHunters.play(session.boardAreaElement, {
+      names: session.players.map(function nameOf(p) { return p.name; }),
+      mode: mode, target: target, speed: speed,
+      onDone: function finished(result) {
+        session.buildEmptyScreen({ hasBoard: false });
+        const best = Math.max.apply(null, result.points);
+        const winners = result.winners.length ? result.winners.map(function nameAt(i) { return session.players[i].name; }) : [];
+        const detail = mode === 'hunt' ? 'Hunt: reached level ' + result.level + ' of 12.' : 'Battle to ' + target + ' points.';
+        session.showFinishedResult({
+          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : 'A computer tank won',
+          detail: detail,
+          summary: (winners.length ? winners.join(' & ') + ' won Maze Hunters with ' + best : 'Maze Hunters: a computer tank won') + (mode === 'hunt' ? ', level ' + result.level : ''),
+          pointsByPosition: result.points.slice()
+        });
+      }
+    });
+  }
+
+  /* ======================================================================
      4f. Word games shared by Hangman and Letter Lock (kept the same as
      House Rules: server/games/words/index.js there holds the same lists)
      ====================================================================== */
@@ -2951,6 +3014,13 @@
       playerRange: [1, 8],
       description: 'Steer your rocket to catch falling stars and dodge the comets. Everyone plays the same wave.',
       start: startArcadeGame('cometDodge')
+    },
+    {
+      key: 'mazeHunters',
+      title: 'Maze Hunters',
+      playerRange: [1, 4],
+      description: 'Drive little tanks round a maze and bounce shells off the walls. Up to 4 people round one screen, each with their own pad and Fire button.',
+      start: startMazeHunters
     },
     {
       key: 'hiveHunt',
