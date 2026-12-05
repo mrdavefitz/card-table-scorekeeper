@@ -2028,6 +2028,101 @@
 
 
   /* ======================================================================
+     4e3. Solo puzzles — pass the phone; everyone plays the same puzzle
+     (Hive Hunt, Number Place, Slide Puzzle and Chip Stack come from
+     solo-puzzles.js, built from House Rules' own puzzle files)
+     ====================================================================== */
+
+  const SOLO_SETUPS = {
+    hiveHunt: { id: 'hive-hunt', title: 'Hive Hunt', question: 'How big a meadow?', text: 'Small is good for little ones. Poking a hive costs 30 seconds.', settingName: 'hiveSize',
+      choices: [{ label: 'Small · 10 hives', value: 'small' }, { label: 'Medium · 20 hives', value: 'medium' }, { label: 'Big · 32 hives', value: 'big' }],
+      options: function (v) { return { size: v }; }, limit: function (v) { return { small: 180, medium: 300, big: 600 }[v]; } },
+    numberPlace: { id: 'number-place', title: 'Number Place', question: 'Which grid?', text: '4×4 uses the numbers 1 to 4, for little ones. A wrong number costs 10 seconds.', settingName: 'numberGrid',
+      choices: [{ label: '4×4', value: 4 }, { label: '6×6', value: 6 }, { label: '9×9', value: 9 }],
+      options: function (v) { return { grid: v, level: 'easy' }; }, limit: function (v) { return { 4: 180, 6: 600, 9: 1200 }[v]; } },
+    slidePuzzle: { id: 'slide-puzzle', title: 'Slide Puzzle', question: 'Which board?', text: 'Put the tiles back in order, 1 in the top left.', settingName: 'slideBoard',
+      choices: [{ label: '3×3 · 8 tiles', value: 3 }, { label: '4×4 · 15 tiles', value: 4 }],
+      options: function (v) { return { board: v }; }, limit: function (v) { return { 3: 180, 4: 600 }[v]; } },
+    chipStack: { id: 'chip-stack', title: 'Chip Stack', question: 'How long a run?', text: 'Swipe to slide the chips. Two the same stack into one worth double.', settingName: 'chipMinutes',
+      choices: [{ label: '2 minutes', value: 2 }, { label: '3 minutes', value: 3 }],
+      options: function () { return {}; }, limit: function (v) { return v * 60; } }
+  };
+
+  function startSoloPuzzle(session, key) {
+    const setup = SOLO_SETUPS[key];
+    if (!window.SoloPuzzles) {
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createMessageLine(setup.title + ' could not load. Reload the app and try again.'));
+      return;
+    }
+    session.showSetupChoice({
+      title: setup.question, text: setup.text, settingName: setup.settingName, choices: setup.choices,
+      onChoose: function choose(value) { playSoloPuzzle(session, setup, value); }
+    });
+  }
+
+  function playSoloPuzzle(session, setup, value) {
+    const totals = session.players.map(function zero() { return 0; });
+    const lines = session.players.map(function none() { return ''; });
+    const seed = Math.floor(Math.random() * 1000000000);
+    const limit = setup.limit(value);
+    let turn = 0;
+    const order = function order(index) { return (session.startingPosition() + index) % session.players.length; };
+
+    function showPassScreen() {
+      const position = order(turn);
+      const player = session.players[position];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(player, 'Pass to ' + player.name));
+      session.sidePanelElement.appendChild(session.createMessageLine(session.players.length > 1 ? 'Everyone gets the same puzzle. The others look away!' : 'Just you and the clock.'));
+      if (turn > 0) session.sidePanelElement.appendChild(session.createScoreChips(totals));
+      const ready = createButton('I’m ' + player.name + ': start', function begin() { play(position); }, { isPrimary: true });
+      ready.setAttribute('data-mini-game-action', 'ready');
+      session.sidePanelElement.appendChild(ready);
+    }
+
+    function play(position) {
+      session.buildEmptyScreen();
+      session.sidePanelElement.appendChild(session.createTurnBanner(session.players[position]));
+      window.SoloPuzzles.play(session.boardAreaElement, {
+        game: setup.id, options: setup.options(value), seed: seed, limit: limit,
+        onDone: function puzzleDone(result) {
+          totals[position] = result.points;
+          lines[position] = result.solved ? 'finished in ' + clockText(result.secs) : result.label;
+          session.sidePanelElement.textContent = '';
+          session.sidePanelElement.appendChild(session.createTurnBanner(session.players[position], result.points + ' points'));
+          session.sidePanelElement.appendChild(session.createMessageLine(lines[position]));
+          turn += 1;
+          if (turn >= session.players.length) {
+            const best = Math.max.apply(null, totals);
+            const winners = session.players.filter(function top(p, i) { return totals[i] === best; }).map(function nameOf(p) { return p.name; });
+            const next = createButton(session.players.length > 1 ? 'See who won' : 'Save result', function finish() {
+              session.buildEmptyScreen({ hasBoard: false });
+              session.showFinishedResult({
+                headline: session.players.length > 1 ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : lines[0],
+                detail: setup.title + ' · ' + session.players.map(function both(p, i) { return p.name + ' ' + lines[i]; }).join(' · '),
+                summary: session.players.length > 1 ? winners.join(' & ') + ' won ' + setup.title + ' with ' + best : session.players[0].name + ' scored ' + best + ' at ' + setup.title,
+                pointsByPosition: totals.slice()
+              });
+            }, { isPrimary: true });
+            session.sidePanelElement.appendChild(next);
+            return;
+          }
+          const next = createButton('Next player', showPassScreen, { isPrimary: true });
+          next.setAttribute('data-mini-game-action', 'next');
+          session.sidePanelElement.appendChild(next);
+        }
+      });
+    }
+    showPassScreen();
+  }
+
+  function clockText(secs) {
+    const s = Math.max(0, Math.round(secs));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  /* ======================================================================
      4e2. Saucer Shootout — pass the phone; everyone flies the same waves
      (the sky comes from saucer-shootout.js, shared with House Rules)
      ====================================================================== */
@@ -2642,6 +2737,34 @@
       playerRange: [1, 8],
       description: 'Tap the saucers and aliens before they fly off. Don’t shoot the cow. Everyone flies the same wave.',
       start: startSaucerShootout
+    },
+    {
+      key: 'hiveHunt',
+      title: 'Hive Hunt',
+      playerRange: [1, 8],
+      description: 'Open every patch of the meadow without poking a hidden beehive. Everyone clears the same meadow.',
+      start: function (session) { startSoloPuzzle(session, 'hiveHunt'); }
+    },
+    {
+      key: 'numberPlace',
+      title: 'Number Place',
+      playerRange: [1, 8],
+      description: 'Fill the grid so every row, column and box has each number once. Everyone solves the same grid.',
+      start: function (session) { startSoloPuzzle(session, 'numberPlace'); }
+    },
+    {
+      key: 'slidePuzzle',
+      title: 'Slide Puzzle',
+      playerRange: [1, 8],
+      description: 'Slide the numbered tiles back into order. Everyone gets the same scramble.',
+      start: function (session) { startSoloPuzzle(session, 'slidePuzzle'); }
+    },
+    {
+      key: 'chipStack',
+      title: 'Chip Stack',
+      playerRange: [1, 8],
+      description: 'Swipe to slide the chips; two the same stack into one worth double. Everyone gets the same chips.',
+      start: function (session) { startSoloPuzzle(session, 'chipStack'); }
     }
   ];
 
