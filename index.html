@@ -79,6 +79,7 @@
     --caution: #f0a15b;
     --fault: #e8735f;
     --attn: #e255b4; /* attention (magenta, matches House Rules): armed tap-again buttons */
+    --amber: #b7791f; /* a setting changed from its default (House Rules' --amber; #f2c14e on dark) */
     --font-display: "Fredoka", ui-rounded, "Inter", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -94,6 +95,7 @@
       --text-secondary: #9b9ea4;
       --positive: #86c9bb;
       --negative: #e8735f;
+      --amber: #f2c14e;
       color-scheme: dark;
     }
   }
@@ -106,6 +108,7 @@
     --text-secondary: #9b9ea4;
     --positive: #86c9bb;
     --negative: #e8735f;
+    --amber: #f2c14e;
     color-scheme: dark;
   }
   :root[data-accent="ocean"] { --accent: #5ab0ff; }
@@ -716,6 +719,12 @@
   .entry-row.is-locked-zero .entry-name strong { opacity: 0.7; }
   .locked-zero { justify-self: end; min-width: 84px; text-align: right; font-weight: 700; color: var(--text-secondary); padding-right: 6px; }
   .entry-row.is-scorer { background: color-mix(in srgb, var(--player-color) 26%, var(--surface)); }
+  /* Callout tags: Gin / Undercut under "Who won the hand?", Blackjack / Bust on a row. Optional; they only set the callout. */
+  .callout-tags { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .callout-tags.on-row { grid-column: 2 / -1; margin-top: 0; }
+  .callout-tag-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .callout-tag { min-height: 44px; padding: 6px 14px; font-size: 0.9rem; background: var(--surface); color: var(--text-secondary); }
+  .callout-tag[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
   .entry-style-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
   /* ---------- Tap who won / who lost ---------- */
@@ -1187,8 +1196,22 @@
   html[data-simple="on"] body { zoom: 1.15; }
   html[data-simple="on"] button { min-height: 48px; }
   html[data-simple="on"] .primary { min-height: 60px; font-size: 19px; }
+  /* Start of a game: the versus splash (House Rules round 8, .vs-splash there). Never shown under Reduce motion. */
+  .vs-splash { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #10261bf0; color: #fff; pointer-events: none; padding: 24px; }
+  .vs-splash .vsart svg { width: 72px; height: 72px; border-radius: 16px; }
+  .vs-splash .vsname { font-family: var(--font-display); font-size: 28px; font-weight: 700; text-align: center; }
+  .vs-splash .vsrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+  .vs-splash .vsall { gap: 12px; }
+  .vs-splash .vsp { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; max-width: 96px; text-align: center; overflow-wrap: anywhere; }
+  .vs-splash .vsseat { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font: 700 22px/1 var(--font-display); }
+  .vs-splash .vsx { font-family: var(--font-display); font-size: 40px; font-weight: 800; color: var(--attn); }
+  @media (prefers-reduced-motion: reduce) { .vs-splash { display: none; } }
   .display-settings { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
   .display-settings > div { display: flex; flex-direction: column; gap: 8px; }
+  /* Changed from the default (as House Rules, Dave 2026-12-05): the label turns amber and a Reset appears. */
+  .setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .setting.is-changed > .section-label { color: var(--amber); }
+  .reset-setting { min-height: 44px; min-width: 64px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--amber); color: var(--amber); }
 
   /* Left rail: desktop only. */
   .sk-rail { display: none; }
@@ -1389,18 +1412,23 @@
     </div>
 
     <div class="setup-footer display-settings">
-      <div><span class="section-label">Display</span>
-      <div class="segmented theme-switch" role="group" aria-label="Light or dark">
+      <div class="setting" data-setting="theme"><span class="section-label">Display</span>
+      <div class="setting-row"><div class="segmented theme-switch" role="group" aria-label="Light or dark">
         <button type="button" data-theme-choice="light">Light</button>
         <button type="button" data-theme-choice="dark">Dark</button>
         <button type="button" data-theme-choice="auto">Auto</button>
-      </div></div>
-      <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
-      <div><span class="section-label">Simple mode</span>
-      <div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
+      </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="accent"><span class="section-label">App colour</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App colour"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
+      <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
         <button type="button" data-simple-choice="off">Off</button>
         <button type="button" data-simple-choice="on">Bigger buttons</button>
-      </div></div>
+      </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
+      <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
+        <button type="button" data-sound-choice="on">🔊 On</button>
+        <button type="button" data-sound-choice="off">🔇 Off</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
     </div>
 
     <div class="start-bar">
@@ -1535,18 +1563,23 @@
         </section>
 
         <div class="play-footer display-settings">
-          <div><span class="section-label">Display</span>
-          <div class="segmented theme-switch" role="group" aria-label="Light or dark">
+          <div class="setting" data-setting="theme"><span class="section-label">Display</span>
+          <div class="setting-row"><div class="segmented theme-switch" role="group" aria-label="Light or dark">
             <button type="button" data-theme-choice="light">Light</button>
             <button type="button" data-theme-choice="dark">Dark</button>
             <button type="button" data-theme-choice="auto">Auto</button>
-          </div></div>
-          <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
-          <div><span class="section-label">Simple mode</span>
-          <div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
+          </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="accent"><span class="section-label">App colour</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App colour"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
+          <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
             <button type="button" data-simple-choice="off">Off</button>
             <button type="button" data-simple-choice="on">Bigger buttons</button>
-          </div></div>
+          </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
+          <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
+            <button type="button" data-sound-choice="on">🔊 On</button>
+            <button type="button" data-sound-choice="off">🔇 Off</button>
+          </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
         </div>
       </section>
 
@@ -22299,6 +22332,45 @@ function beginGame(gameName, rules, players, gameColor, libraryKey) {
   closeEditing();
   renderEverything();
   window.scrollTo(0, 0);
+  showVersusSplash(appState.game);
+}
+
+/**
+ * Start of a game (House Rules round 8): a one-second versus splash with the game's picture and name
+ * and everyone at the table. One shared phone, so nobody is "You". Skipped under Reduce motion and
+ * for one player; taps go straight through it. The deal sound plays either way.
+ */
+function showVersusSplash(game) {
+  playSound("deal", { delay: 80 });
+  if (!game || game.players.length < 2 || (window.FX && window.FX.reduceMotion())) return;
+  const oldSplash = document.querySelector(".vs-splash");
+  if (oldSplash) oldSplash.remove();
+  const artId = game.libraryKey && window.GameArt ? window.GameArt.hrIdFor(game.libraryKey) : null;
+  const face = function (player) {
+    return '<div class="vsp"><span class="vsseat" style="background:' + player.color + ";color:" + chooseTextColorFor(player.color) + '">' +
+      escapeHtml((player.name.trim()[0] || "?").toUpperCase()) + "</span><span>" + escapeHtml(player.name) + "</span></div>";
+  };
+  const two = game.players.length === 2;
+  const splash = document.createElement("div");
+  splash.className = "vs-splash";
+  splash.setAttribute("aria-hidden", "true");
+  splash.innerHTML = (artId ? '<div class="vsart">' + window.GameArt.gameArt(artId, 72) + "</div>" : "") +
+    '<div class="vsname">' + escapeHtml(game.name) + "</div>" +
+    (two
+      ? '<div class="vsrow">' + face(game.players[0]) + '<b class="vsx">VS</b>' + face(game.players[1]) + "</div>"
+      : '<b class="vsx">VS</b><div class="vsrow vsall">' + game.players.map(face).join("") + "</div>");
+  document.body.appendChild(splash);
+  splash.querySelectorAll(".vsp").forEach(function (element, index) {
+    const fromLeft = two ? index === 0 : index % 2 === 0;
+    element.animate([{ transform: "translateX(" + (fromLeft ? -60 : 60) + "px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 320, delay: 80 + index * 70, easing: "cubic-bezier(.2,.8,.25,1)", fill: "backwards" });
+  });
+  const versus = splash.querySelector(".vsx");
+  if (versus) versus.animate([{ transform: "scale(2.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 300, delay: 260, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "backwards" });
+  setTimeout(function () {
+    const gone = function () { splash.remove(); };
+    splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).finished.then(gone, gone);
+  }, 1250);
 }
 
 /** Starts a game from the setup screen as it stands now. */
@@ -22536,6 +22608,7 @@ function resetNewRoundDraft() {
     entryFormState.newRoundDraft[player.identifier] = { sign: defaultSign, text: "", madePhase: false, picked: false };
   }
   entryFormState.newRoundDraft.scorerChoice = null;   // oneScorer / outGetsZero: a player identifier, "nobody", or null (not tapped yet)
+  entryFormState.newRoundDraft.tagByPlayer = {};      // callout tags (Gin, Undercut, Blackjack, Bust): player identifier -> tag id
   entryFormState.isRebuyEntry = false;
   entryFormState.balanceWarningShown = false;
 }
@@ -22577,6 +22650,7 @@ function startEditingRound(roundIndex) {
       picked: points > 0
     };
   }
+  entryFormState.editDraft.tagByPlayer = Object.assign({}, round.calloutByPlayer || {});
   entryFormState.isRebuyEntry = Boolean(round.isRebuy);
   entryFormState.balanceWarningShown = false;
   /* Who scored, worked out from the saved points. */
@@ -22680,6 +22754,7 @@ function submitEntryForm() {
     if (!anyonePicked) {
       entryFormState.showMissing = true;
       renderEntryHint();
+      playSound("error");
       return;
     }
   }
@@ -22688,12 +22763,14 @@ function submitEntryForm() {
       && findPlayersMissingAScore().length === 0 && sumOfChipsTyped() !== 0 && !entryFormState.balanceWarningShown) {
     entryFormState.balanceWarningShown = true;
     renderEntryCard(game, calculateGameView(game));
+    playSound("error");
     return;
   }
   const missingPlayers = findPlayersMissingAScore();
   if (missingPlayers.length > 0) {
     entryFormState.showMissing = true;
     renderEntryCard(game, calculateGameView(game));
+    playSound("error");
     const firstMissingBox = document.getElementById("entry-points-" + missingPlayers[0].identifier);
     if (firstMissingBox) firstMissingBox.focus();
     return;
@@ -22708,6 +22785,8 @@ function submitEntryForm() {
       ? "Going past zero, or leaving 1, is a bust: enter 0 for that turn."
       : "A turn can't go past zero: enter 0 for a bust, or the exact points left.");
     renderEntryHint();
+    /* A bust gets House Rules' "Bust!" stamp (with its buzz) as well as the sentence. */
+    if (window.FX) window.FX.callout("Bust!", { kind: "bust", sub: joinNames(busts.map(function (bust) { return bust.player.name; })) });
     const bustBox = document.getElementById("entry-points-" + busts[0].player.identifier);
     if (bustBox) { bustBox.focus(); bustBox.select(); }
     return;
@@ -22733,6 +22812,15 @@ function submitEntryForm() {
   }
 
   const roundRecord = { pointsByPlayer: pointsByPlayer };
+  /* Callout tags (Gin, Undercut, Blackjack, Bust) only say what happened; they never change the points. */
+  const savedTags = {};
+  Object.keys(draft.tagByPlayer || {}).forEach(function (id) {
+    const tag = draft.tagByPlayer[id];
+    if (!tag || !findCalloutTag(game, tag)) return;
+    if (hasScorerPicker(entryStyle) && String(draft.scorerChoice) !== id) return;
+    savedTags[id] = tag;
+  });
+  if (Object.keys(savedTags).length && !entryFormState.isRebuyEntry) roundRecord.calloutByPlayer = savedTags;
   if (entryFormState.isRebuyEntry) {
     roundRecord.isRebuy = true;
     /* Chips bought are always added. */
@@ -23794,7 +23882,8 @@ function renderEntryCard(game, view) {
     });
     choices.push('<button type="button" class="picker-choice is-nobody" data-scorer="nobody" aria-pressed="' + (pickerDraft.scorerChoice === "nobody") + '">' +
       (entryStyle === "oneScorer" ? "Nobody (a draw)" : "Nobody went out") + "</button>");
-    pickerElement.innerHTML = '<span class="section-label">' + escapeHtml(question) + '</span><div class="picker-choices">' + choices.join("") + "</div>";
+    pickerElement.innerHTML = '<span class="section-label">' + escapeHtml(question) + '</span><div class="picker-choices">' + choices.join("") + "</div>" +
+      calloutTagsHtml(game, pickerDraft, typeof pickerDraft.scorerChoice === "number" ? pickerDraft.scorerChoice : null, true);
   }
 
   /* Tap who won / who lost: one big button per player instead of boxes. */
@@ -23863,6 +23952,7 @@ function renderEntryCard(game, view) {
           ? '<span class="locked-zero tabular">' + lockedLabel + "</span>"
           : '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
             '" enterkeyhint="' + (isLastBox ? "done" : "next") + '" value="' + escapeHtml(playerDraft.text) + '" data-player="' + player.identifier + '">') +
+        (entryFormState.isRebuyEntry ? "" : calloutTagsHtml(game, draft, player.identifier, false)) +
       "</div>"
     );
   }).join("");
@@ -24813,7 +24903,8 @@ function renderToolsSheet() {
         const color = getSetupSeatColor(seatIndex);
         return { identifier: seatIndex, name: String(typedName || "").trim() || "Player " + (seatIndex + 1), color: color, textColor: chooseTextColorFor(color) };
       });
-  window.TableTools.open({ toolKey: chosenToolKey, container: body, players: players });
+  const gameKey = appState.screen === "play" && appState.game ? appState.game.libraryKey : appState.setup.presetKey;
+  window.TableTools.open({ toolKey: chosenToolKey, container: body, players: players, gameKey: gameKey || null });
 }
 function closeToolsSheet() {
   document.getElementById("tools-sheet").hidden = true;
@@ -25017,6 +25108,59 @@ function renderPegboard(game, view) {
   total up with a "+N" floating off it; the game ending opens the winner screen.
   ---------------------------------------------------------------------------
 */
+/*
+  Callout tags (House Rules round 8 event stamps: "Gin!", "Undercut!", "Blackjack!", "Bust!").
+  House Rules sees the cards, so it knows; here a tap says what happened. The tags never change
+  the points: Gin still types its bonus, Blackjack its 1½ times the bet. Bust and Blackjack also set +/−.
+  Gin's tags sit under "Who won the hand?"; Blackjack's sit on each player's row.
+*/
+const CALLOUT_TAGS = {
+  ginRummy: { onPicker: true, question: "How did it end?", tags: [
+    { id: "knock", label: "Knock", text: "Knock!", kind: "combo" },
+    { id: "gin", label: "Gin", text: "Gin!", kind: "boom" },
+    { id: "undercut", label: "Undercut", text: "Undercut!", kind: "boom" }
+  ] },
+  blackjack: { tags: [
+    { id: "blackjack", label: "Blackjack", text: "Blackjack!", kind: "boom", sign: "plus" },
+    { id: "bust", label: "Bust", text: "Bust!", kind: "bust", sign: "minus" }
+  ] }
+};
+function calloutTagsFor(game) { return (game && game.libraryKey && CALLOUT_TAGS[game.libraryKey]) || null; }
+function findCalloutTag(game, tagId) {
+  const set = calloutTagsFor(game);
+  return set ? set.tags.find(function (tag) { return tag.id === tagId; }) || null : null;
+}
+/** The tag buttons for one player: on the picker (Gin) or on their row (Blackjack). */
+function calloutTagsHtml(game, draft, playerIdentifier, onPicker) {
+  const set = calloutTagsFor(game);
+  if (!set || Boolean(set.onPicker) !== onPicker || playerIdentifier === null) return "";
+  const chosen = (draft.tagByPlayer || {})[playerIdentifier];
+  const player = game.players.find(function (entry) { return entry.identifier === playerIdentifier; });
+  return '<div class="callout-tags' + (onPicker ? "" : " on-row") + '">' + (onPicker ? '<span class="section-label">' + escapeHtml(set.question) + "</span>" : "") +
+    '<div class="callout-tag-choices" role="group" aria-label="' + escapeHtml((player ? player.name + ": " : "") + "what happened (optional)") + '">' +
+    set.tags.map(function (tag) {
+      return '<button type="button" class="callout-tag" data-callout-tag="' + tag.id + '" data-tag-player="' + playerIdentifier + '" aria-pressed="' + (chosen === tag.id) + '">' + escapeHtml(tag.label) + "</button>";
+    }).join("") + "</div></div>";
+}
+document.addEventListener("click", function (clickEvent) {
+  const tagButton = clickEvent.target.closest("[data-callout-tag]");
+  if (!tagButton || !appState.game) return;
+  const tag = findCalloutTag(appState.game, tagButton.dataset.calloutTag);
+  if (!tag) return;
+  const draft = getActiveDraft();
+  const playerIdentifier = Number(tagButton.dataset.tagPlayer);
+  const tags = draft.tagByPlayer || (draft.tagByPlayer = {});
+  const turningOn = tags[playerIdentifier] !== tag.id;
+  if (calloutTagsFor(appState.game).onPicker) Object.keys(tags).forEach(function (id) { delete tags[id]; });
+  if (turningOn) tags[playerIdentifier] = tag.id; else delete tags[playerIdentifier];
+  if (!isEditing()) saveState();
+  if (turningOn && tag.sign && draft[playerIdentifier] && draft[playerIdentifier].sign !== tag.sign) setPlayerSign(playerIdentifier, tag.sign);
+  else renderEntryCard(appState.game, calculateGameView(appState.game));
+});
+
+/** A sound from fx.js (House Rules' sfx), if it loaded. */
+function playSound(name, options) { if (window.FX && window.FX.sfx) window.FX.sfx(name, options); }
+
 let lastPlayRender = null;
 function animatePlayChanges(game, view) {
   const previous = lastPlayRender;
@@ -25028,6 +25172,16 @@ function animatePlayChanges(game, view) {
   if (!previous || previous.game !== game || !window.FX) return;
   if (game.rounds.length === previous.roundCount + 1) {
     const now = lastPlayRender;
+    /* Round end: a chip clink as the totals count up (House Rules plays it when a score goes up). */
+    const savedRound = game.rounds[game.rounds.length - 1] || {};
+    const farkled = game.libraryKey === "farkle" && game.players.some(function (player) { return now.stack[player.identifier] === previous.stack[player.identifier]; });
+    playSound(farkled ? "boom" : "chip", { delay: 120 });
+    /* Callouts the scorer tapped (Gin, Undercut, Blackjack, Bust), one after another. */
+    Object.keys(savedRound.calloutByPlayer || {}).slice(0, 4).forEach(function (id, index) {
+      const tag = findCalloutTag(game, savedRound.calloutByPlayer[id]);
+      const player = game.players.find(function (entry) { return String(entry.identifier) === id; });
+      if (tag && window.FX) window.FX.callout(tag.text, { kind: tag.kind, sub: player ? player.name : "", delay: 350 + index * 1400 });
+    });
     requestAnimationFrame(function () {
       game.players.forEach(function (player) {
         const id = player.identifier;
@@ -25135,6 +25289,8 @@ function showFinishScreen(game, view) {
     if (action === "standings") showPlayTab(2);
   });
   overlay.querySelector('[data-finish="rematch"]').focus({ preventScroll: true });
+  /* The winner's fanfare (House Rules' win); a tie gets the softer coin. Sound plays under Reduce motion too. */
+  playSound(isTie ? "coin" : "win", { delay: 300 });
   if (window.FX && !window.FX.reduceMotion()) {
     const card = overlay.querySelector(".finish-card");
     card.animate([{ transform: "translateY(24px) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.25,1)" });
@@ -25420,6 +25576,11 @@ entryRowsElement.addEventListener("input", function () {
   if (!isEditing()) saveState();
 });
 
+/* Score entry: a soft pop when a box is filled in. */
+entryRowsElement.addEventListener("change", function (changeEvent) {
+  if (changeEvent.target.matches("input[data-player]") && parseTypedNumber(changeEvent.target.value) !== null) playSound("pop", { gap: 120 });
+});
+
 /* +/− toggle: flip the sign for that player. */
 entryRowsElement.addEventListener("click", function (clickEvent) {
   /* Phase 10: "Made it?" toggles whether that player completed their phase this round. */
@@ -25435,6 +25596,7 @@ entryRowsElement.addEventListener("click", function (clickEvent) {
   if (pickButton) {
     const pickedDraft = getActiveDraft()[Number(pickButton.dataset.pickPlayer)];
     pickedDraft.picked = !pickedDraft.picked;
+    if (pickedDraft.picked) playSound("pop");
     entryFormState.showMissing = false;
     if (!isEditing()) saveState();
     renderEntryCard(appState.game, calculateGameView(appState.game));
@@ -25701,7 +25863,7 @@ function applySimpleChoice() {
   else document.documentElement.removeAttribute("data-simple");
   document.querySelectorAll("[data-simple-choice]").forEach(function (simpleButton) {
     simpleButton.setAttribute("aria-pressed", String((simpleButton.dataset.simpleChoice === "on") === simpleOn));
-  });
+  });  markChangedSettings();
 }
 document.querySelectorAll(".simple-switch").forEach(function (simpleSwitch) {
   simpleSwitch.addEventListener("click", function (clickEvent) {
@@ -25711,6 +25873,53 @@ document.querySelectorAll(".simple-switch").forEach(function (simpleSwitch) {
     saveState();
     applySimpleChoice();
   });
+});
+
+/* ---------- Sound (House Rules round 8), saved on this device ----------
+   Short, soft sounds (fx.js sfx): on by default, muted while the app is hidden, unchanged by Reduce motion.
+   The choice is kept on this phone only (its own localStorage key), like House Rules' speaker toggle. */
+function applySoundChoice() {
+  const soundIsOn = !window.FX || window.FX.soundOn();
+  document.querySelectorAll("[data-sound-choice]").forEach(function (soundButton) {
+    soundButton.setAttribute("aria-pressed", String((soundButton.dataset.soundChoice === "on") === soundIsOn));
+  });
+  markChangedSettings();
+}
+document.querySelectorAll(".sound-switch").forEach(function (soundSwitch) {
+  soundSwitch.addEventListener("click", function (clickEvent) {
+    const soundButton = clickEvent.target.closest("[data-sound-choice]");
+    if (!soundButton || !window.FX) return;
+    window.FX.setSound(soundButton.dataset.soundChoice === "on");
+    applySoundChoice();
+  });
+});
+
+/* Display settings changed from their default show amber with a Reset (as House Rules' settings).
+   Defaults: Auto, Gold, Simple mode off, Sound on. */
+const DISPLAY_SETTING_DEFAULTS = {
+  theme: { isChanged: function () { return (appState.themeChoice || "auto") !== "auto"; }, reset: function () { appState.themeChoice = "auto"; saveState(); applyThemeChoice(); } },
+  accent: { isChanged: function () { return Boolean(appState.accentChoice) && appState.accentChoice !== "gold"; }, reset: function () { appState.accentChoice = "gold"; saveState(); applyAccentChoice(); } },
+  simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
+  sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } }
+};
+function markChangedSettings() {
+  document.querySelectorAll("[data-setting]").forEach(function (settingElement) {
+    const setting = DISPLAY_SETTING_DEFAULTS[settingElement.dataset.setting];
+    if (!setting) return;
+    const changed = setting.isChanged();
+    settingElement.classList.toggle("is-changed", changed);
+    const resetButton = settingElement.querySelector("[data-reset-setting]");
+    if (resetButton) {
+      resetButton.hidden = !changed;
+      resetButton.setAttribute("aria-label", "Reset " + settingElement.querySelector(".section-label").textContent.toLowerCase() + " to the default");
+    }
+  });
+}
+document.addEventListener("click", function (clickEvent) {
+  const resetButton = clickEvent.target.closest("[data-reset-setting]");
+  if (!resetButton) return;
+  const setting = DISPLAY_SETTING_DEFAULTS[resetButton.dataset.resetSetting];
+  if (setting) setting.reset();
 });
 
 /* ---------- Family dashboard standard (December 2026), shared with House Rules ----------
@@ -25735,7 +25944,7 @@ function applyAccentChoice() {
       const isOn = entry.id === choice;
       return '<button type="button" data-accent-choice="' + entry.id + '" style="--swatch:' + entry.accent + '" aria-label="' + entry.name + '" aria-pressed="' + isOn + '">' + (isOn ? "✓" : "") + "</button>";
     }).join("");
-  });
+  });  markChangedSettings();
 }
 document.addEventListener("click", function (clickEvent) {
   const accentButton = clickEvent.target.closest("[data-accent-choice]");
@@ -26028,6 +26237,7 @@ try {
 
 applyThemeChoice();
 applySimpleChoice();
+applySoundChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();

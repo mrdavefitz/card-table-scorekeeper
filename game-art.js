@@ -83,6 +83,18 @@ const CUSTOM = {
   cup: () => `<path d="M30 30h60l-8 50H38z" fill="#7a4e33"/><rect x="26" y="26" width="68" height="8" rx="4" fill="#5a3a26"/>${die(48, 94, 3, -8, 22)}${die(76, 94, 3, 10, 22)}`,
 };
 const BG = { cards: '#1f5a40', board: '#2a2b2e', dice: '#7a3b4a', tiles: '#3c4a6a', letters: '#3c4a6a', domino: '#4a3a5a', custom: '#1f4d7a' };
+// A colour per genre (round 8: the picker was a wall of green). Flat fills, no gradients.
+const GENRES = [
+  ['#24406b', ['hearts', 'spades', 'euchre', 'whist', 'oh-hell', 'bid-whist', 'five-hundred', 'pinochle', 'pitch']], // trick-taking: navy
+  ['#1f5a40', ['gin-rummy', 'rummy', 'rummy-500', 'liverpool-rummy', 'shanghai-rummy', 'canasta', 'hand-and-foot', 'manipulation-rummy', 'tonk', 'yaniv', 'kings-corner']], // rummy: felt green
+  ['#6a2f5e', ['crazy-eights', 'go-fish', 'old-maid', 'president', 'big-two', 'cheat', 'sevens', 'durak', 'swoop', 'war', 'beggar-my-neighbour', 'memory', 'higher-or-lower', 'spite-and-malice']], // family and shedding: plum
+  ['#7a2f33', ['poker', 'blackjack', 'casino', 'cribbage', 'thirty-one', 'golf', 'trash']], // casino and scoring: deep red
+  ['#1d5f66', ['nertz', 'speed', 'spit', 'california-speed', 'slapjack', 'egyptian-ratscrew', 'snap', 'spoons']], // fast games: teal
+  ['#35502a', ['klondike', 'freecell', 'spider']], // solitaire: moss
+  ['#1b2440', ['saucer-shootout', 'rock-splitter', 'pop-up-aliens', 'star-bricks', 'comet-dodge', 'echo']], // arcade: night sky
+  ['#5a4430', ['checkers', 'chess', 'backgammon', 'mancala', 'nine-mens-morris', 'five-in-a-row', 'reversi']], // classic boards: walnut
+];
+const GENRE_BG = Object.fromEntries(GENRES.flatMap(([c, ids]) => ids.map((id) => [id, c])));
 function gameArt(id, size = 56) {
   const [kind, v] = ART[id] || ['letters', id.slice(0, 2).toUpperCase()];
   let inner = '';
@@ -93,7 +105,7 @@ function gameArt(id, size = 56) {
   else if (kind === 'letters') inner = [...v].map((ch, i) => tile(42 + (i % 2) * 36, (v.length > 2 ? 40 : 60) + Math.floor(i / 2) * 38, ch, ['#f2cf6b', '#86c9bb', '#e6b3c8', '#9dbbe8'][i % 4], 32)).join('');
   else if (kind === 'domino') inner = domino(46, 60, v[0][0], v[0][1], -10) + domino(76, 62, v[1][0], v[1][1], 12);
   else if (kind === 'custom') inner = CUSTOM[v]();
-  const bg = kind === 'board' && ['hangman', 'face', 'trivia', 'guess', 'pattern'].includes(v) ? '#e8e2d4' : BG[kind];
+  const bg = kind === 'board' && ['hangman', 'face', 'trivia', 'guess', 'pattern'].includes(v) ? '#e8e2d4' : GENRE_BG[id] || BG[kind];
   return `<svg class="gart" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true"><rect width="120" height="120" rx="26" fill="${bg}"/>${inner}</svg>`;
 }
   /* Scorekeeper keys are camelCase versions of the House Rules ids, with a few exceptions. */

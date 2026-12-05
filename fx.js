@@ -1,8 +1,13 @@
 /*
   Game-feel helpers, matching House Rules' public/fx.js (countUp, floater, pop, celebrate)
   plus strike(): the gold stroke drawn through a winning line on a board.
-  No dependencies; a classic script that sets window.FX. Every helper does nothing under
+  No dependencies; a classic script that sets window.FX. Every motion helper does nothing under
   Reduce motion (numbers just show their end value).
+
+  Sound (House Rules round 8, PR 116): sfx(name) plays a short Web Audio sound, no files. The same
+  sounds and volumes as House Rules. On by default, soft; the Sound switch under Display saves the
+  choice on this device. The first tap unlocks audio (iOS), and it is muted while the app is hidden.
+  Reduce motion does not mute sound. callout(text) is House Rules' event stamp ("Three 5s!", "Gin!").
 */
 (function () {
   'use strict';
@@ -25,7 +30,13 @@
       '.fx-strike { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }',
       '.fx-strike line { stroke: #e9b949; stroke-width: 8; stroke-linecap: round; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); filter: drop-shadow(0 1px 1px #0008); animation: fx-strike .5s cubic-bezier(.3,.7,.3,1) var(--delay, 0ms) forwards; }',
       '@keyframes fx-strike { to { stroke-dashoffset: 0; } }',
-      '@media (prefers-reduced-motion: reduce) { .fx-strike line { animation: none; stroke-dashoffset: 0; } }'
+      '@media (prefers-reduced-motion: reduce) { .fx-strike line { animation: none; stroke-dashoffset: 0; } }',
+      /* Event stamps, as House Rules' .shout.evt: green for good news, magenta for a big swing, coral for a bust. */
+      '.fx-callout { position: fixed; left: 50%; top: 30%; z-index: 62; transform: translateX(-50%); max-width: 90vw; box-sizing: border-box; text-align: center; pointer-events: none; padding: 8px 24px; border-radius: 16px; background: #2f8f7b; color: #fff; font: 600 clamp(30px, 9vw, 48px)/1.15 var(--font-display, Inter), system-ui, sans-serif; overflow-wrap: anywhere; }',
+      '.fx-callout small { display: block; font: 600 15px/1.3 var(--font-body, Inter), system-ui, sans-serif; opacity: .92; }',
+      '.fx-callout.boom { background: #e255b4; }',
+      '.fx-callout.bust { background: #e8735f; letter-spacing: .02em; }',
+      '.fx-callout.long { font-size: clamp(22px, 6vw, 30px); }'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -137,5 +148,127 @@
     host.appendChild(svg);
   }
 
-  window.FX = { reduceMotion: reduceMotion, countUp: countUp, floater: floater, pop: pop, celebrate: celebrate, strike: strike };
+  /* ------------------------------------------------------------------ sound */
+  // Short synthesized sounds, copied from House Rules' public/fx.js so both apps sound the same.
+  // On by default at a soft volume; the choice is saved on this device. Every call is logged to
+  // window.__sfx (the last 50) so tests can see what played.
+  const SOUND_KEY = 'card-table-scorekeeper-sound';
+  let actx = null; let master = null; let noiseBuf = null;
+  const lastAt = {};
+  function soundOn() { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) { return true; } }
+  function setSound(on) {
+    try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (e) { /* not remembered */ }
+    if (on) { unlockAudio(); sfx('tap', { force: true }); }
+  }
+  function ctx() {
+    if (actx) return actx;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    try {
+      actx = new AC(); master = actx.createGain(); master.gain.value = 0.32; master.connect(actx.destination);
+      const n = actx.sampleRate * 0.5; noiseBuf = actx.createBuffer(1, n, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { actx = null; }
+    return actx;
+  }
+  /** iOS only lets audio start inside a tap: make (or resume) the context on the first one. */
+  function unlockAudio() {
+    if (!soundOn()) return;
+    const c = ctx(); if (!c) return;
+    if (c.state === 'suspended') c.resume().catch(function () {});
+    // A silent blip inside the gesture unlocks iOS Safari for good.
+    try { const b = c.createBuffer(1, 1, c.sampleRate); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) { /* ignore */ }
+  }
+  addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (!actx) return;
+    if (document.hidden) actx.suspend().catch(function () {}); else if (soundOn()) actx.resume().catch(function () {});
+  });
+  // One tone: type, frequency (Hz, or [from, to] for a sweep), length (s), peak volume.
+  function tone(c, at, o) {
+    const osc = c.createOscillator(); const g = c.createGain();
+    const dur = o.dur || 0.12; const vol = o.vol || 0.5; const attack = o.attack || 0.005;
+    osc.type = o.type || 'sine'; const f0 = Array.isArray(o.f) ? o.f[0] : o.f; const f1 = Array.isArray(o.f) ? o.f[1] : o.f;
+    osc.frequency.setValueAtTime(f0, at); if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(g); g.connect(master); osc.start(at); osc.stop(at + dur + 0.02);
+  }
+  // A burst of filtered noise (card snaps, dice, shuffles).
+  function noise(c, at, o) {
+    const s = c.createBufferSource(); s.buffer = noiseBuf; const fl = c.createBiquadFilter(); const g = c.createGain();
+    const dur = o.dur || 0.06;
+    fl.type = o.type || 'bandpass'; fl.frequency.value = o.freq || 2500; fl.Q.value = o.q || 1;
+    g.gain.setValueAtTime(o.vol || 0.4, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(at, Math.random() * 0.3); s.stop(at + dur + 0.02);
+  }
+  const SOUNDS = {
+    tap: function (c, t) { tone(c, t, { f: 1400, type: 'sine', dur: 0.03, vol: 0.06 }); },
+    flip: function (c, t) { noise(c, t, { dur: 0.05, vol: 0.35, freq: 3200, q: 0.8 }); },
+    deal: function (c, t) { for (let k = 0; k < 5; k++) noise(c, t + k * 0.06, { dur: 0.04, vol: 0.28, freq: 2800 + k * 150, q: 0.9 }); },
+    land: function (c, t) { noise(c, t, { dur: 0.07, vol: 0.4, freq: 900, q: 0.7 }); tone(c, t, { f: [180, 120], type: 'sine', dur: 0.08, vol: 0.18 }); },
+    chip: function (c, t) { tone(c, t, { f: 2600, type: 'triangle', dur: 0.07, vol: 0.18 }); tone(c, t + 0.05, { f: 3300, type: 'triangle', dur: 0.09, vol: 0.14 }); },
+    dice: function (c, t) { for (let k = 0; k < 6; k++) noise(c, t + k * 0.045 + (k % 2) * 0.012, { dur: 0.035, vol: 0.32, freq: 1800 + ((k * 431) % 1400), q: 2 }); },
+    turn: function (c, t) { tone(c, t, { f: 784, type: 'sine', dur: 0.18, vol: 0.22 }); tone(c, t + 0.11, { f: 1175, type: 'sine', dur: 0.3, vol: 0.2 }); },
+    win: function (c, t) { [523, 659, 784, 1047].forEach(function (f, k) { tone(c, t + k * 0.11, { f: f, type: 'triangle', dur: k === 3 ? 0.6 : 0.16, vol: 0.24 }); }); tone(c, t + 0.33, { f: 1319, type: 'sine', dur: 0.6, vol: 0.1 }); },
+    lose: function (c, t) { tone(c, t, { f: 523, type: 'triangle', dur: 0.2, vol: 0.18 }); tone(c, t + 0.16, { f: 440, type: 'triangle', dur: 0.32, vol: 0.16 }); },
+    boom: function (c, t) { tone(c, t, { f: [140, 50], type: 'sine', dur: 0.4, vol: 0.55 }); noise(c, t, { dur: 0.18, vol: 0.3, freq: 400, q: 0.5, type: 'lowpass' }); },
+    error: function (c, t) { tone(c, t, { f: 196, type: 'square', dur: 0.12, vol: 0.07 }); tone(c, t + 0.13, { f: 175, type: 'square', dur: 0.14, vol: 0.07 }); },
+    coin: function (c, t) { tone(c, t, { f: 988, type: 'square', dur: 0.08, vol: 0.06 }); tone(c, t + 0.07, { f: 1319, type: 'square', dur: 0.22, vol: 0.06 }); [2093, 2637, 3136].forEach(function (f, k) { tone(c, t + 0.12 + k * 0.06, { f: f, type: 'sine', dur: 0.15, vol: 0.06 }); }); },
+    pop: function (c, t) { tone(c, t, { f: [500, 900], type: 'sine', dur: 0.08, vol: 0.14 }); }
+  };
+  /**
+   * Play a sound by name: tap, flip, deal, land, chip, dice, turn, win, lose, boom, error, coin, pop.
+   * gap: the least time (ms) between two of the same sound (default 70). delay: ms to wait.
+   */
+  function sfx(name, opts) {
+    const o = opts || {}; const gap = o.gap == null ? 70 : o.gap;
+    const now = performance.now();
+    if (!SOUNDS[name] || (!o.force && now - (lastAt[name] || 0) < gap)) return false;
+    lastAt[name] = now;
+    const on = soundOn() && !document.hidden;
+    const log = (window.__sfx = window.__sfx || []); log.push({ name: name, at: Math.round(now), played: on }); if (log.length > 50) log.shift();
+    if (!on) return false;
+    const c = ctx();
+    if (!c) return false;
+    if (c.state !== 'running') { c.resume().catch(function () {}); if (c.state !== 'running') return false; }
+    try { SOUNDS[name](c, c.currentTime + 0.01 + (o.delay || 0) / 1000); } catch (e) { return false; }
+    return true;
+  }
+  // A soft tick on taps, as in House Rules (buttons and anything tappable).
+  addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button, [role="button"], a[href]')) sfx('tap', { gap: 40 });
+  }, { capture: true, passive: true });
+
+  /**
+   * An event stamp across the screen, as House Rules' game event stamps: "Three 5s!", "Gin!", "Bust!".
+   * kind: 'combo' (good news, green, coin), 'boom' (a big swing, magenta, boom), 'bust' (bad news, coral, error).
+   * sub: an optional small line under it (whose it is). Under Reduce motion it shows still; the sound still plays.
+   */
+  function callout(text, opts) {
+    const o = opts || {}; const kind = o.kind || 'combo';
+    if (o.sound !== false) sfx(kind === 'bust' ? 'error' : kind === 'boom' ? 'boom' : 'coin', { delay: o.delay || 0, force: true });
+    setTimeout(function () {
+      document.querySelectorAll('.fx-callout').forEach(function (old) { old.remove(); });
+      const b = document.createElement('div');
+      b.className = 'fx-callout ' + (kind === 'combo' ? '' : kind) + (text.length > 12 ? ' long' : '');
+      b.setAttribute('role', 'status');
+      b.textContent = text;
+      if (o.sub) { const s = document.createElement('small'); s.textContent = o.sub; b.appendChild(s); }
+      document.body.appendChild(b);
+      const stay = text.length > 12 ? 1900 : 1300;
+      if (!reduceMotion()) {
+        b.animate([
+          { transform: 'translateX(-50%) scale(.4)', opacity: 0 },
+          { transform: 'translateX(-50%) scale(1.12)', opacity: 1, offset: 0.18 },
+          { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: 0.3 },
+          { transform: 'translateX(-50%) scale(1)', opacity: 1, offset: 0.85 },
+          { transform: 'translateX(-50%) scale(.96)', opacity: 0 }
+        ], { duration: stay, easing: 'ease-out', fill: 'forwards' });
+      }
+      setTimeout(function () { b.remove(); }, stay);
+    }, o.delay || 0);
+  }
+
+  window.FX = { reduceMotion: reduceMotion, countUp: countUp, floater: floater, pop: pop, celebrate: celebrate, strike: strike,
+    sfx: sfx, soundOn: soundOn, setSound: setSound, unlockAudio: unlockAudio, callout: callout };
 })();
