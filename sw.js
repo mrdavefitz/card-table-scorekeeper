@@ -14,7 +14,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-05-party-games";
+const APP_VERSION = "2026-12-05-solo-games-2";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
@@ -25,6 +25,7 @@ const APP_FILES = [
   "./index.html",
   "./manifest.webmanifest",
   "./saucer-shootout.js",
+  "./solo-puzzles.js",
   "./mini-games.js",
   "./grid-games.js",
   "./table-tools.js",
