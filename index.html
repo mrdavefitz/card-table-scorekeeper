@@ -734,6 +734,7 @@
   .guide-text { display: flex; flex-direction: column; gap: 8px; }
   .guide-text p, .guide-text ul { margin: 0; line-height: 1.5; max-width: 65ch; }
   .guide-text ul { padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+  .guide-text ol.guide-turn-steps { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; max-width: 65ch; }
   .mini-card {
     width: 34px; height: 48px; border-radius: 6px; flex-shrink: 0; display: inline-grid; place-items: center;
     background: #FFFFFF; color: #1C211E; font-family: var(--font-body); font-weight: 800; font-size: 0.95rem; line-height: 1;
@@ -2871,21 +2872,29 @@ const GAME_RULES = {
   golf: {
     players: "2 to 6 players.",
     needs: "A 52-card deck (shuffle in a second deck for 5 or more players).",
-    goal: "Have the lowest total in your six-card layout. Each deal is one hole; play 9 holes.",
+    goal: "Finish with the lowest score. Like real golf, low is good. A game is 9 holes, and each hole is one deal.",
+    setup: [
+      "Deal six cards face down to each player, in two rows of three. Don't look at them.",
+      "Put the rest face down as the draw pile and turn its top card face up to start the discard pile.",
+      "The player to the dealer's left goes first, and play goes left. The deal moves one seat left each hole."
+    ],
+    start: "Everyone has six cards face down in two rows of three. Before anyone plays, each player turns any two of their own cards face up.",
     play: [
-      "Deal 6 cards face down to each player, in two rows of three. Don't look at them. Put the rest face down as the stock and turn its top card face up to start the discard pile. Each player turns any two of their own cards face up.",
-      "The player to the dealer's left goes first, then play passes to the left. The deal moves left each hole.",
-      "On your turn, take the top card of the stock or the top card of the discard pile.",
-      "Swap it for any one of your six cards, face up or face down (no peeking first). The new card goes in face up, and the card you replaced goes face up on the discard pile.",
-      "If you drew from the stock and don't want the card, you may discard it instead. A card taken from the discard pile must be swapped in.",
-      "When one player has all six cards face up, everyone else gets one more turn. Then turn every remaining card face up and score the hole."
+      "Take one card: the top of the draw pile (face down, a surprise) or the top of the discard pile (face up, so you know what you get).",
+      "Swap it for any one of your six cards, face up or face down. Your old card goes face up on the discard pile.",
+      "Drew from the draw pile and don't want it? Throw it on the discard pile instead. A card you take from the discard pile has to be kept."
     ],
     scoring: [
-      "Aces 1, 2s −2, 3 through 10 their number, jacks and queens 10, kings 0.",
-      "Two cards of the same rank in the same column (one above the other) score 0 together, even a pair of 2s.",
+      "Kings 0, aces 1, 2s minus 2, jacks and queens 10, every other card its number.",
+      "Two cards of the same rank in one column (one above the other) cancel out and score 0. Even two 2s score 0, so a single 2 is better than a pair.",
       "Switch +/− to − for a negative hole."
     ],
-    end: "Play 9 holes; the lowest total wins."
+    tips: [
+      "Get rid of jacks, queens and other high cards first.",
+      "Take a discard that matches one of your face-up cards, and put it in the same column.",
+      "Don't turn your last card face up too soon: everyone else gets one more turn after you."
+    ],
+    end: "When someone has all six cards face up, everyone else gets one more turn. Then every card is turned over and added up. After 9 holes, the lowest total wins."
   },
   handAndFoot: {
     players: "4 players in two teams of two, partners sitting across from each other (6 players make three teams of two).",
@@ -17502,10 +17511,10 @@ const GAME_EXPLAINERS = {
   golf: {
     setup: [
       { grid: [2, 3], up: 2, faces: ["K♥", "7♣"], label: "6 cards face down, turn any 2 up" },
-      { stack: 30, label: "Stock" },
+      { stack: 30, label: "Draw pile" },
       { stack: 1, up: true, label: "Discard pile" }
     ],
-    turn: ["Draw from the stock or discard pile", "Swap one in, or discard it", "All six up: everyone else gets one more turn"],
+    turn: ["Take a card from the draw pile or the discard pile", "Swap it for one of yours, or throw it away", "All six up: everyone else gets one more turn"],
     special: [
       { face: "2♣", label: "Every 2 is minus 2" },
       { face: "K♥", label: "Every king is zero" },
@@ -22594,15 +22603,18 @@ function buildGuideSteps(libraryKey, finishInfo) {
   steps.push({
     title: "Set up",
     visualHtml: '<div class="ex-stage">' + explainer.setup.map(setupItemHtml).join("") + "</div>",
-    textHtml: paragraph(guide.play[0])
+    /* Plain-language guides keep dealing in `setup` and what happens before the first turn in `start`. */
+    textHtml: guide.setup ? bulletList(guide.setup) + (guide.start ? paragraph(guide.start) : "") : paragraph(guide.play[0])
   });
   steps.push({
     title: "How a round goes",
     visualHtml: turnFlowHtml(explainer.turn),
-    /* The pictures carry the round; the full wording is one tap away so the page isn't a wall of text. */
-    textHtml: guide.play.length > 1
-      ? '<details class="guide-details"><summary>Every rule, in words (' + (guide.play.length - 1) + ")</summary>" + bulletList(guide.play.slice(1)) + "</details>"
-      : ""
+    /* Plain guides list a turn as a few short numbered steps; older guides keep the full wording one tap away. */
+    textHtml: guide.setup
+      ? '<ol class="guide-turn-steps">' + guide.play.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ol>"
+      : guide.play.length > 1
+        ? '<details class="guide-details"><summary>Every rule, in words (' + (guide.play.length - 1) + ")</summary>" + bulletList(guide.play.slice(1)) + "</details>"
+        : ""
   });
   if (explainer.special && explainer.special.length > 0) {
     /* Games played without cards (darts, dice, tiles) call this step "Pieces to know". */
@@ -22620,6 +22632,9 @@ function buildGuideSteps(libraryKey, finishInfo) {
     visualHtml: valuesHtml(explainer.values),
     textHtml: bulletList(guide.scoring)
   });
+  if (Array.isArray(guide.tips) && guide.tips.length > 0) {
+    steps.push({ title: "Tips", visualHtml: "", textHtml: bulletList(guide.tips) });
+  }
   steps.push({
     title: "Winning",
     visualHtml: finishVisualHtml(finishInfo),
@@ -23054,7 +23069,7 @@ function renderPlayRules(game) {
     leads with Scoring and Winning, then the round, then setup. The setup screen keeps the teaching order.
   */
   const steps = buildGuideSteps(game.libraryKey, finishInfoFromRules(game.rules));
-  const playOrder = ["Scoring a real hand", "Scoring", "Winning", "How a round goes", "Cards to know", "Pieces to know", "Set up", "The game", "Custom game"];
+  const playOrder = ["Scoring a real hand", "Scoring", "Winning", "How a round goes", "Tips", "Cards to know", "Pieces to know", "Set up", "The game", "Custom game"];
   steps.sort(function (first, second) { return playOrder.indexOf(first.title) - playOrder.indexOf(second.title); });
   document.getElementById("play-rules-body").innerHTML = buildGuideHtml(steps, "play");
 }
