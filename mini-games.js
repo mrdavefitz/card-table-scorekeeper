@@ -2080,7 +2080,7 @@
 
   /* ======================================================================
      4e3. Solo puzzles — pass the phone; everyone plays the same puzzle
-     (Hive Hunt, Number Place, Slide Puzzle and Chip Stack come from
+     (Hive Hunt, Number Place, Slide Puzzle, Chip Stack and Word Wheel come from
      solo-puzzles.js, built from House Rules' own puzzle files)
      ====================================================================== */
 
@@ -2094,6 +2094,9 @@
     slidePuzzle: { id: 'slide-puzzle', title: 'Slide Puzzle', question: 'Which board?', text: 'Put the tiles back in order, 1 in the top left.', settingName: 'slideBoard',
       choices: [{ label: '3×3 · 8 tiles', value: 3 }, { label: '4×4 · 15 tiles', value: 4 }],
       options: function (v) { return { board: v }; }, limit: function (v) { return { 3: 180, 4: 600 }[v]; } },
+    wordWheel: { id: 'word-wheel', title: 'Word Wheel', question: 'How many letters?', text: 'Drag across the wheel to spell words. Spare words fill the bonus jar; every 5 is a free hint.', settingName: 'wheelLetters',
+      choices: [{ label: '4–5 letters', value: 'small' }, { label: '6 letters', value: 'medium' }, { label: '7 letters', value: 'big' }],
+      options: function (v) { return { size: v }; }, limit: function (v) { return { small: 180, medium: 300, big: 420 }[v]; } },
     chipStack: { id: 'chip-stack', title: 'Chip Stack', question: 'How long a run?', text: 'Swipe to slide the chips. Two of the same stack into one worth double.', settingName: 'chipMinutes',
       choices: [{ label: '2 minutes', value: 2 }, { label: '3 minutes', value: 3 }],
       options: function () { return {}; }, limit: function (v) { return v * 60; } }
@@ -3160,6 +3163,13 @@
       playerRange: [1, 8],
       description: 'Swipe to slide the chips; two the same stack into one worth double. Everyone gets the same chips.',
       start: function (session) { startSoloPuzzle(session, 'chipStack'); }
+    },
+    {
+      key: 'wordWheel',
+      title: 'Word Wheel',
+      playerRange: [1, 8],
+      description: 'Drag across a wheel of letters to fill a little crossword. Everyone gets the same letters.',
+      start: function (session) { startSoloPuzzle(session, 'wordWheel'); }
     }
   ];
 
