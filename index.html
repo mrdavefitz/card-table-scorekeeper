@@ -79,6 +79,7 @@
     --caution: #f0a15b;
     --fault: #e8735f;
     --attn: #e255b4; /* attention (magenta, matches House Rules): armed tap-again buttons */
+    --amber: #b7791f; /* a setting changed from its default (House Rules' --amber; #f2c14e on dark) */
     --font-display: "Fredoka", ui-rounded, "Inter", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -94,6 +95,7 @@
       --text-secondary: #9b9ea4;
       --positive: #86c9bb;
       --negative: #e8735f;
+      --amber: #f2c14e;
       color-scheme: dark;
     }
   }
@@ -106,6 +108,7 @@
     --text-secondary: #9b9ea4;
     --positive: #86c9bb;
     --negative: #e8735f;
+    --amber: #f2c14e;
     color-scheme: dark;
   }
   :root[data-accent="ocean"] { --accent: #5ab0ff; }
@@ -512,9 +515,6 @@
   }
   .category-chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
   html.is-searching-games #game-category-chips, html.is-searching-games #player-count-chips { display: none; }
-  .player-count-chips { align-items: center; }
-  .player-count-chips .chips-label { flex: 0 0 auto; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; padding-right: 2px; }
-  .player-count-chips button { min-width: 44px; }
   /* The line above the list: a hint on the left, A–Z or Most played on the right. */
   .game-list-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
   .game-list-tools .segmented { width: auto; flex: 0 0 auto; display: inline-flex; }
@@ -646,7 +646,25 @@
     min-height: 56px; padding: 0; font-size: 1.5rem; line-height: 1;
     background: color-mix(in srgb, var(--game-color) 15%, var(--surface)); color: var(--text-secondary);
   }
-  .favorite-toggle[aria-pressed="true"] { color: #D4A017; }
+  .favorite-toggle[aria-pressed="true"] { color: #e9b949; }
+  .favorite-toggle.just-starred { animation: favorite-pop 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  @keyframes favorite-pop { 0% { transform: scale(.5) rotate(-30deg); } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .favorite-toggle.just-starred { animation: none; } }
+  .favorites-star, .favorites-chip-star { color: #e9b949; }
+  .favorites-hint { display: flex; gap: 16px; align-items: center; margin: 8px 0 0; padding: 16px; border-radius: 16px; background: var(--surface-muted); color: var(--text-secondary); font-size: 0.92rem; }
+  .favorites-hint b { display: block; color: var(--text-primary); font-family: var(--font-display); font-size: 1rem; margin-bottom: 2px; }
+  .favorites-hint-star { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; color: #e9b949; background: rgba(233, 185, 73, .16); }
+  /* Search and the Players pill on one line. */
+  .finder-bar { display: flex; gap: 8px; align-items: stretch; }
+  .finder-bar .search-field { flex: 1; min-width: 0; }
+  .player-pill { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 32px 0 16px; border-radius: 12px; background: var(--surface-muted); color: var(--text-secondary); }
+  .player-pill select { appearance: none; -webkit-appearance: none; border: 0; background: none; padding: 0; min-height: 0; font: 600 1rem var(--font-display); color: var(--text-primary); cursor: pointer; }
+  .player-pill select:focus { outline: none; }
+  .player-pill:focus-within { outline: 2px solid var(--text-primary); }
+  .player-pill::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .player-pill.is-set { background: var(--accent); color: var(--accent-text-on); }
+  .player-pill.is-set select { color: var(--accent-text-on); }
+  .player-pill-icon { width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .game-badge.is-long { font-size: 0.72rem; letter-spacing: -0.03em; }
 
   /* ---------- Four tabs ---------- */
@@ -716,6 +734,12 @@
   .entry-row.is-locked-zero .entry-name strong { opacity: 0.7; }
   .locked-zero { justify-self: end; min-width: 84px; text-align: right; font-weight: 700; color: var(--text-secondary); padding-right: 6px; }
   .entry-row.is-scorer { background: color-mix(in srgb, var(--player-color) 26%, var(--surface)); }
+  /* Callout tags: Gin / Undercut under "Who won the hand?", Blackjack / Bust on a row. Optional; they only set the callout. */
+  .callout-tags { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .callout-tags.on-row { grid-column: 2 / -1; margin-top: 0; }
+  .callout-tag-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .callout-tag { min-height: 44px; padding: 6px 14px; font-size: 0.9rem; background: var(--surface); color: var(--text-secondary); }
+  .callout-tag[aria-pressed="true"] { background: var(--text-primary); color: var(--surface); }
   .entry-style-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
   /* ---------- Tap who won / who lost ---------- */
@@ -1051,7 +1075,7 @@
   .search-custom-hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.92rem; }
   .link-button { background: none; padding: 0; min-height: 0; color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .custom-from-search { width: 100%; margin-top: 4px; }
-  .favorite-toggle[aria-pressed="true"] { color: var(--text-primary); }
+  .favorite-toggle[aria-pressed="true"] { color: #e9b949; }
 
   .setup-steps { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
   .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 8px; }
@@ -1187,8 +1211,22 @@
   html[data-simple="on"] body { zoom: 1.15; }
   html[data-simple="on"] button { min-height: 48px; }
   html[data-simple="on"] .primary { min-height: 60px; font-size: 19px; }
+  /* Start of a game: the versus splash (House Rules round 8, .vs-splash there). Never shown under Reduce motion. */
+  .vs-splash { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #10261bf0; color: #fff; pointer-events: none; padding: 24px; }
+  .vs-splash .vsart svg { width: 72px; height: 72px; border-radius: 16px; }
+  .vs-splash .vsname { font-family: var(--font-display); font-size: 28px; font-weight: 700; text-align: center; }
+  .vs-splash .vsrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+  .vs-splash .vsall { gap: 12px; }
+  .vs-splash .vsp { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; max-width: 96px; text-align: center; overflow-wrap: anywhere; }
+  .vs-splash .vsseat { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font: 700 22px/1 var(--font-display); }
+  .vs-splash .vsx { font-family: var(--font-display); font-size: 40px; font-weight: 800; color: var(--attn); }
+  @media (prefers-reduced-motion: reduce) { .vs-splash { display: none; } }
   .display-settings { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
   .display-settings > div { display: flex; flex-direction: column; gap: 8px; }
+  /* Changed from the default (as House Rules, Dave 2026-12-05): the label turns amber and a Reset appears. */
+  .setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .setting.is-changed > .section-label { color: var(--amber); }
+  .reset-setting { min-height: 44px; min-width: 64px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--amber); color: var(--amber); }
 
   /* Left rail: desktop only. */
   .sk-rail { display: none; }
@@ -1334,15 +1372,18 @@
           per section that jumps to it (the chip for the section in view is highlighted).
         -->
         <div id="game-finder" class="game-finder">
-          <div class="search-field">
-            <span class="search-icon" aria-hidden="true"></span>
-            <input id="game-search-input" type="search" placeholder="Search 91 games, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+          <!-- Search and How many players share one line, the same as House Rules' game library. -->
+          <div class="finder-bar">
+            <div class="search-field">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="game-search-input" type="search" placeholder="Search 91 games" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+            </div>
+            <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
+            <label id="player-count-chips" class="player-pill"><span class="player-pill-icon" aria-hidden="true"></span><select id="player-count-select" aria-label="How many players"></select></label>
           </div>
           <!-- Section chips: jump to a kind of game. Filled in by renderCategoryChips(). -->
           <div id="game-category-chips" class="category-chips" role="group" aria-label="Jump to a kind of game"></div>
         </div>
-        <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
-        <div id="player-count-chips" class="category-chips player-count-chips" role="group" aria-label="How many are playing"></div>
         <div id="game-list" class="game-list"></div>
       </div>
 
@@ -1389,18 +1430,23 @@
     </div>
 
     <div class="setup-footer display-settings">
-      <div><span class="section-label">Display</span>
-      <div class="segmented theme-switch" role="group" aria-label="Light or dark">
+      <div class="setting" data-setting="theme"><span class="section-label">Display</span>
+      <div class="setting-row"><div class="segmented theme-switch" role="group" aria-label="Light or dark">
         <button type="button" data-theme-choice="light">Light</button>
         <button type="button" data-theme-choice="dark">Dark</button>
         <button type="button" data-theme-choice="auto">Auto</button>
-      </div></div>
-      <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
-      <div><span class="section-label">Simple mode</span>
-      <div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
+      </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="accent"><span class="section-label">App colour</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App colour"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
+      <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
         <button type="button" data-simple-choice="off">Off</button>
         <button type="button" data-simple-choice="on">Bigger buttons</button>
-      </div></div>
+      </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
+      <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
+        <button type="button" data-sound-choice="on">🔊 On</button>
+        <button type="button" data-sound-choice="off">🔇 Off</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
     </div>
 
     <div class="start-bar">
@@ -1535,18 +1581,23 @@
         </section>
 
         <div class="play-footer display-settings">
-          <div><span class="section-label">Display</span>
-          <div class="segmented theme-switch" role="group" aria-label="Light or dark">
+          <div class="setting" data-setting="theme"><span class="section-label">Display</span>
+          <div class="setting-row"><div class="segmented theme-switch" role="group" aria-label="Light or dark">
             <button type="button" data-theme-choice="light">Light</button>
             <button type="button" data-theme-choice="dark">Dark</button>
             <button type="button" data-theme-choice="auto">Auto</button>
-          </div></div>
-          <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
-          <div><span class="section-label">Simple mode</span>
-          <div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
+          </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="accent"><span class="section-label">App colour</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App colour"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
+          <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
             <button type="button" data-simple-choice="off">Off</button>
             <button type="button" data-simple-choice="on">Bigger buttons</button>
-          </div></div>
+          </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
+          <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
+            <button type="button" data-sound-choice="on">🔊 On</button>
+            <button type="button" data-sound-choice="off">🔇 Off</button>
+          </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
         </div>
       </section>
 
@@ -1622,6 +1673,8 @@
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
+<script src="first-pick.js"></script>
+<script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
 <script>
 /*
@@ -2036,7 +2089,7 @@ const GAME_LIBRARY = {
     summary: "Tokens to win by player count · highest wins",
     note: "Enter 1 for each round winner (2 if they also earned the Spy bonus), 0 for everyone else. The target follows the player count: 6 for 2, 5 for 3, 4 for 4, 3 for 5 or 6 (2019 edition)."
   },
-  scrabble: { wordCheck: "scrabble", title: "Scrabble", aliases: ["words", "word game"],
+  scrabble: { wordCheck: "scrabble", title: "Scrabble", aliases: ["words", "word game", "word board"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Each round is one turn around the table." },
   cornhole: { title: "Cornhole", aliases: ["bags", "bean bag toss", "corn hole"],
@@ -2333,7 +2386,7 @@ const GAME_LIBRARY = {
   },
   bananagrams: { entryStyle: "winners", scoreUnit: { one: "hand", many: "hands" }, wordCheck: "words",
     title: "Bananagrams",
-    aliases: ["banana grams", "bananas", "speed scrabble"],
+    aliases: ["banana grams", "bananas", "speed scrabble", "tile rush"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 per hand won · most hands wins",
     note: "Bananagrams has no points, just a winner each hand. Tap Won? next to whoever called Bananas! with good words, then Next round. Play best of 3 or 5, or set a target under Adjust."
@@ -2344,6 +2397,20 @@ const GAME_LIBRARY = {
     settings: { modeKey: "rounds", roundLimit: 6, winningRule: "highest" },
     summary: "1 per round won · 6 rounds · most wins",
     note: "Bunco is won by winning rounds. Each round, tap Won? for every player on the team (or the player) that won the round, then Next round. One set is 6 rounds; a party usually plays 2 to 4 sets, so set 12, 18 or 24 rounds under Adjust."
+  },
+  bingo: { miniGame: "bingo", entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
+    title: "Bingo",
+    aliases: ["bingo caller", "lotto", "housie", "tombola"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "1 per game won · most wins",
+    note: "Use Play on this phone as the caller: it calls the numbers for paper cards, lights every number called, and saves who won. Or tap Won? for whoever called Bingo, then Next round. Same calls as House Rules' Bingo."
+  },
+  cheat: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
+    title: "Cheat",
+    aliases: ["i doubt it", "bluff", "liar", "bs"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "1 per hand won · most wins",
+    note: "Each round is one hand: tap Won? for whoever played their last card without being caught, then Next round. Same rules as House Rules' Cheat."
   },
   mancala: { miniGame: "mancala",
     title: "Mancala",
@@ -2762,7 +2829,7 @@ const GAME_CATEGORIES = [
       "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
       "tonk", "trash", "yaniv",
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
-      "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy"] },
+      "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
@@ -2774,11 +2841,11 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
     gameKeys: ["cometDodge", "echo", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
-    gameKeys: ["closestGuess", "familyTrivia"] },
+    gameKeys: ["bingo", "closestGuess", "familyTrivia"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
     gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -2791,7 +2858,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
-  azul: [2, 4], backgammon: [2, 2], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
+  azul: [2, 4], backgammon: [2, 2], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
@@ -2829,6 +2896,8 @@ const GAME_ROUND_ENTRY = {
   wordGrid: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
+  bingo: { pattern: "winners", roundHint: "Tap whoever called Bingo with a good card. They get 1 win." },
+  cheat: { pattern: "winners", roundHint: "Tap whoever played their last card without being caught. They get 1 win." },
   cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
   canasta: { pattern: "teams", roundHint: "Type each team's hand: melds + bonuses − cards left in hand. Switch +/− to − if negative." },
   carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
@@ -2995,12 +3064,19 @@ function countGamesPlayed() {
 }
 
 /** Applies the player-count filter and the sort order to a list of game keys (already in title order). */
+/** Favorites first, then the rest, each part keeping its order (the same rule as House Rules). */
+function favoritesFirst(gameKeys) {
+  const favorites = appState.favoriteGameKeys || [];
+  return gameKeys.filter(function (gameKey) { return favorites.includes(gameKey); })
+    .concat(gameKeys.filter(function (gameKey) { return !favorites.includes(gameKey); }));
+}
+
 function filterAndSortGameKeys(gameKeys, playCounts) {
   const fitting = gameKeys.filter(function (gameKey) { return gameFitsPlayerCount(gameKey, chosenPlayerCountFilter); });
-  if (chosenGameSortOrder !== "played") return fitting;
-  return fitting.slice().sort(function (firstKey, secondKey) {
+  if (chosenGameSortOrder !== "played") return favoritesFirst(fitting);
+  return favoritesFirst(fitting.slice().sort(function (firstKey, secondKey) {
     return (playCounts[secondKey] || 0) - (playCounts[firstKey] || 0) || GAME_LIBRARY[firstKey].title.localeCompare(GAME_LIBRARY[secondKey].title);
-  });
+  }));
 }
 
 /** The library games in one section, sorted by title. Games missing from every section go in a last "More games" section. */
@@ -5263,6 +5339,27 @@ const GAME_RULES = {
       "In the app, tap Won? next to the player who called Bananas! with a good grid, then tap Next round. Everyone else gets 0."
     ],
     end: "Play best of 3 or 5 hands; the player who won the most hands is the Top Banana."
+  },
+  bingo: {
+    players: "2 or more players, plus a caller (this phone can call).",
+    needs: "A bingo card for each player (25 numbers under B I N G O, the middle square free) and something to mark with. This phone can be the caller: Play on this phone, then Bingo.",
+    goal: "Be first to finish the pattern on your card and shout Bingo!",
+    setup: ["Everyone takes a card. Column B has 1 to 15, I 16 to 30, N 31 to 45, G 46 to 60 and O 61 to 75.", "Agree the pattern: a line (across, down or corner to corner), four corners, a big X, or the whole card."],
+    start: "The caller calls the first number.",
+    play: ["Listen for each number the caller calls.", "If it's on your card, mark it.", "Finish the pattern and shout Bingo!"],
+    details: ["The caller checks the card against the numbers called. A Bingo too soon and you sit out the next few calls.", "If two people shout on the same number, both win the game."],
+    tips: ["Keep an eye on the board of called numbers if you miss one."],
+    end: "The first good Bingo wins the game. Play several and the most wins takes it."
+  },
+  cheat: {
+    players: "2 to 10 players.",
+    needs: "One deck of 52 cards (two decks for 7 or more players).",
+    goal: "Be the first to get rid of all your cards, by bluffing if you have to.",
+    setup: ["Deal all the cards, one at a time, face down. Some players may get one more card than others."],
+    start: "The player left of the dealer plays aces, the next player 2s, then 3s, up to kings and round again.",
+    play: ["Put 1 to 4 cards face down on the pile and say they're the rank it's up to. You may lie!", "Anyone can call Cheat! before the next player plays.", "On a Cheat! call the cards are turned over. If any is wrong, the liar picks up the whole pile. If all are true, the caller does."],
+    tips: ["Mix true plays with small lies.", "Call Cheat! when someone claims cards you're holding."],
+    end: "The first to play their last card, and not get caught, wins the hand."
   },
   bunco: {
     players: "2 or more players. Best with 4 at one table (2 teams of 2), or 12 at a party (3 tables of 4).",
@@ -22387,6 +22484,45 @@ function beginGame(gameName, rules, players, gameColor, libraryKey) {
   closeEditing();
   renderEverything();
   window.scrollTo(0, 0);
+  showVersusSplash(appState.game);
+}
+
+/**
+ * Start of a game (House Rules round 8): a one-second versus splash with the game's picture and name
+ * and everyone at the table. One shared phone, so nobody is "You". Skipped under Reduce motion and
+ * for one player; taps go straight through it. The deal sound plays either way.
+ */
+function showVersusSplash(game) {
+  playSound("deal", { delay: 80 });
+  if (!game || game.players.length < 2 || (window.FX && window.FX.reduceMotion())) return;
+  const oldSplash = document.querySelector(".vs-splash");
+  if (oldSplash) oldSplash.remove();
+  const artId = game.libraryKey && window.GameArt ? window.GameArt.hrIdFor(game.libraryKey) : null;
+  const face = function (player) {
+    return '<div class="vsp"><span class="vsseat" style="background:' + player.color + ";color:" + chooseTextColorFor(player.color) + '">' +
+      escapeHtml((player.name.trim()[0] || "?").toUpperCase()) + "</span><span>" + escapeHtml(player.name) + "</span></div>";
+  };
+  const two = game.players.length === 2;
+  const splash = document.createElement("div");
+  splash.className = "vs-splash";
+  splash.setAttribute("aria-hidden", "true");
+  splash.innerHTML = (artId ? '<div class="vsart">' + window.GameArt.gameArt(artId, 72) + "</div>" : "") +
+    '<div class="vsname">' + escapeHtml(game.name) + "</div>" +
+    (two
+      ? '<div class="vsrow">' + face(game.players[0]) + '<b class="vsx">VS</b>' + face(game.players[1]) + "</div>"
+      : '<b class="vsx">VS</b><div class="vsrow vsall">' + game.players.map(face).join("") + "</div>");
+  document.body.appendChild(splash);
+  splash.querySelectorAll(".vsp").forEach(function (element, index) {
+    const fromLeft = two ? index === 0 : index % 2 === 0;
+    element.animate([{ transform: "translateX(" + (fromLeft ? -60 : 60) + "px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 320, delay: 80 + index * 70, easing: "cubic-bezier(.2,.8,.25,1)", fill: "backwards" });
+  });
+  const versus = splash.querySelector(".vsx");
+  if (versus) versus.animate([{ transform: "scale(2.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 300, delay: 260, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "backwards" });
+  setTimeout(function () {
+    const gone = function () { splash.remove(); };
+    splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).finished.then(gone, gone);
+  }, 1250);
 }
 
 /** Starts a game from the setup screen as it stands now. */
@@ -22624,6 +22760,7 @@ function resetNewRoundDraft() {
     entryFormState.newRoundDraft[player.identifier] = { sign: defaultSign, text: "", madePhase: false, picked: false };
   }
   entryFormState.newRoundDraft.scorerChoice = null;   // oneScorer / outGetsZero: a player identifier, "nobody", or null (not tapped yet)
+  entryFormState.newRoundDraft.tagByPlayer = {};      // callout tags (Gin, Undercut, Blackjack, Bust): player identifier -> tag id
   entryFormState.isRebuyEntry = false;
   entryFormState.balanceWarningShown = false;
 }
@@ -22665,6 +22802,7 @@ function startEditingRound(roundIndex) {
       picked: points > 0
     };
   }
+  entryFormState.editDraft.tagByPlayer = Object.assign({}, round.calloutByPlayer || {});
   entryFormState.isRebuyEntry = Boolean(round.isRebuy);
   entryFormState.balanceWarningShown = false;
   /* Who scored, worked out from the saved points. */
@@ -22768,6 +22906,7 @@ function submitEntryForm() {
     if (!anyonePicked) {
       entryFormState.showMissing = true;
       renderEntryHint();
+      playSound("error");
       return;
     }
   }
@@ -22776,12 +22915,14 @@ function submitEntryForm() {
       && findPlayersMissingAScore().length === 0 && sumOfChipsTyped() !== 0 && !entryFormState.balanceWarningShown) {
     entryFormState.balanceWarningShown = true;
     renderEntryCard(game, calculateGameView(game));
+    playSound("error");
     return;
   }
   const missingPlayers = findPlayersMissingAScore();
   if (missingPlayers.length > 0) {
     entryFormState.showMissing = true;
     renderEntryCard(game, calculateGameView(game));
+    playSound("error");
     const firstMissingBox = document.getElementById("entry-points-" + missingPlayers[0].identifier);
     if (firstMissingBox) firstMissingBox.focus();
     return;
@@ -22796,6 +22937,8 @@ function submitEntryForm() {
       ? "Going past zero, or leaving 1, is a bust: enter 0 for that turn."
       : "A turn can't go past zero: enter 0 for a bust, or the exact points left.");
     renderEntryHint();
+    /* A bust gets House Rules' "Bust!" stamp (with its buzz) as well as the sentence. */
+    if (window.FX) window.FX.callout("Bust!", { kind: "bust", sub: joinNames(busts.map(function (bust) { return bust.player.name; })) });
     const bustBox = document.getElementById("entry-points-" + busts[0].player.identifier);
     if (bustBox) { bustBox.focus(); bustBox.select(); }
     return;
@@ -22821,6 +22964,15 @@ function submitEntryForm() {
   }
 
   const roundRecord = { pointsByPlayer: pointsByPlayer };
+  /* Callout tags (Gin, Undercut, Blackjack, Bust) only say what happened; they never change the points. */
+  const savedTags = {};
+  Object.keys(draft.tagByPlayer || {}).forEach(function (id) {
+    const tag = draft.tagByPlayer[id];
+    if (!tag || !findCalloutTag(game, tag)) return;
+    if (hasScorerPicker(entryStyle) && String(draft.scorerChoice) !== id) return;
+    savedTags[id] = tag;
+  });
+  if (Object.keys(savedTags).length && !entryFormState.isRebuyEntry) roundRecord.calloutByPlayer = savedTags;
   if (entryFormState.isRebuyEntry) {
     roundRecord.isRebuy = true;
     /* Chips bought are always added. */
@@ -23160,18 +23312,23 @@ function renderGameList() {
   if (!isSearching) {
     const playCounts = countGamesPlayed();
     const fitsCount = function (gameKey) { return gameFitsPlayerCount(gameKey, chosenPlayerCountFilter); };
-    html += '<div class="game-list-tools"><span class="section-label">' +
-      (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "☆ pins a favorite") + "</span>" +
-      '<div class="segmented" role="group" aria-label="Sort games">' +
-        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
-        '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
-      "</div></div>";
     let shownCount = 0;
     /* Every section is listed, each with its own heading; the chips above jump between them. */
     const shownFavorites = favoriteKeys.filter(fitsCount);
     const shownRecent = recentKeys.filter(fitsCount);
-    if (shownFavorites.length > 0) html += '<div class="game-section" data-section="favorites">' + groupLabel("Favorites") + shownFavorites.map(gameRowHtml).join("") + "</div>";
-    if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Recent") + shownRecent.map(gameRowHtml).join("") + "</div>";
+    /* Favorites always lead: the starred games, or a short note on how to star one. */
+    html += '<div class="game-section favorites-section" data-section="favorites" id="game-section-favorites">' +
+      (shownFavorites.length > 0
+        ? '<div class="game-section-heading"><h3 class="section-label"><span class="favorites-star" aria-hidden="true">★</span> Favorites</h3><span class="section-count">' + shownFavorites.length + "</span></div>" + shownFavorites.map(gameRowHtml).join("")
+        : favoriteKeys.length > 0 ? '<p class="favorites-hint">None of your favorites fit that many players.</p>'
+        : '<div class="favorites-hint"><span class="favorites-hint-star" aria-hidden="true">★</span><span><b>Keep your favorites up here</b>Tap the ☆ on any game and it moves to the top.</span></div>') + "</div>";
+    if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Played lately") + shownRecent.map(gameRowHtml).join("") + "</div>";
+    html += '<div class="game-list-tools"><span class="section-label">' +
+      (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "All games") + "</span>" +
+      '<div class="segmented" role="group" aria-label="Sort games">' +
+        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
+        '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
+      "</div></div>";
     getCategoriesForList().forEach(function (category) {
       const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(category.key), playCounts);
       if (gameKeys.length === 0) return;
@@ -23189,7 +23346,7 @@ function renderGameList() {
         '<button type="button" class="primary custom-from-search" data-custom-named="' + escapeHtml(searchText.trim()) + '">Keep score for \u201C' +
         escapeHtml(searchText.trim()) + "\u201D as a custom game</button>";
     } else {
-      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + matches.map(gameRowHtml).join("");
+      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + favoritesFirst(matches).map(gameRowHtml).join("");
       html += '<p class="search-custom-hint">Not it? <button type="button" class="link-button" data-custom-named="' + escapeHtml(searchText.trim()) +
         '">Make \u201C' + escapeHtml(searchText.trim()) + "\u201D a custom game</button></p>";
     }
@@ -23219,26 +23376,25 @@ function gameSectionHeadingHtml(category, gameCount) {
 
 /** The chip row: one chip per section, which jumps to it. The section in view is highlighted (see highlightSectionInView). */
 function renderCategoryChips() {
-  const chips = getCategoriesForList();
+  const chips = [{ key: "favorites", label: "Favorites" }].concat(getCategoriesForList());
   document.getElementById("game-category-chips").innerHTML = chips.map(function (chip) {
-    return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' + escapeHtml(chip.label) + "</button>";
+    return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' +
+      (chip.key === "favorites" ? '<span class="favorites-chip-star" aria-hidden="true">★</span> ' : "") + escapeHtml(chip.label) + "</button>";
   }).join("");
 }
 
-/** "Players" chips: Any, 2 … 7, 8+. */
+/** The "Players" pill beside the search box: Any, 2 … 7, 8+. */
 function renderPlayerCountChips() {
   const choices = [0, 2, 3, 4, 5, 6, 7, 8];
-  document.getElementById("player-count-chips").innerHTML = '<span class="chips-label">Players</span>' + choices.map(function (count) {
-    return '<button type="button" data-player-count-filter="' + count + '" aria-pressed="' + (count === chosenPlayerCountFilter) + '">' +
-      (count === 0 ? "Any" : count === 8 ? "8+" : count) + "</button>";
+  document.getElementById("player-count-select").innerHTML = choices.map(function (count) {
+    return '<option value="' + count + '"' + (count === chosenPlayerCountFilter ? " selected" : "") + ">" +
+      (count === 0 ? "Any" : count === 8 ? "8+" : count) + "</option>";
   }).join("");
+  document.getElementById("player-count-chips").classList.toggle("is-set", chosenPlayerCountFilter > 0);
 }
 
-document.getElementById("player-count-chips").addEventListener("click", function (clickEvent) {
-  const chip = clickEvent.target.closest("[data-player-count-filter]");
-  if (!chip) return;
-  const count = Number(chip.dataset.playerCountFilter);
-  chosenPlayerCountFilter = chosenPlayerCountFilter === count ? 0 : count;
+document.getElementById("player-count-select").addEventListener("change", function (changeEvent) {
+  chosenPlayerCountFilter = Number(changeEvent.target.value) || 0;
   try { localStorage.setItem(PLAYER_COUNT_FILTER_STORAGE_KEY, String(chosenPlayerCountFilter)); } catch (storageError) { /* Not remembered. */ }
   /* Picking a number also sets that many seats for the Players step (names already typed are kept for later). */
   if (chosenPlayerCountFilter >= 2) {
@@ -23882,7 +24038,8 @@ function renderEntryCard(game, view) {
     });
     choices.push('<button type="button" class="picker-choice is-nobody" data-scorer="nobody" aria-pressed="' + (pickerDraft.scorerChoice === "nobody") + '">' +
       (entryStyle === "oneScorer" ? "Nobody (a draw)" : "Nobody went out") + "</button>");
-    pickerElement.innerHTML = '<span class="section-label">' + escapeHtml(question) + '</span><div class="picker-choices">' + choices.join("") + "</div>";
+    pickerElement.innerHTML = '<span class="section-label">' + escapeHtml(question) + '</span><div class="picker-choices">' + choices.join("") + "</div>" +
+      calloutTagsHtml(game, pickerDraft, typeof pickerDraft.scorerChoice === "number" ? pickerDraft.scorerChoice : null, true);
   }
 
   /* Tap who won / who lost: one big button per player instead of boxes. */
@@ -23951,6 +24108,7 @@ function renderEntryCard(game, view) {
           ? '<span class="locked-zero tabular">' + lockedLabel + "</span>"
           : '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
             '" enterkeyhint="' + (isLastBox ? "done" : "next") + '" value="' + escapeHtml(playerDraft.text) + '" data-player="' + player.identifier + '">') +
+        (entryFormState.isRebuyEntry ? "" : calloutTagsHtml(game, draft, player.identifier, false)) +
       "</div>"
     );
   }).join("");
@@ -24901,7 +25059,8 @@ function renderToolsSheet() {
         const color = getSetupSeatColor(seatIndex);
         return { identifier: seatIndex, name: String(typedName || "").trim() || "Player " + (seatIndex + 1), color: color, textColor: chooseTextColorFor(color) };
       });
-  window.TableTools.open({ toolKey: chosenToolKey, container: body, players: players });
+  const gameKey = appState.screen === "play" && appState.game ? appState.game.libraryKey : appState.setup.presetKey;
+  window.TableTools.open({ toolKey: chosenToolKey, container: body, players: players, gameKey: gameKey || null });
 }
 function closeToolsSheet() {
   document.getElementById("tools-sheet").hidden = true;
@@ -25105,6 +25264,59 @@ function renderPegboard(game, view) {
   total up with a "+N" floating off it; the game ending opens the winner screen.
   ---------------------------------------------------------------------------
 */
+/*
+  Callout tags (House Rules round 8 event stamps: "Gin!", "Undercut!", "Blackjack!", "Bust!").
+  House Rules sees the cards, so it knows; here a tap says what happened. The tags never change
+  the points: Gin still types its bonus, Blackjack its 1½ times the bet. Bust and Blackjack also set +/−.
+  Gin's tags sit under "Who won the hand?"; Blackjack's sit on each player's row.
+*/
+const CALLOUT_TAGS = {
+  ginRummy: { onPicker: true, question: "How did it end?", tags: [
+    { id: "knock", label: "Knock", text: "Knock!", kind: "combo" },
+    { id: "gin", label: "Gin", text: "Gin!", kind: "boom" },
+    { id: "undercut", label: "Undercut", text: "Undercut!", kind: "boom" }
+  ] },
+  blackjack: { tags: [
+    { id: "blackjack", label: "Blackjack", text: "Blackjack!", kind: "boom", sign: "plus" },
+    { id: "bust", label: "Bust", text: "Bust!", kind: "bust", sign: "minus" }
+  ] }
+};
+function calloutTagsFor(game) { return (game && game.libraryKey && CALLOUT_TAGS[game.libraryKey]) || null; }
+function findCalloutTag(game, tagId) {
+  const set = calloutTagsFor(game);
+  return set ? set.tags.find(function (tag) { return tag.id === tagId; }) || null : null;
+}
+/** The tag buttons for one player: on the picker (Gin) or on their row (Blackjack). */
+function calloutTagsHtml(game, draft, playerIdentifier, onPicker) {
+  const set = calloutTagsFor(game);
+  if (!set || Boolean(set.onPicker) !== onPicker || playerIdentifier === null) return "";
+  const chosen = (draft.tagByPlayer || {})[playerIdentifier];
+  const player = game.players.find(function (entry) { return entry.identifier === playerIdentifier; });
+  return '<div class="callout-tags' + (onPicker ? "" : " on-row") + '">' + (onPicker ? '<span class="section-label">' + escapeHtml(set.question) + "</span>" : "") +
+    '<div class="callout-tag-choices" role="group" aria-label="' + escapeHtml((player ? player.name + ": " : "") + "what happened (optional)") + '">' +
+    set.tags.map(function (tag) {
+      return '<button type="button" class="callout-tag" data-callout-tag="' + tag.id + '" data-tag-player="' + playerIdentifier + '" aria-pressed="' + (chosen === tag.id) + '">' + escapeHtml(tag.label) + "</button>";
+    }).join("") + "</div></div>";
+}
+document.addEventListener("click", function (clickEvent) {
+  const tagButton = clickEvent.target.closest("[data-callout-tag]");
+  if (!tagButton || !appState.game) return;
+  const tag = findCalloutTag(appState.game, tagButton.dataset.calloutTag);
+  if (!tag) return;
+  const draft = getActiveDraft();
+  const playerIdentifier = Number(tagButton.dataset.tagPlayer);
+  const tags = draft.tagByPlayer || (draft.tagByPlayer = {});
+  const turningOn = tags[playerIdentifier] !== tag.id;
+  if (calloutTagsFor(appState.game).onPicker) Object.keys(tags).forEach(function (id) { delete tags[id]; });
+  if (turningOn) tags[playerIdentifier] = tag.id; else delete tags[playerIdentifier];
+  if (!isEditing()) saveState();
+  if (turningOn && tag.sign && draft[playerIdentifier] && draft[playerIdentifier].sign !== tag.sign) setPlayerSign(playerIdentifier, tag.sign);
+  else renderEntryCard(appState.game, calculateGameView(appState.game));
+});
+
+/** A sound from fx.js (House Rules' sfx), if it loaded. */
+function playSound(name, options) { if (window.FX && window.FX.sfx) window.FX.sfx(name, options); }
+
 let lastPlayRender = null;
 function animatePlayChanges(game, view) {
   const previous = lastPlayRender;
@@ -25116,6 +25328,16 @@ function animatePlayChanges(game, view) {
   if (!previous || previous.game !== game || !window.FX) return;
   if (game.rounds.length === previous.roundCount + 1) {
     const now = lastPlayRender;
+    /* Round end: a chip clink as the totals count up (House Rules plays it when a score goes up). */
+    const savedRound = game.rounds[game.rounds.length - 1] || {};
+    const farkled = game.libraryKey === "farkle" && game.players.some(function (player) { return now.stack[player.identifier] === previous.stack[player.identifier]; });
+    playSound(farkled ? "boom" : "chip", { delay: 120 });
+    /* Callouts the scorer tapped (Gin, Undercut, Blackjack, Bust), one after another. */
+    Object.keys(savedRound.calloutByPlayer || {}).slice(0, 4).forEach(function (id, index) {
+      const tag = findCalloutTag(game, savedRound.calloutByPlayer[id]);
+      const player = game.players.find(function (entry) { return String(entry.identifier) === id; });
+      if (tag && window.FX) window.FX.callout(tag.text, { kind: tag.kind, sub: player ? player.name : "", delay: 350 + index * 1400 });
+    });
     requestAnimationFrame(function () {
       game.players.forEach(function (player) {
         const id = player.identifier;
@@ -25223,6 +25445,8 @@ function showFinishScreen(game, view) {
     if (action === "standings") showPlayTab(2);
   });
   overlay.querySelector('[data-finish="rematch"]').focus({ preventScroll: true });
+  /* The winner's fanfare (House Rules' win); a tie gets the softer coin. Sound plays under Reduce motion too. */
+  playSound(isTie ? "coin" : "win", { delay: 300 });
   if (window.FX && !window.FX.reduceMotion()) {
     const card = overlay.querySelector(".finish-card");
     card.animate([{ transform: "translateY(24px) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.25,1)" });
@@ -25274,8 +25498,12 @@ document.getElementById("game-list").addEventListener("click", function (clickEv
   /* The star pins or unpins a favorite without picking the game. */
   const favoriteButton = clickEvent.target.closest("[data-favorite-key]");
   if (favoriteButton) {
-    toggleFavorite(favoriteButton.dataset.favoriteKey);
+    const starredKey = favoriteButton.dataset.favoriteKey;
+    const adding = !(appState.favoriteGameKeys || []).includes(starredKey);
+    toggleFavorite(starredKey);
     renderGameList();
+    /* The star pops where you tapped it; the game is already waiting in Favorites at the top. */
+    if (adding) document.querySelectorAll('[data-favorite-key="' + starredKey + '"]').forEach(function (star) { star.classList.add("just-starred"); });
     return;
   }
   const gameRow = clickEvent.target.closest("[data-game-key]");
@@ -25508,6 +25736,11 @@ entryRowsElement.addEventListener("input", function () {
   if (!isEditing()) saveState();
 });
 
+/* Score entry: a soft pop when a box is filled in. */
+entryRowsElement.addEventListener("change", function (changeEvent) {
+  if (changeEvent.target.matches("input[data-player]") && parseTypedNumber(changeEvent.target.value) !== null) playSound("pop", { gap: 120 });
+});
+
 /* +/− toggle: flip the sign for that player. */
 entryRowsElement.addEventListener("click", function (clickEvent) {
   /* Phase 10: "Made it?" toggles whether that player completed their phase this round. */
@@ -25523,6 +25756,7 @@ entryRowsElement.addEventListener("click", function (clickEvent) {
   if (pickButton) {
     const pickedDraft = getActiveDraft()[Number(pickButton.dataset.pickPlayer)];
     pickedDraft.picked = !pickedDraft.picked;
+    if (pickedDraft.picked) playSound("pop");
     entryFormState.showMissing = false;
     if (!isEditing()) saveState();
     renderEntryCard(appState.game, calculateGameView(appState.game));
@@ -25789,7 +26023,7 @@ function applySimpleChoice() {
   else document.documentElement.removeAttribute("data-simple");
   document.querySelectorAll("[data-simple-choice]").forEach(function (simpleButton) {
     simpleButton.setAttribute("aria-pressed", String((simpleButton.dataset.simpleChoice === "on") === simpleOn));
-  });
+  });  markChangedSettings();
 }
 document.querySelectorAll(".simple-switch").forEach(function (simpleSwitch) {
   simpleSwitch.addEventListener("click", function (clickEvent) {
@@ -25799,6 +26033,53 @@ document.querySelectorAll(".simple-switch").forEach(function (simpleSwitch) {
     saveState();
     applySimpleChoice();
   });
+});
+
+/* ---------- Sound (House Rules round 8), saved on this device ----------
+   Short, soft sounds (fx.js sfx): on by default, muted while the app is hidden, unchanged by Reduce motion.
+   The choice is kept on this phone only (its own localStorage key), like House Rules' speaker toggle. */
+function applySoundChoice() {
+  const soundIsOn = !window.FX || window.FX.soundOn();
+  document.querySelectorAll("[data-sound-choice]").forEach(function (soundButton) {
+    soundButton.setAttribute("aria-pressed", String((soundButton.dataset.soundChoice === "on") === soundIsOn));
+  });
+  markChangedSettings();
+}
+document.querySelectorAll(".sound-switch").forEach(function (soundSwitch) {
+  soundSwitch.addEventListener("click", function (clickEvent) {
+    const soundButton = clickEvent.target.closest("[data-sound-choice]");
+    if (!soundButton || !window.FX) return;
+    window.FX.setSound(soundButton.dataset.soundChoice === "on");
+    applySoundChoice();
+  });
+});
+
+/* Display settings changed from their default show amber with a Reset (as House Rules' settings).
+   Defaults: Auto, Gold, Simple mode off, Sound on. */
+const DISPLAY_SETTING_DEFAULTS = {
+  theme: { isChanged: function () { return (appState.themeChoice || "auto") !== "auto"; }, reset: function () { appState.themeChoice = "auto"; saveState(); applyThemeChoice(); } },
+  accent: { isChanged: function () { return Boolean(appState.accentChoice) && appState.accentChoice !== "gold"; }, reset: function () { appState.accentChoice = "gold"; saveState(); applyAccentChoice(); } },
+  simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
+  sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } }
+};
+function markChangedSettings() {
+  document.querySelectorAll("[data-setting]").forEach(function (settingElement) {
+    const setting = DISPLAY_SETTING_DEFAULTS[settingElement.dataset.setting];
+    if (!setting) return;
+    const changed = setting.isChanged();
+    settingElement.classList.toggle("is-changed", changed);
+    const resetButton = settingElement.querySelector("[data-reset-setting]");
+    if (resetButton) {
+      resetButton.hidden = !changed;
+      resetButton.setAttribute("aria-label", "Reset " + settingElement.querySelector(".section-label").textContent.toLowerCase() + " to the default");
+    }
+  });
+}
+document.addEventListener("click", function (clickEvent) {
+  const resetButton = clickEvent.target.closest("[data-reset-setting]");
+  if (!resetButton) return;
+  const setting = DISPLAY_SETTING_DEFAULTS[resetButton.dataset.resetSetting];
+  if (setting) setting.reset();
 });
 
 /* ---------- Family dashboard standard (December 2026), shared with House Rules ----------
@@ -25823,7 +26104,7 @@ function applyAccentChoice() {
       const isOn = entry.id === choice;
       return '<button type="button" data-accent-choice="' + entry.id + '" style="--swatch:' + entry.accent + '" aria-label="' + entry.name + '" aria-pressed="' + isOn + '">' + (isOn ? "✓" : "") + "</button>";
     }).join("");
-  });
+  });  markChangedSettings();
 }
 document.addEventListener("click", function (clickEvent) {
   const accentButton = clickEvent.target.closest("[data-accent-choice]");
@@ -26043,7 +26324,11 @@ function renderPlaySections(game, view) {
     ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : game.rounds.length + " saved · tap one to fix it"],
     ["3", "Rules", "How to play " + (game.name || "this game")]
   ];
-  document.getElementById("play-sections").innerHTML = rows.map(function (row) {
+  /* Before the first round: a who-goes-first mini game, as House Rules plays at the start of every game. */
+  const whoFirst = game.rounds.length === 0 && game.players.length >= 2 && window.FirstPick
+    ? '<button type="button" data-open-tools data-tool-key="firstPlayer"><span class="gr"><b>🎲 Who goes first?</b><span>Spin, high card, dice, rock paper scissors or straws</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "";
+  document.getElementById("play-sections").innerHTML = whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
@@ -26116,6 +26401,7 @@ try {
 
 applyThemeChoice();
 applySimpleChoice();
+applySoundChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();

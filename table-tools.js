@@ -9,7 +9,7 @@
  *
  *      dice         Roll one to six dice with a chosen number of sides.
  *      coin         Flip a coin and keep a running count of heads and tails.
- *      firstPlayer  Pick a random player to go first.
+ *      firstPlayer  Pick who goes first with a quick mini game (first-pick.js, shared with House Rules).
  *      timer        A countdown timer for turn limits and word games.
  *      chessClock   A two-sided chess clock with the same time controls as House Rules.
  *      teams        Randomly split the players into balanced teams.
@@ -31,6 +31,8 @@
  *                     button outside this element),
  *          players:   [ { identifier, name, color, textColor }, ... ]
  *                     (may be an empty array when no game is running)
+ *          gameKey:   optional, the game being played ("farkle" makes the dice
+ *                     call out Farkle combos, as House Rules does)
  *      })
  *
  *  open() empties the container and renders the chosen tool into it. It
@@ -154,7 +156,8 @@
             lastResult: null            // "Heads", "Tails", or null before the first flip.
         },
         firstPlayer: {
-            typedPlayerCount: DEFAULT_TYPED_PLAYER_COUNT
+            typedPlayerCount: DEFAULT_TYPED_PLAYER_COUNT,
+            kind: 'random'              // Which mini game picks: 'random' or a FirstPick.KINDS id.
         },
         timer: {
             chosenDurationInSeconds: DEFAULT_TIMER_DURATION_IN_SECONDS
@@ -207,6 +210,21 @@
 .table-tool-root *::after {
     box-sizing: border-box;
 }
+
+/* Who goes first: the mini game plays on a dark felt, the same look as House Rules' table. */
+.table-tool-first-pick {
+    min-width: 0;
+    background: #10261b;
+    color: #fff;
+    border-radius: 16px;
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.table-tool-first-pick .table-tool-placeholder { color: #fff; }
+.table-tool-first-pick .fp { padding: 16px 8px; }
+.table-tool-choice-row.table-tool-first-pick-kinds > .table-tool-button { flex: 1 1 28%; white-space: nowrap; }
 
 /* The large area where the result is shown. */
 .table-tool-display {
@@ -400,6 +418,16 @@
     font-weight: 700;
     font-size: 1.6rem;
     font-variant-numeric: tabular-nums;
+}
+.table-tool-farkle-line {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.4rem;
+    text-align: center;
+    color: var(--positive);
+}
+.table-tool-farkle-line.is-farkle {
+    color: var(--negative);
 }
 .table-tool-history-line {
     color: var(--text-secondary);
@@ -905,6 +933,67 @@
         return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
     }
 
+    /** A sound from the app's fx.js (House Rules' sfx), if it is there. */
+    function playAppSound(name, soundOptions) {
+        try {
+            if (window.FX && typeof window.FX.sfx === 'function') {
+                window.FX.sfx(name, soundOptions);
+            }
+        } catch (soundError) {
+            // Sound is a nicety; a failure never breaks a tool.
+        }
+    }
+
+    /*
+     * Farkle, scored as House Rules' server/games/farkle.js (and this app's Farkle guide):
+     * 1 = 100, 5 = 50, three of a kind = face × 100 (three 1s 1,000), four/five/six of a kind
+     * 1,000/2,000/3,000, three pairs 1,500, straight 2,500. Four 1s are 1,100.
+     */
+    const FARKLE_KIND_POINTS = [0, 0, 0, 0, 1000, 2000, 3000];
+    const FARKLE_COUNT_WORDS = ['', '', '', 'Three', 'Four', 'Five', 'Six'];
+    function countFaces(faces) {
+        const counts = [0, 0, 0, 0, 0, 0, 0];
+        faces.forEach(function countFace(face) { counts[face] += 1; });
+        return counts;
+    }
+    function isFarkleStraight(counts) { return counts.slice(1).every(function isOne(count) { return count === 1; }); }
+    function isFarkleThreePairs(counts, diceCount) {
+        return diceCount === 6 && counts.slice(1).every(function isEven(count) { return count % 2 === 0; });
+    }
+    /** "Straight!", "Three pairs!", "Three 5s!" (House Rules' comboName), or null. */
+    function farkleComboName(faces) {
+        const counts = countFaces(faces);
+        if (faces.length === 6 && isFarkleStraight(counts)) return 'Straight!';
+        let best = 0;
+        let bestFace = 0;
+        for (let face = 1; face <= 6; face += 1) {
+            if (counts[face] >= 3 && counts[face] >= best) { best = counts[face]; bestFace = face; }
+        }
+        if (best >= 3) return FARKLE_COUNT_WORDS[best] + ' ' + bestFace + 's!';
+        if (isFarkleThreePairs(counts, faces.length)) return 'Three pairs!';
+        return null;
+    }
+    /** What a roll is worth with every scoring die set aside, and its combo name. */
+    function readFarkleRoll(faces) {
+        const counts = countFaces(faces);
+        let points = 0;
+        for (let face = 1; face <= 6; face += 1) {
+            const count = counts[face];
+            if (count >= 3) {
+                const triple = face === 1 ? 1000 : face * 100;
+                const single = face === 1 ? 100 : face === 5 ? 50 : 0;
+                points += Math.max(FARKLE_KIND_POINTS[count] || triple, triple + (count - 3) * single);
+            } else if (face === 1) {
+                points += count * 100;
+            } else if (face === 5) {
+                points += count * 50;
+            }
+        }
+        if (faces.length === 6 && isFarkleStraight(counts)) points = 2500;
+        else if (isFarkleThreePairs(counts, faces.length)) points = Math.max(points, 1500);
+        return { points: points, scores: points > 0, combo: farkleComboName(faces) };
+    }
+
     /* ========================================================================
      *  Section 6 — Tool: Dice
      * ======================================================================== */
@@ -914,8 +1003,18 @@
      * @param {HTMLElement} rootElement   The tool's own root element.
      * @returns {Function} A clean-up function (nothing to clean up for dice).
      */
-    function renderDiceTool(rootElement) {
+    function renderDiceTool(rootElement, players, options) {
         const diceMemory = sessionMemory.dice;
+        // Farkle (House Rules round 8): six dice, and each roll is read out: "Three 5s!", "Straight!", "Farkle!".
+        const isFarkle = Boolean(options && options.gameKey === 'farkle');
+        if (isFarkle && !diceMemory.farkleSetUp) {
+            diceMemory.farkleSetUp = true;
+            diceMemory.diceCount = 6;
+            diceMemory.dieSideCount = 6;
+            diceMemory.lastRollFaces = [];
+        }
+        const farkleLineElement = createElementWithClass('div', 'table-tool-farkle-line');
+        farkleLineElement.hidden = true;
 
         /* ----- Result area ----- */
         const displayElement = createElementWithClass('section', 'table-tool-display');
@@ -928,6 +1027,7 @@
 
         displayElement.appendChild(diceGridElement);
         displayElement.appendChild(totalElement);
+        displayElement.appendChild(farkleLineElement);
         displayElement.appendChild(rollCaptionElement);
         displayElement.appendChild(historyElement);
 
@@ -995,6 +1095,18 @@
             diceMemory.recentRollTotals = diceMemory.recentRollTotals.slice(0, DICE_HISTORY_LENGTH);
 
             showDiceResult();
+            playAppSound('dice');
+            if (isFarkle && diceMemory.dieSideCount === 6) {
+                const reading = readFarkleRoll(newFaces);
+                if (window.FX && window.FX.callout) {
+                    if (!reading.scores) {
+                        playAppSound('boom', { delay: 250 });
+                        window.FX.callout('Farkle!', { kind: 'bust', sound: false, delay: 250 });
+                    } else if (reading.combo) {
+                        window.FX.callout(reading.combo, { kind: 'combo', delay: 250 });
+                    }
+                }
+            }
         }
 
         /**
@@ -1039,6 +1151,18 @@
                 rollCaptionElement.textContent = 'Tap Roll';
             }
             totalElement.hidden = !hasRolledWithCurrentSettings;
+
+            // Farkle: what the roll is worth, set aside every scoring die (the scorekeeper's Farkle guide).
+            const showFarkle = isFarkle && hasRolledWithCurrentSettings && diceMemory.dieSideCount === 6;
+            farkleLineElement.hidden = !showFarkle;
+            if (showFarkle) totalElement.hidden = true; // a dice total means nothing in Farkle
+            if (showFarkle) {
+                const reading = readFarkleRoll(diceMemory.lastRollFaces);
+                farkleLineElement.textContent = !reading.scores
+                    ? 'Farkle! No scoring dice'
+                    : (reading.combo ? reading.combo + ' ' : '') + 'Scoring dice: ' + reading.points.toLocaleString('en-US') + ' points';
+                farkleLineElement.classList.toggle('is-farkle', !reading.scores);
+            }
 
             if (diceMemory.recentRollTotals.length > 0) {
                 historyElement.textContent = 'Recent totals: ' + diceMemory.recentRollTotals.join(', ');
@@ -1157,38 +1281,41 @@
     function renderFirstPlayerTool(rootElement, players) {
         const firstPlayerMemory = sessionMemory.firstPlayer;
         const gameHasPlayers = players.length > 0;
-        let pickNumber = 0;
-        let hasCurrentPick = false;
+        const FirstPick = window.FirstPick;
+        let shown = null;
 
-        /* ----- Result area ----- */
-        const displayElement = createElementWithClass('section', 'table-tool-display');
-        displayElement.setAttribute('aria-live', 'polite');
-
-        const chosenPlayerElement = createElementWithClass('div', 'table-tool-chosen-player');
-        const chosenNameElement = createElementWithClass('div', 'table-tool-chosen-player-name');
-        const chosenSubtitleElement = createElementWithClass('div', 'table-tool-chosen-player-subtitle', 'goes first');
-        chosenPlayerElement.appendChild(chosenNameElement);
-        chosenPlayerElement.appendChild(chosenSubtitleElement);
-
-        const placeholderElement = createElementWithClass('div', 'table-tool-placeholder', 'Tap Pick');
-        const pickCaptionElement = createElementWithClass('div', 'table-tool-result-caption');
-
-        displayElement.appendChild(chosenPlayerElement);
-        displayElement.appendChild(placeholderElement);
-        displayElement.appendChild(pickCaptionElement);
-
-        /* ----- Controls ----- */
+        /* ----- The mini game: one of five, drawn by first-pick.js (shared with House Rules) ----- */
+        const feltElement = createElementWithClass('section', 'table-tool-first-pick');
         const controlsElement = createElementWithClass('section', 'table-tool-controls');
-        const pickButton = createButton('Pick again', 'table-tool-button-primary table-tool-button-large', pickSomeoneToGoFirst);
-        controlsElement.appendChild(pickButton);
+
+        function currentPlayers() {
+            if (gameHasPlayers) return players.map(function toPickPlayer(player) { return { name: player.name, color: player.color }; });
+            const list = [];
+            for (let seat = 1; seat <= firstPlayerMemory.typedPlayerCount; seat += 1) list.push({ name: 'Player ' + seat, color: '' });
+            return list;
+        }
+
+        const kindChoices = [{ value: 'random', label: '🎁 Surprise' }].concat((FirstPick ? FirstPick.KINDS : []).map(function describeKind(kind) {
+            return { value: kind.id, label: kind.icon + ' ' + kind.short };
+        }));
+        const kindRow = createChoiceRow({
+            accessibleLabel: 'Which game picks who goes first',
+            choices: kindChoices,
+            selectedValue: firstPlayerMemory.kind || 'random',
+            handleChoice: function handleKindChoice(chosenKind) {
+                firstPlayerMemory.kind = chosenKind;
+                playOne();
+            }
+        });
+
+        const playButton = createButton('Play again', 'table-tool-button-primary table-tool-button-large', playOne);
+        controlsElement.appendChild(playButton);
+        kindRow.element.classList.add('table-tool-first-pick-kinds');
+        controlsElement.appendChild(createLabelledField('Pick with', kindRow.element));
 
         if (gameHasPlayers) {
-            const playerCountMessage = createElementWithClass(
-                'p',
-                'table-tool-message',
-                'Choosing from the ' + players.length + (players.length === 1 ? ' player' : ' players') + ' in this game.'
-            );
-            controlsElement.appendChild(playerCountMessage);
+            controlsElement.appendChild(createElementWithClass('p', 'table-tool-message',
+                'Choosing from the ' + players.length + (players.length === 1 ? ' player' : ' players') + ' in this game. Rock, paper, scissors is for 2 to 4.'));
         } else {
             const peopleCountStepper = createNumberStepper({
                 accessibleLabel: 'How many people are playing',
@@ -1197,51 +1324,34 @@
                 startingValue: firstPlayerMemory.typedPlayerCount,
                 handleChange: function handlePeopleCountChange(newPeopleCount) {
                     firstPlayerMemory.typedPlayerCount = newPeopleCount;
-                    // The previous pick may no longer be a valid seat, so ask for a new pick.
-                    hasCurrentPick = false;
-                    showPick(null);
+                    playOne();
                 }
             });
             controlsElement.appendChild(createLabelledField('How many people?', peopleCountStepper.element));
         }
 
-        rootElement.appendChild(displayElement);
+        rootElement.appendChild(feltElement);
         rootElement.appendChild(controlsElement);
 
-        /* ----- Behavior ----- */
-
-        function pickSomeoneToGoFirst() {
-            pickNumber += 1;
-            hasCurrentPick = true;
-            if (gameHasPlayers) {
-                showPick(players[getFairRandomWholeNumberBelow(players.length)]);
-            } else {
-                const seatNumber = getFairRandomWholeNumberBetween(1, firstPlayerMemory.typedPlayerCount);
-                showPick({ name: 'Player ' + seatNumber, color: '', textColor: '' });
-            }
-        }
-
-        /**
-         * Shows the chosen player, or the "Tap Pick" prompt when chosenPlayer is null.
-         * A player without a color is shown in the accent color.
-         */
-        function showPick(chosenPlayer) {
-            chosenPlayerElement.hidden = !chosenPlayer;
-            placeholderElement.hidden = Boolean(chosenPlayer);
-            pickButton.textContent = hasCurrentPick ? 'Pick again' : 'Pick';
-
-            if (!chosenPlayer) {
-                pickCaptionElement.textContent = '';
+        function playOne() {
+            if (shown) shown.stop();
+            const pickPlayers = currentPlayers();
+            if (!FirstPick || pickPlayers.length < 2) {
+                feltElement.innerHTML = '';
+                const only = pickPlayers[0] ? pickPlayers[0].name : 'Player 1';
+                feltElement.appendChild(createElementWithClass('div', 'table-tool-placeholder', only + ' goes first'));
                 return;
             }
-            chosenNameElement.textContent = chosenPlayer.name;
-            chosenPlayerElement.style.background = chosenPlayer.color || '';
-            chosenPlayerElement.style.color = chosenPlayer.color ? chosenPlayer.textColor : '';
-            pickCaptionElement.textContent = 'Pick ' + pickNumber;
+            const fits = FirstPick.kindsFor(pickPlayers.length).some(function kindFits(kind) { return kind.id === firstPlayerMemory.kind; });
+            const result = FirstPick.play(fits ? firstPlayerMemory.kind : 'random', pickPlayers.length);
+            /* At a real table the result just stays up; Play again sits under it. */
+            shown = FirstPick.show(feltElement, result, pickPlayers, { auto: 0, go: false });
         }
 
-        pickSomeoneToGoFirst();
-        return function cleanUpFirstPlayerTool() {};
+        playOne();
+        return function cleanUpFirstPlayerTool() {
+            if (shown) shown.stop();
+        };
     }
 
     /* ========================================================================
@@ -2035,7 +2145,7 @@
         {
             key: 'firstPlayer',
             title: 'Who goes first?',
-            description: 'Pick a random player to start.',
+            description: 'Spin, high card, dice, rock paper scissors or straws.',
             render: renderFirstPlayerTool
         },
         {
@@ -2101,7 +2211,7 @@
         containerElement.appendChild(rootElement);
 
         const preparedPlayers = preparePlayerList(safeOptions.players);
-        const cleanUpThisTool = toolDefinition.render(rootElement, preparedPlayers);
+        const cleanUpThisTool = toolDefinition.render(rootElement, preparedPlayers, safeOptions);
 
         let hasBeenClosed = false;
         function closeThisTool() {

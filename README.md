@@ -16,6 +16,7 @@ A free scorekeeper for card, dice and table games, for 1 to 8 players. Open it o
 - Score entry where everyone needs a score before the next round, rounds you can fix later, standings with one tick per round, and a trend chart.
 - A check that each Hearts hand adds up to 26 (shooting the moon counts too).
 - Light, Dark and Auto themes and six app colours, the same as House Rules. Scores are saved on the device; nothing is sent anywhere.
+- Soft game sounds (on by default, Display › Sound to mute this device), a versus splash when a game starts, callouts for Farkle rolls in the dice tool and for Gin, Blackjack and bust hands, and a gold ring on whoever's turn it is in the pass-the-phone games, all matching House Rules. A Display setting changed from its default shows amber with a Reset.
 
 ## Look
 
@@ -26,7 +27,7 @@ The app follows the family dashboard standard, shared with House Rules (see `doc
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole app: styles, screens and scoring logic, with comments throughout |
-| `fx.js` | Game-feel motion shared with House Rules (`public/fx.js` there): scores count up with a floating +N, the winner screen's confetti, the gold stroke through a winning line. Off under Reduce motion |
+| `fx.js` | Game feel shared with House Rules (`public/fx.js` there): scores count up with a floating +N, the winner screen's confetti, the gold stroke through a winning line (motion off under Reduce motion), and the same short Web Audio sounds (`sfx`) and event stamps (`callout`: "Three 5s!", "Gin!", "Bust!"). Sound is on and soft by default, starts on the first tap, is muted while the app is hidden, stays on under Reduce motion, and can be switched off per device under Display › Sound |
 | `sw.js` | Offline support. Raise `APP_VERSION` when releasing changes |
 | `manifest.webmanifest` | Name, icons and colors used when the app is installed |
 | `fonts/` | Inter (300 to 800) and Space Grotesk (SIL Open Font License) |

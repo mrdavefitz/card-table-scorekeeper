@@ -67,6 +67,7 @@ const ART = {
   'secret-face': ['board', 'face'], 'saucer-shootout': ['board', 'saucer'], 'rock-splitter': ['board', 'rocks'], 'pop-up-aliens': ['board', 'popup'], 'star-bricks': ['board', 'bricks'], 'comet-dodge': ['board', 'comet'], backgammon: ['board', 'backgammon'], 'all-fives': ['domino', [[5, 5], [5, 0]]], 'mexican-train': ['domino', [[6, 6], [6, 2]]],
   'four-winds': ['board', 'winds'], 'link-up': ['board', 'hex'], spread: ['board', 'spread'], 'hidden-fleet': ['board', 'fleet'],
   'pattern-hunt': ['board', 'pattern'], 'word-grid': ['letters', 'WORD'], 'color-flood': ['board', 'flood'], echo: ['board', 'echo'], 'closest-guess': ['board', 'guess'], 'family-trivia': ['board', 'trivia'],
+  'word-board': ['custom', 'wordboard'], 'word-stack': ['custom', 'wordstack'], 'tile-rush': ['letters', 'RUSH'], bingo: ['custom', 'bingo'], 'dice-party': ['dice', [3, 3, 3]],
   klondike: ['cards', ['K♠', 'Q♥', 'J♠']], freecell: ['cards', ['A♦', 'back', '2♣']], spider: ['custom', 'spider'],
   'hive-hunt': ['custom', 'hive'], 'number-place': ['custom', 'numbers'], 'slide-puzzle': ['custom', 'slide'], 'chip-stack': ['custom', 'chips'],
   'peg-jump': ['custom', 'pegs'], 'star-hop': ['custom', 'star'], 'home-stretch': ['custom', 'race'], 'roll-call': ['dice', [5, 5, 5]], 'rock-paper-scissors': ['custom', 'rps'],
@@ -85,9 +86,24 @@ const CUSTOM = {
   crib: () => `<rect x="16" y="40" width="88" height="40" rx="10" fill="#a8714a"/>${Array.from({ length: 10 }, (_, i) => `<circle cx="${26 + i * 7.5}" cy="52" r="1.8" fill="#4a2f1d"/><circle cx="${26 + i * 7.5}" cy="68" r="1.8" fill="#4a2f1d"/>`).join('')}<rect x="47" y="34" width="5" height="20" rx="2" fill="${RED}"/><rect x="77" y="50" width="5" height="20" rx="2" fill="#4a78c9"/>`,
   spoon: () => `<g transform="rotate(-30 60 60)"><ellipse cx="60" cy="34" rx="13" ry="17" fill="#c9ced4"/><rect x="56" y="48" width="8" height="52" rx="4" fill="#c9ced4"/></g>` + card(82, 76, 12, 'K♥', 34, 48),
   hilo: () => card(46, 62, -6, '7♥') + `<path d="M86 34l12 14H74zM86 90l12-14H74z" fill="${PAPER}"/>`,
+  wordboard: () => { let s = `<rect x="16" y="16" width="88" height="88" rx="8" fill="#e9e4d4"/>`; [[16, 16, '#4f6fb5'], [82, 16, '#4f6fb5'], [16, 82, '#4f6fb5'], [82, 82, '#4f6fb5'], [49, 49, '#f2cf6b'], [38, 27, '#f5c4cf'], [27, 60, '#9dbbe8']].forEach(([x, y, f]) => { s += `<rect x="${x}" y="${y}" width="22" height="22" rx="3" fill="${f}"/>`; }); return s + ['W', 'O', 'R', 'D'].map((ch, i) => `<rect x="${22 + i * 19}" y="50" width="18" height="20" rx="3" fill="#f6edd6" stroke="#b99f6a"/><text x="${31 + i * 19}" y="65" font-size="14" font-weight="800" text-anchor="middle" fill="${INK}" font-family="system-ui">${ch}</text>`).join(''); },
+  wordstack: () => [[34, 72, 'C'], [60, 72, 'A'], [86, 72, 'T'], [60, 62, 'O'], [60, 52, 'U']].map(([x, y, ch], i) => `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" rx="5" fill="#f6edd6" stroke="#b99f6a" stroke-width="2"/>${i >= 3 || i === 0 || i === 2 ? `<text x="${x}" y="${y + 7}" font-size="17" font-weight="800" text-anchor="middle" fill="${INK}" font-family="system-ui">${ch}</text>` : ''}`).join(''),
+  bingo: () => { let s = `<rect x="20" y="40" width="64" height="64" rx="8" fill="${PAPER}"/>`; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += (r + c) % 2 === 0 && !(r === 1 && c === 1) ? `<circle cx="${33 + c * 19}" cy="${53 + r * 19}" r="7" fill="#e255b4"/>` : ''; return s + `<circle cx="86" cy="36" r="22" fill="#fff" stroke="#4cc38a" stroke-width="6"/><text x="86" y="43" font-size="18" font-weight="800" text-anchor="middle" fill="${INK}" font-family="system-ui">42</text>`; },
   cup: () => `<path d="M30 30h60l-8 50H38z" fill="#7a4e33"/><rect x="26" y="26" width="68" height="8" rx="4" fill="#5a3a26"/>${die(48, 94, 3, -8, 22)}${die(76, 94, 3, 10, 22)}`,
 };
 const BG = { cards: '#1f5a40', board: '#2a2b2e', dice: '#7a3b4a', tiles: '#3c4a6a', letters: '#3c4a6a', domino: '#4a3a5a', custom: '#1f4d7a' };
+// A colour per genre (round 8: the picker was a wall of green). Flat fills, no gradients.
+const GENRES = [
+  ['#24406b', ['hearts', 'spades', 'euchre', 'whist', 'oh-hell', 'bid-whist', 'five-hundred', 'pinochle', 'pitch']], // trick-taking: navy
+  ['#1f5a40', ['gin-rummy', 'rummy', 'rummy-500', 'liverpool-rummy', 'shanghai-rummy', 'canasta', 'hand-and-foot', 'manipulation-rummy', 'tonk', 'yaniv', 'kings-corner']], // rummy: felt green
+  ['#6a2f5e', ['crazy-eights', 'go-fish', 'old-maid', 'president', 'big-two', 'cheat', 'sevens', 'durak', 'swoop', 'war', 'beggar-my-neighbour', 'memory', 'higher-or-lower', 'spite-and-malice']], // family and shedding: plum
+  ['#7a2f33', ['poker', 'blackjack', 'casino', 'cribbage', 'thirty-one', 'golf', 'trash']], // casino and scoring: deep red
+  ['#1d5f66', ['nertz', 'speed', 'spit', 'california-speed', 'slapjack', 'egyptian-ratscrew', 'snap', 'spoons']], // fast games: teal
+  ['#35502a', ['klondike', 'freecell', 'spider']], // solitaire: moss
+  ['#1b2440', ['saucer-shootout', 'rock-splitter', 'pop-up-aliens', 'star-bricks', 'comet-dodge', 'echo']], // arcade: night sky
+  ['#5a4430', ['checkers', 'chess', 'backgammon', 'mancala', 'nine-mens-morris', 'five-in-a-row', 'reversi']], // classic boards: walnut
+];
+const GENRE_BG = Object.fromEntries(GENRES.flatMap(([c, ids]) => ids.map((id) => [id, c])));
 function gameArt(id, size = 56) {
   const [kind, v] = ART[id] || ['letters', id.slice(0, 2).toUpperCase()];
   let inner = '';
@@ -98,11 +114,11 @@ function gameArt(id, size = 56) {
   else if (kind === 'letters') inner = [...v].map((ch, i) => tile(42 + (i % 2) * 36, (v.length > 2 ? 40 : 60) + Math.floor(i / 2) * 38, ch, ['#f2cf6b', '#86c9bb', '#e6b3c8', '#9dbbe8'][i % 4], 32)).join('');
   else if (kind === 'domino') inner = domino(46, 60, v[0][0], v[0][1], -10) + domino(76, 62, v[1][0], v[1][1], 12);
   else if (kind === 'custom') inner = CUSTOM[v]();
-  const bg = kind === 'board' && ['hangman', 'face', 'trivia', 'guess', 'pattern'].includes(v) ? '#e8e2d4' : BG[kind];
+  const bg = kind === 'board' && ['hangman', 'face', 'trivia', 'guess', 'pattern'].includes(v) ? '#e8e2d4' : GENRE_BG[id] || BG[kind];
   return `<svg class="gart" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true"><rect width="120" height="120" rx="26" fill="${bg}"/>${inner}</svg>`;
 }
   /* Scorekeeper keys are camelCase versions of the House Rules ids, with a few exceptions. */
-  const SK_TO_HR = { dominoesAllFives: 'all-fives', connectFour: 'four-in-a-row' };
+  const SK_TO_HR = { dominoesAllFives: 'all-fives', connectFour: 'four-in-a-row', scrabble: 'word-board', upwords: 'word-stack', bananagrams: 'tile-rush', bunco: 'dice-party' };
   function hrIdFor(gameKey) {
     if (SK_TO_HR[gameKey]) return SK_TO_HR[gameKey];
     const id = String(gameKey).replace(/([a-z])([A-Z0-9])/g, '$1-$2').toLowerCase();
