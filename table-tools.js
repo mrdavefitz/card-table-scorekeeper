@@ -249,7 +249,7 @@
     gap: 16px;
 }
 
-/* A labelled group of controls, for example "Number of dice". */
+/* A labeled group of controls, for example "Number of dice". */
 .table-tool-field {
     display: flex;
     flex-direction: column;
@@ -511,7 +511,7 @@
 
 /* ---------- Chess clock ----------
    Two halves facing each player across the table: the top one is turned round.
-   The running half is filled with the ink colour; low time is caution orange
+   The running half is filled with the ink color; low time is caution orange
    with the words "Low time"; out of time is fault coral with "Out of time". */
 .table-tool-root[data-table-tool="chessClock"] {
     display: grid;

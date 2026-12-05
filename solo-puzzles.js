@@ -302,7 +302,7 @@ const klondike = {
       const dest = col(p, mv.to);
       if (mv.from === mv.to) fail('Pick a different column.');
       if (!dest.length && cards[0].r !== 'K') fail('Only a king can go in an empty column.');
-      if (!fitsAlt(dest, cards[0])) fail('Put it on a card one higher, of the other colour.');
+      if (!fitsAlt(dest, cards[0])) fail('Put it on a card one higher, of the other color.');
       take(); dest.push(...cards);
     }
     flipTops(p);
@@ -363,7 +363,7 @@ const freecell = {
       if (mv.from === mv.to) fail('Pick a different column.');
       const lim = maxRun(p, !dest.length);
       if (n > lim) fail(`You can move ${lim} ${lim === 1 ? 'card' : 'cards'} at once here. Empty a free cell or a column to move more.`);
-      if (!fitsAlt(dest, cards[0])) fail('Put it on a card one higher, of the other colour.');
+      if (!fitsAlt(dest, cards[0])) fail('Put it on a card one higher, of the other color.');
       take(); dest.push(...cards);
     }
     p.moves++;

@@ -567,7 +567,7 @@
   function startSpread(session) {
     session.showSetupChoice({
       title: 'Choose a board',
-      text: 'Grow next door, or jump two squares. Pieces touching where you land turn your colour.',
+      text: 'Grow next door, or jump two squares. Pieces touching where you land turn your color.',
       settingName: 'spreadBoard',
       choices: [{ label: 'Open 7 × 7', value: 'open' }, { label: 'With walls', value: 'walls' }, { label: 'Small 5 × 5', value: 'small' }],
       onChoose: function (b) { playSpread(session, b); }
@@ -775,6 +775,6 @@
   MG.register({ key: 'connectFour', title: 'Four in a Row', playerRange: [2, 2], description: 'Drop discs and line up four. Classic or big board, with an optional Pop out rule.', start: startConnectFour });
   MG.register({ key: 'fourWinds', title: 'Four Winds', playerRange: [2, 2], description: 'Slide discs in from any side. They glide until they hit something. Four in a row wins.', start: startFourWinds });
   MG.register({ key: 'linkUp', title: 'Link Up', playerRange: [2, 2], description: 'Claim hexagons and join your two sides of the board. No draws.', start: startLinkUp });
-  MG.register({ key: 'spread', title: 'Spread', playerRange: [2, 2], description: 'Grow or jump, and turn your neighbours your colour. Most pieces wins.', start: startSpread });
+  MG.register({ key: 'spread', title: 'Spread', playerRange: [2, 2], description: 'Grow or jump, and turn your neighbors your color. Most pieces wins.', start: startSpread });
   MG.register({ key: 'hiddenFleet', title: 'Hidden Fleet', playerRange: [2, 2], description: 'Hide your boats, pass the phone, and take turns firing. Sink the whole fleet to win.', start: startHiddenFleet });
 })();
