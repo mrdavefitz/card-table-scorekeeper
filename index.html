@@ -232,6 +232,14 @@
   .result-banner button.quiet { background: transparent; color: var(--accent-text-on); }
 
   .leaderboard-rows { display: flex; flex-direction: column; gap: 6px; }
+  .game-board { margin: 16px 0 8px; }
+  .game-board-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; margin-bottom: 8px; }
+  .game-board-sub, .game-board-empty, .game-board-detail { color: var(--text-secondary); font-size: 0.85rem; font-weight: 400; }
+  .game-board-empty { margin: 0; }
+  .game-board-row { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--surface-muted); }
+  .game-board-rank { width: 24px; text-align: center; font-weight: 600; flex-shrink: 0; }
+  .game-board-name { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; font-weight: 600; }
+  .game-board-wins { flex-shrink: 0; font-weight: 600; }
   .leaderboard-row {
     display: grid; grid-template-columns: 2.2rem 10px 1fr auto auto;
     gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px;
@@ -1483,6 +1491,8 @@
           <button id="change-game-button" type="button">Change game</button>
         </div>
         <div id="chosen-meta" class="chosen-meta"></div>
+        <!-- This game's own leaderboard from finished games on this phone (same rule as House Rules: 3 games in 30 days). -->
+        <div id="game-board" class="game-board" hidden></div>
         <!-- The scoring sentence and the game's tip fold away behind one tap (Dave, Dec 5: fewer words). A custom game opens it. -->
         <details id="rule-more" class="morebox">
           <summary>ⓘ Scoring details</summary>
@@ -24100,6 +24110,63 @@ function renderSavedGames() {
   container.hidden = false;
 }
 
+/*
+ * Per-game leaderboard (Dave, Dec 5; same as House Rules' board on each game's rules sheet): built only
+ * from finished games of this game kept on this phone. A player shows after 3 games of it in the last
+ * 30 days, so one lucky win can't top it. Wins, win rate and a streak. Players are matched by name.
+ */
+const GAME_BOARD_MIN = 3;
+const GAME_BOARD_WINDOW = 30 * 24 * 60 * 60 * 1000;
+function gameBoardRows(libraryKey) {
+  const since = Date.now() - GAME_BOARD_WINDOW;
+  const byName = {};
+  const finished = getAllKeptGames().filter(function (game) { return game.libraryKey === libraryKey && game.rounds.length > 0; })
+    .map(function (game) { return { game: game, view: calculateGameView(game) }; })
+    .filter(function (entry) { return entry.view.isLocked; })
+    .sort(function (first, second) { return first.game.updatedAt - second.game.updatedAt; });
+  finished.forEach(function (entry) {
+    const ranked = rankPlayers(entry.game, entry.view.standingsScoresByPlayer, entry.view.phasesCompletedByPlayer);
+    const firsts = ranked.filter(function (rankedEntry) { return rankedEntry.rank === 1; });
+    ranked.forEach(function (rankedEntry) {
+      const name = String(rankedEntry.player.name || "").trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      const row = byName[key] || (byName[key] = { name: name, played: 0, wins: 0, recent: 0, streak: 0, best: 0 });
+      const won = rankedEntry.rank === 1 && firsts.length === 1; /* a tie isn't a win, as in House Rules */
+      row.played += 1;
+      if (won) row.wins += 1;
+      if (entry.game.updatedAt >= since) row.recent += 1;
+      row.streak = won ? row.streak + 1 : 0;
+      row.best = Math.max(row.best, row.streak);
+    });
+  });
+  const rows = Object.values(byName).map(function (row) { return Object.assign(row, { rate: Math.round((row.wins / row.played) * 100) }); });
+  return {
+    board: rows.filter(function (row) { return row.recent >= GAME_BOARD_MIN; })
+      .sort(function (first, second) { return second.wins - first.wins || second.rate - first.rate || second.best - first.best || first.name.localeCompare(second.name); }),
+    warming: rows.filter(function (row) { return row.recent < GAME_BOARD_MIN; }),
+    games: finished.length
+  };
+}
+function renderGameBoard(libraryKey) {
+  const element = document.getElementById("game-board");
+  if (!element) return;
+  const data = libraryKey ? gameBoardRows(libraryKey) : null;
+  if (!data || data.games === 0) { element.hidden = true; element.innerHTML = ""; return; }
+  let html = '<div class="game-board-head"><span>🏆 Leaderboard</span><span class="game-board-sub">this game only</span></div>';
+  if (!data.board.length) {
+    html += '<p class="game-board-empty">Nobody on this board yet. Play it 3 times in 30 days to get on it.</p>';
+  } else {
+    html += data.board.slice(0, 10).map(function (row, index) {
+      return '<div class="game-board-row"><span class="game-board-rank">' + (index === 0 ? "👑" : index + 1) + '</span>' +
+        '<span class="game-board-name">' + escapeHtml(row.name) + '<span class="game-board-detail tabular">won ' + row.wins + " of " + row.played + " · " + row.rate + "%" + (row.streak > 1 ? " · 🔥 " + row.streak + " in a row" : "") + "</span></span>" +
+        '<span class="game-board-wins tabular">🏆 ' + row.wins + "</span></div>";
+    }).join("");
+  }
+  element.innerHTML = html;
+  element.hidden = false;
+}
+
 /** The chosen game's title: a library game's name, or the scoring style's name for a custom game. */
 function getSetupGameTitle() {
   const libraryGame = GAME_LIBRARY[appState.setup.presetKey];
@@ -24136,6 +24203,7 @@ function renderGameCard() {
   chosenBadge.classList.toggle("has-art", !!chosenArt);
   chosenBadge.classList.toggle("is-long", !chosenArt && chosenBadgeText.length >= 4);
   document.getElementById("chosen-meta").innerHTML = isCustom ? "" : gameMetaHtml(setup.presetKey);
+  renderGameBoard(isCustom ? null : setup.presetKey);
   if (isCustom) document.getElementById("rule-more").open = true;
   const noteElement = document.getElementById("game-note");
   noteElement.textContent = libraryGame && libraryGame.note ? libraryGame.note : "";
