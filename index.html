@@ -1567,6 +1567,7 @@
 <!-- Games played on the phone, and table tools (dice, timer…). The app still works if either fails to load. -->
 <script src="game-art.js"></script>
 <script src="saucer-shootout.js"></script>
+<script src="arcade-games.js"></script>
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
@@ -2379,6 +2380,46 @@ const GAME_LIBRARY = {
     summary: "Play on this phone · most points",
     note: "Tap Play on this phone: each player flies the same 30-second wave in turn. Save result keeps everyone's points."
   },
+  rockSplitter: {
+    title: "Rock Splitter",
+    aliases: ["asteroids", "asteroid", "space rocks", "rocks", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 8],
+    miniGame: "rockSplitter",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: each player plays the same 45-second wave in turn. Save result keeps everyone's points."
+  },
+  popUpAliens: {
+    title: "Pop-up Aliens",
+    aliases: ["whack a mole", "whac-a-mole", "pop up", "aliens", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 8],
+    miniGame: "popUpAliens",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: each player plays the same 30-second wave in turn. Save result keeps everyone's points."
+  },
+  starBricks: {
+    title: "Star Bricks",
+    aliases: ["brick breaker", "breakout", "bricks", "paddle", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 8],
+    miniGame: "starBricks",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: each player plays the same 60-second wave in turn. Save result keeps everyone's points."
+  },
+  cometDodge: {
+    title: "Comet Dodge",
+    aliases: ["dodger", "comets", "rocket", "space", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 8],
+    miniGame: "cometDodge",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: each player plays the same 40-second wave in turn. Save result keeps everyone's points."
+  },
   klondike: {
     title: "Klondike",
     aliases: ["solitaire", "patience", "klondike solitaire", "computer solitaire"],
@@ -2644,13 +2685,13 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["chipStack", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "rockPaperScissors", "saucerShootout", "slidePuzzle", "spread", "ticTacToe"] },
+    gameKeys: ["chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
-    gameKeys: ["echo", "saucerShootout"] },
+    gameKeys: ["cometDodge", "echo", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
     gameKeys: ["closestGuess", "familyTrivia"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
-    gameKeys: ["chipStack", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "numberPlace", "patternHunt", "saucerShootout", "slidePuzzle", "spider", "wordGrid"] },
+    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
@@ -2702,6 +2743,10 @@ const GAME_ROUND_ENTRY = {
   chess: { pattern: "winners", roundHint: "Tap who won this game. A draw? Tap both: ½ each." },
   hangman: { pattern: "everyone", roundHint: "Type each player's points for this word: 1 per letter they found, +3 for the last letter, +3 to a picker nobody beat.", emptyMeansZero: true },
   saucerShootout: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
+  rockSplitter: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
+  popUpAliens: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
+  starBricks: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
+  cometDodge: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
   klondike: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   freecell: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   spider: { pattern: "everyone", roundHint: "Type how many king-to-ace runs each player made (8 is all of them). First to finish: add 2.", emptyMeansZero: true },
@@ -4536,6 +4581,57 @@ const GAME_RULES = {
     details: ["The mothership takes 3 hits: its lights go out one by one as you hit it.", "Hit 5 or more in a wave for a sharpshooter bonus: your accuracy × 50.", "Each wave is a little faster than the last."],
     scoring: ["Saucer 10, alien scout 20, mothership 50, comet 75. Cow −30.", "Your streak multiplies each hit's points."],
     tips: ["Wait for a clean shot instead of tapping wildly: one miss costs your whole streak.", "Save your streak for the comet: it is worth the most."],
+    end: "After the last wave the highest total wins. A tie shares the win."
+  },
+  rockSplitter: {
+    like: "Asteroids",
+    players: "1 to 8 players on this phone; 2 to 6 in House Rules.",
+    needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Blast the most space rocks over the waves without letting them reach your ship.",
+    setup: ["Pick 1 or 3 waves and a rock speed. Everyone gets the same rocks on the same paths."],
+    start: "Pass the phone. After a 3-second countdown the wave lasts 45 seconds.",
+    play: ["Tap a rock: your ship turns and fires at it.", "Big rocks split into 2 medium, and medium into 2 small.", "Keep rocks away from your ship: each one that reaches it takes a shield."],
+    details: ["The iron rock takes 3 hits: its ring loses a part each time.", "Lose all 3 shields and your wave ends early.", "Hits in a row build a streak: ×2 at 3, ×3 at 6, ×4 at 10. A miss resets it."],
+    scoring: ["Your streak multiplies each hit's points.", "Clear every rock early: 5 points for each second left."],
+    tips: ["Split big rocks while they are far away.", "Small rocks are fast but worth 100."],
+    end: "After the last wave the highest total wins. A tie shares the win."
+  },
+  popUpAliens: {
+    like: "Whac-A-Mole",
+    players: "1 to 8 players on this phone; 2 to 6 in House Rules.",
+    needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Tap the most aliens as they pop out of their craters.",
+    setup: ["Pick 1 or 3 waves and a speed. Everyone gets the same aliens at the same moments."],
+    start: "Pass the phone. After a 3-second countdown the wave lasts 30 seconds.",
+    play: ["Watch the nine craters.", "Tap an alien while it is out.", "Don't tap the friendly robot."],
+    details: ["Helmet aliens take 2 taps: their ring shows how many are left.", "Gold aliens duck down fast.", "Hits in a row build a streak: ×2 at 3, ×3 at 6, ×4 at 10."],
+    scoring: ["Your streak multiplies each hit's points.", "Hit 5 or more for a sharpshooter bonus: your accuracy × 50."],
+    tips: ["Keep your finger near the middle crater: it reaches the others fastest.", "Let a robot go: it costs nothing to leave it."],
+    end: "After the last wave the highest total wins. A tie shares the win."
+  },
+  starBricks: {
+    like: "Breakout",
+    players: "1 to 8 players on this phone; 2 to 6 in House Rules.",
+    needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Break the most bricks by bouncing the ball off your paddle.",
+    setup: ["Pick 1 or 3 waves and a ball speed. Everyone gets the same wall of bricks."],
+    start: "Pass the phone. After a 3-second countdown the ball launches by itself. A wave lasts 60 seconds.",
+    play: ["Slide your finger left and right to move the paddle.", "Bounce the ball up into the bricks.", "Where the ball lands on the paddle sets its angle."],
+    details: ["Orange bricks take 2 hits and steel takes 3: the dots on a brick show hits left.", "You have 3 balls a wave. Lose them all and your wave ends.", "Breaking bricks between bounces builds a streak: ×2 at 3, ×3 at 6, ×4 at 10."],
+    scoring: ["Your streak multiplies each brick's points.", "Clear the wall: 5 points for each second left, plus 50 for each ball left."],
+    tips: ["Hit the ball with the paddle edge to send it sideways.", "Break a hole at the side and the ball does the work up top."],
+    end: "After the last wave the highest total wins. A tie shares the win."
+  },
+  cometDodge: {
+    players: "1 to 8 players on this phone; 2 to 6 in House Rules.",
+    needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Catch the most stars and stay flying the longest.",
+    setup: ["Pick 1 or 3 waves and a comet speed. Everyone gets the same comets and stars."],
+    start: "Pass the phone. After a 3-second countdown the wave lasts 40 seconds.",
+    play: ["Slide your finger left and right to steer your rocket.", "Catch the falling stars.", "Dodge the comets."],
+    details: ["Each comet that hits you takes a shield: the ring round your rocket shows how many are left.", "Lose all 3 and your wave ends.", "Stars in a row build a streak: ×2 at 3, ×3 at 6, ×4 at 10."],
+    scoring: ["Your streak multiplies each star's points.", "3 points for every second you stay flying."],
+    tips: ["Stay near the middle so you can go either way.", "A big comet is worth going around early."],
     end: "After the last wave the highest total wins. A tie shares the win."
   },
   klondike: {

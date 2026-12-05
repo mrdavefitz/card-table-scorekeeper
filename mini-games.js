@@ -574,6 +574,9 @@
 .saucer-time { height: 4px; margin: 4px 16px 0; background: rgba(244,244,241,.12); border-radius: 4px; overflow: hidden; }
 .saucer-time i { display: block; height: 100%; background: #86c9bb; }
 .saucer-count { margin: auto; font-size: 96px; font-weight: 300; }
+.arcade-lives { display: flex; gap: 4px; margin-right: 8px; }
+.arcade-lives i { width: 10px; height: 10px; border-radius: 50%; background: rgba(244,244,241,.18); }
+.arcade-lives i.on { background: #86c9bb; }
 .mini-game-hangman-slots { display: flex; gap: 4px; justify-content: center; width: 100%; }
 .mini-game-hangman-slot { flex: 0 1 32px; height: 40px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 26px; font-weight: 600; border-bottom: 4px solid var(--text-secondary); }
 .mini-game-keyboard { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; }
@@ -2206,6 +2209,102 @@
     showPassScreen();
   }
 
+
+  /* ======================================================================
+     4e3. Rock Splitter, Pop-up Aliens, Star Bricks, Comet Dodge — pass the
+     phone; everyone plays the same waves (engines from arcade-games.js,
+     generated from House Rules public/arcade/)
+     ====================================================================== */
+
+  const ARCADE_SETUP = {
+    rockSplitter: { id: 'rock-splitter', title: 'Rock Splitter', seconds: 45, speedTitle: 'Rock speed' },
+    popUpAliens: { id: 'pop-up-aliens', title: 'Pop-up Aliens', seconds: 30, speedTitle: 'Speed' },
+    starBricks: { id: 'star-bricks', title: 'Star Bricks', seconds: 60, speedTitle: 'Ball speed' },
+    cometDodge: { id: 'comet-dodge', title: 'Comet Dodge', seconds: 40, speedTitle: 'Comet speed' }
+  };
+
+  function startArcadeGame(key) {
+    return function startArcade(session) {
+      const game = ARCADE_SETUP[key];
+      if (!window.ArcadeGames || !window.ArcadeGames.ENGINES[game.id]) {
+        session.buildEmptyScreen({ hasBoard: false });
+        session.sidePanelElement.appendChild(session.createMessageLine(game.title + ' could not load. Reload the app and try again.'));
+        return;
+      }
+      session.showSetupChoice({
+        title: 'How many waves?',
+        text: 'Everyone plays the same ' + game.seconds + '-second wave in turn, while the others watch.',
+        settingName: key + 'Waves',
+        choices: [{ label: '1 wave', value: 1 }, { label: '3 waves', value: 3 }],
+        onChoose: function chooseWaves(waves) {
+          session.showSetupChoice({
+            title: game.speedTitle,
+            text: 'Gentle is good for little ones.',
+            settingName: key + 'Speed',
+            choices: [{ label: 'Gentle', value: 'gentle' }, { label: 'Normal', value: 'normal' }, { label: 'Fast', value: 'fast' }],
+            onChoose: function chooseSpeed(speed) { playArcadeGame(session, game, waves, speed); }
+          });
+        }
+      });
+    };
+  }
+
+  function playArcadeGame(session, game, totalWaves, speed) {
+    const totals = session.players.map(function zero() { return 0; });
+    const seed = Math.floor(Math.random() * 1000000000);
+    let wave = 1, turn = 0;
+    const order = function order(index) { return (session.startingPosition() + index) % session.players.length; };
+
+    function showPassScreen() {
+      const position = order(turn);
+      const player = session.players[position];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(player, 'Pass to ' + player.name));
+      session.sidePanelElement.appendChild(session.createMessageLine('Wave ' + wave + ' of ' + totalWaves));
+      session.sidePanelElement.appendChild(session.createScoreChips(totals));
+      const ready = createButton('I’m ' + player.name + ': start', function begin() { play(position); }, { isPrimary: true });
+      ready.setAttribute('data-mini-game-action', 'ready');
+      session.sidePanelElement.appendChild(ready);
+    }
+
+    function play(position) {
+      session.buildEmptyScreen();
+      session.sidePanelElement.appendChild(session.createTurnBanner(session.players[position]));
+      window.ArcadeGames.playWave(session.boardAreaElement, game.id, {
+        seed: seed, wave: wave, speed: speed,
+        onDone: function waveDone(result) {
+          const before = totals[position];
+          totals[position] += result.total;
+          session.sidePanelElement.textContent = '';
+          session.sidePanelElement.appendChild(session.createTurnBanner(session.players[position], before + ' → ' + totals[position]));
+          session.sidePanelElement.appendChild(session.createMessageLine(result.score + ' points' + (result.bonus ? ' · bonus +' + result.bonus : '')));
+          turn += 1;
+          if (turn >= session.players.length) { turn = 0; wave += 1; }
+          if (wave > totalWaves) {
+            const best = Math.max.apply(null, totals);
+            const winners = session.players.filter(function top(p, i) { return totals[i] === best; }).map(function nameOf(p) { return p.name; });
+            const next = createButton('See who won', function finish() {
+              session.buildEmptyScreen({ hasBoard: false });
+              session.showFinishedResult({
+                headline: winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins'),
+                detail: game.title + ', ' + totalWaves + (totalWaves === 1 ? ' wave' : ' waves') + '.',
+                summary: winners.join(' & ') + ' won ' + game.title + ' with ' + best,
+                pointsByPosition: totals.slice()
+              });
+            }, { isPrimary: true });
+            session.sidePanelElement.appendChild(next);
+            return;
+          }
+          const next = createButton('Next player', showPassScreen, { isPrimary: true });
+          next.setAttribute('data-mini-game-action', 'next');
+          session.sidePanelElement.appendChild(next);
+        }
+      });
+    }
+
+    showPassScreen();
+  }
+
   /* ======================================================================
      4f. Word games shared by Hangman and Letter Lock (kept the same as
      House Rules: server/games/words/index.js there holds the same lists)
@@ -2737,6 +2836,34 @@
       playerRange: [1, 8],
       description: 'Tap the saucers and aliens before they fly off. Don’t shoot the cow. Everyone flies the same wave.',
       start: startSaucerShootout
+    },
+    {
+      key: 'rockSplitter',
+      title: 'Rock Splitter',
+      playerRange: [1, 8],
+      description: 'Tap the space rocks to blast them. Big rocks split in two. Keep them off your ship. Everyone plays the same wave.',
+      start: startArcadeGame('rockSplitter')
+    },
+    {
+      key: 'popUpAliens',
+      title: 'Pop-up Aliens',
+      playerRange: [1, 8],
+      description: 'Tap the aliens as they pop out of their craters. Don’t tap the friendly robot. Everyone plays the same wave.',
+      start: startArcadeGame('popUpAliens')
+    },
+    {
+      key: 'starBricks',
+      title: 'Star Bricks',
+      playerRange: [1, 8],
+      description: 'Slide the paddle to bounce the ball into the bricks. Break the whole wall. Everyone plays the same wave.',
+      start: startArcadeGame('starBricks')
+    },
+    {
+      key: 'cometDodge',
+      title: 'Comet Dodge',
+      playerRange: [1, 8],
+      description: 'Steer your rocket to catch falling stars and dodge the comets. Everyone plays the same wave.',
+      start: startArcadeGame('cometDodge')
     },
     {
       key: 'hiveHunt',
