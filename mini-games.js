@@ -2416,6 +2416,72 @@
   }
 
   /* ======================================================================
+     4e5. Zombie Escape, Gem Heist, Yeti Tag, Flag Raid — the maze chase
+     games, up to 4 people round one screen with computer players filling
+     in (engine from maze-chase.js, generated from House Rules public/arena/)
+     ====================================================================== */
+
+  const CHASE_INFO = {
+    zombieEscape: { id: 'zombie-escape', title: 'Zombie Escape', button: 'Blast', unit: 'points', tip: 'Find the key, grab a blaster, get to the gate.' },
+    gemHeist: { id: 'gem-heist', title: 'Gem Heist', button: 'Decoy', unit: 'gems', tip: 'Stay out of the yellow light. Bring gems back to the van.' },
+    yetiTag: { id: 'yeti-tag', title: 'Yeti Tag', button: 'Dash', unit: 'points', tip: 'Run from the Yeti and thaw your friends. Everyone takes a turn as the Yeti.' },
+    flagRaid: { id: 'flag-raid', title: 'Flag Raid', button: 'Dash', unit: 'points', tip: 'Grab their flag and bring it home. Players 1 and 3 are Blue, 2 and 4 are Gold.' }
+  };
+  function startMazeChase(key) {
+    return function startChase(session) {
+      const info = CHASE_INFO[key];
+      if (!window.MazeChase) {
+        session.buildEmptyScreen({ hasBoard: false });
+        session.sidePanelElement.appendChild(session.createMessageLine(info.title + ' could not load. Reload the app and try again.'));
+        return;
+      }
+      const flag = key === 'flagRaid', yeti = key === 'yetiTag';
+      session.showSetupChoice({
+        title: flag ? 'Win at' : 'How many rounds?',
+        text: flag ? 'The first team to bring this many flags home wins.' : (yeti ? 'The Yeti moves to the next player every round.' : 'Most ' + info.unit + ' after the last round wins.'),
+        settingName: key + 'Rounds',
+        choices: flag ? [{ label: '1 capture', value: 1 }, { label: '3 captures', value: 3 }, { label: '5 captures', value: 5 }]
+          : yeti ? [{ label: '3 rounds', value: 3 }, { label: '5 rounds', value: 5 }, { label: '8 rounds', value: 8 }]
+          : [{ label: '1 round', value: 1 }, { label: '3 rounds', value: 3 }, { label: '5 rounds', value: 5 }],
+        onChoose: function chooseRounds(rounds) {
+          session.showSetupChoice({
+            title: 'Speed',
+            text: 'Gentle is good for little ones.',
+            settingName: key + 'Speed',
+            choices: [{ label: 'Gentle', value: 'gentle' }, { label: 'Normal', value: 'normal' }, { label: 'Fast', value: 'fast' }],
+            onChoose: function chooseSpeed(speed) { playMazeChase(session, key, rounds, speed); }
+          });
+        }
+      });
+    };
+  }
+
+  function playMazeChase(session, key, rounds, speed) {
+    const info = CHASE_INFO[key];
+    session.buildEmptyScreen();
+    session.sidePanelElement.appendChild(session.createMessageLine(info.tip + (session.players.length > 1
+      ? ' Push your pad toward where you want to go.'
+      : ' On a keyboard: WASD to move, Space for ' + info.button + '.')));
+    window.MazeChase.play(session.boardAreaElement, {
+      game: info.id,
+      names: session.players.map(function nameOf(p) { return p.name; }),
+      rounds: rounds, speed: speed,
+      onDone: function finished(result) {
+        session.buildEmptyScreen({ hasBoard: false });
+        const best = Math.max.apply(null, result.points);
+        const winners = result.winners.map(function nameAt(i) { return session.players[i].name; });
+        const detail = key === 'flagRaid' && result.teams ? 'Blue ' + result.teams[0] + ' – ' + result.teams[1] + ' Gold.' : rounds + (rounds === 1 ? ' round.' : ' rounds.');
+        session.showFinishedResult({
+          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : 'A computer player won',
+          detail: detail,
+          summary: winners.length ? winners.join(' & ') + ' won ' + info.title + ' with ' + best + ' ' + info.unit : info.title + ': a computer player won',
+          pointsByPosition: result.points.slice()
+        });
+      }
+    });
+  }
+
+  /* ======================================================================
      4f. Word games shared by Hangman and Letter Lock (kept the same as
      House Rules: server/games/words/index.js there holds the same lists)
      ====================================================================== */
@@ -3021,6 +3087,34 @@
       playerRange: [1, 4],
       description: 'Drive little tanks around a maze and bounce shells off the walls. Up to 4 people around one screen, each with their own pad and Fire button.',
       start: startMazeHunters
+    },
+    {
+      key: 'zombieEscape',
+      title: 'Zombie Escape',
+      playerRange: [1, 4],
+      description: 'Night in a graveyard maze: find the key, grab a blaster, get out before the zombies get you. Up to 4 people round one screen.',
+      start: startMazeChase('zombieEscape')
+    },
+    {
+      key: 'gemHeist',
+      title: 'Gem Heist',
+      playerRange: [1, 4],
+      description: 'Sneak past guard robots and their flashlights, grab gems and carry them back to the van. Up to 4 people round one screen.',
+      start: startMazeChase('gemHeist')
+    },
+    {
+      key: 'yetiTag',
+      title: 'Yeti Tag',
+      playerRange: [1, 4],
+      description: 'Freeze tag in a snowy maze: thaw your friends and take a turn as the Yeti. Computer players fill in.',
+      start: startMazeChase('yetiTag')
+    },
+    {
+      key: 'flagRaid',
+      title: 'Flag Raid',
+      playerRange: [1, 4],
+      description: 'Capture the flag in a maze, Blue against Gold. Computer players even the teams.',
+      start: startMazeChase('flagRaid')
     },
     {
       key: 'hiveHunt',
