@@ -1552,6 +1552,7 @@
 </div>
 
 <!-- Games played on the phone, and table tools (dice, timer…). The app still works if either fails to load. -->
+<script src="saucer-shootout.js"></script>
 <script src="mini-games.js"></script>
 <script src="table-tools.js"></script>
 <script>
@@ -2246,6 +2247,16 @@ const GAME_LIBRARY = {
     summary: "Play on this phone · most points",
     note: "Tap Play on this phone: the app picks a kid-friendly word with a clue, or players take turns typing one. Save result keeps everyone's points. Playing on paper? Type each player's points for the word, then Next round."
   },
+  saucerShootout: {
+    title: "Saucer Shootout",
+    aliases: ["saucer", "flying saucer", "aliens", "shooting game", "space shooter", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 8],
+    miniGame: "saucerShootout",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: each player flies the same 30-second wave in turn. Save result keeps everyone's points."
+  },
   letterLock: {
     title: "Letter Lock",
     aliases: ["five letter word", "5 letter word", "word lock", "guess the word"],
@@ -2445,7 +2456,9 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["connectFour", "dotsAndBoxes", "hangman", "letterLock", "mancala", "rockPaperScissors", "ticTacToe"] },
+    gameKeys: ["connectFour", "dotsAndBoxes", "hangman", "letterLock", "mancala", "rockPaperScissors", "saucerShootout", "ticTacToe"] },
+  { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
+    gameKeys: ["saucerShootout"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
@@ -2493,6 +2506,7 @@ const GAME_ROUND_ENTRY = {
   casino: { pattern: "everyone", roundHint: "After the deck runs out, type points: most cards 3, most spades 1, 10♦ 2, 2♠ 1, each ace 1." },
   chess: { pattern: "winners", roundHint: "Tap who won this game. A draw? Tap both: ½ each." },
   hangman: { pattern: "everyone", roundHint: "Type each player's points for this word: 1 per letter they found, +3 for the last letter, +3 to a picker nobody beat.", emptyMeansZero: true },
+  saucerShootout: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
   letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
   secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
@@ -4279,6 +4293,18 @@ const GAME_RULES = {
     scoring: ["1 point for each copy of a right letter.", "3 more for the letter that finishes the word.", "3 for a picker whose word nobody got."],
     tips: ["Start with common letters: E, A, R, O, I, T.", "Think about the clue. A short animal word might be ZEBRA or TIGER."],
     end: "After everyone has had the same number of words, the most points wins."
+  },
+  saucerShootout: {
+    players: "1 to 8 players on this phone; 2 to 6 in House Rules.",
+    needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Score the most points over the waves by shooting saucers and aliens. Don't shoot the cow.",
+    setup: ["Pick 1 or 3 waves and a sky speed. Everyone gets the same sky, with the same targets on the same paths."],
+    start: "Pass the phone. After a 3-second countdown your wave flies for 30 seconds.",
+    play: ["Tap a target to shoot it.", "Hits in a row build a streak: 3 in a row doubles your points, 6 triples them, 10 makes them ×4.", "A miss, or shooting the cow, resets your streak."],
+    details: ["The mothership takes 3 hits: its lights go out one by one as you hit it.", "Hit 5 or more in a wave for a sharpshooter bonus: your accuracy × 50.", "Each wave is a little faster than the last."],
+    scoring: ["Saucer 10, alien scout 20, mothership 50, comet 75. Cow −30.", "Your streak multiplies each hit's points."],
+    tips: ["Wait for a clean shot instead of tapping wildly: one miss costs your whole streak.", "Save your streak for the comet: it is worth the most."],
+    end: "After the last wave the highest total wins. A tie shares the win."
   },
   letterLock: {
     players: "2 to 8 players.",

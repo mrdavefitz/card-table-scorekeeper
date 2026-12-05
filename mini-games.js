@@ -561,6 +561,19 @@
 .mini-game-hangman-figure .ghost { stroke: var(--surface-muted); stroke-width: 4; }
 .mini-game-hangman-figure .drawn { stroke: var(--text-primary); stroke-width: 4; }
 .mini-game-hangman-clue { margin: 0; font-weight: 600; }
+.saucer-sky { position: relative; width: 100%; height: min(70dvh, 640px); aspect-ratio: 2 / 3; max-width: 100%; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #22283a; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.saucer-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.saucer-hud { position: absolute; inset: 0; pointer-events: none; color: #f4f4f1; display: flex; flex-direction: column; }
+.saucer-row { display: flex; align-items: center; gap: 8px; padding: 8px 16px 4px; }
+.saucer-score { flex: 1; font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.saucer-dots { display: flex; gap: 4px; }
+.saucer-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(244,244,241,.18); }
+.saucer-dots i.on { background: #f2cf6b; }
+.saucer-mult { min-width: 32px; text-align: right; color: rgba(244,244,241,.5); font-variant-numeric: tabular-nums; }
+.saucer-mult.lit { color: #f2cf6b; }
+.saucer-time { height: 4px; margin: 4px 16px 0; background: rgba(244,244,241,.12); border-radius: 4px; overflow: hidden; }
+.saucer-time i { display: block; height: 100%; background: #86c9bb; }
+.saucer-count { margin: auto; font-size: 96px; font-weight: 300; }
 .mini-game-hangman-slots { display: flex; gap: 4px; justify-content: center; width: 100%; }
 .mini-game-hangman-slot { flex: 0 1 32px; height: 40px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 26px; font-weight: 600; border-bottom: 4px solid var(--text-secondary); }
 .mini-game-keyboard { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; }
@@ -2015,6 +2028,90 @@
 
 
   /* ======================================================================
+     4e2. Saucer Shootout — pass the phone; everyone flies the same waves
+     (the sky comes from saucer-shootout.js, shared with House Rules)
+     ====================================================================== */
+
+  function startSaucerShootout(session) {
+    if (!window.SaucerShootout) {
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createMessageLine('Saucer Shootout could not load. Reload the app and try again.'));
+      return;
+    }
+    session.showSetupChoice({
+      title: 'How many waves?',
+      text: 'Everyone plays the same 30-second wave in turn, while the others watch.',
+      settingName: 'saucerWaves',
+      choices: [{ label: '1 wave', value: 1 }, { label: '3 waves', value: 3 }],
+      onChoose: function chooseWaves(waves) {
+        session.showSetupChoice({
+          title: 'Sky speed',
+          text: 'Gentle is good for little ones.',
+          settingName: 'saucerSpeed',
+          choices: [{ label: 'Gentle', value: 'gentle' }, { label: 'Normal', value: 'normal' }, { label: 'Fast', value: 'fast' }],
+          onChoose: function chooseSpeed(speed) { playSaucerShootout(session, waves, speed); }
+        });
+      }
+    });
+  }
+
+  function playSaucerShootout(session, totalWaves, speed) {
+    const totals = session.players.map(function zero() { return 0; });
+    const seed = Math.floor(Math.random() * 1000000000);
+    let wave = 1, turn = 0;
+    const order = function order(index) { return (session.startingPosition() + index) % session.players.length; };
+
+    function showPassScreen() {
+      const position = order(turn);
+      const player = session.players[position];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(player, 'Pass to ' + player.name));
+      session.sidePanelElement.appendChild(session.createMessageLine('Wave ' + wave + ' of ' + totalWaves));
+      session.sidePanelElement.appendChild(session.createScoreChips(totals));
+      const ready = createButton('I’m ' + player.name + ': start', function begin() { fly(position); }, { isPrimary: true });
+      ready.setAttribute('data-mini-game-action', 'ready');
+      session.sidePanelElement.appendChild(ready);
+    }
+
+    function fly(position) {
+      session.buildEmptyScreen();
+      session.sidePanelElement.appendChild(session.createTurnBanner(session.players[position]));
+      window.SaucerShootout.playWave(session.boardAreaElement, {
+        seed: seed, wave: wave, speed: speed,
+        onDone: function waveDone(result) {
+          const before = totals[position];
+          totals[position] += result.total;
+          session.sidePanelElement.textContent = '';
+          session.sidePanelElement.appendChild(session.createTurnBanner(session.players[position], before + ' → ' + totals[position]));
+          session.sidePanelElement.appendChild(session.createMessageLine(result.hits + ' of ' + result.shots + ' hit' + (result.bonus ? ' · bonus +' + result.bonus : '')));
+          turn += 1;
+          if (turn >= session.players.length) { turn = 0; wave += 1; }
+          if (wave > totalWaves) {
+            const best = Math.max.apply(null, totals);
+            const winners = session.players.filter(function top(p, i) { return totals[i] === best; }).map(function nameOf(p) { return p.name; });
+            const next = createButton('See who won', function finish() {
+              session.buildEmptyScreen({ hasBoard: false });
+              session.showFinishedResult({
+                headline: winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins'),
+                detail: 'Saucer Shootout, ' + totalWaves + (totalWaves === 1 ? ' wave' : ' waves') + '.',
+                summary: winners.join(' & ') + ' won Saucer Shootout with ' + best,
+                pointsByPosition: totals.slice()
+              });
+            }, { isPrimary: true });
+            session.sidePanelElement.appendChild(next);
+            return;
+          }
+          const next = createButton('Next player', showPassScreen, { isPrimary: true });
+          next.setAttribute('data-mini-game-action', 'next');
+          session.sidePanelElement.appendChild(next);
+        }
+      });
+    }
+
+    showPassScreen();
+  }
+
+  /* ======================================================================
      4f. Word games shared by Hangman and Letter Lock (kept the same as
      House Rules: server/games/words/index.js there holds the same lists)
      ====================================================================== */
@@ -2538,6 +2635,13 @@
       playerRange: [2, 8],
       description: 'Everyone cracks the same five-letter word in six tries. Fewer tries score more.',
       start: startLetterLock
+    },
+    {
+      key: 'saucerShootout',
+      title: 'Saucer Shootout',
+      playerRange: [1, 8],
+      description: 'Tap the saucers and aliens before they fly off. Don’t shoot the cow. Everyone flies the same wave.',
+      start: startSaucerShootout
     }
   ];
 
