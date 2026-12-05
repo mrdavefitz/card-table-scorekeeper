@@ -1149,6 +1149,10 @@
   .accent-switch { display: flex; gap: 8px; flex-wrap: wrap; }
   .accent-switch button { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--swatch); color: #17181a; font-size: 18px; }
   .accent-switch button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text-primary); }
+  /* Simple mode: everything bigger and easier to tap (matches House Rules' Simple mode). */
+  html[data-simple="on"] body { zoom: 1.15; }
+  html[data-simple="on"] button { min-height: 48px; }
+  html[data-simple="on"] .primary { min-height: 60px; font-size: 19px; }
   .display-settings { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; }
   .display-settings > div { display: flex; flex-direction: column; gap: 8px; }
 
@@ -1357,6 +1361,11 @@
         <button type="button" data-theme-choice="auto">Auto</button>
       </div></div>
       <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
+      <div><span class="section-label">Simple mode</span>
+      <div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
+        <button type="button" data-simple-choice="off">Off</button>
+        <button type="button" data-simple-choice="on">Bigger buttons</button>
+      </div></div>
     </div>
 
     <div class="start-bar">
@@ -1497,6 +1506,11 @@
             <button type="button" data-theme-choice="auto">Auto</button>
           </div></div>
           <div><span class="section-label">App colour</span><div class="accent-switch" role="group" aria-label="App colour"></div></div>
+          <div><span class="section-label">Simple mode</span>
+          <div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
+            <button type="button" data-simple-choice="off">Off</button>
+            <button type="button" data-simple-choice="on">Bigger buttons</button>
+          </div></div>
         </div>
       </section>
 
@@ -25124,6 +25138,27 @@ document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
   });
 });
 
+/* ---------- Simple mode (December 2026), shared with House Rules ----------
+   House Rules turns Simple mode on for little kids: bigger buttons and text, fewer choices.
+   Here it is a switch under Display that makes everything bigger and easier to tap. */
+function applySimpleChoice() {
+  const simpleOn = appState.simpleMode === true;
+  if (simpleOn) document.documentElement.setAttribute("data-simple", "on");
+  else document.documentElement.removeAttribute("data-simple");
+  document.querySelectorAll("[data-simple-choice]").forEach(function (simpleButton) {
+    simpleButton.setAttribute("aria-pressed", String((simpleButton.dataset.simpleChoice === "on") === simpleOn));
+  });
+}
+document.querySelectorAll(".simple-switch").forEach(function (simpleSwitch) {
+  simpleSwitch.addEventListener("click", function (clickEvent) {
+    const simpleButton = clickEvent.target.closest("[data-simple-choice]");
+    if (!simpleButton) return;
+    appState.simpleMode = simpleButton.dataset.simpleChoice === "on";
+    saveState();
+    applySimpleChoice();
+  });
+});
+
 /* ---------- Family dashboard standard (December 2026), shared with House Rules ----------
    App colour, the left rail on laptops, the hero (who leads and by how much), the hand check,
    the standings tick strip, and phone drill-down rows in place of tabs. */
@@ -25435,6 +25470,7 @@ try {
 }
 
 applyThemeChoice();
+applySimpleChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();
