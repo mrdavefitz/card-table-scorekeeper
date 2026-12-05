@@ -1,18 +1,19 @@
 /* Seasons: the same house looks as House Rules (public/season.js there), so in-person play matches the
    app. Christmas mode, Halloween and the rest change the app color and send a few slow things falling
    past on the start screen (never while scoring; none with reduced motion). Auto follows the calendar.
-   House Rules also renames its room money (cookies, ornaments, ...). The scorekeeper's Chips mode counts
-   real poker chips on the table, so it keeps saying chips. Kept in step with House Rules: same ids,
+   House Rules' room money is cookies in every season (one currency, Dave Dec 5): a season changes colors
+   and decorations only. The scorekeeper's Chips mode counts real poker chips on the table, so it keeps
+   saying chips. Kept in step with House Rules: same ids,
    names, badges, colors and dates. */
 (function () {
   const SEASONS = [
     { id: "classic", decor: [], name: "Classic", badge: "🍪", money: "cookies", accent: null, deco: null },
-    { id: "christmas", decor: ["🎄", "⛄", "🎁", "🦌"], name: "Christmas", badge: "🎄", money: "ornaments", accent: "#e8574c", deco: "snow", from: [12, 1], to: [12, 31] },
-    { id: "halloween", decor: ["🎃", "👻", "🕸️", "🦉"], name: "Halloween", badge: "🎃", money: "candies", accent: "#f08a3c", deco: "bats", from: [10, 1], to: [10, 31] },
-    { id: "thanksgiving", decor: ["🦃", "🌽", "🍁", "🥧"], name: "Thanksgiving", badge: "🦃", money: "pies", accent: "#e0a040", deco: "leaves", from: [11, 1], to: [11, 30] },
-    { id: "valentines", decor: ["💝", "🌹", "💌", "🧸"], name: "Valentine's", badge: "💘", money: "hearts", accent: "#f0708a", deco: "hearts", from: [2, 1], to: [2, 14] },
-    { id: "spring", decor: ["🐰", "🌷", "🐣", "🧺"], name: "Spring", badge: "🐣", money: "eggs", accent: "#a98be0", deco: "petals", from: [3, 20], to: [4, 30] },
-    { id: "summer", decor: ["🌴", "🦀", "🍉", "🏖️"], name: "Summer", badge: "🏖️", money: "seashells", accent: "#3fb8c8", deco: "bubbles", from: [6, 15], to: [8, 31] }
+    { id: "christmas", decor: ["🎄", "⛄", "🎁", "🦌"], name: "Christmas", badge: "🎄", money: "cookies", accent: "#e8574c", deco: "snow", from: [12, 1], to: [12, 31] },
+    { id: "halloween", decor: ["🎃", "👻", "🕸️", "🦉"], name: "Halloween", badge: "🎃", money: "cookies", accent: "#f08a3c", deco: "bats", from: [10, 1], to: [10, 31] },
+    { id: "thanksgiving", decor: ["🦃", "🌽", "🍁", "🥧"], name: "Thanksgiving", badge: "🦃", money: "cookies", accent: "#e0a040", deco: "leaves", from: [11, 1], to: [11, 30] },
+    { id: "valentines", decor: ["💝", "🌹", "💌", "🧸"], name: "Valentine's", badge: "💘", money: "cookies", accent: "#f0708a", deco: "hearts", from: [2, 1], to: [2, 14] },
+    { id: "spring", decor: ["🐰", "🌷", "🐣", "🧺"], name: "Spring", badge: "🐣", money: "cookies", accent: "#a98be0", deco: "petals", from: [3, 20], to: [4, 30] },
+    { id: "summer", decor: ["🌴", "🦀", "🍉", "🏖️"], name: "Summer", badge: "🏖️", money: "cookies", accent: "#3fb8c8", deco: "bubbles", from: [6, 15], to: [8, 31] }
   ];
   const FALL = { snow: ["❄︎", "❅︎", "❆︎"], bats: ["🦇", "🕸", "🍬"], leaves: ["🍂", "🍁", "🍂"], hearts: ["💗", "💕", "♥"], petals: ["🌸", "🌷", "🐣"], bubbles: ["🫧", "🐚", "✦"] };
   function byId(id) { return SEASONS.find(function (s) { return s.id === id; }) || SEASONS[0]; }
