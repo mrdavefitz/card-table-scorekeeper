@@ -24402,7 +24402,12 @@ document.addEventListener("click", function (clickEvent) {
   }
 });
 document.addEventListener("click", function (clickEvent) {
-  if (clickEvent.target.closest("#sk-rail [data-open-tools], #play-sections [data-open-tools]") && typeof openToolsSheet === "function") openToolsSheet();
+  const toolsButton = clickEvent.target.closest("#sk-rail [data-open-tools], #play-sections [data-open-tools]");
+  if (toolsButton && typeof openToolsSheet === "function") {
+    /* The Chess clock row opens that tool directly. */
+    if (toolsButton.dataset.toolKey) chosenToolKey = toolsButton.dataset.toolKey;
+    openToolsSheet();
+  }
 });
 
 /** "Thu, Dec 3 · 7:47 PM": the context line's date and time. */
@@ -24571,7 +24576,9 @@ function renderPlaySections(game, view) {
   ];
   document.getElementById("play-sections").innerHTML = rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
-  }).join("") + '<button type="button" data-open-tools><span class="gr"><b>Dice and timer</b><span>Roll, flip, who goes first, timer</span></span><span class="chev" aria-hidden="true">›</span></button>';
+  }).join("") + (game.libraryKey === "chess"
+    ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "") + '<button type="button" data-open-tools><span class="gr"><b>Dice and timer</b><span>Roll, flip, who goes first, timer</span></span><span class="chev" aria-hidden="true">›</span></button>';
   document.querySelectorAll(".crumb-game-link").forEach(function (link) { link.textContent = game.name || "Game"; });
 }
 
