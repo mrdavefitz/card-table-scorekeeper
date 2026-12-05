@@ -1,0 +1,788 @@
+/*
+  Maze Hunters for the scorekeeper's "Play on this phone": GENERATED from House Rules
+  (public/arena/*.js and scripts/scorekeeper-arena/) by house-rules/scripts/scorekeeper-arena/build.mjs.
+  Edit those, then rebuild. Exposes window.MazeHunters = { play }.
+*/
+(function () {
+'use strict';
+if (!document.getElementById('sk-arena-css')) { const st = document.createElement('style'); st.id = 'sk-arena-css'; st.textContent = ".sk-arena{display:flex;flex-direction:column;gap:8px;flex:1;height:min(86vh,900px);height:min(86dvh,900px);min-height:420px;background:#22283a;color:#f4f4f1;border-radius:16px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-arena .ska-row{display:flex;justify-content:space-between;gap:16px}\n.sk-arena .ska-row:empty{display:none}\n.sk-arena .ska-box{position:relative;flex:1;min-height:0;touch-action:none}\n.sk-arena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.sk-arena .ska-ctl{display:flex;align-items:center;gap:16px;touch-action:none}\n.sk-arena .ska-ctl.flip{transform:rotate(180deg)}\n.sk-arena .ska-ctl.swap{flex-direction:row-reverse}\n.sk-arena .ska-swap{margin-top:4px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(244,244,241,.12);color:#f4f4f1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}\n.sk-arena .ska-swap:active{transform:scale(.97)}\n.sk-arena .ska-row .ska-ctl:only-child{margin:0 auto}\n.sk-arena .ska-pad{width:96px;height:96px;border-radius:50%;background:rgba(244,244,241,.12);position:relative;flex:none;touch-action:none;box-shadow:inset 0 0 0 3px var(--c)}\n.sk-arena .ska-pad span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--c)}\n.sk-arena .ska-name{display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:15px;max-width:96px;overflow-wrap:anywhere;text-align:center}\n.sk-arena .ska-name b{font:500 20px ui-monospace,\"SF Mono\",Menlo,monospace;font-variant-numeric:tabular-nums}\n.sk-arena .ska-ctl.out .ska-name{opacity:.45}\n.sk-arena .ska-fire{width:88px;height:88px;border-radius:50%;border:0;background:#e8735f;color:#17181a;font-weight:700;font-size:18px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.25),0 8px 20px -8px rgba(232,115,95,.55);transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-fire.on{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}\n.sk-arena .ska-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:16px}\n.sk-arena .ska-count{font:300 88px/1 -apple-system,\"Segoe UI\",Inter,sans-serif;font-variant-numeric:tabular-nums}\n.sk-arena .ska-tip,.sk-arena .ska-banner{background:rgba(23,24,26,.82);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;max-width:90%;overflow-wrap:break-word}\n.sk-arena .ska-banner{font-size:20px;padding:12px 24px}\n@media (max-width:520px){.sk-arena .ska-pad{width:80px;height:80px}.sk-arena .ska-pad span{width:36px;height:36px;margin:-18px}.sk-arena .ska-fire{width:72px;height:72px;font-size:16px}.sk-arena .ska-ctl{gap:8px}}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-fire{transition:none}}\n"; document.head.appendChild(st); }
+// ---- public/arena/core.js
+const __m1 = (() => {
+
+// The shared maze arena: one maze that every player drives around in at the same time.
+// Maze Hunters uses it now; other maze games (a zombie escape, say) can reuse it.
+// It runs on the server (the one true world) and on the phones (drawing, and moving your own
+// tank smoothly before the server hears about it). Everything here is plain JSON-friendly data.
+
+/** Size of one maze cell and the wall thickness, in arena units. */
+const CELL = 60;
+const WALL = 8;
+
+function seeded(seed) {
+  let s = seed | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** A random number from a world's own seed (w.rs), so a saved world carries on the same way. */
+function rnd(w) {
+  w.rs = (w.rs + 0x6d2b79f5) | 0;
+  let t = Math.imul(w.rs ^ (w.rs >>> 15), 1 | w.rs);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const angDiff = (a) => { a %= 2 * Math.PI; if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return a; };
+const r1 = (n) => Math.round(n * 10) / 10;
+
+/**
+ * A maze of cols × rows cells. V[y][c] is the wall on the left of cell c in row y (c = cols is the
+ * right edge); H[y][c] is the wall on top of cell c in row y (y = rows is the bottom edge).
+ * It starts as a perfect maze (one way between any two cells) and then knocks out a share
+ * (`open`) of the inside walls so there are loops to hunt around.
+ */
+function makeMaze(cols, rows, open, seed) {
+  const r = seeded(seed), V = [], H = [];
+  for (let y = 0; y < rows; y++) V.push(Array(cols + 1).fill(1));
+  for (let y = 0; y <= rows; y++) H.push(Array(cols).fill(1));
+  const seen = new Set(['0,0']), st = [[0, 0]];
+  while (st.length) {
+    const [c, y] = st[st.length - 1];
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [c + dx, y + dy, dx, dy])
+      .filter(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows && !seen.has(`${a},${b}`));
+    if (!nb.length) { st.pop(); continue; }
+    const [a, b, dx] = nb[Math.floor(r() * nb.length)];
+    if (dx) V[y][Math.max(c, a)] = 0; else H[Math.max(y, b)][c] = 0;
+    seen.add(`${a},${b}`); st.push([a, b]);
+  }
+  for (let y = 0; y < rows; y++) for (let c = 1; c < cols; c++) if (V[y][c] && r() < open) V[y][c] = 0;
+  for (let y = 1; y < rows; y++) for (let c = 0; c < cols; c++) if (H[y][c] && r() < open) H[y][c] = 0;
+  return { cols, rows, V, H, ver: 0 };
+}
+
+// Wall boxes, worked out once per maze version.
+const rectCache = new WeakMap();
+function wallRects(m) {
+  const hit = rectCache.get(m);
+  if (hit && hit.ver === m.ver) return hit.rects;
+  const out = [];
+  for (let y = 0; y < m.rows; y++) for (let c = 0; c <= m.cols; c++) if (m.V[y][c]) out.push([c * CELL - WALL / 2, y * CELL - WALL / 2, WALL, CELL + WALL]);
+  for (let y = 0; y <= m.rows; y++) for (let c = 0; c < m.cols; c++) if (m.H[y][c]) out.push([c * CELL - WALL / 2, y * CELL - WALL / 2, CELL + WALL, WALL]);
+  rectCache.set(m, { ver: m.ver, rects: out });
+  return out;
+}
+/** Does a circle at (x, y) with radius rad touch a wall (or leave the arena)? */
+function hitWall(m, x, y, rad) {
+  if (x < rad || y < rad || x > m.cols * CELL - rad || y > m.rows * CELL - rad) return true;
+  // Only the walls round the nearby cells can touch it (rad is always under half a cell).
+  const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), r2 = rad * rad, hw = WALL / 2;
+  const box = (a, b, w, h) => { const nx = x < a ? a : x > a + w ? a + w : x, ny = y < b ? b : y > b + h ? b + h : y; return (x - nx) ** 2 + (y - ny) ** 2 < r2; };
+  for (let yy = cy - 1; yy <= cy + 1; yy++) {
+    if (yy < 0 || yy >= m.rows) continue;
+    for (let cc = cx - 1; cc <= cx + 2; cc++) if (cc >= 0 && cc <= m.cols && m.V[yy][cc] && box(cc * CELL - hw, yy * CELL - hw, WALL, CELL + WALL)) return true;
+  }
+  for (let yy = cy - 1; yy <= cy + 2; yy++) {
+    if (yy < 0 || yy > m.rows) continue;
+    for (let cc = cx - 1; cc <= cx + 1; cc++) if (cc >= 0 && cc < m.cols && m.H[yy][cc] && box(cc * CELL - hw, yy * CELL - hw, CELL + WALL, WALL)) return true;
+  }
+  return false;
+}
+const cellOf = (m, x, y) => [Math.max(0, Math.min(m.cols - 1, Math.floor(x / CELL))), Math.max(0, Math.min(m.rows - 1, Math.floor(y / CELL)))];
+const centre = (c, y) => [c * CELL + CELL / 2, y * CELL + CELL / 2];
+function canPass(m, c, y, dx, dy) {
+  if (dx > 0) return c + 1 < m.cols && !m.V[y][c + 1];
+  if (dx < 0) return c > 0 && !m.V[y][c];
+  if (dy > 0) return y + 1 < m.rows && !m.H[y + 1][c];
+  return y > 0 && !m.H[y][c];
+}
+/** The cells on the shortest way from one cell to another (both included), or [] if there's none. */
+function findPath(m, from, to) {
+  const k = (c, y) => c * 1000 + y, prev = new Map([[k(...from), null]]), q = [from];
+  for (let i = 0; i < q.length; i++) {
+    const [c, y] = q[i];
+    if (c === to[0] && y === to[1]) break;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = c + dx, b = y + dy;
+      if (!canPass(m, c, y, dx, dy) || prev.has(k(a, b))) continue;
+      prev.set(k(a, b), [c, y]); q.push([a, b]);
+    }
+  }
+  if (!prev.has(k(...to))) return [];
+  const out = []; let p = to;
+  while (p) { out.unshift(p); p = prev.get(k(...p)); }
+  return out;
+}
+
+/**
+ * Point-and-go driving: the body turns toward the stick direction (ix, iy) and rolls forward.
+ * o = { speed, turn (radians a second), grip (how fast it reaches speed; low = ice), rad }.
+ * Made to be easy in narrow lanes (Dave, 2026-12-05: "I get stuck on walls easily"):
+ * - it starts rolling while still turning (slower the further it has to turn);
+ * - pushing along a lane (near level or upright) pulls it gently onto the lane's middle;
+ * - blocked by a wall corner, it slides sideways round the corner instead of stopping.
+ */
+function drive(m, b, ix, iy, dt, o) {
+  const mag = Math.min(1, Math.hypot(ix, iy));
+  let sp = 0;
+  if (mag > 0.2) {
+    const want = Math.atan2(iy, ix), d = angDiff(want - b.a);
+    b.a = angDiff(b.a + Math.sign(d) * Math.min(Math.abs(d), o.turn * dt));
+    const left = Math.abs(angDiff(want - b.a));
+    sp = left < 1.6 ? o.speed * mag * Math.max(0.25, Math.cos(left)) : 0;
+  }
+  const k = Math.min(1, o.grip * dt);
+  b.vx = (b.vx || 0) + (Math.cos(b.a) * sp - (b.vx || 0)) * k;
+  b.vy = (b.vy || 0) + (Math.sin(b.a) * sp - (b.vy || 0)) * k;
+  const lane = (v) => (Math.floor(v / CELL) + 0.5) * CELL;
+  const step = o.speed * dt; // most it may slide sideways in one go
+  const toward = (v, goal, most) => v + Math.sign(goal - v) * Math.min(Math.abs(goal - v), most);
+  const nx = b.x + b.vx * dt;
+  if (!hitWall(m, nx, b.y, o.rad)) b.x = nx;
+  else if (Math.abs(b.vx) > Math.abs(b.vy) && sp > 0) {
+    // Snagged on a corner going sideways: slip up or down toward the lane's middle.
+    const ty = toward(b.y, lane(b.y), step);
+    if (ty !== b.y && !hitWall(m, b.x, ty, o.rad)) b.y = ty; else b.vx *= -0.3;
+  } else b.vx *= -0.3;
+  const ny = b.y + b.vy * dt;
+  if (!hitWall(m, b.x, ny, o.rad)) b.y = ny;
+  else if (Math.abs(b.vy) > Math.abs(b.vx) && sp > 0) {
+    const tx = toward(b.x, lane(b.x), step);
+    if (tx !== b.x && !hitWall(m, tx, b.y, o.rad)) b.x = tx; else b.vy *= -0.3;
+  } else b.vy *= -0.3;
+  // Driving along a lane: ease onto its middle so the next turn into a side lane lines up.
+  if (sp > 0 && o.grip > 4) {
+    const c = Math.cos(b.a), s = Math.sin(b.a), pull = step * 0.35;
+    if (Math.abs(c) > 0.94) { const ty = toward(b.y, lane(b.y), pull); if (!hitWall(m, b.x, ty, o.rad)) b.y = ty; }
+    else if (Math.abs(s) > 0.94) { const tx = toward(b.x, lane(b.x), pull); if (!hitWall(m, tx, b.y, o.rad)) b.x = tx; }
+  }
+}
+
+/** Move a bouncing shot along; returns how many walls it bounced off this step. */
+function flyShot(m, s, dt, rad) {
+  let bounces = 0;
+  const n = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vy) * dt) / 4));
+  for (let j = 0; j < n; j++) {
+    const st = dt / n, nx = s.x + s.vx * st;
+    if (hitWall(m, nx, s.y, rad)) { s.vx = -s.vx; bounces++; } else s.x = nx;
+    const ny = s.y + s.vy * st;
+    if (hitWall(m, s.x, ny, rad)) { s.vy = -s.vy; bounces++; } else s.y = ny;
+  }
+  return bounces;
+}
+
+/**
+ * Follow where a shot fired from (x, y) at angle a would go, bouncing up to maxB times.
+ * look(x, y, step) is called at each point; return a value to stop and give it back.
+ */
+function traceShot(m, x, y, a, { rad = 3.5, maxB = 3, steps = 110, stepLen = 6 } = {}, look) {
+  const s = { x, y, vx: Math.cos(a) * stepLen, vy: Math.sin(a) * stepLen };
+  if (hitWall(m, x, y, rad)) return null;
+  let b = 0;
+  for (let i = 0; i < steps; i++) {
+    b += flyShot(m, s, 1, rad);
+    if (b > maxB) return null;
+    const r = look(s.x, s.y, i);
+    if (r !== undefined && r !== null) return r;
+  }
+  return null;
+}
+
+return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, flyShot, traceShot };
+})();
+
+// ---- public/arena/maze-hunters.js
+const __m2 = (() => {
+const { CELL, makeMaze, wallRects, hitWall, cellOf, centre, findPath, drive, flyShot, traceShot, rnd, angDiff, r1 } = __m1;
+// Maze Hunters: an original Arcade game. Little tanks in one shared maze; shells bounce off the
+// walls; last tank rolling takes the round. Modes: Battle (everyone for themselves), Teams, and
+// Hunt (everyone together against hunter tanks, 12 levels).
+// The server runs the world (step); phones draw it and move their own tank (drive), which the
+// server checks. Built on the shared maze arena in ./core.js.
+
+const R = 15; // tank radius
+const WALL_PAD = 6;
+const SHELL_R = 3.5;
+const TANK_SPEED = 130, TURN = 9, SHELL_SPEED = 250, SHELL_LIFE = 4.2, BOUNCES = 3, MAX_SHOTS = 3, RELOAD = 0.25;
+const SPEEDS = { gentle: 0.75, normal: 1, fast: 1.25 };
+const COUNT = 3, END = 2.6, ROUND_MAX = 90, PICK_EVERY = 7, SHIFT_EVERY = 8;
+const TEAM_ROUNDS = { 5: 3, 10: 5, 15: 7 };
+const HUNT_LEVELS = 12;
+
+const LEVELS = [
+  { id: 'backyard', name: 'Backyard', open: 0.55, floor: '#5f8f4e', wall: '#ead9b5' },
+  { id: 'crossroads', name: 'Crossroads', open: 0.4, floor: '#b89a72', wall: '#f4f4f1' },
+  { id: 'hedges', name: 'Hedge maze', open: 0.18, floor: '#e3d6b0', wall: '#3f7a3c' },
+  { id: 'ice', name: 'Ice rink', open: 0.45, floor: '#dcecf5', wall: '#7fb0d6', ice: true },
+  { id: 'tunnels', name: 'Tunnels', open: 0.2, floor: '#3a332c', wall: '#9c8a72', dark: true },
+  { id: 'moving', name: 'Moving walls', open: 0.3, floor: '#3b3456', wall: '#bfb0e3', shift: true },
+];
+const SEAT_COLOURS = ['#9dbbe8', '#f2cf6b', '#86c9bb', '#bfb0e3', '#e6b3c8', '#b5cf9a'];
+const TEAM_COLOURS = ['#9dbbe8', '#f0a15b'];
+// Hunter tanks in Hunt mode.
+const HUNTERS = {
+  scout: { name: 'Scout', colour: '#b5cf9a', think: 1.4, err: 0.45, maxB: 0, speed: 0.75, hp: 1 },
+  bouncer: { name: 'Bouncer', colour: '#f2cf6b', think: 1.1, err: 0.3, maxB: 3, speed: 0.85, hp: 1 },
+  sniper: { name: 'Sniper', colour: '#9dbbe8', think: 0.9, err: 0.1, maxB: 1, speed: 0.6, hp: 1, still: true },
+  boss: { name: 'Boss', colour: '#e8735f', think: 0.9, err: 0.2, maxB: 3, speed: 0.7, hp: 3, big: true },
+};
+// Bots sitting in a player's seat.
+const BOT_BRAIN = {
+  easy: { think: 1.5, err: 0.5, maxB: 1, speed: 0.8, hp: 1 },
+  medium: { think: 1, err: 0.28, maxB: 2, speed: 0.95, hp: 1 },
+  hard: { think: 0.6, err: 0.1, maxB: 3, speed: 1, hp: 1 },
+};
+const PICKS = ['shield', 'tri', 'fast'];
+
+/** Which hunters a Hunt level has. */
+function huntersFor(level) {
+  const out = [];
+  const n = Math.min(5, 1 + Math.floor((level - 1) / 2));
+  for (let i = 0; i < n; i++) {
+    let k = 'scout';
+    if (level >= 4 && i % 2 === 1) k = 'bouncer';
+    if (level >= 7 && i === n - 1) k = 'sniper';
+    if (level >= 10 && i === 0) k = 'boss';
+    out.push(k);
+  }
+  return out;
+}
+const levelOf = (w) => LEVELS[(w.mode === 'hunt' ? w.level - 1 : w.round - 1) % LEVELS.length];
+const radOf = (t) => (t.big ? R + 4 : R);
+
+function create(players, options = {}, seed = 1) {
+  const o = {
+    mode: ['battle', 'teams', 'hunt'].includes(options.mode) ? options.mode : 'battle',
+    target: [5, 10, 15].includes(Number(options.target)) ? Number(options.target) : 10,
+    speed: SPEEDS[options.speed] ? options.speed : 'normal',
+    self: options.self !== false && options.self !== 'off',
+    pickups: options.pickups !== false && options.pickups !== 'off',
+  };
+  // Teams need an even split of at least 4; otherwise everyone plays for themselves.
+  if (o.mode === 'teams' && (players.length < 4 || players.length % 2)) o.mode = 'battle';
+  const w = {
+    mode: o.mode, opts: o, seed: seed | 0, rs: (seed * 7919) | 0, round: 0, level: 1, tries: 3, time: 0,
+    phase: 'count', clock: 0, maze: null, cols: 0, rows: 0, tanks: [], shots: [], picks: [], fx: [], fxN: 0, shotN: 0,
+    pickT: 3, shiftT: SHIFT_EVERY, banner: null,
+    people: players.map((p, i) => ({ id: p.id, name: p.name, seat: i, bot: p.bot || null, team: o.mode === 'teams' ? i % 2 : o.mode === 'hunt' ? 0 : null })),
+    points: Object.fromEntries(players.map((p) => [p.id, 0])),
+    hits: Object.fromEntries(players.map((p) => [p.id, 0])),
+    lasts: Object.fromEntries(players.map((p) => [p.id, 0])),
+    teamWins: [0, 0], winners: null, over: false,
+  };
+  newRound(w);
+  return w;
+}
+
+function newRound(w) {
+  w.round++;
+  const L = levelOf(w);
+  const hunters = w.mode === 'hunt' ? huntersFor(w.level) : [];
+  const n = w.people.length + hunters.length;
+  [w.cols, w.rows] = w.mode === 'hunt' || n > 4 ? [8, 12] : n > 2 ? [7, 10] : [6, 9];
+  w.maze = makeMaze(w.cols, w.rows, L.open, w.seed + w.round * 97 + w.level * 13);
+  const C = w.cols - 1, Rw = w.rows - 1, mid = Math.floor(w.cols / 2);
+  const spots = w.mode === 'hunt'
+    ? { people: [[0, Rw], [C, Rw], [mid, Rw], [1, Rw - 1], [C - 1, Rw - 1], [mid - 1, Rw]], hunters: [[0, 0], [C, 0], [mid, 0], [1, 2], [C - 1, 2]] }
+    : { people: [[0, 0], [C, Rw], [C, 0], [0, Rw], [mid, 0], [mid, Rw]], hunters: [] };
+  // Teams: team 0 starts on top, team 1 on the bottom.
+  if (w.mode === 'teams') spots.people = [[0, 0], [C, Rw], [C, 0], [0, Rw], [mid, 0], [mid, Rw]];
+  w.tanks = w.people.map((p, i) => tank(w, { id: p.id, seat: p.seat, team: p.team, bot: p.bot, at: spots.people[i] }));
+  hunters.forEach((k, i) => w.tanks.push(tank(w, { id: `h${i}`, seat: -1, team: 'h', hunter: k, at: spots.hunters[i] })));
+  w.shots = []; w.picks = []; w.fx = []; w.banner = null;
+  w.phase = 'count'; w.clock = 0; w.pickT = 4; w.shiftT = SHIFT_EVERY;
+}
+
+function tank(w, { id, seat, team, bot, hunter, at }) {
+  const [x, y] = centre(...at);
+  const brain = hunter ? HUNTERS[hunter] : bot ? BOT_BRAIN[bot] || BOT_BRAIN.medium : null;
+  return {
+    id, seat, team, hunter: hunter || null, bot: bot || null, x, y, a: y < (w.rows * CELL) / 2 ? Math.PI / 2 : -Math.PI / 2, vx: 0, vy: 0,
+    alive: 1, hp: brain?.hp || 1, big: !!brain?.big, shield: 0, tri: 0, fast: 0, cd: 0, fix: 0, mt: 0, in: [0, 0],
+    br: brain ? { think: 1 + rnd(w) * 0.6, aim: null, aimT: 0, wp: null, still: 0 } : null,
+  };
+}
+
+const colourOf = (w, t) => (t.hunter ? HUNTERS[t.hunter].colour : w.mode === 'teams' ? TEAM_COLOURS[t.team] : SEAT_COLOURS[t.seat % 6]);
+const speedOf = (w, t) => TANK_SPEED * SPEEDS[w.opts.speed] * (t.fast > 0 ? 1.5 : 1) * (t.br && t.hunter ? HUNTERS[t.hunter].speed : t.br ? BOT_BRAIN[t.bot]?.speed || 1 : 1);
+/** The driving settings for a tank (the phone uses the same ones for your own tank). */
+function driveOpts(w, t) { return { speed: speedOf(w, t), turn: TURN, grip: levelOf(w).ice ? 1.6 : 14, rad: radOf(t) - 2 }; }
+/** The same, worked out on a phone from what it was sent (speed setting, level id, speed pickup on). */
+function playerDrive(speed, levelId, fast) {
+  return { speed: TANK_SPEED * (SPEEDS[speed] || 1) * (fast ? 1.5 : 1), turn: TURN, grip: LEVELS.find((l) => l.id === levelId)?.ice ? 1.6 : 14, rad: R - 2 };
+}
+const friends = (w, a, b) => a.team != null && a.team === b.team;
+const shotsOut = (w, t) => w.shots.filter((s) => s.o === t.id).length;
+const fxAdd = (w, k, x, y, c) => { w.fx.push({ n: ++w.fxN, k, x: r1(x), y: r1(y), c, at: w.time }); };
+
+/** Fire from tank t (at angle a if given: where the player sees their barrel). */
+function fire(w, t, a = t.a) {
+  if (w.phase !== 'play' || !t.alive || t.cd > 0 || shotsOut(w, t) >= MAX_SHOTS) return false;
+  const n = t.tri ? 3 : 1;
+  const sp = SHELL_SPEED * SPEEDS[w.opts.speed];
+  let any = false;
+  for (let k = 0; k < n; k++) {
+    const aa = a + (k - (n - 1) / 2) * 0.22, x = t.x + Math.cos(aa) * (radOf(t) + 6), y = t.y + Math.sin(aa) * (radOf(t) + 6);
+    if (hitWall(w.maze, x, y, SHELL_R)) continue;
+    w.shots.push({ n: ++w.shotN, o: t.id, x, y, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: SHELL_LIFE, b: 0 });
+    any = true;
+  }
+  if (any) { t.cd = RELOAD; if (t.tri) t.tri--; }
+  return any;
+}
+
+/**
+ * A person's own tank, as their phone moved it. Accepted if it could have got there since the
+ * last report and isn't in a wall; otherwise the phone is told to snap back (fix goes up).
+ */
+function moveTo(w, t, x, y, a, ix = 0, iy = 0) {
+  if (!t.alive || w.phase !== 'play') return false;
+  if (![x, y, a].every(Number.isFinite)) return false;
+  t.a = angDiff(a); t.in = [Math.max(-1, Math.min(1, +ix || 0)), Math.max(-1, Math.min(1, +iy || 0))];
+  const since = Math.max(0.05, w.time - t.mt);
+  const far = Math.hypot(x - t.x, y - t.y), allowed = speedOf(w, { ...t, fast: 1 }) * 1.3 * since + 24;
+  if (far > allowed || hitWall(w.maze, x, y, radOf(t) - 4)) { t.fix++; return false; }
+  t.x = x; t.y = y; t.mt = w.time;
+  return true;
+}
+
+// ---------------------------------------------------------------- bots
+function think(w, t, dt) {
+  const B = t.hunter ? HUNTERS[t.hunter] : BOT_BRAIN[t.bot] || BOT_BRAIN.medium;
+  const foes = w.tanks.filter((o) => o.alive && o !== t && !friends(w, t, o));
+  if (!foes.length) return [0, 0];
+  let f = foes[0], best = Infinity;
+  for (const o of foes) { const d = Math.hypot(o.x - t.x, o.y - t.y); if (d < best) { best = d; f = o; } }
+  const br = t.br;
+  br.think -= dt;
+  if (br.think <= 0 && w.clock > 2.5) {
+    br.think = B.think * (0.8 + rnd(w) * 0.4);
+    const err = (rnd(w) - 0.5) * 2 * B.err;
+    const look = (x, y, i) => {
+      for (const o of w.tanks) {
+        if (!o.alive) continue;
+        const d2 = (o.x - x) ** 2 + (o.y - y) ** 2;
+        if (o === t) { if (i > 8 && w.opts.self && d2 < (radOf(o) + 8) ** 2) return 'self'; continue; }
+        if (d2 < (radOf(o) + 4) ** 2) return friends(w, t, o) ? 'friend' : 'foe';
+      }
+      return null;
+    };
+    const tries = [0, 0.12, -0.12, 0.3, -0.3].map((d) => t.a + d);
+    tries.push(Math.atan2(f.y - t.y, f.x - t.x));
+    br.aim = null;
+    for (const a of tries) {
+      if (traceShot(w.maze, t.x + Math.cos(a) * (radOf(t) + 6), t.y + Math.sin(a) * (radOf(t) + 6), a, { maxB: B.maxB }, look) === 'foe') { br.aim = a + err; br.aimT = 0.7; break; }
+    }
+    const p = findPath(w.maze, cellOf(w.maze, t.x, t.y), cellOf(w.maze, f.x, f.y));
+    br.wp = p.length > 2 ? p[1] : null;
+    if (B.still) br.still = br.aim == null ? br.still + 1 : 0;
+  }
+  if (br.aim != null) {
+    br.aimT -= dt;
+    const d = angDiff(br.aim - t.a);
+    t.a = angDiff(t.a + Math.sign(d) * Math.min(Math.abs(d), TURN * 0.8 * dt));
+    if (Math.abs(d) < 0.06) { fire(w, t); br.aim = null; }
+    if (br.aimT < 0) br.aim = null;
+    return [0, 0];
+  }
+  if (B.still && br.still < 6) return [0, 0]; // snipers wait for a shot before moving on
+  const [tx, ty] = br.wp ? centre(...br.wp) : [f.x, f.y];
+  const dx = tx - t.x, dy = ty - t.y, dd = Math.hypot(dx, dy) || 1;
+  if (!br.wp && dd < CELL * 1.2) return [0, 0];
+  return [dx / dd, dy / dd];
+}
+
+// ---------------------------------------------------------------- the world clock
+/** Run the world on by dt seconds. Returns true when something the scoreboard shows changed. */
+function step(w, dt) {
+  if (w.over) return false;
+  dt = Math.min(0.1, Math.max(0, dt));
+  w.time += dt; w.clock += dt;
+  w.fx = w.fx.filter((f) => w.time - f.at < 1.5);
+  if (w.phase === 'count') {
+    if (w.clock >= COUNT) { w.phase = 'play'; w.clock = 0; for (const t of w.tanks) t.mt = w.time; }
+    return false;
+  }
+  if (w.phase === 'end') {
+    if (w.clock >= END) { nextRound(w); return true; }
+    return false;
+  }
+  const L = levelOf(w);
+  let changed = false;
+  if (L.shift && (w.shiftT -= dt) <= 0) { w.shiftT = SHIFT_EVERY; shiftWalls(w); changed = true; }
+  if (w.opts.pickups && (w.pickT -= dt) <= 0) { w.pickT = PICK_EVERY; addPick(w); }
+  for (const t of w.tanks) {
+    if (!t.alive) continue;
+    t.cd -= dt; if (t.fast > 0) t.fast = Math.max(0, t.fast - dt);
+    if (t.br) { const [ix, iy] = think(w, t, dt); drive(w.maze, t, ix, iy, dt, driveOpts(w, t)); }
+    for (const p of w.picks) {
+      if (p.gone || Math.hypot(p.x - t.x, p.y - t.y) > radOf(t) + 12) continue;
+      p.gone = 1;
+      if (p.k === 'shield') t.shield = 1; else if (p.k === 'tri') t.tri = 3; else t.fast = 6;
+      fxAdd(w, 'pick', p.x, p.y, '#ffffff');
+    }
+  }
+  w.picks = w.picks.filter((p) => !p.gone);
+  for (const s of w.shots) {
+    s.life -= dt;
+    s.b += flyShot(w.maze, s, dt, SHELL_R);
+    if (s.b > BOUNCES) s.life = 0;
+    for (const t of w.tanks) {
+      if (!t.alive || s.life <= 0) continue;
+      if (Math.hypot(t.x - s.x, t.y - s.y) >= radOf(t) + SHELL_R) continue;
+      const own = s.o === t.id;
+      if (own && (!w.opts.self || s.life > SHELL_LIFE - 0.15)) continue;
+      const shooter = w.tanks.find((x) => x.id === s.o);
+      if (!own && shooter && friends(w, shooter, t)) continue; // teammates' shells pass through
+      s.life = 0;
+      if (t.shield) { t.shield = 0; fxAdd(w, 'shield', t.x, t.y, '#86c9bb'); continue; }
+      if (--t.hp > 0) { fxAdd(w, 'dent', t.x, t.y, colourOf(w, t)); continue; }
+      t.alive = 0;
+      fxAdd(w, 'boom', t.x, t.y, colourOf(w, t));
+      if (!own && shooter && w.points[shooter.id] != null) { w.points[shooter.id] += t.big ? 3 : 1; w.hits[shooter.id]++; }
+      changed = true;
+    }
+  }
+  w.shots = w.shots.filter((s) => s.life > 0);
+  if (roundOver(w)) changed = true;
+  return changed;
+}
+
+function roundOver(w) {
+  const alive = w.tanks.filter((t) => t.alive);
+  const nameOf = (t) => w.people.find((p) => p.id === t.id)?.name || 'Nobody';
+  let done = false;
+  if (w.mode === 'hunt') {
+    const people = alive.filter((t) => t.team !== 'h'), hunters = alive.filter((t) => t.team === 'h');
+    if (!hunters.length) {
+      for (const t of people) { w.points[t.id] += 2; w.lasts[t.id]++; }
+      w.banner = w.level >= HUNT_LEVELS ? 'Every level cleared!' : `Level ${w.level} cleared`;
+      w.cleared = true; done = true;
+    } else if (!people.length) {
+      w.tries--; w.cleared = false;
+      w.banner = w.tries > 0 ? `Caught! ${w.tries} ${w.tries === 1 ? 'try' : 'tries'} left` : 'Caught! Game over';
+      done = true;
+    } else if (w.clock > ROUND_MAX * 2) { w.cleared = false; w.banner = 'Time up: try the level again'; done = true; }
+  } else if (w.mode === 'teams') {
+    const teams = new Set(alive.map((t) => t.team));
+    if (teams.size <= 1) {
+      if (teams.size === 1) {
+        const tm = [...teams][0];
+        w.teamWins[tm]++;
+        for (const t of alive) { w.points[t.id] += 2; w.lasts[t.id]++; }
+        w.banner = `${tm === 0 ? 'Blue' : 'Orange'} team wins the round`;
+      } else w.banner = 'Nobody left';
+      done = true;
+    }
+  } else if (alive.length <= 1) {
+    if (alive[0]) { w.points[alive[0].id] += 2; w.lasts[alive[0].id]++; }
+    w.banner = alive[0] ? `${nameOf(alive[0])} wins the round` : 'Nobody left';
+    done = true;
+  }
+  if (!done && w.mode !== 'hunt' && w.clock > ROUND_MAX) { w.banner = "Time's up: no winner"; done = true; }
+  if (!done) return false;
+  w.phase = 'end'; w.clock = 0;
+  // Is the whole game over?
+  if (w.mode === 'battle') {
+    const top = Math.max(...Object.values(w.points));
+    if (top >= w.opts.target) w.winners = w.people.filter((p) => w.points[p.id] === top).map((p) => p.id);
+  } else if (w.mode === 'teams') {
+    const need = TEAM_ROUNDS[w.opts.target];
+    const tm = w.teamWins.findIndex((n) => n >= need);
+    if (tm >= 0) w.winners = w.people.filter((p) => p.team === tm).map((p) => p.id);
+  } else if ((w.cleared && w.level >= HUNT_LEVELS) || w.tries <= 0) {
+    const top = Math.max(...Object.values(w.points));
+    w.winners = w.people.filter((p) => w.points[p.id] === top).map((p) => p.id);
+  }
+  return true;
+}
+
+function nextRound(w) {
+  if (w.winners) { w.over = true; w.phase = 'over'; return; }
+  if (w.mode === 'hunt' && w.cleared) w.level++;
+  newRound(w);
+}
+
+function addPick(w) {
+  if (w.picks.length >= 2) return;
+  for (let tries = 0; tries < 8; tries++) {
+    const c = Math.floor(rnd(w) * w.cols), y = Math.floor(rnd(w) * w.rows), [x, yy] = centre(c, y);
+    if (w.tanks.some((t) => t.alive && Math.hypot(t.x - x, t.y - yy) < CELL * 1.5)) continue;
+    w.picks.push({ n: ++w.shotN, x, y: yy, k: PICKS[Math.floor(rnd(w) * PICKS.length)] });
+    return;
+  }
+}
+
+function shiftWalls(w) {
+  const m = w.maze;
+  for (let k = 0; k < 6; k++) {
+    if (rnd(w) < 0.5) { const c = 1 + Math.floor(rnd(w) * (m.cols - 1)), y = Math.floor(rnd(w) * m.rows); m.V[y][c] ^= 1; }
+    else { const c = Math.floor(rnd(w) * m.cols), y = 1 + Math.floor(rnd(w) * (m.rows - 1)); m.H[y][c] ^= 1; }
+  }
+  m.ver++;
+  // A wall never lands on a tank.
+  for (const t of w.tanks) {
+    if (!t.alive || !hitWall(m, t.x, t.y, radOf(t))) continue;
+    const [c, y] = cellOf(m, t.x, t.y);
+    m.V[y][c] = c === 0 ? 1 : 0; m.V[y][c + 1] = c + 1 === m.cols ? 1 : 0;
+    m.H[y][c] = y === 0 ? 1 : 0; m.H[y + 1][c] = y + 1 === m.rows ? 1 : 0;
+  }
+  m.ver++;
+  fxAdd(w, 'shift', 0, 0, '#bfb0e3');
+}
+
+// ---------------------------------------------------------------- what phones get
+/** The small, fast-changing part, sent many times a second. */
+function snap(w) {
+  return {
+    ph: w.phase, ck: r1(w.clock), tm: r1(w.time), rd: w.round, lv: w.level, mv: w.maze.ver,
+    tk: w.tanks.map((t) => [r1(t.x), r1(t.y), Math.round(t.a * 100) / 100, t.alive, (t.shield ? 1 : 0) | (t.fast > 0 ? 2 : 0), t.tri, t.hp, t.fix]),
+    sh: w.shots.map((s) => [s.n, r1(s.x), r1(s.y), r1(s.life), w.tanks.findIndex((t) => t.id === s.o)]),
+    pk: w.picks.map((p) => [p.n, p.x, p.y, p.k]),
+    fx: w.fx.map((f) => [f.n, f.k, f.x, f.y, f.c]),
+    bn: w.phase === 'end' ? w.banner : null,
+  };
+}
+/** The slow part: who's who, the maze and the scores. */
+function board(w) {
+  return {
+    mode: w.mode, opts: w.opts, cols: w.cols, rows: w.rows, maze: { cols: w.cols, rows: w.rows, V: w.maze.V, H: w.maze.H, ver: w.maze.ver }, level: levelOf(w).id,
+    round: w.round, huntLevel: w.level, tries: w.tries, teamWins: w.teamWins, need: TEAM_ROUNDS[w.opts.target],
+    tanks: w.tanks.map((t) => ({ id: t.id, seat: t.seat, team: t.team, hunter: t.hunter, big: t.big, colour: colourOf(w, t), name: w.people.find((p) => p.id === t.id)?.name || HUNTERS[t.hunter]?.name || '' })),
+  };
+}
+
+// ---------------------------------------------------------------- drawing (phones only)
+function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); }
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16), f = (v) => Math.round(Math.max(0, Math.min(255, v * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+function drawTank(c, t, colour, time = 0, calm = false) {
+  c.save(); c.translate(t.x, t.y);
+  const s = t.big ? (R + 4) / R : 1;
+  c.scale(s, s);
+  if (!t.alive) { c.globalAlpha = 0.5; c.rotate(t.a); c.fillStyle = '#2b2b2b'; rr(c, -14, -11, 28, 22, 5); c.restore(); return; }
+  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(2, 4, R + 2, R, 0, 0, 7); c.fill();
+  c.rotate(t.a);
+  c.fillStyle = shade(colour, 0.45); rr(c, -15, -15, 30, 8, 3); rr(c, -15, 7, 30, 8, 3);
+  c.fillStyle = 'rgba(255,255,255,.35)';
+  const ph = calm ? 0 : (time * 30) % 6;
+  for (let x = -14 + ph; x < 14; x += 6) { c.fillRect(x, -14, 2, 6); c.fillRect(x, 8, 2, 6); }
+  c.fillStyle = colour; rr(c, -13, -10, 26, 20, 6);
+  c.fillStyle = shade(colour, 0.75); rr(c, 4, -3, R + 6, 6, 2);
+  c.fillStyle = shade(colour, 0.88); c.beginPath(); c.arc(-1, 0, 8.5, 0, 7); c.fill();
+  c.rotate(-t.a);
+  c.fillStyle = '#17181a'; c.beginPath(); c.arc(-3, -1, 1.6, 0, 7); c.arc(3, -1, 1.6, 0, 7); c.fill();
+  if (t.hunter) { c.strokeStyle = '#17181a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-5.5, -4.5); c.lineTo(-1.5, -3); c.moveTo(5.5, -4.5); c.lineTo(1.5, -3); c.stroke(); }
+  if (t.shield) { c.strokeStyle = '#86c9bb'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, R + 7, 0, 7); c.stroke(); }
+  if (t.tri) { c.fillStyle = '#f2cf6b'; for (let k = 0; k < t.tri; k++) { c.beginPath(); c.arc(-6 + k * 6, -R - 9, 2.5, 0, 7); c.fill(); } }
+  if (t.hp > 1) { c.fillStyle = '#e8735f'; for (let k = 0; k < t.hp; k++) { c.beginPath(); c.arc(-6 + k * 6, R + 9, 2.5, 0, 7); c.fill(); } }
+  if (t.ring) { c.strokeStyle = t.ring; c.lineWidth = 2.5; c.setLineDash([4, 4]); c.beginPath(); c.arc(0, 0, R + 4, 0, 7); c.stroke(); c.setLineDash([]); }
+  c.restore();
+}
+function drawPick(c, p, time = 0, calm = false) {
+  const bob = calm ? 0 : Math.sin(time * 4) * 2;
+  c.save(); c.translate(p.x, p.y + bob);
+  c.fillStyle = { shield: '#86c9bb', tri: '#f2cf6b', fast: '#9dbbe8' }[p.k]; c.beginPath(); c.arc(0, 0, 13, 0, 7); c.fill();
+  c.fillStyle = c.strokeStyle = '#17181a'; c.lineWidth = 2.5;
+  if (p.k === 'shield') { c.beginPath(); c.moveTo(0, -8); c.lineTo(7, -5); c.lineTo(7, 0); c.quadraticCurveTo(6, 6, 0, 9); c.quadraticCurveTo(-6, 6, -7, 0); c.lineTo(-7, -5); c.fill(); }
+  else if (p.k === 'tri') { for (const x of [-6, 0, 6]) { c.beginPath(); c.arc(x, 0, 2.6, 0, 7); c.fill(); } }
+  else { c.beginPath(); c.moveTo(-6, -5); c.lineTo(-1, 0); c.lineTo(-6, 5); c.moveTo(1, -5); c.lineTo(6, 0); c.lineTo(1, 5); c.stroke(); }
+  c.restore();
+}
+
+/**
+ * Paint a scene: { cols, rows, maze, level (id), tanks: [{x,y,a,alive,shield,tri,hp,big,hunter,colour,ring}],
+ * shots: [{x,y,life,trail}], picks, parts (particles), time }. me = index of the tank the light follows in Tunnels.
+ */
+function drawScene(c, sc, me = -1, calm = false) {
+  const L = LEVELS.find((l) => l.id === sc.level) || LEVELS[0], W = sc.cols * CELL, H = sc.rows * CELL;
+  c.fillStyle = L.floor; c.fillRect(-WALL_PAD, -WALL_PAD, W + 2 * WALL_PAD, H + 2 * WALL_PAD);
+  c.fillStyle = 'rgba(0,0,0,.06)';
+  for (let y = 0; y < sc.rows; y++) for (let x = 0; x < sc.cols; x++) if ((x + y) % 2) c.fillRect(x * CELL, y * CELL, CELL, CELL);
+  for (const p of sc.picks || []) drawPick(c, p, sc.time, calm);
+  const rects = wallRects(sc.maze);
+  c.fillStyle = 'rgba(0,0,0,.18)'; for (const [a, b, w, h] of rects) rr(c, a + 3, b + 4, w, h, 4);
+  c.fillStyle = L.wall; for (const [a, b, w, h] of rects) rr(c, a, b, w, h, 4);
+  for (const t of sc.tanks) if (!t.alive) drawTank(c, t, t.colour, sc.time, calm);
+  for (const t of sc.tanks) if (t.alive) drawTank(c, t, t.colour, sc.time, calm);
+  for (const s of sc.shots || []) {
+    if (s.trail?.length > 1 && !calm) {
+      c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath();
+      s.trail.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
+    }
+    c.fillStyle = '#17181a'; c.beginPath(); c.arc(s.x, s.y, SHELL_R + 1.5, 0, 7); c.fill();
+    c.fillStyle = s.life < 1 && Math.floor(s.life * 8) % 2 ? '#f0a15b' : '#ffffff'; c.beginPath(); c.arc(s.x, s.y, SHELL_R, 0, 7); c.fill();
+  }
+  for (const f of sc.parts || []) {
+    c.globalAlpha = Math.max(0, Math.min(1, f.life * 2.5));
+    if (f.ring) { c.strokeStyle = f.c; c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.stroke(); }
+    else { c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+  }
+  c.globalAlpha = 1;
+  if (L.dark) {
+    const lit = sc.tanks.filter((t, i) => t.alive && (i === me || (me < 0 && !t.hunter)));
+    c.fillStyle = 'rgba(8,7,6,.82)'; c.beginPath(); c.rect(-WALL_PAD, -WALL_PAD, W + 2 * WALL_PAD, H + 2 * WALL_PAD);
+    for (const t of lit) { c.moveTo(t.x + CELL * 1.9, t.y); c.arc(t.x, t.y, CELL * 1.9, 0, 7, true); }
+    c.fill('evenodd');
+  }
+}
+
+/** Small pictures for the rules. */
+function icon(c, kind) {
+  if (PICKS.includes(kind)) { c.scale(2, 2); drawPick(c, { x: 0, y: 0, k: kind }, 0, true); return; }
+  c.scale(1.8, 1.8);
+  const h = HUNTERS[kind];
+  drawTank(c, { x: 0, y: 0, a: -0.5, alive: 1, hunter: h ? kind : null, big: false, hp: kind === 'boss' ? 3 : 1, shield: 0, tri: 0 }, h ? h.colour : '#9dbbe8', 0, true);
+}
+
+
+return { R, SHELL_R, SPEEDS, TEAM_ROUNDS, HUNT_LEVELS, LEVELS, SEAT_COLOURS, TEAM_COLOURS, HUNTERS, huntersFor, levelOf, create, colourOf, driveOpts, playerDrive, fire, moveTo, step, snap, board, drawTank, drawPick, drawScene, icon };
+})();
+
+// ---- scripts/scorekeeper-arena/entry.js
+const __m0 = (() => {
+const { drive, CELL } = __m1;
+const MH = __m2;
+// Maze Hunters on one tablet or phone, for the scorekeeper's "Play on this phone": 1 to 4 people
+// round the same screen, each with their own drive pad and Fire button (players 2 and 4 sit
+// across, so their buttons are upside down for them). Same world and rules as House Rules.
+// Built into the scorekeeper's maze-hunters.js by scripts/scorekeeper-arena/build.mjs.
+// window.MazeHunters.play(container, { names, mode, target, speed, bots, onDone(result) })
+//   result: { points: [per person], hits, lasts, winners: [indexes], round, level }
+
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEYS = [
+  { up: 'w', down: 's', left: 'a', right: 'd', fire: [' ', 'f'] },
+  { up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', fire: ['enter', '/'] },
+];
+
+function play(container, o) {
+  const humans = o.names.slice(0, 4);
+  const botCount = o.bots != null ? o.bots : humans.length === 1 && o.mode !== 'hunt' ? 2 : 0; // Hunt brings its own hunter tanks
+  const people = [...humans.map((n, i) => ({ id: `p${i}`, name: n })), ...Array.from({ length: botCount }, (_, i) => ({ id: `bot${i}`, name: ['Rex', 'Bolt', 'Dash'][i] || 'Bot', bot: o.botLevel || 'easy' }))];
+  const w = MH.create(people, { mode: o.mode, target: o.target, speed: o.speed, self: o.self, pickups: o.pickups }, Math.floor(Math.random() * 1e9));
+  w.clock = -1;
+  container.textContent = '';
+  const box = document.createElement('div');
+  box.className = 'sk-arena';
+  const ctl = (i) => `<div class="ska-ctl ${i % 2 ? 'flip' : ''}" data-p="${i}" style="--c:${MH.SEAT_COLOURS[i]}"><div class="ska-pad"><span></span></div><div class="ska-name">${esc(humans[i])}<b>0</b><button class="ska-swap" type="button" aria-label="Swap sides for ${esc(humans[i])}: pad and Fire" title="Swap sides"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><button class="ska-fire" type="button" aria-label="Fire for ${esc(humans[i])}">Fire</button></div>`;
+  const top = humans.map((_, i) => i).filter((i) => i % 2 === 1), bottom = humans.map((_, i) => i).filter((i) => i % 2 === 0);
+  box.innerHTML = `<div class="ska-row top">${top.map(ctl).join('')}</div><div class="ska-box"><canvas></canvas><div class="ska-mid"></div></div><div class="ska-row">${bottom.map(ctl).join('')}</div>`;
+  container.appendChild(box);
+  const cv = box.querySelector('canvas'), ctx = cv.getContext('2d'), mid = box.querySelector('.ska-mid');
+  const sticks = humans.map(() => [0, 0]);
+  const keys = new Set();
+  box.querySelectorAll('.ska-ctl').forEach((c) => {
+    const i = Number(c.dataset.p), pad = c.querySelector('.ska-pad'), knob = pad.querySelector('span'), flip = i % 2 === 1;
+    const mv = (e) => {
+      const r = pad.getBoundingClientRect(); let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const lim = r.width / 2 - 14, m = Math.hypot(dx, dy) || 1, k = Math.min(1, lim / m);
+      knob.style.transform = `translate(${(flip ? -dx : dx) * k}px, ${(flip ? -dy : dy) * k}px)`;
+      // The pad is drawn upside down for the player across the table, but their "up" is the maze's down.
+      sticks[i] = [Math.max(-1, Math.min(1, dx / lim)), Math.max(-1, Math.min(1, dy / lim))];
+    };
+    const end = () => { sticks[i] = [0, 0]; knob.style.transform = ''; };
+    pad.addEventListener('pointerdown', (e) => { e.preventDefault(); pad.setPointerCapture(e.pointerId); mv(e); });
+    pad.addEventListener('pointermove', (e) => { if (pad.hasPointerCapture(e.pointerId)) mv(e); });
+    pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+    // Left-handed? Swap this player's pad and Fire sides (remembered per seat on this device).
+    const key = `sk.mhSwap${i}`;
+    try { c.classList.toggle('swap', localStorage.getItem(key) === '1'); } catch { /* private mode */ }
+    c.querySelector('.ska-swap').addEventListener('click', () => { const on = !c.classList.contains('swap'); c.classList.toggle('swap', on); try { localStorage.setItem(key, on ? '1' : '0'); } catch { /* private mode */ } });
+    const fb = c.querySelector('.ska-fire');
+    fb.addEventListener('pointerdown', (e) => { e.preventDefault(); fb.classList.add('on'); fireFor(i); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => fb.classList.remove('on'));
+  });
+  const onKey = (e) => {
+    if (!box.isConnected) return;
+    const k = e.key.toLowerCase();
+    const who = KEYS.findIndex((m, i) => i < humans.length && (Object.values(m).flat().includes(k)));
+    if (who < 0) return;
+    e.preventDefault();
+    if (e.type === 'keydown') { if (KEYS[who].fire.includes(k)) { if (!e.repeat) fireFor(who); } else keys.add(k); }
+    else keys.delete(k);
+  };
+  addEventListener('keydown', onKey); addEventListener('keyup', onKey);
+  function fireFor(i) { const t = w.tanks[i]; if (t) MH.fire(w, t); }
+  function inputFor(i) {
+    let [x, y] = sticks[i];
+    const m = KEYS[i];
+    if (m) { if (keys.has(m.left)) x -= 1; if (keys.has(m.right)) x += 1; if (keys.has(m.up)) y -= 1; if (keys.has(m.down)) y += 1; }
+    const d = Math.hypot(x, y);
+    return d > 1 ? [x / d, y / d] : [x, y];
+  }
+
+  let last = 0, lastFx = 0, parts = [], done = false, raf = 0;
+  const trails = new Map();
+  function frame(now) {
+    raf = 0;
+    if (!box.isConnected) { removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); return; }
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
+    if (w.phase === 'play') humans.forEach((_, i) => { const t = w.tanks[i]; if (t.alive) { const [ix, iy] = inputFor(i); drive(w.maze, t, ix, iy, dt, MH.driveOpts(w, t)); } });
+    MH.step(w, dt);
+    for (const f of w.fx) if (f.n > lastFx) { lastFx = f.n; burst(f); }
+    paint(now, dt);
+    hud();
+    if (w.over && !done) { done = true; setTimeout(finish, 600); }
+    raf = requestAnimationFrame(frame);
+  }
+  function burst(f) {
+    if (f.k === 'shift') { parts.push({ flash: true, life: 0.35 }); return; }
+    parts.push({ ring: true, x: f.x, y: f.y, r: 4, c: f.k === 'boom' ? '#f0a15b' : f.c, life: 0.45 });
+    if (f.k !== 'boom' || reduce()) return;
+    for (let j = 0; j < 18; j++) { const a = Math.random() * 7, v = 60 + Math.random() * 140; parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: j % 3 ? f.c : '#f0a15b', life: 0.5 + Math.random() * 0.4, r: 3 + Math.random() * 3 }); }
+  }
+  function paint(now, dt) {
+    const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(b.width * d) || cv.height !== Math.round(b.height * d)) { cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); }
+    const W = w.cols * CELL, H = w.rows * CELL, s = Math.min(b.width / W, b.height / H);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(d * s, 0, 0, d * s, d * (b.width - W * s) / 2, d * (b.height - H * s) / 2);
+    const calm = reduce();
+    const shots = w.shots.map((x) => {
+      const q = { x: x.x, y: x.y, life: x.life };
+      if (!calm) { const tr = trails.get(x.n) || []; tr.push([x.x, x.y]); if (tr.length > 6) tr.shift(); trails.set(x.n, tr); q.trail = tr; }
+      return q;
+    });
+    for (const n of trails.keys()) if (!w.shots.some((x) => x.n === n)) trails.delete(n);
+    for (const p of parts) { p.life -= dt; if (p.ring) p.r += 160 * dt; else if (!p.flash) { p.x += p.vx * dt; p.y += p.vy * dt; } }
+    parts = parts.filter((p) => p.life > 0);
+    MH.drawScene(ctx, {
+      cols: w.cols, rows: w.rows, maze: w.maze, level: MH.levelOf(w).id, time: now / 1000, shots, parts: parts.filter((p) => !p.flash),
+      picks: w.picks, tanks: w.tanks.map((t, i) => ({ ...t, colour: MH.colourOf(w, t), ring: i < humans.length && w.phase === 'count' ? '#ffffff' : null })),
+    }, -1, calm);
+    const fl = parts.find((p) => p.flash);
+    if (fl) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(191,176,227,${fl.life})`; ctx.fillRect(0, 0, cv.width, cv.height); }
+  }
+  let hudKey = '';
+  function hud() {
+    box.querySelectorAll('.ska-ctl').forEach((c) => { const i = Number(c.dataset.p), b = c.querySelector('b'), v = String(w.points[`p${i}`]); if (b.textContent !== v) b.textContent = v; c.classList.toggle('out', !w.tanks[i].alive); });
+    let m = '';
+    if (w.phase === 'count') m = `<div class="ska-count">${w.clock < 0 ? '' : Math.max(1, Math.ceil(3 - w.clock))}</div><div class="ska-tip">${esc(line())}</div>`;
+    else if (w.phase === 'end' && w.banner) m = `<div class="ska-banner">${esc(w.banner)}</div>`;
+    if (m !== hudKey) { hudKey = m; mid.innerHTML = m; }
+  }
+  function line() {
+    if (w.mode === 'hunt') return `Level ${w.level} of ${MH.HUNT_LEVELS} · ${w.tries} ${w.tries === 1 ? 'try' : 'tries'} left`;
+    return `Round ${w.round} · ${MH.LEVELS[(w.round - 1) % MH.LEVELS.length].name} · first to ${w.opts.target}`;
+  }
+  function finish() {
+    if (raf) cancelAnimationFrame(raf);
+    removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
+    const ids = humans.map((_, i) => `p${i}`);
+    const win = (w.winners || []).filter((id) => ids.includes(id)).map((id) => ids.indexOf(id));
+    o.onDone?.({ points: ids.map((id) => w.points[id]), hits: ids.map((id) => w.hits[id]), lasts: ids.map((id) => w.lasts[id]), winners: win, botWon: !win.length, round: w.round, level: w.level, mode: w.mode });
+  }
+  raf = requestAnimationFrame(frame);
+  return { stop() { done = true; if (raf) cancelAnimationFrame(raf); box.remove(); } };
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+window.MazeHunters = { play };
+
+return {  };
+})();
+})();
