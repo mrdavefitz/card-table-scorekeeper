@@ -1655,6 +1655,7 @@
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
+<script src="first-pick.js"></script>
 <script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
 <script>
@@ -26202,7 +26203,11 @@ function renderPlaySections(game, view) {
     ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : game.rounds.length + " saved · tap one to fix it"],
     ["3", "Rules", "How to play " + (game.name || "this game")]
   ];
-  document.getElementById("play-sections").innerHTML = rows.map(function (row) {
+  /* Before the first round: a who-goes-first mini game, as House Rules plays at the start of every game. */
+  const whoFirst = game.rounds.length === 0 && game.players.length >= 2 && window.FirstPick
+    ? '<button type="button" data-open-tools data-tool-key="firstPlayer"><span class="gr"><b>🎲 Who goes first?</b><span>Spin, high card, dice, rock paper scissors or straws</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "";
+  document.getElementById("play-sections").innerHTML = whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
