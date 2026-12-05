@@ -2476,6 +2476,20 @@ const GAME_LIBRARY = {
     summary: "1 a game won · most wins",
     note: "Plays like Parcheesi or Ludo, the same as House Rules' Home Stretch. Each round is one game: tap Won? next to whoever got every pawn home first, then Next round."
   },
+  littleStack: { wordCheck: "words",
+    title: "Little Stack",
+    aliases: ["kids upwords", "little upwords", "small stacking words", "stack words for kids"],
+    settings: { modeKey: "target", targetScore: 30 },
+    summary: "Per turn · first to 30",
+    note: "House Rules' Little Stack at the table: use 6×6 squares of an Upwords board, 5 tiles each, stacks up to 3 high. Enter each player's score for their turn, 0 for a pass or swap."
+  },
+  tallTowers: { wordCheck: "words",
+    title: "Tall Towers",
+    aliases: ["tall upwords", "tower words", "stacking towers"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Per turn · highest wins",
+    note: "House Rules' Tall Towers at the table: use 7×7 squares of an Upwords board, stacks up to 8 high, and every tile 4 or more high counts double. Enter each player's score for their turn. At the end, switch +/− to − and enter 5 for every tile left on a rack."
+  },
   bananagrams: { entryStyle: "winners", scoreUnit: { one: "hand", many: "hands" }, wordCheck: "words",
     title: "Bananagrams",
     aliases: ["banana grams", "bananas", "speed scrabble", "tile rush"],
@@ -2975,7 +2989,7 @@ const GAME_CATEGORIES = [
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
-    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid"] },
+    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid", "littleStack", "tallTowers"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
@@ -3001,7 +3015,7 @@ const GAME_CATEGORIES = [
 */
 const GAME_PLAYER_RANGES = {
   colorClash: [2, 8], colorClashDare: [2, 8], tenSteps: [2, 6], flipStreak: [2, 8], mainStreetDeal: [2, 5], shutTheBox: [1, 6], mainStreet: [2, 6], bumpHome: [2, 4], milestones: [2, 6], cakeMystery: [2, 6], frontier: [2, 6], lineup: [2, 6], tumbleTower: [2, 6],
-  azul: [2, 4], backgammon: [2, 2], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
+  azul: [2, 4], backgammon: [2, 2], littleStack: [2, 4], tallTowers: [2, 4], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
@@ -3162,6 +3176,8 @@ const GAME_ROUND_ENTRY = {
   tonk: { pattern: "everyone", roundHint: "Payers switch +/− to − and type chips paid; the winner types chips collected. The hand adds to 0." },
   trash: { pattern: "winners", roundHint: "Tap who called Trash! Next round each player deals themselves 10 minus their total." },
   uno: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions 20, wilds 50." },
+  littleStack: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass or swap." },
+  tallTowers: { pattern: "everyone", roundHint: "Type each player's score for their turn; tiles 4 or more high count double." },
   upwords: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass or trade." },
   war: { pattern: "winners", roundHint: "Tap who won all the cards, or had the most when time ran out. One round is one whole game." },
   whist: { pattern: "oneScorer", pickerQuestion: "Which team won the hand?", roundHint: "Tap the team that took 7 or more tricks, then type its tricks minus 6 (9 tricks is 3)." },
@@ -5669,6 +5685,30 @@ const GAME_RULES = {
       "Enter one round with each player's final total: track score, plus completed tickets, minus missed ones, plus the Longest Path bonus. If it comes out below 0, switch +/− to −."
     ],
     end: "Highest total wins. A tie goes to the player who completed the most tickets, then to whoever has the Longest Path card."
+  },
+  littleStack: {
+    players: "2 to 4 players.",
+    needs: "An Upwords set (use a 6×6 corner of the board), the tile bag and a rack each.",
+    goal: "Be first to 30 points by making short words and stacking letters to change them.",
+    setup: ["Everyone takes 5 tiles. Play only on a 6×6 patch of the board."],
+    start: "The first word must cover at least one of the four middle squares of your patch.",
+    play: ["Put tiles in one line, across or down, to make a word.", "Or put a tile on top of a letter to change a word: CAT becomes HAT.", "Score it, then take tiles back up to 5."],
+    details: ["Stacks go up to 3 high. Never a letter on the same letter.", "You can't cover every letter of a word at once.", "All 5 tiles at once: +10. You can swap tiles or pass instead."],
+    scoring: ["A word scores 1 point for every tile in its stacks. All flat tiles: double."],
+    tips: ["Changing one letter is the easiest way to score."],
+    end: "First to 30 points wins."
+  },
+  tallTowers: {
+    players: "2 to 4 players.",
+    needs: "An Upwords set (use a 7×7 patch of the board; you may want extra tiles from a second set for tall stacks), the tile bag and a rack each.",
+    goal: "Score the most points by building tall stacks of letters into your words.",
+    setup: ["Everyone takes 7 tiles. Play only on a 7×7 patch of the board."],
+    start: "The first word must cover the middle square.",
+    play: ["Put tiles in one line, across or down, to make a word.", "Or stack a tile on a letter to change a word. Stacks go up to 8 high.", "Score it, then take tiles back up to 7."],
+    details: ["Never a letter on the same letter, and never cover a whole word at once.", "All 7 tiles at once: +20. You can swap tiles or pass instead."],
+    scoring: ["A word scores 1 point per tile in its stacks; a stack 4 or more high counts double. All flat tiles: double."],
+    tips: ["Keep changing the words that run through your tallest towers."],
+    end: "When the tiles run out and someone empties their rack, highest score wins. Each tile left is −5."
   },
   upwords: {
     players: "2 to 4 players.",
