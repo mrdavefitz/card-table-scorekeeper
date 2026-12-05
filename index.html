@@ -1655,6 +1655,7 @@
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
+<script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
 <script>
 /*
@@ -2069,7 +2070,7 @@ const GAME_LIBRARY = {
     summary: "Tokens to win by player count · highest wins",
     note: "Enter 1 for each round winner (2 if they also earned the Spy bonus), 0 for everyone else. The target follows the player count: 6 for 2, 5 for 3, 4 for 4, 3 for 5 or 6 (2019 edition)."
   },
-  scrabble: { wordCheck: "scrabble", title: "Scrabble", aliases: ["words", "word game"],
+  scrabble: { wordCheck: "scrabble", title: "Scrabble", aliases: ["words", "word game", "word board"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Each round is one turn around the table." },
   cornhole: { title: "Cornhole", aliases: ["bags", "bean bag toss", "corn hole"],
@@ -2334,7 +2335,7 @@ const GAME_LIBRARY = {
   },
   bananagrams: { entryStyle: "winners", scoreUnit: { one: "hand", many: "hands" }, wordCheck: "words",
     title: "Bananagrams",
-    aliases: ["banana grams", "bananas", "speed scrabble"],
+    aliases: ["banana grams", "bananas", "speed scrabble", "tile rush"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 per hand won · most hands wins",
     note: "Bananagrams has no points, just a winner each hand. Tap Won? next to whoever called Bananas! with good words, then Next round. Play best of 3 or 5, or set a target under Adjust."
@@ -2345,6 +2346,20 @@ const GAME_LIBRARY = {
     settings: { modeKey: "rounds", roundLimit: 6, winningRule: "highest" },
     summary: "1 per round won · 6 rounds · most wins",
     note: "Bunco is won by winning rounds. Each round, tap Won? for every player on the team (or the player) that won the round, then Next round. One set is 6 rounds; a party usually plays 2 to 4 sets, so set 12, 18 or 24 rounds under Adjust."
+  },
+  bingo: { miniGame: "bingo", entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
+    title: "Bingo",
+    aliases: ["bingo caller", "lotto", "housie", "tombola"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "1 per game won · most wins",
+    note: "Use Play on this phone as the caller: it calls the numbers for paper cards, lights every number called, and saves who won. Or tap Won? for whoever called Bingo, then Next round. Same calls as House Rules' Bingo."
+  },
+  cheat: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
+    title: "Cheat",
+    aliases: ["i doubt it", "bluff", "liar", "bs"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "1 per hand won · most wins",
+    note: "Each round is one hand: tap Won? for whoever played their last card without being caught, then Next round. Same rules as House Rules' Cheat."
   },
   mancala: { miniGame: "mancala",
     title: "Mancala",
@@ -2763,7 +2778,7 @@ const GAME_CATEGORIES = [
       "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
       "tonk", "trash", "yaniv",
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
-      "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy"] },
+      "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
@@ -2775,11 +2790,11 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
     gameKeys: ["cometDodge", "echo", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
-    gameKeys: ["closestGuess", "familyTrivia"] },
+    gameKeys: ["bingo", "closestGuess", "familyTrivia"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
     gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -2792,7 +2807,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
-  azul: [2, 4], backgammon: [2, 2], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
+  azul: [2, 4], backgammon: [2, 2], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
@@ -2826,6 +2841,8 @@ const GAME_ROUND_ENTRY = {
   wordGrid: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
+  bingo: { pattern: "winners", roundHint: "Tap whoever called Bingo with a good card. They get 1 win." },
+  cheat: { pattern: "winners", roundHint: "Tap whoever played their last card without being caught. They get 1 win." },
   cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
   canasta: { pattern: "teams", roundHint: "Type each team's hand: melds + bonuses − cards left in hand. Switch +/− to − if negative." },
   carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
@@ -5209,6 +5226,27 @@ const GAME_RULES = {
       "In the app, tap Won? next to the player who called Bananas! with a good grid, then tap Next round. Everyone else gets 0."
     ],
     end: "Play best of 3 or 5 hands; the player who won the most hands is the Top Banana."
+  },
+  bingo: {
+    players: "2 or more players, plus a caller (this phone can call).",
+    needs: "A bingo card for each player (25 numbers under B I N G O, the middle square free) and something to mark with. This phone can be the caller: Play on this phone, then Bingo.",
+    goal: "Be first to finish the pattern on your card and shout Bingo!",
+    setup: ["Everyone takes a card. Column B has 1 to 15, I 16 to 30, N 31 to 45, G 46 to 60 and O 61 to 75.", "Agree the pattern: a line (across, down or corner to corner), four corners, a big X, or the whole card."],
+    start: "The caller calls the first number.",
+    play: ["Listen for each number the caller calls.", "If it's on your card, mark it.", "Finish the pattern and shout Bingo!"],
+    details: ["The caller checks the card against the numbers called. A Bingo too soon and you sit out the next few calls.", "If two people shout on the same number, both win the game."],
+    tips: ["Keep an eye on the board of called numbers if you miss one."],
+    end: "The first good Bingo wins the game. Play several and the most wins takes it."
+  },
+  cheat: {
+    players: "2 to 10 players.",
+    needs: "One deck of 52 cards (two decks for 7 or more players).",
+    goal: "Be the first to get rid of all your cards, by bluffing if you have to.",
+    setup: ["Deal all the cards, one at a time, face down. Some players may get one more card than others."],
+    start: "The player left of the dealer plays aces, the next player 2s, then 3s, up to kings and round again.",
+    play: ["Put 1 to 4 cards face down on the pile and say they're the rank it's up to. You may lie!", "Anyone can call Cheat! before the next player plays.", "On a Cheat! call the cards are turned over. If any is wrong, the liar picks up the whole pile. If all are true, the caller does."],
+    tips: ["Mix true plays with small lies.", "Call Cheat! when someone claims cards you're holding."],
+    end: "The first to play their last card, and not get caught, wins the hand."
   },
   bunco: {
     players: "2 or more players. Best with 4 at one table (2 teams of 2), or 12 at a party (3 tables of 4).",
