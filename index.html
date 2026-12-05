@@ -1561,6 +1561,7 @@
 <!-- Games played on the phone, and table tools (dice, timer…). The app still works if either fails to load. -->
 <script src="saucer-shootout.js"></script>
 <script src="mini-games.js"></script>
+<script src="grid-games.js"></script>
 <script src="table-tools.js"></script>
 <script>
 /*
@@ -2247,6 +2248,53 @@ const GAME_LIBRARY = {
     summary: "Play on this phone · most boxes",
     note: "Tap Play on this phone to play on the screen, then Save result when the game ends to enter everyone's boxes. Playing on paper? Type how many boxes each player won, then Next round."
   },
+  hiddenFleet: {
+    title: "Hidden Fleet",
+    like: "Battleship",
+    aliases: ["battleship", "battle ship", "sea battle", "boats", "ships", "fleet"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    miniGame: "hiddenFleet",
+    summary: "Play on this phone · most wins",
+    note: "Tap Play on this phone: each player hides their boats, then you pass the phone and take turns firing. Save result keeps the win. Playing on paper? Tap Won? next to the winner, then Next round."
+  },
+  fourWinds: {
+    title: "Four Winds",
+    aliases: ["four winds", "slide four", "sliding four in a row"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    miniGame: "fourWinds",
+    summary: "Play on this phone · most wins",
+    note: "Tap Play on this phone to play on the screen, then Save result when the game ends."
+  },
+  linkUp: {
+    title: "Link Up",
+    like: "Hex",
+    aliases: ["hex", "hexagons", "connection game", "bridges"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    miniGame: "linkUp",
+    summary: "Play on this phone · most wins",
+    note: "Tap Play on this phone to play on the screen, then Save result when the game ends."
+  },
+  spread: {
+    title: "Spread",
+    like: "Ataxx",
+    aliases: ["ataxx", "infection", "blobs", "germs"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    miniGame: "spread",
+    summary: "Play on this phone · most wins",
+    note: "Tap Play on this phone to play on the screen, then Save result when the game ends."
+  },
   rockPaperScissors: {
     title: "Rock Paper Scissors",
     aliases: ["roshambo", "rock paper scissors", "rps", "jan ken"],
@@ -2485,9 +2533,9 @@ const GAME_CATEGORIES = [
   { key: "dice", label: "Dice games", description: "Rolling dice",
     gameKeys: ["bunco", "farkle", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["connectFour", "dotsAndBoxes", "hangman", "letterLock", "mancala", "rockPaperScissors", "saucerShootout", "ticTacToe"] },
+    gameKeys: ["connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "letterLock", "linkUp", "mancala", "rockPaperScissors", "saucerShootout", "spread", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
     gameKeys: ["saucerShootout"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -2544,6 +2592,10 @@ const GAME_ROUND_ENTRY = {
   letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
   secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
+  hiddenFleet: { pattern: "winners", roundHint: "Tap Won? next to who sank the whole fleet, then Next round." },
+  fourWinds: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
+  linkUp: { pattern: "winners", roundHint: "Tap Won? next to who joined their edges, then Next round." },
+  spread: { pattern: "winners", roundHint: "Tap Won? next to who had the most pieces, then Next round." },
   connectFour: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
   cornhole: { pattern: "oneScorer", pickerQuestion: "Who won the frame?", roundHint: "Tap the side that won the frame and type the difference (hole 3, board 1). Even? Tap Nobody (a draw)." },
   coverYourAssets: { pattern: "everyone", roundHint: "Type each player's stack value for this round only (not their running total). Totals add up." },
@@ -2552,7 +2604,7 @@ const GAME_ROUND_ENTRY = {
   darts301: { pattern: "everyone", roundHint: "Type each player's turn total; it's subtracted. Bust (past 0, or leaving 1)? Type 0." },
   darts501: { pattern: "everyone", roundHint: "Type each player's turn total; it's subtracted. Bust (past 0, or leaving 1)? Type 0." },
   dominoesAllFives: { pattern: "everyone", roundHint: "Type each player's points this turn (0 if none). Hand over? Add leftover pips, rounded to 5, to the winner.", emptyMeansZero: true },
-  dotsAndBoxes: { pattern: "everyone", roundHint: "Type how many boxes each player finished this game (0 if none), or use Play on this phone." },
+  dotsAndBoxes: { pattern: "everyone", roundHint: "Type how many shapes each player finished this game (0 if none), or use Play on this phone." },
   dutchBlitz: { pattern: "everyone", roundHint: "Each player: +1 per card in the Dutch piles, −2 per Blitz card left. Switch +/− to − if negative." },
   egyptianRatscrew: { pattern: "winners", roundHint: "Tap who won all the cards, then Next round." },
   euchre: { pattern: "oneScorer", pickerQuestion: "Which team scored?", roundHint: "Tap the team that scored. Makers: 1 for 3–4 tricks, 2 for all 5 (4 alone). Euchred: defenders get 2." },
@@ -4719,7 +4771,8 @@ const GAME_RULES = {
     ],
     details: [
       "If all 42 spaces fill with no four in a row, it's a draw.",
-      "Next game, let the other player go first."
+      "Next game, let the other player go first.",
+      "On the phone you can pick the Big 9 × 7 board, and Pop out: instead of dropping, take one of your own discs out of the bottom row, and everything above drops down one. If that makes four for both of you, the one who popped wins."
     ],
     scoring: [
       "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). With the real game, tap Won? next to the winner, then tap Next round.",
@@ -4737,29 +4790,136 @@ const GAME_RULES = {
   dotsAndBoxes: {
     players: "2 to 4 players.",
     needs: "This phone, or paper and a pencil.",
-    goal: "Finish more boxes than anyone else.",
+    goal: "Claim more shapes than anyone else.",
     setup: [
-      "On the phone: start the game with everyone's names, tap Play on this phone, pick a grid size and pass the phone around.",
+      "On the phone: start the game with everyone's names, tap Play on this phone, pick a board (squares, wide, triangle, hexagon, honeycomb, plus, diamond, heart or donut) and a size, then pass the phone around.",
       "On paper: draw a grid of dots, say 4 by 4 (9 boxes) or 5 by 5 (16 boxes). Decide who goes first."
     ],
     play: [
-      "Draw one line between two dots next to each other, across or up and down.",
-      "Finish the fourth side of a box? It's yours, and you go again.",
-      "Didn't finish a box? The next player goes."
+      "Draw one line between two dots that are next to each other.",
+      "Finish the last side of a shape? It's yours, and you go again.",
+      "Didn't finish one? The next player goes."
     ],
     details: [
-      "Never draw corner to corner.",
-      "The game ends when every box is finished."
+      "Squares need 4 lines, triangles 3 and honeycomb cells 6.",
+      "Never draw corner to corner across a shape.",
+      "The game ends when every shape is claimed."
     ],
     scoring: [
-      "Each box you finish is worth 1.",
-      "Each round is one game. On the phone, tap Save result when the game ends and everyone's boxes are saved as a round (Play again without saving skips it). On paper, type how many boxes each player won (0 if none), then tap Next round."
+      "Each shape you finish is worth 1.",
+      "Each round is one game. On the phone, tap Save result when the game ends and everyone's shapes are saved as a round (Play again without saving skips it). On paper, type how many boxes each player won (0 if none), then tap Next round."
     ],
     tips: [
-      "Avoid drawing the third side of a box: the next player takes it.",
-      "Late in the game, giving away a few boxes can win you a long chain."
+      "Avoid drawing the next-to-last side of a shape: the next player takes it.",
+      "Late in the game, giving away a few shapes can win you a long chain.",
+      "Triangles close fast; honeycombs make long chains."
     ],
-    end: "Most boxes wins the game. Over several games, the totals add up. Play several games and the totals add up; tap End game when you're done."
+    end: "Most shapes wins the game. Over several games, the totals add up; tap End game when you're done."
+  },
+  hiddenFleet: {
+    like: "Battleship",
+    players: "2 players.",
+    needs: "This phone (pass it, and look away), House Rules, or two grids of paper each.",
+    goal: "Find and sink all of the other player's boats before they sink yours.",
+    setup: [
+      "On the phone: tap Play on this phone and pick the waters. Each player hides their boats while the other looks away; then pass the phone each turn.",
+      "Each player has a hidden fleet: Flagship (5 squares), Tanker (4), Submarine (3), Ferry (3) and Tug (2). On the small 8 × 8 waters there is no Flagship."
+    ],
+    start: "Your boats are placed for you. Tap Shuffle for a new spread, tap a boat then a square to move it, or tap a boat twice to turn it. Tap Ready.",
+    play: [
+      "Tap a square in Their waters to fire.",
+      "A splash is a miss. A burst and a flame is a hit.",
+      "Hit every square of a boat and it sinks. Everyone is told which boat it was."
+    ],
+    details: [
+      "With After a hit set to Shoot again, a hit lets you fire again straight away.",
+      "Boats can sit side by side, but never overlap or bend."
+    ],
+    scoring: [
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round. Otherwise tap Won? next to the winner, then Next round."
+    ],
+    tips: [
+      "After a hit, try the squares right next to it, then keep going in that line.",
+      "Fire on every other square, like a checkerboard: even the Tug can't hide."
+    ],
+    end: "The first to sink the whole fleet wins."
+  },
+  fourWinds: {
+    players: "2 players.",
+    needs: "This phone, or House Rules.",
+    goal: "Be the first to line up four of your discs: across, up and down, or on a slant.",
+    setup: [
+      "An empty 8 × 8 board with arrows all the way round."
+    ],
+    play: [
+      "Tap an arrow on any side. Your disc slides in from there.",
+      "It glides until it bumps into a disc or reaches the far wall.",
+      "Four of yours in a row wins."
+    ],
+    details: [
+      "An arrow is greyed out when the first square of its lane is taken.",
+      "If the board fills with no four in a row, it's a draw."
+    ],
+    scoring: [
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round. Otherwise tap Won? next to the winner, then Next round."
+    ],
+    tips: [
+      "A disc pushed from the far side can stop right next to your line: watch all four edges.",
+      "Discs in the middle are hard to block from every side."
+    ],
+    end: "Four in a row wins. In a match, the first to win the needed games takes it."
+  },
+  linkUp: {
+    like: "Hex",
+    players: "2 players.",
+    needs: "This phone, or House Rules.",
+    goal: "Join your two sides of the board with an unbroken path of your hexagons.",
+    setup: [
+      "A diamond-shaped board of hexagons. Red owns the top and bottom edges, blue owns the left and right."
+    ],
+    play: [
+      "Tap any empty hexagon to claim it.",
+      "Hexagons that touch along a side are joined.",
+      "Make a path from one of your edges to the other to win."
+    ],
+    details: [
+      "The board can never fill up without someone winning, so there are no draws."
+    ],
+    scoring: [
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round. Otherwise tap Won? next to the winner, then Next round."
+    ],
+    tips: [
+      "Start near the middle: it helps you in every direction.",
+      "Two hexagons with two empty hexagons between them are almost joined: if one gap is blocked, take the other."
+    ],
+    end: "The first to join their edges wins."
+  },
+  spread: {
+    like: "Ataxx",
+    players: "2 players.",
+    needs: "This phone, or House Rules.",
+    goal: "Have the most pieces when the board fills up.",
+    setup: [
+      "Each player starts with two pieces in opposite corners."
+    ],
+    play: [
+      "Tap one of your pieces, then a gold square.",
+      "Next door (even on a slant): a new piece grows there and the old one stays.",
+      "Two squares away: the piece jumps there and its old square empties.",
+      "Every enemy piece touching where you land turns your colour."
+    ],
+    details: [
+      "If you can't move, your turn is skipped.",
+      "When nobody can move, any empty squares go to whoever could still move."
+    ],
+    scoring: [
+      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round. Otherwise tap Won? next to the winner, then Next round."
+    ],
+    tips: [
+      "Growing is safer than jumping: a jump leaves a hole they can use.",
+      "Don't leave an empty square next to lots of your pieces."
+    ],
+    end: "When the board is full or nobody can move, the most pieces wins."
   },
   rockPaperScissors: {
     players: "2 players.",

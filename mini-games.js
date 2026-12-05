@@ -2669,15 +2669,38 @@
     session.begin();
   }
 
+  /** The public list entry for a catalog game. */
+  function describeGame(game) {
+    return {
+      key: game.key,
+      title: game.title,
+      playerRange: game.playerRange.slice(),
+      description: game.description
+    };
+  }
+
+  /**
+   * Adds a game from another file (grid-games.js), or replaces one with the same key.
+   * The definition has the catalog shape: { key, title, playerRange, description, start(session) }.
+   */
+  function registerMiniGame(definition) {
+    const index = GAME_CATALOG.findIndex(function sameKey(game) { return game.key === definition.key; });
+    if (index >= 0) GAME_CATALOG[index] = definition; else GAME_CATALOG.push(definition);
+    window.MiniGames.list.length = 0;
+    GAME_CATALOG.forEach(function addToList(game) { window.MiniGames.list.push(describeGame(game)); });
+  }
+
   window.MiniGames = {
-    list: GAME_CATALOG.map(function describeGame(game) {
-      return {
-        key: game.key,
-        title: game.title,
-        playerRange: game.playerRange.slice(),
-        description: game.description
-      };
-    }),
-    open: openMiniGame
+    list: GAME_CATALOG.map(describeGame),
+    open: openMiniGame,
+    register: registerMiniGame,
+    /* Shared helpers for games in other files, so they look and behave the same. */
+    kit: {
+      createElement: createElement,
+      createSvgElement: createSvgElement,
+      createButton: createButton,
+      paintWithPlayerColor: paintWithPlayerColor,
+      possessiveName: possessiveName
+    }
   };
 })();
