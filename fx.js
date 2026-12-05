@@ -16,6 +16,7 @@
       '.fx-float { position: fixed; z-index: 60; pointer-events: none; font: 800 22px/1 var(--font-display, Inter), system-ui, sans-serif; color: #e9b949; text-shadow: 0 1px 0 #0006; white-space: nowrap; font-variant-numeric: tabular-nums; }',
       '.fx-float.minus { color: #e8735f; }',
       '.fx-float.big { font-size: 34px; }',
+      '.fx-float.bust { color: #e8735f; font-size: 30px; letter-spacing: .04em; }',
       '.fx-counting { color: #e9b949; }',
       '.fx-spark { position: fixed; z-index: 61; width: 10px; height: 10px; border-radius: 2px; background: #ffd27a; pointer-events: none; transform: rotate(45deg); }',
       '.confetti-burst { position: fixed; inset: 0; pointer-events: none; z-index: 59; overflow: hidden; }',
