@@ -1017,14 +1017,6 @@
   .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 8px; }
   .setup-step-count { font-family: var(--mono); font-size: 0.8rem; color: var(--text-secondary); }
   .setup-step-name { font-weight: 600; font-size: 1.05rem; }
-  .setup-progress { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
-  .setup-progress-segment { flex: 1; }
-  .setup-progress-segment > span, .setup-progress-segment > button {
-    display: block; width: 100%; height: 4px; min-height: 4px; padding: 0; border-radius: 2px; background: var(--surface-muted);
-  }
-  .setup-progress-segment.is-done > button { background: var(--text-secondary); cursor: pointer; position: relative; }
-  .setup-progress-segment.is-done > button::after { content: ""; position: absolute; inset: -16px 0; }
-  .setup-progress-segment.is-current > span { background: var(--text-primary); }
   .category-chips { padding-block: 4px 8px; margin-block: -4px -8px; }
 
   /* ===================================================================
@@ -21682,9 +21674,9 @@ function goToSetupStep(step) {
 }
 
 /*
-  Step bar: Back, "Step 2 of 3", the step's name, and a progress track with one segment per step.
-  (Numbered pills read like a player count, "3 Players", so the numbers now only appear in "Step 2 of 3".)
-  Finished segments can be tapped to go back to that step.
+  Step bar: Back, "Step 2 of 3" and the step's name. Words only, no progress line: a line under the
+  heading looked like a slider you could swipe (House Rules dropped its line for the same reason).
+  (Numbered pills read like a player count, "3 Players", so the numbers only appear in "Step 2 of 3".)
 */
 function renderSetupSteps() {
   const steps = getSetupSteps();
@@ -21693,15 +21685,9 @@ function renderSetupSteps() {
   const backButton = currentIndex > 0
     ? '<button type="button" class="setup-back" aria-label="Back to ' + stepNames[steps[currentIndex - 1]] + '" data-setup-step="' + steps[currentIndex - 1] + '">←</button>'
     : "";
-  const track = '<ol class="setup-progress" aria-label="Setup progress">' + steps.map(function (step, index) {
-    const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "next";
-    const label = stepNames[step] + (state === "done" ? " (done, tap to go back)" : state === "current" ? " (this step)" : "");
-    return '<li class="setup-progress-segment is-' + state + '"' + (state === "current" ? ' aria-current="step"' : "") + ">" +
-      (state === "done" ? '<button type="button" data-setup-step="' + step + '" aria-label="' + label + '"></button>' : '<span aria-label="' + label + '"></span>') + "</li>";
-  }).join("") + "</ol>";
   document.getElementById("setup-steps").innerHTML = backButton +
     '<div class="setup-step-heading"><span class="setup-step-count">Step ' + (currentIndex + 1) + " of " + steps.length + "</span>" +
-    '<span class="setup-step-name">' + stepNames[setupStep] + "</span>" + track + "</div>";
+    '<span class="setup-step-name">' + stepNames[setupStep] + "</span></div>";
   document.getElementById("setup-screen").dataset.step = setupStep;
 }
 let rulesPanelOpen = false;
