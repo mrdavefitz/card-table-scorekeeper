@@ -1270,6 +1270,31 @@
   .reset-setting { min-height: 44px; min-width: 64px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--amber); color: var(--amber); }
 
   /* Left rail: desktop only. */
+
+  /* Your games switcher (matches House Rules): rail pictures on a laptop, play-bar switch on a phone, Your games sheet. */
+  .mini-badge { display: block; flex: none; }
+  .mini-badge .game-badge { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; font-size: 0.72rem; }
+  .mini-badge .game-badge svg { width: 100%; height: 100%; display: block; }
+  .games-switch { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border-radius: 12px; }
+  .games-switch .switch-stack { display: flex; }
+  .games-switch .mini-badge .game-badge { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
+  .games-switch .mini-badge + .mini-badge { margin-left: -12px; }
+  .games-switch b { font-size: 12px; min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px; background: rgba(255,255,255,.22); padding: 0 4px; text-align: center; }
+  .games-switch:active, .switch-row:active, .rail-game:active { transform: scale(.97); }
+  .switch-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--surface); text-align: left; -webkit-tap-highlight-color: transparent; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .switch-row .mini-badge .game-badge { width: 44px; height: 44px; }
+  .switch-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .switch-row-text b { font-family: var(--font-display); font-size: 16px; overflow-wrap: break-word; }
+  .switch-row-text span { font-size: 13px; color: var(--text-secondary); overflow-wrap: break-word; }
+  .switch-row-go { flex: none; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .rail-playing { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--divider); }
+  .rail-playing-label { font: 600 11px/1 ui-monospace, "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); padding: 4px 0; }
+  .sk-rail .rail-game { width: 64px; height: auto; min-height: 60px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .rail-game-name { font-size: 11px; line-height: 1.15; max-width: 62px; text-align: center; overflow-wrap: break-word; color: var(--text-secondary); }
+  .rail-game.on .mini-badge .game-badge { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sk-rail .rail-all { width: 48px; height: 32px; min-height: 32px; border-radius: 999px; background: var(--surface-muted); font: 600 12px/1 ui-monospace, "JetBrains Mono", monospace; }
+  .games-switch[hidden] { display: none; }
+  @media (min-width: 900px) { .games-switch { display: none !important; } }
   .sk-rail { display: none; }
   #play-top { display: contents; }
   @media (min-width: 900px) {
@@ -1319,7 +1344,7 @@
   }
   @media (max-width: 899px) {
     .desk-only { display: none !important; }
-    #play-hero .hero-buttons { display: none; }
+    #play-hero .hero-buttons > :not(.games-switch) { display: none; }
     /* Inside a section the panel's own breadcrumb row is the header. */
     #play-screen:not([data-view="0"]) #play-hero { display: none; }
     #play-hero h1 { font-size: 24px; }
@@ -1570,6 +1595,7 @@
           <div id="play-context" class="ctx"></div>
         </div>
         <div class="hero-buttons">
+          <button id="play-games-button" type="button" class="games-switch" data-open-games hidden></button>
           <button id="play-tools-button" type="button" class="tools-button" data-open-tools hidden>Tools</button>
           <button id="open-setup-button" type="button">New game</button>
         </div>
@@ -1731,6 +1757,15 @@
 </div>
 
 <!-- Table tools: dice, coin, who goes first, timer, teams. table-tools.js draws each tool into #tools-body. -->
+<!-- Your games: every game in progress on this device, one tap to switch (House Rules has the same list across rooms). -->
+<div id="games-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="games-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="games-sheet-title">Your games</h2>
+    <button id="close-games-sheet" type="button">Close</button>
+  </div>
+  <div id="games-sheet-body" class="rules-sheet-body"></div>
+</div>
+
 <div id="tools-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="tools-title" hidden>
   <div class="rules-sheet-header">
     <h2 id="tools-title">Table tools</h2>
@@ -26151,6 +26186,7 @@ function renderEverything() {
     renderSetupScreen();
   }
   renderRail();
+  renderGamesSwitch();
   updateScreenWakeLock();
 }
 
@@ -26836,8 +26872,70 @@ function renderRail() {
   railElement.innerHTML = '<img src="icons/icon-192.png" alt="">' + items.map(function (item) {
     return '<button type="button" class="' + (item[3] ? "on" : "") + '" ' + item[2] + ' aria-label="' + item[1] + '" title="' + item[1] + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' + RAIL_ICONS[item[0]] + "</svg></button>";
+  }).join("") + railPlayingHtml(onPlay);
+}
+
+/* ---------- Your games, one tap apart (Dave, Dec 5: "easy to see, find and navigate if you are playing multiple games at once").
+   Same pieces as House Rules: pictures in the rail on a laptop, a switch button on the play bar on a phone, and a Your games sheet. */
+function getGamesInProgress() {
+  return getAllKeptGames().filter(function (game) { return !summarizeKeptGame(game).isFinished; });
+}
+function isOnScreenGame(game) { return appState.screen === "play" && appState.game && appState.game.id === game.id; }
+function smallGameBadgeHtml(game) {
+  const color = game.color || GAME_MODES[game.rules.modeKey].color;
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  return '<span class="mini-badge" style="--game-color:' + color + ";--game-text:" + chooseTextColorFor(color) + '">' +
+    (libraryGame ? gameBadgeHTML(game.libraryKey, libraryGame.title) : '<span class="game-badge" aria-hidden="true">+</span>') + "</span>";
+}
+function railPlayingHtml(onPlay) {
+  const games = getGamesInProgress();
+  if (games.length === 0 || (games.length === 1 && onPlay && isOnScreenGame(games[0]))) return "";
+  const shown = games.slice(0, 5);
+  return '<div class="rail-playing"><span class="rail-playing-label" aria-hidden="true">Playing</span>' + shown.map(function (game) {
+    return '<button type="button" class="rail-game' + (isOnScreenGame(game) ? " on" : "") + '" data-resume-game="' + game.id + '" aria-label="' + escapeHtml(game.name) + " with " + escapeHtml(listPlayerNames(game)) + '">' +
+      smallGameBadgeHtml(game) + '<span class="rail-game-name">' + escapeHtml(game.name) + "</span></button>";
+  }).join("") + (games.length > 5 ? '<button type="button" class="rail-all" data-open-games aria-label="All your games">+' + (games.length - 5) + "</button>" : "") + "</div>";
+}
+/** The play bar's switch button: the other games in progress, stacked. Hidden when this is the only one. */
+function renderGamesSwitch() {
+  const button = document.getElementById("play-games-button");
+  if (!button) return;
+  const others = getGamesInProgress().filter(function (game) { return !isOnScreenGame(game); });
+  button.hidden = others.length === 0;
+  if (!others.length) { button.innerHTML = ""; return; }
+  button.setAttribute("aria-label", "Your other games: " + others.length);
+  button.innerHTML = '<span class="switch-stack">' + others.slice(0, 2).map(smallGameBadgeHtml).join("") + '</span><b class="tabular">' + others.length + "</b>";
+}
+function renderGamesSheet() {
+  const games = getGamesInProgress();
+  const body = document.getElementById("games-sheet-body");
+  if (!games.length) { body.innerHTML = '<p class="muted">No games going right now.</p>'; return; }
+  body.innerHTML = '<p class="ctx tabular">' + games.length + (games.length === 1 ? " game" : " games") + " in progress</p>" + games.map(function (game) {
+    return '<button type="button" class="switch-row" data-resume-game="' + game.id + '">' + smallGameBadgeHtml(game) +
+      '<span class="switch-row-text"><b>' + escapeHtml(game.name) + "</b>" +
+      '<span class="tabular">' + escapeHtml(summarizeKeptGame(game).text) + "</span>" +
+      "<span>" + escapeHtml(describeWhenPlayed(game.updatedAt)) + " · " + escapeHtml(listPlayerNames(game)) + "</span></span>" +
+      '<span class="switch-row-go">' + (isOnScreenGame(game) ? "Here now" : "Play ›") + "</span></button>";
   }).join("");
 }
+function openGamesSheet() {
+  renderGamesSheet();
+  document.getElementById("games-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+}
+function closeGamesSheet() {
+  document.getElementById("games-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+}
+document.getElementById("close-games-sheet").addEventListener("click", closeGamesSheet);
+document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("games-sheet").hidden) closeGamesSheet(); });
+document.addEventListener("click", function (clickEvent) {
+  if (clickEvent.target.closest("[data-open-games]")) { openGamesSheet(); return; }
+  const switchButton = clickEvent.target.closest("#sk-rail [data-resume-game], #games-sheet [data-resume-game]");
+  if (!switchButton) return;
+  if (!document.getElementById("games-sheet").hidden) closeGamesSheet();
+  resumeGame(switchButton.dataset.resumeGame);
+});
 
 /* Home from anywhere: the start screen, with the game in progress as its hero. */
 document.addEventListener("click", function (clickEvent) {
