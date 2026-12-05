@@ -2131,6 +2131,40 @@ const GAME_LIBRARY = {
     summary: "One grid per round · words only you found score · highest wins",
     note: "House Rules' Word Grid at the table: write a 4×4 grid of letters (or use any letter cubes), set a 2-minute timer, then cross off shared words and enter each player's points."
   },
+  familyTrivia: {
+    title: "Family Trivia",
+    aliases: ["trivia", "quiz", "family quiz", "pick one of four"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Right answer 1 point · fastest right +1 · highest wins",
+    note: "Plays on phones in House Rules, with questions your family writes. At the table, one person reads each question and the four answers; everyone points or writes their pick; enter each player's points."
+  },
+  closestGuess: {
+    title: "Closest Guess",
+    aliases: ["guess the number", "estimation", "closest wins", "number quiz"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    summary: "Closest guess 1 point · spot on 3 · highest wins",
+    note: "Plays on phones in House Rules. At the table, one person reads a question with a number answer, everyone writes a guess, then reveal together and enter each player's points."
+  },
+  colorFlood: {
+    title: "Color Flood",
+    aliases: ["flood", "colour flood", "flood it", "fill the board"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 4],
+    summary: "Biggest area wins · most wins",
+    note: "An original House Rules board game played on phones. Tap Won? next to the winner of each game, then Next round."
+  },
+  echo: {
+    title: "Echo",
+    aliases: ["memory pattern", "repeat the pattern", "follow the lights", "simon"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 6],
+    summary: "Last one still in wins · most wins",
+    note: "An original House Rules game played on phones: watch the lights, tap them back. Tap Won? next to the winner of each game, then Next round."
+  },
   chess: {
     title: "Chess",
     aliases: ["chess match", "kings and queens"],
@@ -2601,11 +2635,13 @@ const GAME_CATEGORIES = [
   { key: "dice", label: "Dice games", description: "Rolling dice",
     gameKeys: ["bunco", "farkle", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["chipStack", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "rockPaperScissors", "saucerShootout", "slidePuzzle", "spread", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
-    gameKeys: ["saucerShootout"] },
+    gameKeys: ["echo", "saucerShootout"] },
+  { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
+    gameKeys: ["closestGuess", "familyTrivia"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
     gameKeys: ["chipStack", "freecell", "hiveHunt", "klondike", "numberPlace", "slidePuzzle", "spider"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -2618,7 +2654,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
-  azul: [2, 4], backgammon: [2, 2], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
+  azul: [2, 4], backgammon: [2, 2], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
@@ -2668,6 +2704,10 @@ const GAME_ROUND_ENTRY = {
   chipStack: { pattern: "everyone", roundHint: "Type each player's Chip Stack score.", emptyMeansZero: true },
   letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
   secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
+  familyTrivia: { pattern: "everyone", roundHint: "Type each player's points for this question: 1 if right, 1 more for the fastest right answer.", emptyMeansZero: true },
+  closestGuess: { pattern: "everyone", roundHint: "Type each player's points: 1 for the closest guess (ties all get it), 3 if spot on.", emptyMeansZero: true },
+  colorFlood: { pattern: "winners", roundHint: "Tap who had the biggest area." },
+  echo: { pattern: "winners", roundHint: "Tap the last player still in." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
   hiddenFleet: { pattern: "winners", roundHint: "Tap Won? next to who sank the whole fleet, then Next round." },
   fourWinds: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
@@ -4630,6 +4670,50 @@ const GAME_RULES = {
     scoring: ["3 or 4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more 11. Shared words 0."],
     tips: ["Look for endings like -ING, -ED and -ER to stretch short words.", "Long words are worth far more, and nobody else is likely to find them."],
     end: "After the last round, the highest total wins."
+  },
+  familyTrivia: {
+    players: "2 to 8 players.",
+    needs: "House Rules on each phone. At the table: a list of questions, each with four answers, and someone to read them.",
+    goal: "Get the most points by picking the right answers, fast.",
+    setup: ["5 or 10 questions, each with four answers. Some are written by your family."],
+    start: "Everyone answers each question at the same time.",
+    play: ["Read the question.", "Pick one of the four answers before time runs out.", "When everyone has answered, the right answer and every pick show."],
+    details: ["A right answer is 1 point. The fastest right answer gets 1 more.", "Whoever wrote a family question sits it out."],
+    tips: ["Write questions about family stories only some people know.", "In House Rules, add your own from Home: Family questions."],
+    end: "Most points after the last question wins."
+  },
+  closestGuess: {
+    players: "2 to 8 players.",
+    needs: "House Rules on each phone. At the table: questions with number answers, and paper and a pencil each.",
+    goal: "Get the most points by guessing closest to the right number.",
+    setup: ["5 or 10 questions, each with a number for an answer, like \"How many keys are on a piano?\""],
+    start: "Everyone answers each question at the same time.",
+    play: ["Read the question.", "Write or type your guess and lock it in before time runs out.", "When everyone has answered, the answer and every guess show."],
+    details: ["Closest guess gets 1 point; ties all get it. Spot on gets 3.", "Questions your family wrote are mixed in. Whoever wrote one sits it out."],
+    tips: ["If you have no idea, think of something you do know that's close.", "In House Rules, add your own family questions from Home: Family questions."],
+    end: "Most points after the last question wins."
+  },
+  colorFlood: {
+    players: "2 to 4 players.",
+    needs: "House Rules on each phone.",
+    goal: "Own the biggest area of the board when nobody can grow any more.",
+    setup: ["The board is a grid of six colours. Each player starts in a corner."],
+    start: "Players take turns, in seat order.",
+    play: ["Pick a colour.", "Your whole area turns that colour and takes every touching square of it.", "You can't pick your own colour or a colour another player has right now."],
+    details: ["Each colour button shows how many squares it would add.", "A player who can't grow any more is skipped."],
+    tips: ["Grow toward the middle early: it touches the most squares.", "Sometimes the best move is the colour your opponent needs next."],
+    end: "When nobody can grow, the biggest area wins."
+  },
+  echo: {
+    players: "2 to 6 players.",
+    needs: "House Rules on each phone.",
+    goal: "Be the last player still repeating the pattern.",
+    setup: ["Four pads: green triangle, red circle, yellow square, blue diamond. Each has its own sound."],
+    start: "Everyone plays at once.",
+    play: ["Watch the pads light up in a pattern.", "When it's done, tap the same pads in the same order.", "Each round adds one more light to the end."],
+    details: ["One wrong tap and you're out.", "Run out of time and you're out too.", "If everyone left goes out in the same round, whoever got furthest wins."],
+    tips: ["Say the shapes under your breath: triangle, circle, circle, square.", "Only the last light is new each round."],
+    end: "The last player still in wins."
   },
   chess: {
     players: "2 players.",
