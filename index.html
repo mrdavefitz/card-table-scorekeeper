@@ -1828,6 +1828,7 @@ const RULE_FIELD_DEFINITIONS = {
     roundsPerPlayers  optional: number of rounds = this ÷ players (Wizard)
     wordCheck         optional: "words" shows a Check a word button while playing; "scrabble" also shows Scrabble letter points
     entryStyle        optional: "winners" — each round you tap who won instead of typing numbers
+    drawSplits        optional, with "winners": tapping everyone is a draw and splits 1 point (Chess: ½ each)
     playerRange       optional: [fewest, most] players (99 = or more); otherwise GAME_PLAYER_RANGES has it
     miniGame          optional: a game in mini-games.js that can be played on the phone; its result is saved as a round
     note              optional: one scoring tip shown when the game is chosen
@@ -2102,6 +2103,17 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 10 },
     summary: "First to 10 points",
     note: "In the first round, enter 2 for everyone (their two starting settlements). After that, each round is one turn around the table: enter points gained (settlement 1, city upgrade +1, Longest Road or Largest Army 2). When a player loses Longest Road or Largest Army, switch +/− to − and enter 2. Victory point cards stay secret: enter them when they are shown."
+  },
+  chess: {
+    title: "Chess",
+    aliases: ["chess match", "kings and queens"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    drawSplits: true,
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [2, 2],
+    summary: "1 a win · ½ each for a draw · most points",
+    note: "Each round is one game of chess: tap Won? next to the winner, then Next round. A draw (stalemate, agreed, or the same position three times)? Tap Won? for both: each gets ½. Play a match of as many games as you like."
   },
   dominoesAllFives: {
     title: "Dominoes (All Fives)",
@@ -2399,7 +2411,7 @@ const GAME_CATEGORIES = [
   { key: "dice", label: "Dice games", description: "Rolling dice",
     gameKeys: ["bunco", "farkle", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "carcassonne", "catan", "mancala", "splendor", "ticketToRide"] },
+    gameKeys: ["azul", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["connectFour", "dotsAndBoxes", "mancala", "rockPaperScissors", "ticTacToe"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -2413,7 +2425,7 @@ const GAME_CATEGORIES = [
 */
 const GAME_PLAYER_RANGES = {
   azul: [2, 4], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
-  carcassonne: [2, 5], catan: [3, 6], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
+  carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
   euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
   golf: [2, 6], handAndFoot: [4, 6], hearts: [3, 6], kingsCorner: [2, 6], liverpoolRummy: [3, 8], lostCities: [2, 2],
@@ -2447,6 +2459,7 @@ const GAME_ROUND_ENTRY = {
   canasta: { pattern: "teams", roundHint: "Type each team's hand: melds + bonuses − cards left in hand. Switch +/− to − if negative." },
   carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
   casino: { pattern: "everyone", roundHint: "After the deck runs out, type points: most cards 3, most spades 1, 10♦ 2, 2♠ 1, each ace 1." },
+  chess: { pattern: "winners", roundHint: "Tap who won this game. A draw? Tap both: ½ each." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
   connectFour: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
   cornhole: { pattern: "oneScorer", pickerQuestion: "Who won the frame?", roundHint: "Tap the side that won the frame and type the difference (hole 3, board 1). Even? Tap Nobody (a draw)." },
@@ -4218,6 +4231,40 @@ const GAME_RULES = {
       "In the first round here, enter 2 for every player. After that, each round is one turn around the table: enter the points each player gained. When a player loses Longest Road or Largest Army, switch +/− to − and enter 2 for them. Enter victory point cards when they are shown."
     ],
     end: "The first player to reach 10 points on their own turn wins right away."
+  },
+  chess: {
+    players: "2 players.",
+    needs: "A chess set: the 8×8 board, and 16 pieces for each side (1 king, 1 queen, 2 rooks, 2 bishops, 2 knights, 8 pawns).",
+    goal: "Trap your opponent's king so it can't escape. That's checkmate, and it wins.",
+    setup: [
+      "Put the board so each player has a light square in the right-hand corner.",
+      "Back row, from the corners in: rooks, knights, bishops. The queen goes on her own colour (white queen on light, black queen on dark), the king beside her.",
+      "Fill the row in front with 8 pawns."
+    ],
+    start: "White moves first, then you take turns.",
+    play: [
+      "Pick one of your pieces and move it the way that piece moves.",
+      "Land on an enemy piece to take it off the board.",
+      "If your king is attacked (check), your move must get it safe: move the king, block, or take the attacker."
+    ],
+    details: [
+      "King: one square any way. Queen: any distance any way. Rook: any distance straight. Bishop: any distance on a slant. Knight: an L shape (two then one), and it can jump over pieces.",
+      "Pawn: one square forward, or two on its first move. It takes one square forward on a slant.",
+      "Castling: once a game, the king moves two squares toward a rook and the rook hops over to its other side. Only if neither has moved, the squares between are empty, and the king isn't in, through or into check.",
+      "En passant: if a pawn moves two squares and lands beside your pawn, your pawn can take it on your very next move as if it had moved one.",
+      "A pawn that reaches the far row becomes a queen, rook, bishop or knight. Most players pick a queen.",
+      "You can never make a move that leaves your own king in check."
+    ],
+    scoring: [
+      "Each round is one game. Tap Won? next to the winner: they get 1 point.",
+      "A draw? Tap Won? for both players: each gets ½."
+    ],
+    tips: [
+      "Get your knights and bishops off the back row early, and castle to keep your king safe.",
+      "Before every move, check what your opponent's last move is attacking.",
+      "Rough values: pawn 1, knight 3, bishop 3, rook 5, queen 9. Don't trade a big piece for a small one."
+    ],
+    end: "Checkmate wins. It's a draw if the player to move has no legal move but isn't in check (stalemate), if neither side has enough pieces to checkmate, if the same position comes up three times, after 50 moves each with no capture or pawn move, or if both agree."
   },
   dominoesAllFives: {
     players: "2 to 4 players. 4 players usually play as two teams of 2, partners sitting across; set each team up as one player here.",
@@ -19679,6 +19726,31 @@ const GAME_EXPLAINERS = {
       { faces: [{ face: "1", tone: "purple" }], points: "Victory point card: 1" }
     ]
   },
+  chess: {
+    setup: [
+      { note: "8×8 board: a light square in each player's right-hand corner" },
+      { note: "Back row: rook, knight, bishop, queen, king, bishop, knight, rook. Queen on her own colour" },
+      { note: "8 pawns on the row in front" }
+    ],
+    turn: [
+      "Move one piece the way it moves",
+      "Land on an enemy piece to take it",
+      "In check? Get the king safe"
+    ],
+    special: [
+      { face: "♚", label: "King: one square any way. Castling: once a game, two squares toward a rook, and the rook hops over" },
+      { face: "♞", label: "Knight: an L shape, two then one. It jumps over pieces" },
+      { face: "♟", label: "Pawn: one forward (two on its first move), takes on a slant. On the far row it becomes a queen (or rook, bishop, knight)" }
+    ],
+    values: [
+      { label: "♟ Pawn", points: "1" },
+      { label: "♞ Knight", points: "3" },
+      { label: "♝ Bishop", points: "3" },
+      { label: "♜ Rook", points: "5" },
+      { label: "♛ Queen", points: "9" },
+      { label: "♚ King", points: "Priceless: lose it and you lose" }
+    ]
+  },
   dominoesAllFives: {
     setup: [
       { tiles: 7, faces: ["6|6", "5|0", "4|1", "3|2", "6|4", "2|2", "5|5"], label: "7 tiles each with 2 or 3 players, 5 with 4" },
@@ -21401,8 +21473,11 @@ function submitEntryForm() {
   const pointsByPlayer = {};
   for (const player of game.players) {
     if (isTapOnlyEntryStyle(entryStyle)) {
-      /* A tapped winner gets 1 (a win); a tapped loser gets 1 (a letter). */
-      pointsByPlayer[player.identifier] = draft[player.identifier].picked ? 1 : 0;
+      /* A tapped winner gets 1 (a win); a tapped loser gets 1 (a letter).
+         Games with drawSplits (Chess): everyone tapped means a draw, ½ each. */
+      const everyoneTapped = game.players.every(function (other) { return draft[other.identifier].picked; });
+      const splits = entryStyle === "winners" && everyoneTapped && game.libraryKey && GAME_LIBRARY[game.libraryKey] && GAME_LIBRARY[game.libraryKey].drawSplits;
+      pointsByPlayer[player.identifier] = draft[player.identifier].picked ? (splits ? 1 / game.players.length : 1) : 0;
       continue;
     }
     /* Only the winner scores: everyone else 0. Who went out: 0 for them. */
@@ -21450,7 +21525,18 @@ function submitEntryForm() {
 function formatSignedNumber(numberValue) {
   return (numberValue > 0 ? "+" : numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
 }
+/** Games where tapping everyone is a draw (Chess): a win is 1 point and a draw splits it. */
+function isDrawSplitGame(game) {
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  return !!(libraryGame && libraryGame.drawSplits);
+}
+function entryHintForDraws(game) {
+  return isDrawSplitGame(game) ? "Tap who won this game. A draw? Tap both: ½ each." : null;
+}
 function formatScore(numberValue) {
+  /* Half points (a chess draw) show as ½: 2.5 is "2½", 0.5 is "½". */
+  const whole = Math.floor(Math.abs(numberValue));
+  if (Math.abs(numberValue) - whole === 0.5) return (numberValue < 0 ? "−" : "") + (whole ? whole.toLocaleString("en-US") : "") + "½";
   return (numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
 }
 /** A total as this game shows it: letters games show the letters taken ("SP", or "–" for none); others show the number. */
@@ -22219,7 +22305,7 @@ function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCom
 function describeGoalLine(game, view) {
   const rules = game.rules;
   /* Worked out from the game's own rules, so it stays right after "Adjust rules or name". */
-  const isWins = getEntryStyle(rules) === "winners";
+  const isWins = getEntryStyle(rules) === "winners" && !isDrawSplitGame(game);
   if (rules.modeKey === "target") return "First to " + (isWins ? describeScoreWithUnit(game, rules.targetScore) : formatScore(rules.targetScore)) + " wins";
   if (rules.modeKey === "limit") return "Game ends when anyone reaches " + formatScore(rules.limitScore) + " · lowest wins";
   if (rules.modeKey === "rounds") {
@@ -22372,7 +22458,7 @@ function renderEntryHint() {
     const nobodyPicked = !game.players.some(function (player) { return getActiveDraft()[player.identifier].picked; });
     const isWarning = entryFormState.showMissing && nobodyPicked;
     hintElement.textContent = entryStyle === "winners"
-      ? (isWarning ? "Tap who won this round first." : "Tap who won this round (tap more than one for a team or a tie), then save.")
+      ? (isWarning ? "Tap who won this round first." : (entryHintForDraws(game) || "Tap who won this round (tap more than one for a team or a tie), then save."))
       : (isWarning ? "Tap who lost this round first." : "Tap who lost this round. They take the next letter of " + cleanLettersWord(game.rules.lettersWord) + ".");
     hintElement.classList.toggle("is-warning", isWarning);
     return;
@@ -24251,6 +24337,7 @@ function heroUnitFor(game) {
   const modeKey = game.rules.modeKey;
   if (modeKey === "chips") return "chips";
   if (modeKey === "phases" || modeKey === "letters") return "";
+  if (isDrawSplitGame(game)) return "pts";
   if (getEntryStyle(game.rules) === "winners") return game.rules.targetScore === 1 ? "win" : "wins";
   return "pts";
 }
