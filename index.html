@@ -116,6 +116,29 @@
   :root[data-accent="emerald"] { --accent: #4fd18b; }
   :root[data-accent="violet"] { --accent: #b48cff; }
   :root[data-accent="sunset"] { --accent: #ff9f43; }
+  /* Seasons (season.js, same as House Rules): the season's color wins over the app color while it's on. */
+  :root[data-season="christmas"] { --accent: #e8574c; }
+  :root[data-season="halloween"] { --accent: #f08a3c; }
+  :root[data-season="thanksgiving"] { --accent: #e0a040; }
+  :root[data-season="valentines"] { --accent: #f0708a; }
+  :root[data-season="spring"] { --accent: #a98be0; }
+  :root[data-season="summer"] { --accent: #3fb8c8; }
+  #season-fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  #season-fx i { position: absolute; top: -40px; left: var(--x); font-size: var(--z); font-style: normal; line-height: 1; opacity: .6; animation: season-fall var(--d) linear var(--w) infinite; will-change: transform; }
+  #season-fx[data-deco="snow"] i { color: #8fb4e6; opacity: .75; font-family: system-ui, sans-serif; }
+  @keyframes season-fall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(24px, 55svh, 0) rotate(160deg); }
+    100% { transform: translate3d(-8px, calc(100svh + 80px), 0) rotate(320deg); }
+  }
+  html.play-mode #season-fx { display: none; }
+  @media (prefers-reduced-motion: reduce) { #season-fx { display: none; } }
+  .setting[data-setting="season"] .setting-row { align-items: flex-start; }
+  .season-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1; min-width: 0; width: 100%; }
+  @media (min-width: 600px) { .season-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .season-switch button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--surface-muted); color: var(--text-primary); font-weight: 600; font-size: 0.92rem; text-align: left; }
+  .season-switch button .season-badge { font-size: 1.2rem; line-height: 1; }
+  .season-switch button[aria-pressed="true"] { background: var(--season-color, var(--accent)); color: #17181a; }
 
   body {
     margin: 0;
@@ -1437,6 +1460,7 @@
         <button type="button" data-theme-choice="auto">Auto</button>
       </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
       <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="season"><span class="section-label">Season</span><div class="setting-row"><div class="season-switch" role="group" aria-label="Season"></div><button type="button" class="reset-setting" data-reset-setting="season" hidden>Reset</button></div></div>
       <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
       <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
         <button type="button" data-simple-choice="off">Off</button>
@@ -1588,6 +1612,7 @@
             <button type="button" data-theme-choice="auto">Auto</button>
           </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
           <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="season"><span class="section-label">Season</span><div class="setting-row"><div class="season-switch" role="group" aria-label="Season"></div><button type="button" class="reset-setting" data-reset-setting="season" hidden>Reset</button></div></div>
           <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
           <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
             <button type="button" data-simple-choice="off">Off</button>
@@ -1676,6 +1701,7 @@
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
 <script src="first-pick.js"></script>
+<script src="season.js"></script>
 <script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
 <script>
@@ -26437,6 +26463,7 @@ function applyThemeChoice() {
     themeButton.setAttribute("aria-pressed", String(themeButton.dataset.themeChoice === themeChoice));
   });
   applyAccentChoice();
+  applySeasonChoice();
 }
 document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
   themeSwitch.addEventListener("click", function (clickEvent) {
@@ -26493,6 +26520,7 @@ document.querySelectorAll(".sound-switch").forEach(function (soundSwitch) {
 const DISPLAY_SETTING_DEFAULTS = {
   theme: { isChanged: function () { return (appState.themeChoice || "auto") !== "auto"; }, reset: function () { appState.themeChoice = "auto"; saveState(); applyThemeChoice(); } },
   accent: { isChanged: function () { return Boolean(appState.accentChoice) && appState.accentChoice !== "gold"; }, reset: function () { appState.accentChoice = "gold"; saveState(); applyAccentChoice(); } },
+  season: { isChanged: function () { return Boolean(appState.seasonChoice) && appState.seasonChoice !== "classic"; }, reset: function () { appState.seasonChoice = "classic"; saveState(); applySeasonChoice(); } },
   simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
   sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } }
 };
@@ -26546,6 +26574,27 @@ document.addEventListener("click", function (clickEvent) {
   appState.accentChoice = accentButton.dataset.accentChoice;
   saveState();
   applyAccentChoice();
+});
+
+/* Seasons (season.js): Classic by default, or Christmas, Halloween, ... or Auto by the calendar. Same as House Rules. */
+function applySeasonChoice() {
+  const choice = appState.seasonChoice === "auto" || Seasons.SEASONS.some(function (entry) { return entry.id === appState.seasonChoice; }) ? appState.seasonChoice : "classic";
+  const now = Seasons.apply(choice);
+  document.querySelectorAll(".season-switch").forEach(function (switchElement) {
+    const tile = function (id, badge, name, color) {
+      return '<button type="button" data-season-choice="' + id + '"' + (color ? ' style="--season-color:' + color + '"' : "") + ' aria-pressed="' + (id === choice) + '"><span class="season-badge" aria-hidden="true">' + badge + "</span>" + name + "</button>";
+    };
+    switchElement.innerHTML = tile("auto", "📅", "Auto · " + Seasons.seasonFor("auto").name, null) + Seasons.SEASONS.map(function (entry) { return tile(entry.id, entry.badge, entry.name, entry.accent || "#e9b949"); }).join("");
+  });
+  markChangedSettings();
+  return now;
+}
+document.addEventListener("click", function (clickEvent) {
+  const seasonButton = clickEvent.target.closest("[data-season-choice]");
+  if (!seasonButton) return;
+  appState.seasonChoice = seasonButton.dataset.seasonChoice;
+  saveState();
+  applySeasonChoice();
 });
 
 /* Laptops get a left icon rail and a one-screen layout; phones keep one column. */
