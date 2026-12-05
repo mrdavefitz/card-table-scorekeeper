@@ -56,7 +56,7 @@
   3. The GameSession class: the shared screen layout, the turn banner,
      the finished-game result panel, and "Play again".
   4. One section per game: Tic-Tac-Toe, Connect Four, Dots and Boxes,
-     Mancala (Kalah rules), and Rock Paper Scissors.
+     Mancala (Kalah rules), Rock Paper Scissors, Hangman and Letter Lock.
   5. The game catalog and the public window.MiniGames object.
 */
 
@@ -555,6 +555,37 @@
   font-weight: 700;
   font-size: 1.5rem;
 }
+/* ---------- Word games: Hangman and Letter Lock (same look as House Rules) ---------- */
+.mini-game-word-stage { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; }
+.mini-game-hangman-figure { width: 96px; height: 116px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mini-game-hangman-figure .ghost { stroke: var(--surface-muted); stroke-width: 4; }
+.mini-game-hangman-figure .drawn { stroke: var(--text-primary); stroke-width: 4; }
+.mini-game-hangman-clue { margin: 0; font-weight: 600; }
+.mini-game-hangman-slots { display: flex; gap: 4px; justify-content: center; width: 100%; }
+.mini-game-hangman-slot { flex: 0 1 32px; height: 40px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 26px; font-weight: 600; border-bottom: 4px solid var(--text-secondary); }
+.mini-game-keyboard { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; }
+.mini-game-keyboard-row { display: flex; gap: 4px; justify-content: center; }
+.mini-game-key { -webkit-appearance: none; appearance: none; border: 0; margin: 0; flex: 1 1 0; max-width: 46px; min-width: 0; height: 48px; padding: 0; border-radius: 8px; background: var(--surface-muted); color: var(--text-primary); font: inherit; font-size: 16px; font-weight: 600; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.mini-game-key-wide { flex: 1.6 1 0; max-width: 70px; font-size: 13px; }
+.mini-game-key[disabled] { opacity: 1; }
+.mini-game-key-hit, .mini-game-key-right { background: #86c9bb; color: #17181a; }
+.mini-game-key-elsewhere { background: #f2cf6b; color: #17181a; }
+.mini-game-key-miss { background: transparent; color: var(--text-secondary); }
+.mini-game-lock-grid { display: flex; flex-direction: column; gap: 4px; }
+.mini-game-lock-row { display: flex; gap: 4px; }
+.mini-game-lock-tile { position: relative; width: 44px; height: 44px; border-radius: 8px; background: var(--surface-muted); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; }
+.mini-game-lock-tile-typed { background: var(--surface); box-shadow: inset 0 0 0 2px var(--text-secondary); }
+.mini-game-lock-tile-right { background: #86c9bb; color: #17181a; }
+.mini-game-lock-tile-elsewhere { background: #f2cf6b; color: #17181a; }
+.mini-game-lock-tile-not { background: var(--text-secondary); color: var(--surface); }
+.mini-game-lock-tile-right::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 3px; border-radius: 2px; background: #17181a; }
+.mini-game-lock-tile-elsewhere::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #17181a; }
+.mini-game-lock-small .mini-game-lock-tile { width: 20px; height: 20px; border-radius: 4px; font-size: 0; }
+.mini-game-lock-small .mini-game-lock-tile::after { display: none; }
+.mini-game-lock-results { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.mini-game-lock-result { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.mini-game-word-input { width: 100%; font: inherit; font-size: 20px; letter-spacing: 4px; text-transform: uppercase; padding: 12px 16px; border-radius: 12px; border: 0; background: var(--surface-muted); color: var(--text-primary); }
+
 `;
 
   /**
@@ -1982,6 +2013,474 @@
     showPassScreen(matchState.firstPickerPosition);
   }
 
+
+  /* ======================================================================
+     4f. Word games shared by Hangman and Letter Lock (kept the same as
+     House Rules: server/games/words/index.js there holds the same lists)
+     ====================================================================== */
+
+  /* Hangman: the app picks from these and shows the group as a clue. */
+  const HANGMAN_WORDS = {
+    Animals: ['alligator', 'badger', 'beaver', 'butterfly', 'camel', 'cheetah', 'chicken', 'dolphin', 'donkey', 'eagle', 'elephant', 'flamingo', 'giraffe', 'gorilla', 'hamster', 'hedgehog', 'hippo', 'jellyfish', 'kangaroo', 'koala', 'leopard', 'lobster', 'monkey', 'octopus', 'ostrich', 'otter', 'panda', 'parrot', 'peacock', 'penguin', 'pelican', 'rabbit', 'raccoon', 'reindeer', 'rhino', 'squirrel', 'starfish', 'tiger', 'turtle', 'walrus', 'whale', 'zebra'],
+    Food: ['apple', 'avocado', 'bagel', 'banana', 'biscuit', 'blueberry', 'broccoli', 'burrito', 'carrot', 'cereal', 'cheese', 'cherry', 'coconut', 'cookie', 'cupcake', 'doughnut', 'dumpling', 'lemonade', 'lettuce', 'mango', 'meatball', 'muffin', 'noodles', 'omelet', 'pancake', 'pasta', 'peanut', 'pickle', 'pineapple', 'pizza', 'popcorn', 'potato', 'pretzel', 'pumpkin', 'raspberry', 'sandwich', 'spaghetti', 'strawberry', 'taco', 'tomato', 'waffle', 'watermelon'],
+    'Around the house': ['bathtub', 'blanket', 'bookshelf', 'broom', 'bucket', 'candle', 'carpet', 'ceiling', 'chair', 'clock', 'cupboard', 'curtain', 'doorbell', 'drawer', 'faucet', 'fridge', 'garage', 'hallway', 'kettle', 'kitchen', 'ladder', 'lamp', 'mailbox', 'mirror', 'pillow', 'plate', 'sofa', 'spoon', 'staircase', 'table', 'teapot', 'toaster', 'toothbrush', 'towel', 'umbrella', 'window'],
+    Outdoors: ['acorn', 'beach', 'campfire', 'canyon', 'cloud', 'desert', 'forest', 'garden', 'glacier', 'hill', 'island', 'jungle', 'lake', 'meadow', 'mountain', 'mushroom', 'ocean', 'pebble', 'puddle', 'rainbow', 'river', 'sandcastle', 'seashell', 'snowflake', 'snowman', 'sunflower', 'sunshine', 'thunder', 'tornado', 'treehouse', 'valley', 'volcano', 'waterfall'],
+    'Sports and games': ['baseball', 'basketball', 'bowling', 'checkers', 'chess', 'dominoes', 'football', 'frisbee', 'golf', 'gymnastics', 'hockey', 'hopscotch', 'jigsaw', 'karate', 'kite', 'marbles', 'puzzle', 'skateboard', 'soccer', 'surfing', 'swimming', 'tennis', 'trampoline', 'volleyball', 'yoyo'],
+    'Getting around': ['airplane', 'ambulance', 'bicycle', 'bulldozer', 'canoe', 'firetruck', 'helicopter', 'kayak', 'motorcycle', 'rocket', 'sailboat', 'scooter', 'submarine', 'subway', 'tractor', 'train', 'truck', 'tugboat', 'wagon'],
+    Jobs: ['artist', 'astronaut', 'baker', 'builder', 'chef', 'dentist', 'doctor', 'farmer', 'firefighter', 'gardener', 'librarian', 'mechanic', 'musician', 'nurse', 'pilot', 'plumber', 'scientist', 'teacher', 'vet', 'zookeeper']
+  };
+
+  /* Letter Lock: the secret word is always one of these. */
+  const LETTER_LOCK_ANSWERS = 'about above actor acorn adult after again agree alarm album alert alien alive allow alone along amber angle apple apron arena argue arrow aside atlas audio award awake badge bagel baker basic basil beach beard beast begin being bench berry birch birth black blade blank blast blaze blend block bloom board boast bonus boost booth bored bound brain brake brave bread break brick bride brief bring broad brook broom brown brush build bunch bunny burst cabin cable camel candy canoe cargo carry catch cause cedar chain chair chalk charm chart chase cheap check cheer chess chest chick chief child chili chips choir chord chunk civic claim clamp clash class clean clear clerk click cliff climb clock close cloth cloud clown coach coast cobra cocoa color comet comic coral couch count court cover crane crash crate crawl crayon cream creek crisp cross crowd crown crumb crust cubic curly cycle daily dairy daisy dance delay depth diary dingo diner dizzy dodge dough draft drain drama drawn dream dress dried drift drill drink drive drums eager eagle early earth easel eight elbow elder empty enjoy enter entry equal error event every exact extra fable faint fairy faith false fancy feast fence ferry fetch fever field fifth fifty final first flags flame flash fleet flint float flock flood floor flour flute focus foggy force forest forty found frame fresh fries front frost fruit fudge funny gecko geese ghost giant gizmo glass globe glove going goose grace grade grain grand grape graph grass great green greet grill grind group grove grown guard guess guest guide habit happy harps heart heavy hedge hello heron hippo hobby honey horse hotel house human humor hurry igloo image inlet input irony issue ivory jeans jelly jewel joint jolly juice jumbo kayak kebab ketch kitty knock koala label lance large laser later laugh layer learn lemon level light lilac limit liner lions llama local lodge logic lucky lunch lyric magic major mango maple march match mayor medal melon merry metal meter might mince minor minty mixer model money month moose motor mount mouse mouth movie muddy mural music nacho naval nerve never night ninja noble noise north notch novel nurse nutty ocean offer often olive onion opera orbit order otter outer owner oxide paddy paint panda panel paper parade party pasta patch peace peach pearl pedal penny perch petal phone photo piano piece pilot pinch pitch pizza place plain plane plant plate plaza plush point polar polka porch pouch power press price pride prize proud prune puppy purse quack queen quest quick quiet quilt quota radar radio rainy raise rally ranch range rapid raven reach ready relax relay remix rhyme rider ridge right rinse river roast robin robot rocky rodeo roost round route royal rugby ruler rusty saint salad salsa sandy sauce scale scarf scene scone scoop scout scrub seven shade shake shape share shark sharp sheep shelf shell shine shiny shirt shore short shout shrub sight silly since skate sketch skill skirt skunk slate sleep slice slide slope smart smile smoke snack snail snake sneak snowy solar solid solve sound south space spare spark speak speed spell spend spice spike spine spoon sport spray squad stack staff stage stair stamp stand stars start state steam steel stick still stone stool storm story stove straw strip study stuff sugar sunny super swamp sweep sweet swift swing sword syrup table taste teach teeth thank theme there thick thing think third thumb tiger toast today token topaz torch total touch tough tower track trade trail train treat trend trial tribe trick truck truly trunk trust truth tulip tuner twirl uncle under unity until upper usual vapor vault video vinyl viola visit vivid vocal voice wagon waist watch water whale wheat wheel where while whirl white whole wince windy witty woman world worry worth would woven wrist write yacht yearn yield young youth zebra zesty'.split(' ').filter(function fiveLetters(word) { return /^[a-z]{5}$/.test(word); });
+
+  /* Never allowed as a word someone types. Roots are blocked anywhere in a word. */
+  const BLOCKED_ROOTS = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fagg', 'whore', 'slut', 'pussy', 'porn', 'dildo', 'jizz', 'bastard', 'cocaine', 'molest', 'retard', 'wanker', 'rapist', 'pedophil', 'paedophil'];
+  const BLOCKED_WORDS = ['cock', 'cocks', 'dick', 'dicks', 'penis', 'penises', 'vagina', 'vaginas', 'vaginal', 'boob', 'booby', 'boobies', 'rape', 'raped', 'rapes', 'raping', 'nazi', 'nazis', 'wank', 'wanks', 'twat', 'twats', 'horny', 'sexy', 'semen', 'anal', 'anus', 'tits', 'titty', 'kike', 'kikes', 'spic', 'spics', 'chink', 'chinks', 'pedo', 'pedos', 'heroin', 'suicide', 'suicides', 'ass', 'arse', 'asses', 'butt', 'crap', 'damn', 'darn', 'fag', 'fags', 'hell', 'piss', 'poop', 'prick', 'sex', 'sexes', 'tit', 'kill', 'kills', 'killer', 'drunk', 'drugs', 'booze', 'weed', 'bong', 'meth', 'gun', 'guns', 'bomb', 'bombs', 'dead', 'death', 'die', 'dies', 'died', 'blood', 'bloody', 'gore', 'gory', 'corpse', 'murder', 'naked', 'nude', 'nudes', 'bra', 'bras', 'thong', 'balls', 'crack', 'pimp', 'hooker', 'stoned', 'drug', 'wench', 'skank', 'hussy', 'turd', 'turds', 'scum', 'idiot', 'moron', 'dumb', 'stupid', 'hate', 'hates', 'ugly', 'fatso', 'loser', 'jerk', 'sucks', 'bimbo', 'boobs', 'busty', 'erect', 'orgy', 'lust', 'kinky', 'satan', 'demon', 'beer', 'wine', 'vodka', 'gin', 'rum', 'liquor', 'whisky', 'whiskey', 'knife', 'knives', 'stab', 'shoot', 'shot', 'slave', 'slaves', 'hang', 'hanged', 'noose'];
+
+  function isKidSafeWord(word) {
+    const lower = String(word).toLowerCase();
+    if (BLOCKED_WORDS.indexOf(lower) >= 0) {
+      return false;
+    }
+    return !BLOCKED_ROOTS.some(function containsRoot(root) { return lower.indexOf(root) >= 0; });
+  }
+
+  /* The Wordnik list the app already uses for "Check a word". If it can't be
+     downloaded (offline the first time), any letters are accepted. */
+  let wordListPromise = null;
+  function loadWordList() {
+    if (!wordListPromise) {
+      wordListPromise = fetch('dictionary/word-list.txt')
+        .then(function readText(response) { if (!response.ok) { throw new Error('word list ' + response.status); } return response.text(); })
+        .then(function toSet(text) { return new Set(text.split('\n').map(function trim(line) { return line.trim(); })); })
+        .catch(function noList() { wordListPromise = null; return null; });
+    }
+    return wordListPromise;
+  }
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  const KEYBOARD_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+
+  /**
+   * An on-screen keyboard. keyState(letter) returns '', 'hit', 'miss',
+   * 'right', 'elsewhere' or 'not'; canTap(letter) says whether it works.
+   * withEnter adds Enter and ⌫ to the last row.
+   */
+  function createKeyboard(keyState, canTap, onKey, withEnter) {
+    const keyboard = createElement('div', { className: 'mini-game-keyboard' });
+    KEYBOARD_ROWS.forEach(function addRow(letters, rowIndex) {
+      const row = createElement('div', { className: 'mini-game-keyboard-row' });
+      function addKey(label, value, extraClass) {
+        const state = value.length === 1 ? keyState(value) : '';
+        const key = createElement('button', {
+          className: 'mini-game-key' + (extraClass ? ' ' + extraClass : '') + (state ? ' mini-game-key-' + state : ''),
+          text: label,
+          attributes: { type: 'button', 'data-key': value, 'aria-label': value === 'Back' ? 'Delete' : label }
+        });
+        if (canTap(value)) {
+          key.addEventListener('click', function pressKey() { onKey(value); });
+        } else {
+          key.disabled = true;
+        }
+        row.appendChild(key);
+      }
+      if (withEnter && rowIndex === 2) { addKey('Enter', 'Enter', 'mini-game-key-wide'); }
+      letters.split('').forEach(function addLetter(letter) { addKey(letter, letter); });
+      if (withEnter && rowIndex === 2) { addKey('⌫', 'Back', 'mini-game-key-wide'); }
+      keyboard.appendChild(row);
+    });
+    return keyboard;
+  }
+
+  /* ======================================================================
+     4g. Hangman — 2 to 6 players, everyone guesses the same word
+     ====================================================================== */
+
+  const HANGMAN_SOLVE_BONUS = 3;
+  const HANGMAN_STUMP_POINTS = 3;
+
+  function drawHangmanFigure(misses, lives) {
+    const parts = ['M10 112h60', 'M24 112V8', 'M24 8h50', 'M74 8v14', 'CIRCLE', 'M74 42v32', 'M74 50l-14 12', 'M74 50l14 12', 'M74 74l-12 20', 'M74 74l12 20'];
+    const shown = Math.min(parts.length, (lives === 10 ? 0 : 4) + misses);
+    const svg = createSvgElement('svg', { viewBox: '0 0 100 120', class: 'mini-game-hangman-figure', role: 'img', 'aria-label': misses + ' of ' + lives + ' wrong letters' });
+    ['ghost', 'drawn'].forEach(function addLayer(layerName) {
+      const layer = createSvgElement('g', { class: layerName });
+      parts.forEach(function addPart(part, index) {
+        if (layerName === 'drawn' && index >= shown) { return; }
+        layer.appendChild(part === 'CIRCLE' ? createSvgElement('circle', { cx: 74, cy: 32, r: 10 }) : createSvgElement('path', { d: part }));
+      });
+      svg.appendChild(layer);
+    });
+    return svg;
+  }
+
+  function startHangman(session) {
+    session.showSetupChoice({
+      title: 'Who picks the word?',
+      text: 'The app picks a kid-friendly word and shows a clue, or each player takes a turn picking a word for everyone else.',
+      settingName: 'hangmanWords',
+      choices: [{ label: 'The app (with a clue)', value: 'app' }, { label: 'Players take turns', value: 'players' }],
+      onChoose: function chooseWords(wordsMode) {
+        session.showSetupChoice({
+          title: 'Wrong letters allowed',
+          text: 'With 10, the stand is drawn before the person, which is easier for little ones.',
+          settingName: 'hangmanLives',
+          choices: [{ label: '6', value: 6 }, { label: '10 (easier)', value: 10 }],
+          onChoose: function chooseLives(lives) { playHangman(session, wordsMode, lives); }
+        });
+      }
+    });
+  }
+
+  /**
+   * One word per player. Guessers take turns: a right letter scores 1 for
+   * each copy and goes again; a wrong one adds to the drawing and passes.
+   */
+  function playHangman(session, wordsMode, lives) {
+    const count = session.players.length;
+    const scores = session.players.map(function zero() { return 0; });
+    const used = [];
+    const state = { wordNumber: 0, word: '', clue: '', setter: null, guessed: [], misses: 0, current: 0, lastLine: '' };
+
+    function startWord() {
+      state.wordNumber += 1;
+      state.guessed = [];
+      state.misses = 0;
+      state.lastLine = '';
+      if (wordsMode === 'players') {
+        state.setter = (session.startingPosition() + state.wordNumber - 1) % count;
+        state.current = (state.setter + 1) % count;
+        showPickScreen();
+      } else {
+        state.setter = null;
+        state.current = (session.startingPosition() + state.wordNumber - 1) % count;
+        const pick = appWord();
+        state.word = pick.word;
+        state.clue = pick.clue;
+        render();
+      }
+    }
+
+    function appWord() {
+      const all = [];
+      Object.keys(HANGMAN_WORDS).forEach(function addGroup(clue) {
+        HANGMAN_WORDS[clue].forEach(function addWord(word) { if (used.indexOf(word) < 0) { all.push({ word: word, clue: clue }); } });
+      });
+      const pick = pickRandom(all);
+      used.push(pick.word);
+      return pick;
+    }
+
+    /* The picker types a word where nobody else can see it. */
+    function showPickScreen() {
+      const picker = session.players[state.setter];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(picker, 'Pass to ' + picker.name));
+      session.sidePanelElement.appendChild(session.createScoreChips(scores));
+      const card = createElement('section', { className: 'mini-game-setup-card' });
+      card.appendChild(createElement('p', { className: 'mini-game-setup-text', text: 'Everyone else, look away. ' + picker.name + ', type a word for the others to guess (3 to 12 letters).' }));
+      const input = createElement('input', { className: 'mini-game-word-input', attributes: { type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 12, 'aria-label': 'Your secret word' } });
+      input.type = 'password';
+      card.appendChild(input);
+      const message = session.createMessageLine('');
+      card.appendChild(message);
+      const group = createElement('div', { className: 'mini-game-button-group' });
+      const useButton = createButton('Use this word', function useWord() {
+        const word = String(input.value || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (word.length < 3 || word.length > 12) { message.textContent = 'Pick a word with 3 to 12 letters.'; return; }
+        if (!isKidSafeWord(word)) { message.textContent = 'That word isn’t allowed here. Try another word.'; return; }
+        loadWordList().then(function checkWord(words) {
+          if (words && !words.has(word)) { message.textContent = word.toUpperCase() + ' isn’t in the word list. Try another word.'; return; }
+          state.word = word;
+          state.clue = '';
+          render();
+        });
+      }, { isPrimary: true });
+      useButton.setAttribute('data-mini-game-action', 'use-word');
+      const randomButton = createButton('Pick one for me', function randomWord() {
+        const pick = appWord();
+        state.word = pick.word;
+        state.clue = pick.clue;
+        render();
+      });
+      group.appendChild(useButton);
+      group.appendChild(randomButton);
+      card.appendChild(group);
+      session.sidePanelElement.appendChild(card);
+      loadWordList();
+    }
+
+    function nextGuesser() {
+      let position = state.current;
+      do { position = (position + 1) % count; } while (position === state.setter);
+      state.current = position;
+    }
+
+    function guess(letter) {
+      const lower = letter.toLowerCase();
+      const guesser = session.players[state.current];
+      state.guessed.push(lower);
+      const hits = state.word.split('').filter(function same(ch) { return ch === lower; }).length;
+      if (hits) {
+        scores[state.current] += hits;
+        if (state.word.split('').every(function shown(ch) { return state.guessed.indexOf(ch) >= 0; })) {
+          scores[state.current] += HANGMAN_SOLVE_BONUS;
+          endWord(guesser.name + ' finished it (+' + HANGMAN_SOLVE_BONUS + ')');
+          return;
+        }
+        state.lastLine = guesser.name + ' found ' + hits + ' ' + letter + (hits === 1 ? '' : '’s') + ' (+' + hits + ') and goes again';
+      } else {
+        state.misses += 1;
+        state.lastLine = guesser.name + ' tried ' + letter + ': not in the word';
+        if (state.misses >= lives) {
+          if (state.setter !== null) {
+            scores[state.setter] += HANGMAN_STUMP_POINTS;
+            endWord('Nobody got it. ' + session.players[state.setter].name + ' stumped everyone (+' + HANGMAN_STUMP_POINTS + ')');
+          } else {
+            endWord('Nobody got it.');
+          }
+          return;
+        }
+        nextGuesser();
+      }
+      render();
+    }
+
+    function wordStage(revealAll) {
+      const stage = createElement('section', { className: 'mini-game-word-stage' });
+      stage.appendChild(drawHangmanFigure(state.misses, lives));
+      if (state.clue) { stage.appendChild(createElement('p', { className: 'mini-game-hangman-clue', text: 'Clue · ' + state.clue })); }
+      const slots = createElement('div', { className: 'mini-game-hangman-slots', attributes: { 'aria-label': 'The word' } });
+      state.word.split('').forEach(function addSlot(ch) {
+        slots.appendChild(createElement('span', { className: 'mini-game-hangman-slot', text: revealAll || state.guessed.indexOf(ch) >= 0 ? ch.toUpperCase() : '' }));
+      });
+      stage.appendChild(slots);
+      const wrong = state.guessed.filter(function miss(ch) { return state.word.indexOf(ch) < 0; }).map(function upper(ch) { return ch.toUpperCase(); });
+      stage.appendChild(createElement('p', { className: 'mini-game-message', text: (wrong.length ? 'Not in it: ' + wrong.join(' ') : 'No wrong letters yet') + ' · ' + (lives - state.misses) + ' left' }));
+      return stage;
+    }
+
+    function render() {
+      const guesser = session.players[state.current];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(guesser));
+      session.sidePanelElement.appendChild(session.createScoreChips(scores));
+      session.sidePanelElement.appendChild(session.createMessageLine(state.lastLine || ('Word ' + state.wordNumber + ' of ' + count + (state.setter !== null ? ' · picked by ' + session.players[state.setter].name : ''))));
+      const stage = wordStage(false);
+      stage.appendChild(createKeyboard(function keyState(letter) {
+        const lower = letter.toLowerCase();
+        if (state.guessed.indexOf(lower) < 0) { return ''; }
+        return state.word.indexOf(lower) >= 0 ? 'hit' : 'miss';
+      }, function canTap(letter) { return state.guessed.indexOf(letter.toLowerCase()) < 0; }, guess, false));
+      session.sidePanelElement.appendChild(stage);
+    }
+
+    function endWord(line) {
+      const finished = state.wordNumber >= count;
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createScoreChips(scores));
+      session.sidePanelElement.appendChild(session.createMessageLine('The word was ' + state.word.toUpperCase() + '. ' + line));
+      session.sidePanelElement.appendChild(wordStage(true));
+      if (finished) {
+        session.showFinishedResult({
+          headline: buildHighestScoreHeadline(session.players, scores),
+          detail: 'The last word was ' + state.word.toUpperCase() + '. ' + line,
+          summary: buildScoreListSummary(session.players, scores),
+          pointsByPosition: scores.slice()
+        });
+        return;
+      }
+      const next = createButton('Next word', startWord, { isPrimary: true });
+      next.setAttribute('data-mini-game-action', 'next-word');
+      session.sidePanelElement.appendChild(next);
+    }
+
+    startWord();
+  }
+
+  /* ======================================================================
+     4h. Letter Lock — 2 to 8 players, the same five-letter word for all
+     ====================================================================== */
+
+  const LETTER_LOCK_TRIES = 6;
+
+  /** 'r' right spot, 'e' in the word elsewhere, 'n' not in it; repeats counted honestly. */
+  function markLetterLockGuess(guess, answer) {
+    const marks = ['n', 'n', 'n', 'n', 'n'];
+    const spare = {};
+    for (let i = 0; i < 5; i += 1) {
+      if (guess[i] === answer[i]) { marks[i] = 'r'; } else { spare[answer[i]] = (spare[answer[i]] || 0) + 1; }
+    }
+    for (let i = 0; i < 5; i += 1) {
+      if (marks[i] !== 'r' && spare[guess[i]]) { marks[i] = 'e'; spare[guess[i]] -= 1; }
+    }
+    return marks.join('');
+  }
+
+  const LOCK_MARK_CLASS = { r: 'right', e: 'elsewhere', n: 'not' };
+  const LOCK_MARK_WORDS = { r: 'right spot', e: 'in the word, wrong spot', n: 'not in the word' };
+
+  function drawLetterLockGrid(rows, typed, small) {
+    const grid = createElement('div', { className: 'mini-game-lock-grid' + (small ? ' mini-game-lock-small' : '') });
+    for (let k = 0; k < LETTER_LOCK_TRIES; k += 1) {
+      const row = createElement('div', { className: 'mini-game-lock-row' });
+      for (let j = 0; j < 5; j += 1) {
+        const done = rows[k];
+        const isTyping = !done && k === rows.length && typed !== null;
+        const letter = done ? done.word[j].toUpperCase() : isTyping ? (typed[j] || '') : '';
+        const tile = createElement('span', {
+          className: 'mini-game-lock-tile' + (done ? ' mini-game-lock-tile-' + LOCK_MARK_CLASS[done.marks[j]] : isTyping && letter ? ' mini-game-lock-tile-typed' : ''),
+          text: letter
+        });
+        if (done) { tile.setAttribute('aria-label', letter + ', ' + LOCK_MARK_WORDS[done.marks[j]]); }
+        row.appendChild(tile);
+      }
+      grid.appendChild(row);
+    }
+    return grid;
+  }
+
+  function startLetterLock(session) {
+    session.showSetupChoice({
+      title: 'How many words?',
+      text: 'Everyone gets the same secret word. Take turns: each player plays all six tries while the others look away.',
+      settingName: 'letterLockWords',
+      choices: [{ label: 'One word', value: 1 }, { label: 'Three words', value: 3 }],
+      onChoose: function chooseWords(words) { playLetterLock(session, words); }
+    });
+  }
+
+  function playLetterLock(session, totalWords) {
+    const scores = session.players.map(function zero() { return 0; });
+    const used = [];
+    const state = { wordNumber: 0, answer: '', boards: [], player: 0, typed: '', message: '' };
+
+    function startWord() {
+      state.wordNumber += 1;
+      const fresh = LETTER_LOCK_ANSWERS.filter(function unused(word) { return used.indexOf(word) < 0; });
+      state.answer = pickRandom(fresh);
+      used.push(state.answer);
+      state.boards = session.players.map(function empty() { return []; });
+      state.player = 0;
+      showPassScreen();
+    }
+
+    function order(index) { return (session.startingPosition() + state.wordNumber - 1 + index) % session.players.length; }
+
+    function showPassScreen() {
+      const player = session.players[order(state.player)];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(player, 'Pass to ' + player.name));
+      session.sidePanelElement.appendChild(session.createMessageLine('Word ' + state.wordNumber + ' of ' + totalWords + ' · everyone else, look away'));
+      const ready = createButton('I’m ' + player.name + ': start', function begin() { state.typed = ''; state.message = ''; render(); }, { isPrimary: true });
+      ready.setAttribute('data-mini-game-action', 'ready');
+      session.sidePanelElement.appendChild(ready);
+      loadWordList();
+    }
+
+    function keyMarks(rows) {
+      const rank = { r: 3, e: 2, n: 1 };
+      const best = {};
+      rows.forEach(function scan(row) {
+        row.word.split('').forEach(function noteLetter(ch, i) {
+          const letter = ch.toUpperCase();
+          if (!best[letter] || rank[row.marks[i]] > rank[best[letter]]) { best[letter] = row.marks[i]; }
+        });
+      });
+      return best;
+    }
+
+    function press(key) {
+      if (key === 'Back') { state.typed = state.typed.slice(0, -1); render(); return; }
+      if (key !== 'Enter') { if (state.typed.length < 5) { state.typed += key; } render(); return; }
+      const word = state.typed.toLowerCase();
+      const position = order(state.player);
+      const rows = state.boards[position];
+      if (word.length !== 5) { state.message = 'Your word needs five letters.'; render(); return; }
+      if (rows.some(function same(row) { return row.word === word; })) { state.message = 'You already tried ' + word.toUpperCase() + '.'; render(); return; }
+      loadWordList().then(function check(words) {
+        if (!isKidSafeWord(word) || (words && !words.has(word))) { state.message = word.toUpperCase() + ' isn’t in the word list. Try another word.'; render(); return; }
+        const marks = markLetterLockGuess(word, state.answer);
+        rows.push({ word: word, marks: marks });
+        state.typed = '';
+        state.message = '';
+        if (marks === 'rrrrr' || rows.length >= LETTER_LOCK_TRIES) {
+          if (marks === 'rrrrr') { scores[position] += LETTER_LOCK_TRIES + 1 - rows.length; }
+          playerDone(marks === 'rrrrr');
+          return;
+        }
+        render();
+      });
+    }
+
+    function render() {
+      const position = order(state.player);
+      const player = session.players[position];
+      const rows = state.boards[position];
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(player, player.name + ' · ' + (LETTER_LOCK_TRIES - rows.length) + ' tries left'));
+      session.sidePanelElement.appendChild(session.createMessageLine(state.message || 'Type a five-letter word and tap Enter.'));
+      const stage = createElement('section', { className: 'mini-game-word-stage' });
+      stage.appendChild(drawLetterLockGrid(rows, state.typed, false));
+      const marks = keyMarks(rows);
+      stage.appendChild(createKeyboard(function keyState(letter) {
+        return marks[letter] ? (marks[letter] === 'r' ? 'right' : marks[letter] === 'e' ? 'elsewhere' : 'miss') : '';
+      }, function canTap() { return true; }, press, true));
+      session.sidePanelElement.appendChild(stage);
+    }
+
+    /* Done: say so without showing the tries, then pass on or reveal. */
+    function playerDone(cracked) {
+      const player = session.players[order(state.player)];
+      state.player += 1;
+      if (state.player >= session.players.length) { revealWord(); return; }
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createTurnBanner(player, player.name + (cracked ? ' cracked it' : ' is out of tries')));
+      session.sidePanelElement.appendChild(session.createMessageLine('Tries stay hidden until everyone has played.'));
+      const pass = createButton('Pass the phone', showPassScreen, { isPrimary: true });
+      pass.setAttribute('data-mini-game-action', 'pass');
+      session.sidePanelElement.appendChild(pass);
+    }
+
+    function revealWord() {
+      const finished = state.wordNumber >= totalWords;
+      const lines = session.players.map(function describe(player, position) {
+        const rows = state.boards[position];
+        const cracked = rows.length && rows[rows.length - 1].marks === 'rrrrr';
+        return player.name + (cracked ? ' in ' + rows.length : ' missed');
+      });
+      session.buildEmptyScreen({ hasBoard: false });
+      session.sidePanelElement.appendChild(session.createScoreChips(scores));
+      session.sidePanelElement.appendChild(session.createMessageLine('The word was ' + state.answer.toUpperCase() + '. ' + lines.join(' · ')));
+      const results = createElement('div', { className: 'mini-game-lock-results' });
+      session.players.forEach(function addResult(player, position) {
+        const box = createElement('div', { className: 'mini-game-lock-result' });
+        box.appendChild(createElement('span', { text: player.name }));
+        box.appendChild(drawLetterLockGrid(state.boards[position], null, true));
+        results.appendChild(box);
+      });
+      if (finished) {
+        session.showFinishedResult({
+          headline: buildHighestScoreHeadline(session.players, scores),
+          detail: 'The last word was ' + state.answer.toUpperCase() + '. ' + lines.join(' · '),
+          summary: buildScoreListSummary(session.players, scores),
+          pointsByPosition: scores.slice()
+        });
+        session.sidePanelElement.appendChild(results);
+        return;
+      }
+      session.sidePanelElement.appendChild(results);
+      const next = createButton('Next word', startWord, { isPrimary: true });
+      next.setAttribute('data-mini-game-action', 'next-word');
+      session.sidePanelElement.appendChild(next);
+    }
+
+    startWord();
+  }
+
   /* ======================================================================
      5. Game catalog and the public API
      ====================================================================== */
@@ -2025,6 +2524,20 @@
       playerRange: [2, 2],
       description: 'Best of 3 or 5. Each player picks in secret while the other looks away.',
       start: startRockPaperScissors
+    },
+    {
+      key: 'hangman',
+      title: 'Hangman',
+      playerRange: [2, 6],
+      description: 'Guess the secret word one letter at a time before the drawing is done.',
+      start: startHangman
+    },
+    {
+      key: 'letterLock',
+      title: 'Letter Lock',
+      playerRange: [2, 8],
+      description: 'Everyone cracks the same five-letter word in six tries. Fewer tries score more.',
+      start: startLetterLock
     }
   ];
 

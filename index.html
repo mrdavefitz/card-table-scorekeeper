@@ -2236,6 +2236,36 @@ const GAME_LIBRARY = {
     summary: "Play on this phone · most wins",
     note: "Tap Play on this phone to play on the screen, then Save result when the game ends. Playing on paper? Tap Won? next to the winner, then Next round (a draw: skip it, or tap Won? for both)."
   },
+  hangman: {
+    title: "Hangman",
+    aliases: ["hang man", "word guess", "guess the word", "spelling game"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [2, 6],
+    miniGame: "hangman",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: the app picks a kid-friendly word with a clue, or players take turns typing one. Save result keeps everyone's points. Playing on paper? Type each player's points for the word, then Next round."
+  },
+  letterLock: {
+    title: "Letter Lock",
+    aliases: ["five letter word", "5 letter word", "word lock", "guess the word"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [2, 8],
+    miniGame: "letterLock",
+    summary: "Play on this phone · fewest tries scores most",
+    note: "Tap Play on this phone: everyone gets the same five-letter word and takes a turn with the phone while the others look away. Save result keeps the points (6 for one try, down to 1 for six)."
+  },
+  secretFace: {
+    title: "Secret Face",
+    aliases: ["guess the person", "who is it", "face guessing", "mystery person"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 2],
+    summary: "Two players · most wins",
+    note: "Secret Face needs two hidden boards, so play it in House Rules on two phones, or with a face-guessing board game at the table. Tap Won? next to the winner of each game, then Next round."
+  },
   blackjack: {
     title: "Blackjack (21)",
     aliases: ["21", "twenty-one", "twenty one", "black jack", "vingt-et-un"],
@@ -2407,7 +2437,7 @@ const GAME_CATEGORIES = [
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "phase10",
       "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
-    gameKeys: ["bananagrams", "boggle", "quiddler", "scattergories", "scrabble", "taboo", "upwords"] },
+    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
@@ -2415,7 +2445,7 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "carcassonne", "catan", "chess", "mancala", "splendor", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["connectFour", "dotsAndBoxes", "mancala", "rockPaperScissors", "ticTacToe"] },
+    gameKeys: ["connectFour", "dotsAndBoxes", "hangman", "letterLock", "mancala", "rockPaperScissors", "ticTacToe"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
@@ -2462,6 +2492,9 @@ const GAME_ROUND_ENTRY = {
   carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
   casino: { pattern: "everyone", roundHint: "After the deck runs out, type points: most cards 3, most spades 1, 10♦ 2, 2♠ 1, each ace 1." },
   chess: { pattern: "winners", roundHint: "Tap who won this game. A draw? Tap both: ½ each." },
+  hangman: { pattern: "everyone", roundHint: "Type each player's points for this word: 1 per letter they found, +3 for the last letter, +3 to a picker nobody beat.", emptyMeansZero: true },
+  letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
+  secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
   connectFour: { pattern: "winners", roundHint: "Tap Won? next to the winner of this game, then Next round. A draw: save nothing." },
   cornhole: { pattern: "oneScorer", pickerQuestion: "Who won the frame?", roundHint: "Tap the side that won the frame and type the difference (hole 3, board 1). Even? Tap Nobody (a draw)." },
@@ -4234,6 +4267,41 @@ const GAME_RULES = {
       "In the first round here, enter 2 for every player. After that, each round is one turn around the table: enter the points each player gained. When a player loses Longest Road or Largest Army, switch +/− to − and enter 2 for them. Enter victory point cards when they are shown."
     ],
     end: "The first player to reach 10 points on their own turn wins right away."
+  },
+  hangman: {
+    players: "2 to 6 players.",
+    needs: "Paper and a pencil, or this phone (Play on this phone).",
+    goal: "Find the secret word one letter at a time, before the drawing is finished. Score the most points.",
+    setup: ["One player thinks of a word and draws a dash for each letter. Everyone else guesses.", "Or let the app pick a word and show a clue, like Animals."],
+    start: "The blanks show how many letters the word has. The clue says what kind of thing it is.",
+    play: ["Tap a letter you think is in the word.", "If it's in the word, it fills in everywhere it appears. You score 1 point for each one, and you go again.", "If it isn't, a piece of the drawing goes up and the next player guesses."],
+    details: ["Fill in the last letter for 3 extra points.", "When players pick the words, the picker sits that word out. If nobody gets it, the picker scores 3.", "With 10 wrong letters allowed, the stand gets drawn before the person."],
+    scoring: ["1 point for each copy of a right letter.", "3 more for the letter that finishes the word.", "3 for a picker whose word nobody got."],
+    tips: ["Start with common letters: E, A, R, O, I, T.", "Think about the clue. A short animal word might be ZEBRA or TIGER."],
+    end: "After everyone has had the same number of words, the most points wins."
+  },
+  letterLock: {
+    players: "2 to 8 players.",
+    needs: "This phone (Play on this phone), or paper and a pencil.",
+    goal: "Crack the secret five-letter word in as few tries as you can. Everyone works on the same word at the same time.",
+    setup: ["One player thinks of a five-letter word. Everyone else writes guesses, and the thinker marks each letter."],
+    start: "Everyone starts at once. You get six tries per word.",
+    play: ["Type any real five-letter word and tap Enter.", "Read the marks: green with a bar is the right letter in the right spot. Yellow with a dot is in the word, but in another spot. Dark is not in the word.", "Use what you learned for your next word."],
+    details: ["Other players see the colours of your tries, never your letters.", "A letter that's in the word twice can be marked twice.", "When everyone is done, the word shows and each player taps Next word."],
+    scoring: ["Crack it in 1 try: 6 points. 2 tries: 5. Down to 1 point on your sixth try.", "Run out of tries: 0."],
+    tips: ["Start with a word with lots of common letters, like CRANE or STORM.", "Don't reuse letters that came up dark."],
+    end: "After the last word, the most points wins."
+  },
+  secretFace: {
+    players: "2 players.",
+    needs: "Two phones with House Rules, or a face-guessing board game.",
+    goal: "Find out who the other player's secret person is before they find yours.",
+    setup: ["You each get a secret person from the same 24 faces. Keep yours hidden."],
+    start: "The app picks who goes first. Your own secret person shows at the bottom of your screen.",
+    play: ["Tap Ask a question and pick one, like \"Do they wear glasses?\"", "The app answers yes or no for the other player, and turns down the faces that don't fit.", "Or tap a face twice to guess it. Guess right and you win."],
+    details: ["A wrong guess ends your turn, or loses the game if the room set it that way.", "Questions you've asked stay in the list, marked asked."],
+    tips: ["Ask questions that split the faces about in half, like hair colour or glasses.", "Only guess when one or two faces are left."],
+    end: "The first player to guess the other's secret person wins."
   },
   chess: {
     players: "2 players.",
