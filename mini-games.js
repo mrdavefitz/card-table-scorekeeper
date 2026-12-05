@@ -602,6 +602,7 @@
 .arcade-lives i.on { background: #86c9bb; }
 .mini-game-hangman-slots { display: flex; gap: 4px; justify-content: center; width: 100%; }
 .mini-game-hangman-slot { flex: 0 1 32px; height: 40px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 26px; font-weight: 600; border-bottom: 4px solid var(--text-secondary); }
+.mini-game-hangman-gap { flex-basis: 16px; border-bottom-color: transparent; }
 .mini-game-keyboard { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; }
 .mini-game-keyboard-row { display: flex; gap: 4px; justify-content: center; }
 .mini-game-key { -webkit-appearance: none; appearance: none; border: 0; margin: 0; flex: 1 1 0; max-width: 46px; min-width: 0; height: 48px; padding: 0; border-radius: 8px; background: var(--surface-muted); color: var(--text-primary); font: inherit; font-size: 16px; font-weight: 600; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
@@ -2497,6 +2498,18 @@
     Jobs: ['artist', 'astronaut', 'baker', 'builder', 'chef', 'dentist', 'doctor', 'farmer', 'firefighter', 'gardener', 'librarian', 'mechanic', 'musician', 'nurse', 'pilot', 'plumber', 'scientist', 'teacher', 'vet', 'zookeeper']
   };
 
+  /* Hangman Silly (House Rules has it as its own game): potty humor and funny words for all ages.
+     Some are two words; the space shows as a gap. Same list as House Rules server/games/words/unhinged.js.
+     (Hangman Unhinged, the 18+ list, stays in House Rules only: the scorekeeper has no ages.) */
+  const HANGMAN_SILLY_WORDS = {
+    'Gross stuff': ['booger', 'snot', 'slime', 'ear wax', 'toe jam', 'drool', 'barf', 'scab', 'belly lint', 'morning breath', 'dog breath', 'spit bubble'],
+    'Potty talk': ['poop', 'poopy', 'toot', 'fart', 'tinkle', 'potty', 'toilet', 'pee break', 'diaper', 'plunger', 'number two', 'stinky'],
+    'Undies and bums': ['underpants', 'undies', 'wedgie', 'butt', 'bum', 'bottom', 'tushy', 'butt cheeks', 'saggy diaper', 'bloomers'],
+    'Silly noises': ['burp', 'hiccup', 'sneeze', 'whoopee cushion', 'raspberry', 'oink', 'honk', 'kaboom', 'splat', 'squelch', 'gurgle'],
+    'Stinky stuff': ['stinky feet', 'armpit', 'stink bomb', 'smelly socks', 'skunk', 'garbage', 'rotten egg', 'stinky cheese', 'onion breath', 'gym socks'],
+    'Funny words': ['pickle', 'noodle', 'wiggle', 'gobbledygook', 'kerfuffle', 'bamboozle', 'hullabaloo', 'snorkel', 'waddle', 'doodle', 'nincompoop', 'fuzzy pickle', 'bubble butt', 'snickerdoodle'],
+  };
+
   /* Letter Lock: the secret word is always one of these. */
   const LETTER_LOCK_ANSWERS = 'about above actor acorn adult after again agree alarm album alert alien alive allow alone along amber angle apple apron arena argue arrow aside atlas audio award awake badge bagel baker basic basil beach beard beast begin being bench berry birch birth black blade blank blast blaze blend block bloom board boast bonus boost booth bored bound brain brake brave bread break brick bride brief bring broad brook broom brown brush build bunch bunny burst cabin cable camel candy canoe cargo carry catch cause cedar chain chair chalk charm chart chase cheap check cheer chess chest chick chief child chili chips choir chord chunk civic claim clamp clash class clean clear clerk click cliff climb clock close cloth cloud clown coach coast cobra cocoa color comet comic coral couch count court cover crane crash crate crawl crayon cream creek crisp cross crowd crown crumb crust cubic curly cycle daily dairy daisy dance delay depth diary dingo diner dizzy dodge dough draft drain drama drawn dream dress dried drift drill drink drive drums eager eagle early earth easel eight elbow elder empty enjoy enter entry equal error event every exact extra fable faint fairy faith false fancy feast fence ferry fetch fever field fifth fifty final first flags flame flash fleet flint float flock flood floor flour flute focus foggy force forest forty found frame fresh fries front frost fruit fudge funny gecko geese ghost giant gizmo glass globe glove going goose grace grade grain grand grape graph grass great green greet grill grind group grove grown guard guess guest guide habit happy harps heart heavy hedge hello heron hippo hobby honey horse hotel house human humor hurry igloo image inlet input irony issue ivory jeans jelly jewel joint jolly juice jumbo kayak kebab ketch kitty knock koala label lance large laser later laugh layer learn lemon level light lilac limit liner lions llama local lodge logic lucky lunch lyric magic major mango maple march match mayor medal melon merry metal meter might mince minor minty mixer model money month moose motor mount mouse mouth movie muddy mural music nacho naval nerve never night ninja noble noise north notch novel nurse nutty ocean offer often olive onion opera orbit order otter outer owner oxide paddy paint panda panel paper parade party pasta patch peace peach pearl pedal penny perch petal phone photo piano piece pilot pinch pitch pizza place plain plane plant plate plaza plush point polar polka porch pouch power press price pride prize proud prune puppy purse quack queen quest quick quiet quilt quota radar radio rainy raise rally ranch range rapid raven reach ready relax relay remix rhyme rider ridge right rinse river roast robin robot rocky rodeo roost round route royal rugby ruler rusty saint salad salsa sandy sauce scale scarf scene scone scoop scout scrub seven shade shake shape share shark sharp sheep shelf shell shine shiny shirt shore short shout shrub sight silly since skate sketch skill skirt skunk slate sleep slice slide slope smart smile smoke snack snail snake sneak snowy solar solid solve sound south space spare spark speak speed spell spend spice spike spine spoon sport spray squad stack staff stage stair stamp stand stars start state steam steel stick still stone stool storm story stove straw strip study stuff sugar sunny super swamp sweep sweet swift swing sword syrup table taste teach teeth thank theme there thick thing think third thumb tiger toast today token topaz torch total touch tough tower track trade trail train treat trend trial tribe trick truck truly trunk trust truth tulip tuner twirl uncle under unity until upper usual vapor vault video vinyl viola visit vivid vocal voice wagon waist watch water whale wheat wheel where while whirl white whole wince windy witty woman world worry worth would woven wrist write yacht yearn yield young youth zebra zesty'.split(' ').filter(function fiveLetters(word) { return /^[a-z]{5}$/.test(word); });
 
@@ -2605,10 +2618,10 @@
 
   function startHangman(session) {
     session.showSetupChoice({
-      title: 'Who picks the word?',
-      text: 'The app picks a kid-friendly word and shows a clue, or each player takes a turn picking a word for everyone else.',
+      title: 'Which words?',
+      text: 'The app picks a word and shows a clue. Silly words are potty humor, like BOOGER and STINKY FEET. Or take turns: the picker sits out and scores 3 if nobody gets their word.',
       settingName: 'hangmanWords',
-      choices: [{ label: 'The app (with a clue)', value: 'app' }, { label: 'Players take turns', value: 'players' }],
+      choices: [{ label: 'The app (with a clue)', value: 'app' }, { label: '💩 Silly words', value: 'silly' }, { label: 'Players take turns picking', value: 'players' }],
       onChoose: function chooseWords(wordsMode) {
         session.showSetupChoice({
           title: 'Balloons',
@@ -2655,8 +2668,9 @@
 
     function appWord() {
       const all = [];
-      Object.keys(HANGMAN_WORDS).forEach(function addGroup(clue) {
-        HANGMAN_WORDS[clue].forEach(function addWord(word) { if (used.indexOf(word) < 0) { all.push({ word: word, clue: clue }); } });
+      const lists = wordsMode === 'silly' ? HANGMAN_SILLY_WORDS : HANGMAN_WORDS;
+      Object.keys(lists).forEach(function addGroup(clue) {
+        lists[clue].forEach(function addWord(word) { if (used.indexOf(word) < 0) { all.push({ word: word, clue: clue }); } });
       });
       const pick = pickRandom(all);
       used.push(pick.word);
@@ -2670,25 +2684,27 @@
       session.sidePanelElement.appendChild(session.createTurnBanner(picker, 'Pass to ' + picker.name));
       session.sidePanelElement.appendChild(session.createScoreChips(scores));
       const card = createElement('section', { className: 'mini-game-setup-card' });
-      card.appendChild(createElement('p', { className: 'mini-game-setup-text', text: 'Everyone else, look away. ' + picker.name + ', type a word for the others to guess (3 to 12 letters).' }));
+      card.appendChild(createElement('p', { className: 'mini-game-setup-text', text: '🤫 Everyone else, look away. ' + picker.name + ', pick a secret word for the others to guess. You sit this word out. If nobody gets it, you score ' + HANGMAN_STUMP_POINTS + '. A real word, 3 to 12 letters (no names).' }));
       const input = createElement('input', { className: 'mini-game-word-input', attributes: { type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 12, 'aria-label': 'Your secret word' } });
       input.type = 'password';
       card.appendChild(input);
       const message = session.createMessageLine('');
       card.appendChild(message);
       const group = createElement('div', { className: 'mini-game-button-group' });
-      const useButton = createButton('Use this word', function useWord() {
+      const useButton = createButton('🔒 Lock it in', function useWord() {
         const word = String(input.value || '').toLowerCase().replace(/[^a-z]/g, '');
-        if (word.length < 3 || word.length > 12) { message.textContent = 'Pick a word with 3 to 12 letters.'; return; }
-        if (!isKidSafeWord(word)) { message.textContent = 'That word isn’t allowed here. Try another word.'; return; }
+        if (!word) { message.textContent = 'Type your secret word first, or tap Pick one for me.'; return; }
+        if (word.length < 3 || word.length > 12) { message.textContent = 'Your word needs 3 to 12 letters. ' + word.toUpperCase() + ' has ' + word.length + '.'; return; }
+        if (!isKidSafeWord(word)) { message.textContent = 'That word isn’t allowed here. Pick a different one.'; return; }
         loadWordList().then(function checkWord(words) {
-          if (words && !words.has(word)) { message.textContent = word.toUpperCase() + ' isn’t in the word list. Try another word.'; return; }
+          if (words && !words.has(word)) { message.textContent = '“' + word.toUpperCase() + '” isn’t in the word list. Names and made-up words don’t count. Try another, or tap Pick one for me.'; return; }
           state.word = word;
           state.clue = '';
           render();
         });
       }, { isPrimary: true });
       useButton.setAttribute('data-mini-game-action', 'use-word');
+      input.addEventListener('keydown', function enterLocks(event) { if (event.key === 'Enter') { event.preventDefault(); useButton.click(); } });
       const randomButton = createButton('Pick one for me', function randomWord() {
         const pick = appWord();
         state.word = pick.word;
@@ -2716,7 +2732,7 @@
       state.justPopped = false;
       if (hits) {
         scores[state.current] += hits;
-        if (state.word.split('').every(function shown(ch) { return state.guessed.indexOf(ch) >= 0; })) {
+        if (state.word.split('').every(function shown(ch) { return ch === ' ' || state.guessed.indexOf(ch) >= 0; })) {
           scores[state.current] += HANGMAN_SOLVE_BONUS;
           endWord(guesser.name + ' finished it (+' + HANGMAN_SOLVE_BONUS + ')');
           return;
@@ -2759,6 +2775,7 @@
       if (state.clue) { stage.appendChild(createElement('p', { className: 'mini-game-hangman-clue', text: 'Clue · ' + state.clue })); }
       const slots = createElement('div', { className: 'mini-game-hangman-slots', attributes: { 'aria-label': 'The word' } });
       state.word.split('').forEach(function addSlot(ch) {
+        if (ch === ' ') { slots.appendChild(createElement('span', { className: 'mini-game-hangman-slot mini-game-hangman-gap' })); return; }
         slots.appendChild(createElement('span', { className: 'mini-game-hangman-slot', text: revealAll || state.guessed.indexOf(ch) >= 0 ? ch.toUpperCase() : '' }));
       });
       stage.appendChild(slots);
