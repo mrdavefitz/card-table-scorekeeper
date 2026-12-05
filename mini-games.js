@@ -2093,7 +2093,7 @@
     slidePuzzle: { id: 'slide-puzzle', title: 'Slide Puzzle', question: 'Which board?', text: 'Put the tiles back in order, 1 in the top left.', settingName: 'slideBoard',
       choices: [{ label: '3×3 · 8 tiles', value: 3 }, { label: '4×4 · 15 tiles', value: 4 }],
       options: function (v) { return { board: v }; }, limit: function (v) { return { 3: 180, 4: 600 }[v]; } },
-    chipStack: { id: 'chip-stack', title: 'Chip Stack', question: 'How long a run?', text: 'Swipe to slide the chips. Two the same stack into one worth double.', settingName: 'chipMinutes',
+    chipStack: { id: 'chip-stack', title: 'Chip Stack', question: 'How long a run?', text: 'Swipe to slide the chips. Two of the same stack into one worth double.', settingName: 'chipMinutes',
       choices: [{ label: '2 minutes', value: 2 }, { label: '3 minutes', value: 3 }],
       options: function () { return {}; }, limit: function (v) { return v * 60; } }
   };
@@ -3019,7 +3019,7 @@
       key: 'mazeHunters',
       title: 'Maze Hunters',
       playerRange: [1, 4],
-      description: 'Drive little tanks round a maze and bounce shells off the walls. Up to 4 people round one screen, each with their own pad and Fire button.',
+      description: 'Drive little tanks around a maze and bounce shells off the walls. Up to 4 people around one screen, each with their own pad and Fire button.',
       start: startMazeHunters
     },
     {

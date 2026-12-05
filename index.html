@@ -1436,7 +1436,7 @@
         <button type="button" data-theme-choice="dark">Dark</button>
         <button type="button" data-theme-choice="auto">Auto</button>
       </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
-      <div class="setting" data-setting="accent"><span class="section-label">App colour</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App colour"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
       <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
       <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
         <button type="button" data-simple-choice="off">Off</button>
@@ -1587,7 +1587,7 @@
             <button type="button" data-theme-choice="dark">Dark</button>
             <button type="button" data-theme-choice="auto">Auto</button>
           </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="accent"><span class="section-label">App colour</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App colour"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
           <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
           <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
             <button type="button" data-simple-choice="off">Off</button>
@@ -2241,7 +2241,7 @@ const GAME_LIBRARY = {
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     scoreUnit: { one: "trio", many: "trios" },
     summary: "Most trios wins",
-    note: "An original House Rules game. At the table, enter how many trios each player took this game. Same trio rule as House Rules: shape, colour, count and fill each all the same or all different."
+    note: "An original House Rules game. At the table, enter how many trios each player took this game. Same trio rule as House Rules: shape, color, count and fill each all the same or all different."
   },
   wordGrid: { wordCheck: "words",
     title: "Word Grid",
@@ -2266,7 +2266,7 @@ const GAME_LIBRARY = {
   },
   colorFlood: {
     title: "Color Flood",
-    aliases: ["flood", "colour flood", "flood it", "fill the board"],
+    aliases: ["flood", "color flood", "colour flood", "flood it", "fill the board"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     entryStyle: "winners",
     scoreUnit: { one: "win", many: "wins" },
@@ -2585,7 +2585,7 @@ const GAME_LIBRARY = {
     playerRange: [1, 4],
     miniGame: "mazeHunters",
     summary: "Play on this phone \u00b7 most points",
-    note: "Tap Play on this phone: up to 4 people sit round the screen, each with their own pad and Fire button. Save result keeps everyone's points."
+    note: "Tap Play on this phone: up to 4 people sit around the screen, each with their own pad and Fire button. Save result keeps everyone's points."
   },
   klondike: {
     title: "Klondike",
@@ -3183,11 +3183,11 @@ function capitalize(text) {
 const GAME_RULES = {
   rollCall: {
     like: "Yahtzee",
-    players: "2 to 6 players (or practise alone).",
+    players: "2 to 6 players (or practice alone).",
     needs: "5 dice and a score sheet with 13 boxes for each player.",
     goal: "Fill all 13 boxes on your sheet with the biggest scores you can roll.",
     setup: ["Everyone gets an empty score sheet: 6 top boxes (Ones to Sixes) and 7 bottom boxes."],
-    start: "Pick someone to go first. Play goes round the table, 13 turns each.",
+    start: "Pick someone to go first. Play goes around the table, 13 turns each.",
     play: ["Roll all 5 dice.", "Keep any dice you like and roll the rest. You get up to 3 rolls in all.", "Then write a score in one empty box on your sheet. Nothing fits? Score 0 in a box."],
     details: ["Each box is used once. After 13 turns your sheet is full.", "Another Roll Call! after 50 in that box: a 100 bonus, and full house and the runs count in full."],
     scoring: ["Top boxes: add up just the dice of that number (three 4s in Fours = 12). Top boxes adding up to 63 or more: 35 bonus.", "3 of a kind and 4 of a kind: total of all 5 dice. Full house (3 alike + 2 alike): 25.", "Small run (4 in a row): 30. Big run (5 in a row): 40. Roll Call! (all 5 alike): 50. Chance: any dice, their total.", "Each round here is one turn for each player: enter what you wrote in the box (0 for a scratch). Add 35 on the turn your top section reaches 63, and 100 for each extra Roll Call! bonus."],
@@ -3196,23 +3196,23 @@ const GAME_RULES = {
   },
   pegJump: {
     like: "Triangle Peg Game",
-    players: "2 to 6 players (or practise alone).",
+    players: "2 to 6 players (or practice alone).",
     needs: "A peg board: the triangle (15 holes) or the cross (33 holes), full of pegs except one hole.",
     goal: "Jump pegs until none can jump. Fewest pegs left wins. One peg left is perfect.",
     setup: ["Fill every hole with a peg except one: the top of the triangle, or the middle of the cross.", "Everyone gets the same board and plays their own at the same time."],
     start: "There are no turns. Everyone starts jumping together.",
-    play: ["Pick a peg next to another peg, with an empty hole just past it.", "Jump over that peg into the empty hole, in a straight line.", "Take the peg you jumped over off the board.", "Keep jumping until no peg can jump any more."],
-    scoring: ["Count the pegs left on your board. Fewest wins; a tie shares the win.", "1 peg: genius. 2: very smart. 3: pretty good. 4: not bad. 5 or more: keep practising.", "Each round here is one board: type the pegs each player had left. Fewest pegs after the last round wins."],
+    play: ["Pick a peg next to another peg, with an empty hole just past it.", "Jump over that peg into the empty hole, in a straight line.", "Take the peg you jumped over off the board.", "Keep jumping until no peg can jump anymore."],
+    scoring: ["Count the pegs left on your board. Fewest wins; a tie shares the win.", "1 peg: genius. 2: very smart. 3: pretty good. 4: not bad. 5 or more: keep practicing.", "Each round here is one board: type the pegs each player had left. Fewest pegs after the last round wins."],
     tips: ["Work from the edges in: pegs stuck in corners are the hardest to clear.", "Before you jump, check you aren't leaving one peg all alone.", "On the triangle, start by jumping into the empty top hole."],
     end: "When nobody can jump, the fewest pegs left wins."
   },
   starHop: {
     like: "Chinese Checkers",
     players: "2, 3, 4 or 6 players (5 works too).",
-    needs: "A six-pointed star board and 6 marbles each (quick) or 10 each (classic), one colour per player.",
+    needs: "A six-pointed star board and 6 marbles each (quick) or 10 each (classic), one color per player.",
     goal: "Be first to move all your marbles into the point of the star straight across from where you start.",
     setup: ["Each player fills one point of the star with their marbles. Two players sit opposite each other; three use every other point."],
-    start: "Pick someone to go first. Play goes round the table.",
+    start: "Pick someone to go first. Play goes around the table.",
     play: ["Move one marble to an empty hole right next to it.", "Or hop over one marble (anyone's) into the empty hole just past it, in a straight line.", "After a hop you may keep hopping with the same marble, in any direction, as far as the hops go.", "Nothing is captured: hopped marbles stay where they are."],
     details: ["You can pass through other points, but you can only stop in the middle, your own point or your goal.", "A rival marble left in your goal can't block you: fill every other hole and you win.", "A long game has a move limit; then whoever has the most marbles home wins."],
     scoring: ["The first player with a full goal wins.", "Each round here is one game: tap Won? next to the winner."],
@@ -3223,9 +3223,9 @@ const GAME_RULES = {
     like: "Parcheesi or Ludo",
     players: "2 to 4 players.",
     needs: "A cross-shaped race board, 4 pawns each (2 for a quick game), and two dice.",
-    goal: "Be first to race all your pawns round the board and up your coloured lane into the middle.",
-    setup: ["Every pawn starts in its nest, the big coloured corner.", "Each colour has a start square next to its nest and a coloured lane leading home."],
-    start: "Pick someone to go first. Play goes round the table.",
+    goal: "Be first to race all your pawns around the board and up your colored lane into the middle.",
+    setup: ["Every pawn starts in its nest, the big colored corner.", "Each color has a start square next to its nest and a colored lane leading home."],
+    start: "Pick someone to go first. Play goes around the table.",
     play: ["Roll both dice. Use each die to move a pawn: one pawn twice, or two pawns.", "A 5 brings a pawn out of the nest onto your start square. So do two dice that add up to 5.", "Land on a rival to send it back to its nest; then move any pawn 20 more. Getting a pawn home gives a 10 bonus.", "Rolled doubles? Roll again after you move."],
     details: ["Squares with a star are safe: you can't land on a rival there.", "Two of your pawns on one square make a wall. Nobody can pass it, not even your own pawns.", "You need the exact number to get home. A die nobody can use is lost.", "Three doubles in a row end your turn."],
     scoring: ["First player with every pawn home wins.", "Each round here is one game: tap Won? next to the winner."],
@@ -3443,7 +3443,7 @@ const GAME_RULES = {
     needs: "A Flip 7 deck (94 cards): number cards 0 to 12 (twelve 12s, eleven 11s, down to one 1 and one 0), plus action cards and modifier cards.",
     goal: "Push your luck: collect number cards without getting the same number twice.",
     play: [
-      "Pick a dealer. The dealer deals one card face up to each player, including themself. If an action card comes up, stop and use it right away, then keep dealing.",
+      "Pick a dealer. The dealer deals one card face up to each player, including the dealer. If an action card comes up, stop and use it right away, then keep dealing.",
       "Then the dealer goes around the table. Each player still in the round says “hit” (the dealer flips them another card) or “stay” (keep your points and sit out the rest of the round). You can only stay once you have at least one card.",
       "Put your number cards in a row. If you get a number you already have, you bust: you are out of the round and score nothing.",
       "Modifier cards (+2 to +10 and ×2) go above your row. They never bust you.",
@@ -4536,7 +4536,7 @@ const GAME_RULES = {
     scoring: [
       "The player who goes out scores 0.",
       "Everyone else adds up cards left: 2 to 9 are 5 each; 10, J, Q, K 10 each; aces and jokers 15 each.",
-      "Add 50 for a lay down you couldn't finish. For the perfect cut, switch +/− to − and enter 50 (plus or minus anything else that round).",
+      "Add 50 for a lay-down you couldn't finish. For the perfect cut, switch +/− to − and enter 50 (plus or minus anything else that round).",
       "In the app, tap who went out (they get 0), then type everyone else's total."
     ],
     tips: [
@@ -4940,7 +4940,7 @@ const GAME_RULES = {
     players: "1 to 4 players round this screen; 2 to 6 in House Rules.",
     needs: "This phone or a tablet laid flat (Play on this phone), or House Rules on everyone's phones.",
     goal: "Be the last tank rolling. Score points for every tank you hit.",
-    setup: ["Pick Battle or Hunt together, what score wins, and a speed.", "Everyone sits round the screen: each person has a pad and a Fire button in their own colour. Players 2 and 4 sit across the table."],
+    setup: ["Pick Battle or Hunt together, what score wins, and a speed.", "Everyone sits around the screen: each person has a pad and a Fire button in their own color. Players 2 and 4 sit across the table."],
     start: "Every tank starts in a corner of the same maze. After a 3-second countdown, go!",
     play: ["Push your pad toward where you want to go: your tank turns and drives there.", "Tap Fire to shoot.", "Bounce shells off the walls to hit tanks around corners."],
     details: ["Shells bounce up to 3 times, then fade. You can have 3 in the air at once, and your own shells can hit you.", "One hit knocks a tank out for the round. A shield pickup saves you once.", "Every round is a new maze: Backyard, Crossroads, Hedge maze, Ice rink (tanks slide), Tunnels (you only see near you) and Moving walls.", "Hunt together: clear every hunter tank to reach the next level. You get 3 tries for 12 levels."],
@@ -4955,7 +4955,7 @@ const GAME_RULES = {
     goal: "Get all 52 cards onto four home piles, one per suit, from ace up to king.",
     setup: ["Deal seven columns: 1 card in the first, up to 7 in the last. Only the top card of each is face up.", "The rest of the deck is the draw pile."],
     start: "Press Start. The clock runs after 3, 2, 1.",
-    play: ["Tap a card: it jumps home or onto a card one higher of the other colour (a red 6 on a black 7).", "Tap the draw pile to turn over more cards. When it's empty, tap it to go round again.", "When a face-down card is uncovered it turns over by itself."],
+    play: ["Tap a card: it jumps home or onto a card one higher of the other color (a red 6 on a black 7).", "Tap the draw pile to turn over more cards. When it's empty, tap it to go around again.", "When a face-down card is uncovered it turns over by itself."],
     details: ["You can move a run of face-up cards together.", "Only a king can go in an empty column.", "Cards that are safe to send home go there by themselves.", "Turn over: one card (easier) or three (harder)."],
     scoring: ["Race: everyone gets the same puzzle at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.", "With real cards: everyone deals their own deck and plays at once. Score the cards you got home; the first to finish adds 10."],
     tips: ["Uncover face-down cards first: that's where the cards you need are hiding.", "Don't rush to empty a column unless you have a king ready for it."],
@@ -4967,7 +4967,7 @@ const GAME_RULES = {
     goal: "Get all 52 cards onto four home piles, one per suit, from ace up to king.",
     setup: ["Deal the whole deck face up into eight columns.", "Four free cells and four home piles sit above."],
     start: "Press Start. The clock runs after 3, 2, 1.",
-    play: ["Tap a card: it jumps home, onto a card one higher of the other colour, or into a free cell.", "Free cells hold one card each while you dig for what you need."],
+    play: ["Tap a card: it jumps home, onto a card one higher of the other color, or into a free cell.", "Free cells hold one card each while you dig for what you need."],
     details: ["You can move several cards at once when enough free cells and empty columns are open to help. The game shows how many.", "Any card can go in an empty column.", "Safe cards go home by themselves."],
     scoring: ["Race: everyone gets the same puzzle at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.", "With real cards: everyone deals their own deck and plays at once. Score the cards you got home; the first to finish adds 10."],
     tips: ["Free the aces and twos first.", "An empty column is worth more than a free cell. Keep one open if you can."],
@@ -5045,7 +5045,7 @@ const GAME_RULES = {
     setup: ["One player thinks of a five-letter word. Everyone else writes guesses, and the thinker marks each letter."],
     start: "Everyone starts at once. You get six tries per word.",
     play: ["Type any real five-letter word and tap Enter.", "Read the marks: green with a bar is the right letter in the right spot. Yellow with a dot is in the word, but in another spot. Dark is not in the word.", "Use what you learned for your next word."],
-    details: ["Other players see the colours of your tries, never your letters.", "A letter that's in the word twice can be marked twice.", "When everyone is done, the word shows and each player taps Next word."],
+    details: ["Other players see the colors of your tries, never your letters.", "A letter that's in the word twice can be marked twice.", "When everyone is done, the word shows and each player taps Next word."],
     scoring: ["Crack it in 1 try: 6 points. 2 tries: 5. Down to 1 point on your sixth try.", "Run out of tries: 0."],
     tips: ["Start with a word with lots of common letters, like CRANE or STORM.", "Don't reuse letters that came up dark."],
     end: "After the last word, the most points wins."
@@ -5059,16 +5059,16 @@ const GAME_RULES = {
     start: "The app picks who goes first. Your own secret person shows at the bottom of your screen.",
     play: ["Tap Ask a question and pick one, like \"Do they wear glasses?\"", "The app answers yes or no for the other player, and turns down the faces that don't fit.", "Or tap a face twice to guess it. Guess right and you win."],
     details: ["A wrong guess ends your turn, or loses the game if the room set it that way.", "Questions you've asked stay in the list, marked asked."],
-    tips: ["Ask questions that split the faces about in half, like hair colour or glasses.", "Only guess when one or two faces are left."],
+    tips: ["Ask questions that split the faces about in half, like hair color or glasses.", "Only guess when one or two faces are left."],
     end: "The first player to guess the other's secret person wins."
   },
   backgammon: {
     players: "2 players.",
-    needs: "A backgammon board, 15 checkers of each colour and two dice each (or one pair to share).",
+    needs: "A backgammon board, 15 checkers of each color and two dice each (or one pair to share).",
     goal: "Be first to move all 15 of your checkers around the board, into your home corner and off.",
     setup: ["Each player starts with 15 checkers: 2 far away, 5 at the middle of the far side, 3 near the middle of your side and 5 in your home corner."],
     start: "Each player rolls one die. The higher roll goes first and plays both numbers.",
-    play: ["Roll two dice.", "Move one checker by each number, toward your home. Doubles move four times.", "You can't land on a point with two or more of the other colour. Land on one alone and it goes to the bar."],
+    play: ["Roll two dice.", "Move one checker by each number, toward your home. Doubles move four times.", "You can't land on a point with two or more of the other color. Land on one alone and it goes to the bar."],
     details: ["A checker on the bar must come back in on the far side before you move anything else.", "You must use both numbers if you can. If only one can be used, use the bigger one.", "Once all 15 are home, roll to bear them off. A high number can take off your farthest checker."],
     scoring: ["A win is 1 point. Win before the other player has borne any off: a gammon, 2. If they also still have a checker on the bar or in your home: a backgammon, 3."],
     tips: ["Keep checkers in pairs: two on a point can't be hit.", "Build a wall of points in front of a checker you've sent to the bar."],
@@ -5078,9 +5078,9 @@ const GAME_RULES = {
     players: "2 to 6 players.",
     needs: "House Rules on each phone (it deals the cards). At the table, this just keeps the score.",
     goal: "Find the most trios before time runs out or the deck is used up.",
-    setup: ["12 cards are laid out. Every card has a shape, a colour, a count (1 to 3) and a fill (solid, striped or empty)."],
+    setup: ["12 cards are laid out. Every card has a shape, a color, a count (1 to 3) and a fill (solid, striped or empty)."],
     start: "Everyone plays at once. There are no turns.",
-    play: ["Look for three cards that make a trio.", "A trio: for each of shape, colour, count and fill, the three cards are all the same or all different.", "Claim the three cards. A real trio is yours, and new cards fill the gaps."],
+    play: ["Look for three cards that make a trio.", "A trio: for each of shape, color, count and fill, the three cards are all the same or all different.", "Claim the three cards. A real trio is yours, and new cards fill the gaps."],
     details: ["Claim three that aren't a trio and you sit out for 3 seconds.", "If no trio can be made, 3 more cards are added."],
     tips: ["If two cards match on something, the third must match too. If they differ, the third must be the remaining kind.", "Pick any two cards: only one card in the whole deck completes their trio. Look for it."],
     end: "When time's up, or the deck runs out with no trio left, most trios wins."
@@ -5122,12 +5122,12 @@ const GAME_RULES = {
   colorFlood: {
     players: "2 to 4 players.",
     needs: "House Rules on each phone.",
-    goal: "Own the biggest area of the board when nobody can grow any more.",
-    setup: ["The board is a grid of six colours. Each player starts in a corner."],
+    goal: "Own the biggest area of the board when nobody can grow anymore.",
+    setup: ["The board is a grid of six colors. Each player starts in a corner."],
     start: "Players take turns, in seat order.",
-    play: ["Pick a colour.", "Your whole area turns that colour and takes every touching square of it.", "You can't pick your own colour or a colour another player has right now."],
-    details: ["Each colour button shows how many squares it would add.", "A player who can't grow any more is skipped."],
-    tips: ["Grow toward the middle early: it touches the most squares.", "Sometimes the best move is the colour your opponent needs next."],
+    play: ["Pick a color.", "Your whole area turns that color and takes every touching square of it.", "You can't pick your own color or a color another player has right now."],
+    details: ["Each color button shows how many squares it would add.", "A player who can't grow anymore is skipped."],
+    tips: ["Grow toward the middle early: it touches the most squares.", "Sometimes the best move is the color your opponent needs next."],
     end: "When nobody can grow, the biggest area wins."
   },
   echo: {
@@ -5147,7 +5147,7 @@ const GAME_RULES = {
     goal: "Trap your opponent's king so it can't escape. That's checkmate, and it wins.",
     setup: [
       "Put the board so each player has a light square in the right-hand corner.",
-      "Back row, from the corners in: rooks, knights, bishops. The queen goes on her own colour (white queen on light, black queen on dark), the king beside her.",
+      "Back row, from the corners in: rooks, knights, bishops. The queen goes on her own color (white queen on light, black queen on dark), the king beside her.",
       "Fill the row in front with 8 pawns."
     ],
     start: "White moves first, then you take turns.",
@@ -5353,7 +5353,7 @@ const GAME_RULES = {
       "Everyone races at once, with no turns: build your own grid of connected words, like a crossword. Words read left to right or top to bottom. You may rearrange your grid any time.",
       "Peel: when you have placed every tile you hold, call “Peel!” Every player, you included, takes 1 more tile from the Bunch.",
       "Dump: whenever you like, put 1 tile you don't want back in the Bunch face down and take 3 instead. You can dump as often as you like, and it does not affect anyone else.",
-      "When the Bunch has fewer tiles than there are players, nobody peels any more. The next player to use all their tiles in one connected grid calls “Bananas!”",
+      "When the Bunch has fewer tiles than there are players, nobody peels anymore. The next player to use all their tiles in one connected grid calls “Bananas!”",
       "Everyone checks that player's grid. A misspelled word, a name (proper noun) or an abbreviation is a Rotten Banana: that player is out of this hand, their tiles go back in the Bunch face down, and everyone else keeps playing until someone calls Bananas! with a good grid.",
       "Gentler versions: Banana Smoothie deals all the tiles out evenly at the start, with no peeling or dumping (if everyone gets stuck, the longest word wins). Banana Café is 21 tiles each, with dumping but no peeling."
     ],
@@ -5380,7 +5380,7 @@ const GAME_RULES = {
     needs: "One deck of 52 cards (two decks for 7 or more players).",
     goal: "Be the first to get rid of all your cards, by bluffing if you have to.",
     setup: ["Deal all the cards, one at a time, face down. Some players may get one more card than others."],
-    start: "The player left of the dealer plays aces, the next player 2s, then 3s, up to kings and round again.",
+    start: "The player left of the dealer plays aces, the next player 2s, then 3s, up to kings and around again.",
     play: ["Put 1 to 4 cards face down on the pile and say they're the rank it's up to. You may lie!", "Anyone can call Cheat! before the next player plays.", "On a Cheat! call the cards are turned over. If any is wrong, the liar picks up the whole pile. If all are true, the caller does."],
     tips: ["Mix true plays with small lies.", "Call Cheat! when someone claims cards you're holding."],
     end: "The first to play their last card, and not get caught, wins the hand."
@@ -5526,7 +5526,7 @@ const GAME_RULES = {
     start: "Your boats are placed for you. Tap Shuffle for a new spread, tap a boat then a square to move it, or tap a boat twice to turn it. Tap Ready.",
     play: [
       "Tap a square in Their waters to fire.",
-      "A splash is a miss. A burst and a flame is a hit.",
+      "A splash is a miss. A burst or a flame is a hit.",
       "Hit every square of a boat and it sinks. Everyone is told which boat it was."
     ],
     details: [
@@ -5555,7 +5555,7 @@ const GAME_RULES = {
       "Four of yours in a row wins."
     ],
     details: [
-      "An arrow is greyed out when the first square of its lane is taken.",
+      "An arrow is grayed out when the first square of its lane is taken.",
       "If the board fills with no four in a row, it's a draw."
     ],
     scoring: [
@@ -5604,7 +5604,7 @@ const GAME_RULES = {
       "Tap one of your pieces, then a gold square.",
       "Next door (even on a slant): a new piece grows there and the old one stays.",
       "Two squares away: the piece jumps there and its old square empties.",
-      "Every enemy piece touching where you land turns your colour."
+      "Every enemy piece touching where you land turns your color."
     ],
     details: [
       "If you can't move, your turn is skipped.",
@@ -5919,7 +5919,7 @@ const GAME_RULES = {
       "Slap the smaller pile: fewer cards to get rid of next deal.",
       "Turn over face-down cards as soon as you can."
     ],
-    end: "Play as many games as you like. The most wins is champion. Play as many games as you like, then tap End game."
+    end: "Play as many games as you like, then tap End game. Whoever has the most wins is champion."
   },
   spoons: {
     players: "3 to 12 players; 4 to 7 is best.",
@@ -6035,7 +6035,7 @@ const GAME_RULES = {
       "Card values: ace 1, 2 to 10 their number. Jacks, queens and kings have no number: each only takes one card of the same rank.",
       "One card can capture several things at once: a 9 can take a 9 plus a 6 and a 3.",
       "You must hold a card of a build's total. A build is only taken whole, by its number, and anyone holding that card may take it.",
-      "You can raise a build (a 2 on a 7 makes 9) if you hold the new total, or add cards making the same total for a double build, which can't change any more.",
+      "You can raise a build (a 2 on a 7 makes 9) if you hold the new total, or add cards making the same total for a double build, which can't change anymore.",
       "You may trail even when you could capture, but not while a build you last made or raised is on the table.",
       "After the last card, whoever made the last capture takes the cards left on the table.",
       "House rule: a sweep (taking every table card at once) is worth 1."
@@ -6153,7 +6153,7 @@ const GAME_RULES = {
   },
   whist: {
     players: "4 players in two teams of two. Partners sit across from each other.",
-    needs: "A standard 52-card deck, no jokers. This guide is American short whist: no honours, game to 7. English short whist plays to 5 and adds honours (see the last step).",
+    needs: "A standard 52-card deck, no jokers. This guide is American short whist: no honors, game to 7. English short whist plays to 5 and adds honors (see the last step).",
     goal: "With your partner, win more of the 13 tricks than the other team. Every trick past six scores a point. First team to 7 wins.",
     setup: [
       "Deal all 52 cards face down, one at a time, so everyone has 13.",
@@ -6169,12 +6169,12 @@ const GAME_RULES = {
       "Aces are high.",
       "Partners don't show or talk about their cards.",
       "Revoke (not following suit when you could): your team gives 3 tricks to the other team.",
-      "English short whist: play to 5 and score honours. A team dealt all four of A K Q J of trump scores 4; three of them scores 2."
+      "English short whist: play to 5 and score honors. A team dealt all four of A K Q J of trump scores 4; three of them scores 2."
     ],
     scoring: [
       "The first six tricks score nothing. Each trick past six is 1 point: 7 tricks is 1, 13 tricks is 7.",
       "Add teams as players. Tap the team that won 7 or more tricks and type its tricks minus 6; the other team gets 0. Then tap Next round.",
-      "Playing English rules: add honours to the team's number when the trick winners also held them. If the other team held the honours, both teams score that hand: switch Each round to Everyone types a score under Adjust rules or name, and type both numbers."
+      "Playing English rules: add honors to the team's number when the trick winners also held them. If the other team held the honors, both teams score that hand: switch Each round to Everyone types a score under Adjust rules or name, and type both numbers."
     ],
     tips: [
       "Lead from your longest suit.",
@@ -19065,7 +19065,7 @@ const GAME_EXPLAINERS = {
       { stack: 24, label: "Draw pile" },
       { note: "4 home piles above, one per suit" }
     ],
-    turn: ["Move a card onto one higher, other colour", "or send it home", "or turn over the draw pile"],
+    turn: ["Move a card onto one higher, other color", "or send it home", "or turn over the draw pile"],
     values: [
       { faces: ["A♥", "2♥", "3♥"], points: "Home piles go up from the ace, one suit each" },
       { faces: ["8♠", "7♥", "6♣"], points: "Columns go down, red and black taking turns" },
@@ -19077,7 +19077,7 @@ const GAME_EXPLAINERS = {
       { row: 8, up: true, faces: ["5♠", "2♦", "4♦", "Q♣", "K♦", "Q♥", "J♥", "8♣"], label: "The whole deck face up in 8 columns" },
       { note: "4 free cells and 4 home piles above" }
     ],
-    turn: ["Move a card onto one higher, other colour", "or park it in a free cell", "or send it home"],
+    turn: ["Move a card onto one higher, other color", "or park it in a free cell", "or send it home"],
     values: [
       { faces: ["A♣", "2♣", "3♣"], points: "Home piles go up from the ace, one suit each" },
       { faces: ["9♦", "8♣", "7♥"], points: "Columns go down, red and black taking turns" },
@@ -19136,7 +19136,7 @@ const GAME_EXPLAINERS = {
     setup: [
       { tokens: 2, tone: "silver", mark: "2", label: "Two chips on a 4×4 table" }
     ],
-    turn: ["Swipe: every chip slides", "Two the same stack into one", "A new chip lands"],
+    turn: ["Swipe: every chip slides", "Two of the same stack into one", "A new chip lands"],
     values: [
       { label: "2 + 2", points: "4 points" },
       { label: "4 + 4", points: "8 points" },
@@ -21158,7 +21158,7 @@ const GAME_EXPLAINERS = {
   chess: {
     setup: [
       { note: "8×8 board: a light square in each player's right-hand corner" },
-      { note: "Back row: rook, knight, bishop, queen, king, bishop, knight, rook. Queen on her own colour" },
+      { note: "Back row: rook, knight, bishop, queen, king, bishop, knight, rook. Queen on her own color" },
       { note: "8 pawns on the row in front" }
     ],
     turn: [

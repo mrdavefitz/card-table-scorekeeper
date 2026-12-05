@@ -15,12 +15,12 @@ A free scorekeeper for card, dice and table games, for 1 to 8 players. Open it o
 - Search, favorites (tap ☆ to pin a game to the top) and recent games.
 - Score entry where everyone needs a score before the next round, rounds you can fix later, standings with one tick per round, and a trend chart.
 - A check that each Hearts hand adds up to 26 (shooting the moon counts too).
-- Light, Dark and Auto themes and six app colours, the same as House Rules. Scores are saved on the device; nothing is sent anywhere.
+- Light, Dark and Auto themes and six app colors, the same as House Rules. Scores are saved on the device; nothing is sent anywhere.
 - Soft game sounds (on by default, Display › Sound to mute this device), a versus splash when a game starts, callouts for Farkle rolls in the dice tool and for Gin, Blackjack and bust hands, and a gold ring on whoever's turn it is in the pass-the-phone games, all matching House Rules. A Display setting changed from its default shows amber with a Reset.
 
 ## Look
 
-The app follows the family dashboard standard, shared with House Rules (see `docs/SYNC-SCOREKEEPER.md` in that repository): flat neutral grounds, Inter with a mono face for numbers, the app colour only on the main button and the selected rail item, pastel seat colours, a left icon rail on laptops and drill-down rows on phones. Game pieces in the guides keep their faces and a hairline shadow.
+The app follows the family dashboard standard, shared with House Rules (see `docs/SYNC-SCOREKEEPER.md` in that repository): flat neutral grounds, Inter with a mono face for numbers, the app color only on the main button and the selected rail item, pastel seat colors, a left icon rail on laptops and drill-down rows on phones. Game pieces in the guides keep their faces and a hairline shadow.
 
 ## Files
 
@@ -32,3 +32,4 @@ The app follows the family dashboard standard, shared with House Rules (see `doc
 | `manifest.webmanifest` | Name, icons and colors used when the app is installed |
 | `fonts/` | Inter (300 to 800) and Space Grotesk (SIL Open Font License) |
 | `icons/` | Home screen and browser icons |
+| `scripts/spelling.mjs` | Spelling check for every string people see: American spelling (color, gray, favorite), common typos, doubled words, "1 points". Run `node scripts/spelling.mjs` before a release; the same file runs in House Rules' tests |
