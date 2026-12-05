@@ -6,13 +6,13 @@
    names, badges, colors and dates. */
 (function () {
   const SEASONS = [
-    { id: "classic", name: "Classic", badge: "🍪", money: "cookies", accent: null, deco: null },
-    { id: "christmas", name: "Christmas", badge: "🎄", money: "ornaments", accent: "#e8574c", deco: "snow", from: [12, 1], to: [12, 31] },
-    { id: "halloween", name: "Halloween", badge: "🎃", money: "candies", accent: "#f08a3c", deco: "bats", from: [10, 1], to: [10, 31] },
-    { id: "thanksgiving", name: "Thanksgiving", badge: "🦃", money: "pies", accent: "#e0a040", deco: "leaves", from: [11, 1], to: [11, 30] },
-    { id: "valentines", name: "Valentine's", badge: "💘", money: "hearts", accent: "#f0708a", deco: "hearts", from: [2, 1], to: [2, 14] },
-    { id: "spring", name: "Spring", badge: "🐣", money: "eggs", accent: "#a98be0", deco: "petals", from: [3, 20], to: [4, 30] },
-    { id: "summer", name: "Summer", badge: "🏖️", money: "seashells", accent: "#3fb8c8", deco: "bubbles", from: [6, 15], to: [8, 31] }
+    { id: "classic", decor: [], name: "Classic", badge: "🍪", money: "cookies", accent: null, deco: null },
+    { id: "christmas", decor: ["🎄", "⛄", "🎁", "🦌"], name: "Christmas", badge: "🎄", money: "ornaments", accent: "#e8574c", deco: "snow", from: [12, 1], to: [12, 31] },
+    { id: "halloween", decor: ["🎃", "👻", "🕸️", "🦉"], name: "Halloween", badge: "🎃", money: "candies", accent: "#f08a3c", deco: "bats", from: [10, 1], to: [10, 31] },
+    { id: "thanksgiving", decor: ["🦃", "🌽", "🍁", "🥧"], name: "Thanksgiving", badge: "🦃", money: "pies", accent: "#e0a040", deco: "leaves", from: [11, 1], to: [11, 30] },
+    { id: "valentines", decor: ["💝", "🌹", "💌", "🧸"], name: "Valentine's", badge: "💘", money: "hearts", accent: "#f0708a", deco: "hearts", from: [2, 1], to: [2, 14] },
+    { id: "spring", decor: ["🐰", "🌷", "🐣", "🧺"], name: "Spring", badge: "🐣", money: "eggs", accent: "#a98be0", deco: "petals", from: [3, 20], to: [4, 30] },
+    { id: "summer", decor: ["🌴", "🦀", "🍉", "🏖️"], name: "Summer", badge: "🏖️", money: "seashells", accent: "#3fb8c8", deco: "bubbles", from: [6, 15], to: [8, 31] }
   ];
   const FALL = { snow: ["❄︎", "❅︎", "❆︎"], bats: ["🦇", "🕸", "🍬"], leaves: ["🍂", "🍁", "🍂"], hearts: ["💗", "💕", "♥"], petals: ["🌸", "🌷", "🐣"], bubbles: ["🫧", "🐚", "✦"] };
   function byId(id) { return SEASONS.find(function (s) { return s.id === id; }) || SEASONS[0]; }
@@ -24,11 +24,24 @@
     const now = (d.getMonth() + 1) * 100 + d.getDate();
     return SEASONS.find(function (s) { return s.from && now >= s.from[0] * 100 + s.from[1] && now <= s.to[0] * 100 + s.to[1]; }) || SEASONS[0];
   }
+  // Decorations, the same as House Rules: an emoji drawn into a small SVG, and Christmas lights along the top.
+  function decorURL(emoji, opacity) {
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><text x="24" y="26" font-size="38" text-anchor="middle" dominant-baseline="middle" opacity="' + (opacity || 1) + '">' + emoji + "</text></svg>") + '")';
+  }
+  const LIGHTS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 16"><path d="M0 3Q20 11 40 3T80 3" fill="none" stroke="#3a5a40" stroke-width="1.4"/><ellipse cx="9" cy="8.6" rx="2.6" ry="3.6" fill="#e8574c"/><ellipse cx="24" cy="10.4" rx="2.6" ry="3.6" fill="#f2cf6b"/><ellipse cx="40" cy="7" rx="2.6" ry="3.6" fill="#4fb07a"/><ellipse cx="56" cy="10.4" rx="2.6" ry="3.6" fill="#5ab0ff"/><ellipse cx="71" cy="8.6" rx="2.6" ry="3.6" fill="#f0708a"/></svg>';
+  function garlandURL(s) {
+    if (s.id === "christmas") return 'url("data:image/svg+xml,' + encodeURIComponent(LIGHTS) + '")';
+    if (!s.decor.length) return "none";
+    const row = s.decor.map(function (e, i) { return '<text x="' + (10 + i * 20) + '" y="9" font-size="11" text-anchor="middle" dominant-baseline="middle" opacity=".8">' + e + "</text>"; }).join("");
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 16">' + row + "</svg>") + '")';
+  }
   /** Paint the season: data-season on <html> (colors in CSS) and the falling layer. */
   function apply(setting) {
     const s = seasonFor(setting);
     const root = document.documentElement;
     if (s.id === "classic") root.removeAttribute("data-season"); else root.setAttribute("data-season", s.id);
+    for (let i = 0; i < 4; i += 1) root.style.setProperty("--decor-" + (i + 1), s.decor[i] ? decorURL(s.decor[i], i < 2 ? 0.9 : 0.45) : "none");
+    root.style.setProperty("--garland", garlandURL(s));
     let layer = document.getElementById("season-fx");
     if (!s.deco) { if (layer) layer.remove(); return s; }
     if (layer && layer.dataset.deco === s.deco) return s;

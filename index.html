@@ -132,6 +132,10 @@
     100% { transform: translate3d(-8px, calc(100svh + 80px), 0) rotate(320deg); }
   }
   html.play-mode #season-fx { display: none; }
+  /* Season decorations behind everything: lights (or the season's row) along the top, a tree and a
+     snowman (or the season's pair) in the bottom corners; faint ones on the scoring screen. */
+  :root[data-season] body { background-image: var(--garland), var(--decor-1), var(--decor-2); background-repeat: repeat-x, no-repeat, no-repeat; background-size: 80px 16px, 56px 56px, 48px 48px; background-position: left top, left 8px bottom calc(8px + env(safe-area-inset-bottom, 0px)), right 8px bottom calc(8px + env(safe-area-inset-bottom, 0px)); background-attachment: fixed; }
+  :root[data-season].play-mode body { background-image: var(--garland), var(--decor-3), var(--decor-4); }
   @media (prefers-reduced-motion: reduce) { #season-fx { display: none; } }
   .setting[data-setting="season"] .setting-row { align-items: flex-start; }
   .season-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1; min-width: 0; width: 100%; }
