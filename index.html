@@ -2145,6 +2145,13 @@ const GAME_LIBRARY = {
     summary: "1 a tower survived · 3 towers · most wins",
     note: "Plays like Jenga and Uno Stacko, the same as House Rules' Tumble Tower. Each round is one tower: when it falls, type 1 for everyone except the player who knocked it over (0)."
   },
+  ringRush: {
+    title: "Ring Rush",
+    aliases: ["color stack", "color stack challenge", "rings and posts", "ring stack", "stacking rings", "ring race"],
+    entryStyle: "winners", scoreUnit: { one: "round", many: "rounds" }, settings: { modeKey: "target", targetScore: 2 },
+    summary: "First to match the card · best of 3",
+    note: "Plays like Color Stack Challenge, the same as House Rules' Ring Rush. Each round is one pattern card: tap Won? next to whoever matched the card first. First to 2 rounds wins (best of 3). The Pattern cards tool deals a card and times the race."
+  },
   coverYourAssets: { title: "Cover Your Assets", aliases: ["cya"], scoreUnit: { prefix: "$" },
     settings: { modeKey: "target", targetScore: 1000000 },
     note: "Enter each player's asset total for the round." },
@@ -3105,7 +3112,7 @@ const GAME_CATEGORIES = [
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
     gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
-    gameKeys: ["bingo", "closestGuess", "familyTrivia", "tumbleTower"] },
+    gameKeys: ["bingo", "closestGuess", "familyTrivia", "tumbleTower", "ringRush"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
     gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
@@ -3118,7 +3125,7 @@ const GAME_CATEGORIES = [
   A library entry can also carry its own playerRange, which wins.
 */
 const GAME_PLAYER_RANGES = {
-  colorClash: [2, 8], colorClashDare: [2, 8], tenSteps: [2, 6], flipStreak: [2, 8], mainStreetDeal: [2, 5], shutTheBox: [1, 6], mainStreet: [2, 6], bumpHome: [2, 4], milestones: [2, 6], cakeMystery: [2, 6], frontier: [2, 6], lineup: [2, 6], tumbleTower: [2, 6],
+  colorClash: [2, 8], colorClashDare: [2, 8], tenSteps: [2, 6], flipStreak: [2, 8], mainStreetDeal: [2, 5], shutTheBox: [1, 6], mainStreet: [2, 6], bumpHome: [2, 4], milestones: [2, 6], cakeMystery: [2, 6], frontier: [2, 6], lineup: [2, 6], tumbleTower: [2, 6], ringRush: [2, 6],
   azul: [2, 4], backgammon: [2, 2], littleStack: [2, 4], tallTowers: [2, 4], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
@@ -3156,6 +3163,7 @@ const GAME_ROUND_ENTRY = {
   frontier: { pattern: "winners", roundHint: "Tap who owns every land, or the most lands when you stop." },
   lineup: { pattern: "winners", roundHint: "Tap everyone on the side that finished its lines first." },
   tumbleTower: { pattern: "everyone", roundHint: "Tower fell: type 1 for everyone except whoever knocked it over (0)." },
+  ringRush: { pattern: "winners", roundHint: "Tap who matched the card first." },
   azul: { pattern: "everyone", roundHint: "Type each player's wall points minus floor penalties (switch +/− to − if negative). End bonuses go last." },
   bananagrams: { pattern: "winners", roundHint: "Tap who called Bananas! with a good grid. They get 1 hand won." },
   bidWhist: { pattern: "oneScorer", pickerQuestion: "Which team bid?", roundHint: "Tap the bidding team. Made it: books over six. Set: switch +/− to − and type the bid. No trump doubles." },
@@ -3620,6 +3628,19 @@ const GAME_RULES = {
     scoring: ["When the tower falls, everyone except the player who toppled it scores 1 point.", "If no block can come out at all, the tower stands and everyone scores 1.", "Each round here is one tower: 1 for everyone except whoever knocked it over."],
     tips: ["Middle blocks of full levels are the safest pulls.", "Leave tricky levels for the next player.", "Go slow and steady: wait for the needle to reach the middle of the green."],
     end: "After 3 towers (or as soon as nobody can catch up), the most points wins. Ties share the win."
+  },
+  ringRush: {
+    like: "Color Stack Challenge",
+    players: "2 to 6 players, or play alone and beat your best time.",
+    needs: "For each player: a base with 6 posts and 12 to 16 rings in 4 colors (3 or 4 of each). A deck of pattern cards. (On screen, the app deals the cards.)",
+    goal: "Be first to make your posts look exactly like the pattern card. Win the most rounds (best of 3).",
+    setup: ["Everyone starts from the same posts: rings on four posts, two posts empty. On screen they're mixed up the same way for everyone; at the table, set yours up like one player's base.", "Pick Easy cards (one color on each post) or Hard cards (colors mixed on every post)."],
+    start: "Flip a pattern card. After 3, 2, 1, go, everyone plays at once. There are no turns.",
+    play: ["Lift the top ring off any post. Only the top ring can move.", "Drop it on another post. A full post can't take another ring.", "Keep moving one ring at a time until your posts match the card, bottom to top, on the same posts.", "Matched it? Shout (or on screen it happens by itself). First to match wins the round."],
+    details: ["Easy cards: 3 rings on a post, one color per post. Hard cards: up to 5 rings, colors mixed.", "Each color has its own shape too: red circle, yellow triangle, green square, blue diamond.", "On screen, tap a post to lift its top ring, then tap where it goes. Or drag it.", "If nobody matches in time (3 minutes Easy, 5 Hard), the most rings in place wins the round."],
+    scoring: ["The first to match the card wins the round.", "Best of 3: first to win 2 rounds wins. Best of 5 and one quick round are options.", "Each round here is one pattern card: tap who matched the card first. First to 2 rounds wins."],
+    tips: ["Start from the bottom: the bottom ring of each post is the hardest to change.", "Keep an empty post free as a parking spot.", "Count how many rings sit right from the bottom up. That number never needs to change."],
+    end: "The first player to win most of the rounds wins. Alone, try to beat your best time."
   },
   rollCall: {
     like: "Yahtzee",
@@ -26831,7 +26852,7 @@ document.addEventListener("click", function (clickEvent) {
 document.addEventListener("click", function (clickEvent) {
   const toolsButton = clickEvent.target.closest("#sk-rail [data-open-tools], #play-sections [data-open-tools]");
   if (toolsButton && typeof openToolsSheet === "function") {
-    /* The Chess clock row opens that tool directly. */
+    /* The Chess clock and Pattern cards rows open that tool directly. */
     if (toolsButton.dataset.toolKey) chosenToolKey = toolsButton.dataset.toolKey;
     openToolsSheet();
   }
@@ -27009,6 +27030,8 @@ function renderPlaySections(game, view) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "") + (game.libraryKey === "ringRush"
+    ? '<button type="button" data-open-tools data-tool-key="patternCards"><span class="gr"><b>Pattern cards</b><span>Deal a card to build · race clock</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "") + '<button type="button" data-open-tools><span class="gr"><b>Dice and timer</b><span>Roll, flip, who goes first, timer</span></span><span class="chev" aria-hidden="true">›</span></button>';
   document.querySelectorAll(".crumb-game-link").forEach(function (link) { link.textContent = game.name || "Game"; });
 }

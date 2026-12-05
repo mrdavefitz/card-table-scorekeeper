@@ -87,6 +87,7 @@ const ART = {
   klondike: ['cards', ['K♠', 'Q♥', 'J♠']], freecell: ['cards', ['A♦', 'back', '2♣']], spider: ['custom', 'spider'],
   'color-clash': ['custom', 'clash'], 'color-clash-dare': ['custom', 'clashdare'], 'ten-steps': ['custom', 'steps'],
   'hive-hunt': ['custom', 'hive'], 'number-place': ['custom', 'numbers'], 'slide-puzzle': ['custom', 'slide'], 'chip-stack': ['custom', 'chips'],
+  'ring-rush': ['custom', 'rings'],
   'peg-jump': ['custom', 'pegs'], 'star-hop': ['custom', 'star'], 'home-stretch': ['custom', 'race'], 'roll-call': ['dice', [5, 5, 5]], 'rock-paper-scissors': ['custom', 'rps'],
 };
 // Our coloured deck (Color Clash, Ten Steps): a flat colour card with a tilted white tile.
@@ -123,6 +124,8 @@ const CUSTOM = {
   littlestack: () => [[30, 78, 'H', 1], [60, 78, 'A', 1], [60, 64, 'O', 2], [90, 78, 'T', 1]].map(([x, y, ch]) => `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" rx="6" fill="#f6edd6" stroke="#b99f6a" stroke-width="2"/><text x="${x}" y="${y + 7}" font-size="19" font-weight="800" text-anchor="middle" fill="${INK}" font-family="system-ui">${ch}</text>`).join('') + `<circle cx="36" cy="36" r="10" fill="#f2cf6b"/>`,
   towers: () => [[36, 4, 'W'], [60, 7, 'O'], [84, 3, 'K']].map(([x, h, ch]) => Array.from({ length: h }, (_, k) => `<rect x="${x - 11}" y="${96 - k * 10}" width="22" height="12" rx="3" fill="${k === h - 1 ? '#f6edd6' : '#d8c69e'}" stroke="#94763e"/>`).join('') + `<text x="${x}" y="${106 - (h - 1) * 10}" font-size="10" font-weight="800" text-anchor="middle" fill="${INK}" font-family="system-ui">${ch}</text>`).join(''),
   bingo: () => { let s = `<rect x="20" y="40" width="64" height="64" rx="8" fill="${PAPER}"/>`; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += (r + c) % 2 === 0 && !(r === 1 && c === 1) ? `<circle cx="${33 + c * 19}" cy="${53 + r * 19}" r="7" fill="#e255b4"/>` : ''; return s + `<circle cx="86" cy="36" r="22" fill="#fff" stroke="#4cc38a" stroke-width="6"/><text x="86" y="43" font-size="18" font-weight="800" text-anchor="middle" fill="${INK}" font-family="system-ui">42</text>`; },
+  // Ring Rush: three posts on a toy base with stacks of colored rings, one ring lifted.
+  rings: () => { const ring = (x, y, f) => `<rect x="${x - 12}" y="${y}" width="24" height="11" rx="5.5" fill="${f}"/>`; return `<rect x="14" y="16" width="92" height="88" rx="12" fill="#fbf6ec"/><rect x="20" y="88" width="80" height="9" rx="4.5" fill="#d8cbb3"/>${[34, 60, 86].map((x) => `<rect x="${x - 2.5}" y="44" width="5" height="44" rx="2.5" fill="#d8cbb3"/>`).join('')}${ring(34, 77, '#e5534b')}${ring(34, 66, '#f2cf6b')}${ring(34, 55, '#e5534b')}${ring(60, 77, '#4f8fe8')}${ring(60, 66, '#59b36b')}${ring(86, 77, '#f2cf6b')}<g transform="rotate(-8 86 32)">${ring(86, 27, '#4f8fe8')}</g><path d="M66 30q8-12 16-6" fill="none" stroke="#17181a" stroke-width="2.5" stroke-linecap="round"/>`; },
   cup: () => `<path d="M30 30h60l-8 50H38z" fill="#7a4e33"/><rect x="26" y="26" width="68" height="8" rx="4" fill="#5a3a26"/>${die(48, 94, 3, -8, 22)}${die(76, 94, 3, 10, 22)}`,
 };
 // A colour per genre (round 8: the picker was a wall of green). Flat fills, no gradients.
