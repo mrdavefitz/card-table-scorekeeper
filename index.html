@@ -734,7 +734,7 @@
   .pick-row[aria-pressed="true"] .pick-mark { background: var(--surface); color: var(--text-primary); }
   .pick-row:disabled { opacity: 0.5; }
   .end-game-button { margin-right: auto; }
-  /* Armed second tap: the attention magenta, as House Rules arms Resign/Undo/End (its PR 95). */
+  /* Armed second tap: the attention magenta, as House Rules arms Resign/Undo/End (its PR 100). */
   .end-game-button.is-confirming { background: var(--attn); border-color: var(--attn); color: #FFFFFF; }
   .entry-hint.is-balanced { color: var(--positive); }
 
@@ -24089,7 +24089,7 @@ function finishInfoFromRules(rules) {
  * @returns {Array<{title: string, visualHtml: string, textHtml: string}>}
  */
 /**
- * The written aim and ending with this game's own target (House Rules PR 99): Gin set to 50 reads
+ * The written aim and ending with this game's own target (House Rules PRs 92 and 101): Gin set to 50 reads
  * "First to 50 wins", Cribbage to 61 "Be the first to reach 61 points". Only the library's default
  * number is swapped, so other numbers in the same line ("first to 5 queens") stay as written.
  */

@@ -2625,7 +2625,7 @@
     }
 
     /* lastLine: how the line reads on the game's final word. An unsolved last word just gets its reveal,
-       because "Nobody got it" next to the winner reads as a contradiction (House Rules PR 98). */
+       because "Nobody got it" next to the winner reads as a contradiction (House Rules PRs 92 and 101). */
     function endWord(line, lastLine) {
       const finished = state.wordNumber >= count;
       if (finished && lastLine !== undefined) { line = lastLine; }
