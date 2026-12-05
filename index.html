@@ -515,9 +515,6 @@
   }
   .category-chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
   html.is-searching-games #game-category-chips, html.is-searching-games #player-count-chips { display: none; }
-  .player-count-chips { align-items: center; }
-  .player-count-chips .chips-label { flex: 0 0 auto; color: var(--text-secondary); font-size: 0.85rem; font-weight: 600; padding-right: 2px; }
-  .player-count-chips button { min-width: 44px; }
   /* The line above the list: a hint on the left, A–Z or Most played on the right. */
   .game-list-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
   .game-list-tools .segmented { width: auto; flex: 0 0 auto; display: inline-flex; }
@@ -649,7 +646,25 @@
     min-height: 56px; padding: 0; font-size: 1.5rem; line-height: 1;
     background: color-mix(in srgb, var(--game-color) 15%, var(--surface)); color: var(--text-secondary);
   }
-  .favorite-toggle[aria-pressed="true"] { color: #D4A017; }
+  .favorite-toggle[aria-pressed="true"] { color: #e9b949; }
+  .favorite-toggle.just-starred { animation: favorite-pop 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  @keyframes favorite-pop { 0% { transform: scale(.5) rotate(-30deg); } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .favorite-toggle.just-starred { animation: none; } }
+  .favorites-star, .favorites-chip-star { color: #e9b949; }
+  .favorites-hint { display: flex; gap: 16px; align-items: center; margin: 8px 0 0; padding: 16px; border-radius: 16px; background: var(--surface-muted); color: var(--text-secondary); font-size: 0.92rem; }
+  .favorites-hint b { display: block; color: var(--text-primary); font-family: var(--font-display); font-size: 1rem; margin-bottom: 2px; }
+  .favorites-hint-star { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; color: #e9b949; background: rgba(233, 185, 73, .16); }
+  /* Search and the Players pill on one line. */
+  .finder-bar { display: flex; gap: 8px; align-items: stretch; }
+  .finder-bar .search-field { flex: 1; min-width: 0; }
+  .player-pill { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 32px 0 16px; border-radius: 12px; background: var(--surface-muted); color: var(--text-secondary); }
+  .player-pill select { appearance: none; -webkit-appearance: none; border: 0; background: none; padding: 0; min-height: 0; font: 600 1rem var(--font-display); color: var(--text-primary); cursor: pointer; }
+  .player-pill select:focus { outline: none; }
+  .player-pill:focus-within { outline: 2px solid var(--text-primary); }
+  .player-pill::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .player-pill.is-set { background: var(--accent); color: var(--accent-text-on); }
+  .player-pill.is-set select { color: var(--accent-text-on); }
+  .player-pill-icon { width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
   .game-badge.is-long { font-size: 0.72rem; letter-spacing: -0.03em; }
 
   /* ---------- Four tabs ---------- */
@@ -1060,7 +1075,7 @@
   .search-custom-hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.92rem; }
   .link-button { background: none; padding: 0; min-height: 0; color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .custom-from-search { width: 100%; margin-top: 4px; }
-  .favorite-toggle[aria-pressed="true"] { color: var(--text-primary); }
+  .favorite-toggle[aria-pressed="true"] { color: #e9b949; }
 
   .setup-steps { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
   .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 8px; }
@@ -1357,15 +1372,18 @@
           per section that jumps to it (the chip for the section in view is highlighted).
         -->
         <div id="game-finder" class="game-finder">
-          <div class="search-field">
-            <span class="search-icon" aria-hidden="true"></span>
-            <input id="game-search-input" type="search" placeholder="Search 91 games, e.g. Phase 10" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+          <!-- Search and How many players share one line, the same as House Rules' game library. -->
+          <div class="finder-bar">
+            <div class="search-field">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="game-search-input" type="search" placeholder="Search 91 games" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+            </div>
+            <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
+            <label id="player-count-chips" class="player-pill"><span class="player-pill-icon" aria-hidden="true"></span><select id="player-count-select" aria-label="How many players"></select></label>
           </div>
           <!-- Section chips: jump to a kind of game. Filled in by renderCategoryChips(). -->
           <div id="game-category-chips" class="category-chips" role="group" aria-label="Jump to a kind of game"></div>
         </div>
-        <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
-        <div id="player-count-chips" class="category-chips player-count-chips" role="group" aria-label="How many are playing"></div>
         <div id="game-list" class="game-list"></div>
       </div>
 
@@ -1656,6 +1674,7 @@
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
+<script src="first-pick.js"></script>
 <script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
 <script>
@@ -2334,6 +2353,38 @@ const GAME_LIBRARY = {
     summary: "13 turns · highest wins",
     note: "Each round is one turn each: enter what you wrote in the box you filled (0 if you scratched one). When a player's top section reaches 63, add 35 to that turn. Keep a Yahtzee score sheet to see which boxes are used."
   },
+  rollCall: {
+    title: "Roll Call",
+    aliases: ["five dice", "dice sheet", "yacht dice", "yahtzee style"],
+    settings: { modeKey: "rounds", roundLimit: 13, winningRule: "highest" },
+    summary: "13 turns · highest wins",
+    note: "Plays like Yahtzee, the same as House Rules' Roll Call. Each round is one turn each: enter what you wrote in the box you filled (0 for a scratch). Top section reaches 63? Add 35 to that turn."
+  },
+  pegJump: {
+    title: "Peg Jump",
+    aliases: ["triangle peg game", "peg solitaire", "peg game", "peg board", "golf tee game", "cross peg"],
+    settings: { modeKey: "rounds", roundLimit: 3, winningRule: "lowest" },
+    summary: "Pegs left · lowest wins",
+    note: "Everyone plays the same board (on their own board, or one after another). Each round, type the pegs each player had left when no jump was possible. One peg is perfect. Same rules as House Rules' Peg Jump."
+  },
+  starHop: {
+    title: "Star Hop",
+    aliases: ["chinese checkers", "star checkers", "sternhalma", "marble jump", "hop"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "game", many: "games" },
+    summary: "1 a game won · most wins",
+    note: "Plays like Chinese Checkers, the same as House Rules' Star Hop. Each round is one game: tap Won? next to whoever filled their far point first, then Next round."
+  },
+  homeStretch: {
+    title: "Home Stretch",
+    aliases: ["parcheesi", "ludo", "pachisi", "race home", "pawn race"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "game", many: "games" },
+    summary: "1 a game won · most wins",
+    note: "Plays like Parcheesi or Ludo, the same as House Rules' Home Stretch. Each round is one game: tap Won? next to whoever got every pawn home first, then Next round."
+  },
   bananagrams: { entryStyle: "winners", scoreUnit: { one: "hand", many: "hands" }, wordCheck: "words",
     title: "Bananagrams",
     aliases: ["banana grams", "bananas", "speed scrabble", "tile rush"],
@@ -2450,7 +2501,7 @@ const GAME_LIBRARY = {
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     entryStyle: "winners",
     scoreUnit: { one: "match", many: "matches" },
-    playerRange: [2, 2],
+    playerRange: [2, 6],
     miniGame: "rockPaperScissors",
     summary: "Play on this phone · best of 3 or 5",
     note: "Tap Play on this phone: each player picks in secret while the other looks away, then the phone shows both. Tap Save result to keep the match winner. Playing with hands? Tap Won? next to the match winner, then Next round."
@@ -2797,9 +2848,9 @@ const GAME_CATEGORIES = [
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
-    gameKeys: ["bunco", "farkle", "yahtzee"] },
+    gameKeys: ["bunco", "farkle", "rollCall", "yahtzee"] },
   { key: "board", label: "Board games", description: "Games with a board",
-    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "linkUp", "mancala", "splendor", "spread", "ticketToRide"] },
+    gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
     gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
@@ -2825,7 +2876,7 @@ const GAME_PLAYER_RANGES = {
   golf: [2, 6], fairway: [2, 6], summit: [2, 6], handAndFoot: [4, 6], hearts: [3, 6], kingsCorner: [2, 6], liverpoolRummy: [3, 8], lostCities: [2, 2],
   loveLetter: [2, 6], mancala: [2, 2], mexicanTrain: [2, 8], milleBornes: [2, 6], nertz: [2, 8], noThanks: [3, 7],
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
-  racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 2], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
+  racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 6], rollCall: [1, 6], pegJump: [1, 6], starHop: [2, 6], homeStretch: [2, 4], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
   scattergories: [2, 6], scrabble: [2, 4], shanghaiRummy: [3, 8], sixNimmt: [2, 10], skipBo: [2, 6], skullKing: [2, 8],
   skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
   thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], uno: [2, 10], upwords: [2, 4],
@@ -2848,6 +2899,10 @@ const GAME_ROUND_ENTRY = {
   bigTwo: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1 each, 2 each with 10–12 left, 39 for all 13." },
   blackjack: { pattern: "chips", roundHint: "Type each player's chips won, or switch +/− to − for a loss. The dealer gets the opposite of the rest." },
   backgammon: { pattern: "winners", roundHint: "Tap who won this game. A gammon is 2, a backgammon 3: switch the amount." },
+  rollCall: { pattern: "everyone", roundHint: "Type the score each player wrote this turn (0 for a scratch). Top section hit 63? Add 35." },
+  pegJump: { pattern: "everyone", roundHint: "Type the pegs each player had left when no jump was possible. Fewest wins: 1 is perfect." },
+  starHop: { pattern: "winners", roundHint: "Tap who filled their far point first." },
+  homeStretch: { pattern: "winners", roundHint: "Tap who got every pawn home first." },
   patternHunt: { pattern: "everyone", roundHint: "Type how many trios each player took." },
   wordGrid: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
@@ -3021,12 +3076,19 @@ function countGamesPlayed() {
 }
 
 /** Applies the player-count filter and the sort order to a list of game keys (already in title order). */
+/** Favorites first, then the rest, each part keeping its order (the same rule as House Rules). */
+function favoritesFirst(gameKeys) {
+  const favorites = appState.favoriteGameKeys || [];
+  return gameKeys.filter(function (gameKey) { return favorites.includes(gameKey); })
+    .concat(gameKeys.filter(function (gameKey) { return !favorites.includes(gameKey); }));
+}
+
 function filterAndSortGameKeys(gameKeys, playCounts) {
   const fitting = gameKeys.filter(function (gameKey) { return gameFitsPlayerCount(gameKey, chosenPlayerCountFilter); });
-  if (chosenGameSortOrder !== "played") return fitting;
-  return fitting.slice().sort(function (firstKey, secondKey) {
+  if (chosenGameSortOrder !== "played") return favoritesFirst(fitting);
+  return favoritesFirst(fitting.slice().sort(function (firstKey, secondKey) {
     return (playCounts[secondKey] || 0) - (playCounts[firstKey] || 0) || GAME_LIBRARY[firstKey].title.localeCompare(GAME_LIBRARY[secondKey].title);
-  });
+  }));
 }
 
 /** The library games in one section, sorted by title. Games missing from every section go in a last "More games" section. */
@@ -3119,6 +3181,57 @@ function capitalize(text) {
   ============================================================================
 */
 const GAME_RULES = {
+  rollCall: {
+    like: "Yahtzee",
+    players: "2 to 6 players (or practise alone).",
+    needs: "5 dice and a score sheet with 13 boxes for each player.",
+    goal: "Fill all 13 boxes on your sheet with the biggest scores you can roll.",
+    setup: ["Everyone gets an empty score sheet: 6 top boxes (Ones to Sixes) and 7 bottom boxes."],
+    start: "Pick someone to go first. Play goes round the table, 13 turns each.",
+    play: ["Roll all 5 dice.", "Keep any dice you like and roll the rest. You get up to 3 rolls in all.", "Then write a score in one empty box on your sheet. Nothing fits? Score 0 in a box."],
+    details: ["Each box is used once. After 13 turns your sheet is full.", "Another Roll Call! after 50 in that box: a 100 bonus, and full house and the runs count in full."],
+    scoring: ["Top boxes: add up just the dice of that number (three 4s in Fours = 12). Top boxes adding up to 63 or more: 35 bonus.", "3 of a kind and 4 of a kind: total of all 5 dice. Full house (3 alike + 2 alike): 25.", "Small run (4 in a row): 30. Big run (5 in a row): 40. Roll Call! (all 5 alike): 50. Chance: any dice, their total.", "Each round here is one turn for each player: enter what you wrote in the box (0 for a scratch). Add 35 on the turn your top section reaches 63, and 100 for each extra Roll Call! bonus."],
+    tips: ["Aim for three of each number up top: that's the 63 for the bonus.", "Save Chance for a bad turn.", "Early on, chase Roll Call! and the big run; scratch Ones if you must."],
+    end: "After 13 turns each, the biggest total wins."
+  },
+  pegJump: {
+    like: "Triangle Peg Game",
+    players: "2 to 6 players (or practise alone).",
+    needs: "A peg board: the triangle (15 holes) or the cross (33 holes), full of pegs except one hole.",
+    goal: "Jump pegs until none can jump. Fewest pegs left wins. One peg left is perfect.",
+    setup: ["Fill every hole with a peg except one: the top of the triangle, or the middle of the cross.", "Everyone gets the same board and plays their own at the same time."],
+    start: "There are no turns. Everyone starts jumping together.",
+    play: ["Pick a peg next to another peg, with an empty hole just past it.", "Jump over that peg into the empty hole, in a straight line.", "Take the peg you jumped over off the board.", "Keep jumping until no peg can jump any more."],
+    scoring: ["Count the pegs left on your board. Fewest wins; a tie shares the win.", "1 peg: genius. 2: very smart. 3: pretty good. 4: not bad. 5 or more: keep practising.", "Each round here is one board: type the pegs each player had left. Fewest pegs after the last round wins."],
+    tips: ["Work from the edges in: pegs stuck in corners are the hardest to clear.", "Before you jump, check you aren't leaving one peg all alone.", "On the triangle, start by jumping into the empty top hole."],
+    end: "When nobody can jump, the fewest pegs left wins."
+  },
+  starHop: {
+    like: "Chinese Checkers",
+    players: "2, 3, 4 or 6 players (5 works too).",
+    needs: "A six-pointed star board and 6 marbles each (quick) or 10 each (classic), one colour per player.",
+    goal: "Be first to move all your marbles into the point of the star straight across from where you start.",
+    setup: ["Each player fills one point of the star with their marbles. Two players sit opposite each other; three use every other point."],
+    start: "Pick someone to go first. Play goes round the table.",
+    play: ["Move one marble to an empty hole right next to it.", "Or hop over one marble (anyone's) into the empty hole just past it, in a straight line.", "After a hop you may keep hopping with the same marble, in any direction, as far as the hops go.", "Nothing is captured: hopped marbles stay where they are."],
+    details: ["You can pass through other points, but you can only stop in the middle, your own point or your goal.", "A rival marble left in your goal can't block you: fill every other hole and you win.", "A long game has a move limit; then whoever has the most marbles home wins."],
+    scoring: ["The first player with a full goal wins.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["Build ladders: leave marbles one gap apart so others can hop down them in one long chain.", "Don't leave a marble behind; the last one takes the longest to bring home.", "Hopping over a rival's marble is free: use their marbles as stepping stones."],
+    end: "First to fill their goal point wins."
+  },
+  homeStretch: {
+    like: "Parcheesi or Ludo",
+    players: "2 to 4 players.",
+    needs: "A cross-shaped race board, 4 pawns each (2 for a quick game), and two dice.",
+    goal: "Be first to race all your pawns round the board and up your coloured lane into the middle.",
+    setup: ["Every pawn starts in its nest, the big coloured corner.", "Each colour has a start square next to its nest and a coloured lane leading home."],
+    start: "Pick someone to go first. Play goes round the table.",
+    play: ["Roll both dice. Use each die to move a pawn: one pawn twice, or two pawns.", "A 5 brings a pawn out of the nest onto your start square. So do two dice that add up to 5.", "Land on a rival to send it back to its nest; then move any pawn 20 more. Getting a pawn home gives a 10 bonus.", "Rolled doubles? Roll again after you move."],
+    details: ["Squares with a star are safe: you can't land on a rival there.", "Two of your pawns on one square make a wall. Nobody can pass it, not even your own pawns.", "You need the exact number to get home. A die nobody can use is lost.", "Three doubles in a row end your turn."],
+    scoring: ["First player with every pawn home wins.", "Each round here is one game: tap Won? next to the winner."],
+    tips: ["Bring pawns out early so you have choices for every roll.", "Stay on star squares when a rival is close behind you.", "A wall right in front of a rival can hold them up for turns."],
+    end: "First to get every pawn home wins."
+  },
   coverYourAssets: {
     players: "2 to 6 players (best with 4 to 6).",
     needs: "A Cover Your Assets deck. For the classic game, take out the Swap, Move and Penny Jar cards.",
@@ -5507,13 +5620,14 @@ const GAME_RULES = {
     end: "When the board is full or nobody can move, the most pieces wins."
   },
   rockPaperScissors: {
-    players: "2 players.",
+    players: "2 or more players (the phone game is for 2; House Rules plays up to 6).",
     needs: "This phone, or just your hands.",
     goal: "Win more throws than your opponent: best of 3 or best of 5.",
     play: [
       "On the phone: start the game with both names, tap Play on this phone and choose best of 3 or 5. Each player picks Rock, Paper or Scissors while the other looks away, then the phone shows both. With hands: face each other, each make a fist, and count “Rock, paper, scissors, shoot!”, showing your hand on “shoot”.",
       "Rock (a fist) beats scissors. Scissors (two fingers) beat paper. Paper (a flat hand) beats rock.",
       "The same throw from both players is a tie: throw again.",
+      "More than two of you? Everyone shows at once. A round counts when exactly two shapes show: everyone with the winning shape scores a point. One shape all round, or all three, is a tie.",
       "The first to win 2 throws (best of 3) or 3 throws (best of 5) wins the match."
     ],
     scoring: [
@@ -23222,18 +23336,23 @@ function renderGameList() {
   if (!isSearching) {
     const playCounts = countGamesPlayed();
     const fitsCount = function (gameKey) { return gameFitsPlayerCount(gameKey, chosenPlayerCountFilter); };
-    html += '<div class="game-list-tools"><span class="section-label">' +
-      (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "☆ pins a favorite") + "</span>" +
-      '<div class="segmented" role="group" aria-label="Sort games">' +
-        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
-        '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
-      "</div></div>";
     let shownCount = 0;
     /* Every section is listed, each with its own heading; the chips above jump between them. */
     const shownFavorites = favoriteKeys.filter(fitsCount);
     const shownRecent = recentKeys.filter(fitsCount);
-    if (shownFavorites.length > 0) html += '<div class="game-section" data-section="favorites">' + groupLabel("Favorites") + shownFavorites.map(gameRowHtml).join("") + "</div>";
-    if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Recent") + shownRecent.map(gameRowHtml).join("") + "</div>";
+    /* Favorites always lead: the starred games, or a short note on how to star one. */
+    html += '<div class="game-section favorites-section" data-section="favorites" id="game-section-favorites">' +
+      (shownFavorites.length > 0
+        ? '<div class="game-section-heading"><h3 class="section-label"><span class="favorites-star" aria-hidden="true">★</span> Favorites</h3><span class="section-count">' + shownFavorites.length + "</span></div>" + shownFavorites.map(gameRowHtml).join("")
+        : favoriteKeys.length > 0 ? '<p class="favorites-hint">None of your favorites fit that many players.</p>'
+        : '<div class="favorites-hint"><span class="favorites-hint-star" aria-hidden="true">★</span><span><b>Keep your favorites up here</b>Tap the ☆ on any game and it moves to the top.</span></div>') + "</div>";
+    if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Played lately") + shownRecent.map(gameRowHtml).join("") + "</div>";
+    html += '<div class="game-list-tools"><span class="section-label">' +
+      (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "All games") + "</span>" +
+      '<div class="segmented" role="group" aria-label="Sort games">' +
+        '<button type="button" data-game-sort="title" aria-pressed="' + (chosenGameSortOrder === "title") + '">A–Z</button>' +
+        '<button type="button" data-game-sort="played" aria-pressed="' + (chosenGameSortOrder === "played") + '">Most played</button>' +
+      "</div></div>";
     getCategoriesForList().forEach(function (category) {
       const gameKeys = filterAndSortGameKeys(getGameKeysInCategory(category.key), playCounts);
       if (gameKeys.length === 0) return;
@@ -23251,7 +23370,7 @@ function renderGameList() {
         '<button type="button" class="primary custom-from-search" data-custom-named="' + escapeHtml(searchText.trim()) + '">Keep score for \u201C' +
         escapeHtml(searchText.trim()) + "\u201D as a custom game</button>";
     } else {
-      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + matches.map(gameRowHtml).join("");
+      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + favoritesFirst(matches).map(gameRowHtml).join("");
       html += '<p class="search-custom-hint">Not it? <button type="button" class="link-button" data-custom-named="' + escapeHtml(searchText.trim()) +
         '">Make \u201C' + escapeHtml(searchText.trim()) + "\u201D a custom game</button></p>";
     }
@@ -23281,26 +23400,25 @@ function gameSectionHeadingHtml(category, gameCount) {
 
 /** The chip row: one chip per section, which jumps to it. The section in view is highlighted (see highlightSectionInView). */
 function renderCategoryChips() {
-  const chips = getCategoriesForList();
+  const chips = [{ key: "favorites", label: "Favorites" }].concat(getCategoriesForList());
   document.getElementById("game-category-chips").innerHTML = chips.map(function (chip) {
-    return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' + escapeHtml(chip.label) + "</button>";
+    return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' +
+      (chip.key === "favorites" ? '<span class="favorites-chip-star" aria-hidden="true">★</span> ' : "") + escapeHtml(chip.label) + "</button>";
   }).join("");
 }
 
-/** "Players" chips: Any, 2 … 7, 8+. */
+/** The "Players" pill beside the search box: Any, 2 … 7, 8+. */
 function renderPlayerCountChips() {
   const choices = [0, 2, 3, 4, 5, 6, 7, 8];
-  document.getElementById("player-count-chips").innerHTML = '<span class="chips-label">Players</span>' + choices.map(function (count) {
-    return '<button type="button" data-player-count-filter="' + count + '" aria-pressed="' + (count === chosenPlayerCountFilter) + '">' +
-      (count === 0 ? "Any" : count === 8 ? "8+" : count) + "</button>";
+  document.getElementById("player-count-select").innerHTML = choices.map(function (count) {
+    return '<option value="' + count + '"' + (count === chosenPlayerCountFilter ? " selected" : "") + ">" +
+      (count === 0 ? "Any" : count === 8 ? "8+" : count) + "</option>";
   }).join("");
+  document.getElementById("player-count-chips").classList.toggle("is-set", chosenPlayerCountFilter > 0);
 }
 
-document.getElementById("player-count-chips").addEventListener("click", function (clickEvent) {
-  const chip = clickEvent.target.closest("[data-player-count-filter]");
-  if (!chip) return;
-  const count = Number(chip.dataset.playerCountFilter);
-  chosenPlayerCountFilter = chosenPlayerCountFilter === count ? 0 : count;
+document.getElementById("player-count-select").addEventListener("change", function (changeEvent) {
+  chosenPlayerCountFilter = Number(changeEvent.target.value) || 0;
   try { localStorage.setItem(PLAYER_COUNT_FILTER_STORAGE_KEY, String(chosenPlayerCountFilter)); } catch (storageError) { /* Not remembered. */ }
   /* Picking a number also sets that many seats for the Players step (names already typed are kept for later). */
   if (chosenPlayerCountFilter >= 2) {
@@ -25404,8 +25522,12 @@ document.getElementById("game-list").addEventListener("click", function (clickEv
   /* The star pins or unpins a favorite without picking the game. */
   const favoriteButton = clickEvent.target.closest("[data-favorite-key]");
   if (favoriteButton) {
-    toggleFavorite(favoriteButton.dataset.favoriteKey);
+    const starredKey = favoriteButton.dataset.favoriteKey;
+    const adding = !(appState.favoriteGameKeys || []).includes(starredKey);
+    toggleFavorite(starredKey);
     renderGameList();
+    /* The star pops where you tapped it; the game is already waiting in Favorites at the top. */
+    if (adding) document.querySelectorAll('[data-favorite-key="' + starredKey + '"]').forEach(function (star) { star.classList.add("just-starred"); });
     return;
   }
   const gameRow = clickEvent.target.closest("[data-game-key]");
@@ -26226,7 +26348,11 @@ function renderPlaySections(game, view) {
     ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : game.rounds.length + " saved · tap one to fix it"],
     ["3", "Rules", "How to play " + (game.name || "this game")]
   ];
-  document.getElementById("play-sections").innerHTML = rows.map(function (row) {
+  /* Before the first round: a who-goes-first mini game, as House Rules plays at the start of every game. */
+  const whoFirst = game.rounds.length === 0 && game.players.length >= 2 && window.FirstPick
+    ? '<button type="button" data-open-tools data-tool-key="firstPlayer"><span class="gr"><b>🎲 Who goes first?</b><span>Spin, high card, dice, rock paper scissors or straws</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "";
+  document.getElementById("play-sections").innerHTML = whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
