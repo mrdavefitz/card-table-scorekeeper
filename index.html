@@ -1391,6 +1391,10 @@
   .chip-button { background: var(--surface-muted); color: var(--text-primary); }
   .chosen-actions { gap: 8px; }
   #game-card .chosen-actions button, #game-card #change-game-button { background: var(--surface); color: var(--text-primary); padding-inline: 16px; }
+  .entry-hint { display: flex; align-items: flex-start; gap: 8px; }
+  .entry-hint .hint-ico { flex: none; }
+  .entry-hint .hint-fold { flex: none; margin-left: auto; min-height: 44px; min-width: 44px; padding: 0; background: none; color: var(--text-secondary); }
+  .entry-hint .hint-chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--surface-muted); color: var(--text-primary); font-size: 0.9rem; }
   /* Small-looking text buttons still get a 44px place to touch. */
   .crumb button, .link-button { position: relative; }
   .crumb button::after, .link-button::after { content: ""; position: absolute; inset: -12px -6px; }
@@ -24472,8 +24476,40 @@ function renderLeaderboard(game, view) {
   }).join("");
 }
 
-/** The instruction line above the rows, or the list of players still missing a score. */
+/**
+ * The hint above the score rows, made short (Dave, Dec 5: fewer words). Round 1 shows the whole tip with a 💡.
+ * From round 2 on, the tip folds into a "💡 How to score" chip you tap to open; warnings (⚠️) and the
+ * chips "adds up to 0" check always show in full.
+ */
+let entryHintOpen = false;
 function renderEntryHint() {
+  renderEntryHintText();
+  const hintElement = document.getElementById("entry-hint");
+  const text = hintElement.textContent;
+  hintElement.classList.remove("is-folded");
+  if (!text) return;
+  const isWarning = hintElement.classList.contains("is-warning");
+  const isBalanced = hintElement.classList.contains("is-balanced");
+  if (isWarning || isBalanced) {
+    hintElement.innerHTML = (isWarning ? '<span class="hint-ico" aria-hidden="true">⚠️</span>' : "") + "<span>" + escapeHtml(text.replace(/^✓\s*/, "✓ ")) + "</span>";
+    return;
+  }
+  const played = (appState.game.rounds || []).length;
+  if (played === 0 || entryHintOpen) {
+    hintElement.innerHTML = '<span class="hint-ico" aria-hidden="true">💡</span><span>' + escapeHtml(text) + "</span>" +
+      (played > 0 ? '<button type="button" class="hint-fold" data-hint-fold aria-label="Hide the tip">✕</button>' : "");
+    return;
+  }
+  hintElement.classList.add("is-folded");
+  hintElement.innerHTML = '<button type="button" class="hint-chip" data-hint-open aria-expanded="false"><span aria-hidden="true">💡</span> How to score</button>';
+}
+document.addEventListener("click", function (event) {
+  if (event.target.closest("[data-hint-open]")) { entryHintOpen = true; renderEntryHint(); }
+  else if (event.target.closest("[data-hint-fold]")) { entryHintOpen = false; renderEntryHint(); }
+});
+
+/** The instruction line above the rows, or the list of players still missing a score. */
+function renderEntryHintText() {
   const hintElement = document.getElementById("entry-hint");
   const game = appState.game;
   const entryStyle = getEntryStyle(game.rules);
