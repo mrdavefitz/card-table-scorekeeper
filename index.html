@@ -2945,6 +2945,16 @@ const GAME_LIBRARY = {
     summary: "Play on this phone \u00b7 most points",
     note: "Tap Play on this phone: everyone gets the same chips and swipes until the clock runs out or nothing can stack. Most points wins."
   },
+  wordWheel: {
+    title: "Word Wheel",
+    aliases: ["wordscapes", "word wheel", "letter wheel", "word connect", "wordcross", "word cookies", "word swipe"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 8],
+    miniGame: "wordWheel",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: everyone gets the same wheel of letters in turn. A finish scores 100 plus every second left on the clock; otherwise 1 point per percent of words found. Hints add seconds."
+  },
   letterLock: {
     title: "Letter Lock",
     aliases: ["five letter word", "5 letter word", "word lock", "guess the word"],
@@ -3135,7 +3145,7 @@ const GAME_CATEGORIES = [
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
-    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid", "littleStack", "tallTowers"] },
+    gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid", "wordWheel", "littleStack", "tallTowers"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
     gameKeys: ["dominoesAllFives", "mexicanTrain", "qwirkle", "rummikub"] },
   { key: "dice", label: "Dice games", description: "Rolling dice",
@@ -3143,13 +3153,13 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide", "mainStreet", "bumpHome", "milestones", "cakeMystery", "frontier", "lineup"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe", "wordWheel"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
     gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
     gameKeys: ["bingo", "closestGuess", "familyTrivia", "tumbleTower", "ringRush"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
-    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
+    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid", "wordWheel"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
@@ -3238,6 +3248,7 @@ const GAME_ROUND_ENTRY = {
   numberPlace: { pattern: "everyone", roundHint: "Type each player's points: a finish is 100 plus seconds left; otherwise 1 per percent filled.", emptyMeansZero: true },
   slidePuzzle: { pattern: "everyone", roundHint: "Type each player's points: a finish is 100 plus seconds left; otherwise 1 per percent of tiles in place.", emptyMeansZero: true },
   chipStack: { pattern: "everyone", roundHint: "Type each player's Chip Stack score.", emptyMeansZero: true },
+  wordWheel: { pattern: "everyone", roundHint: "Type each player's Word Wheel points: 100 plus seconds left for a finish, otherwise 1 per percent of words found.", emptyMeansZero: true },
   letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
   secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
   familyTrivia: { pattern: "everyone", roundHint: "Type each player's points for this question: 1 if right, 1 more for the fastest right answer.", emptyMeansZero: true },
@@ -5582,6 +5593,19 @@ const GAME_RULES = {
     scoring: ["Points: the value of every stack you make (2 + 2 makes 4 and scores 4).", "Race: the highest score when the clock runs out wins. A full table with nothing to stack ends your run early."],
     tips: ["Keep your biggest chip in one corner and build toward it.", "Use only three directions most of the time."],
     end: "Your run ends when the clock runs out or nothing can move."
+  },
+  wordWheel: {
+    like: "Wordscapes",
+    players: "1 player, or race up to 8 on the same letters.",
+    needs: "This phone (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Fill the little crossword using only the letters on the wheel.",
+    setup: ["A wheel of 4 to 7 letters and an empty crossword. Every word on the board can be made from the wheel."],
+    start: "Press Start. The clock runs after 3, 2, 1.",
+    play: ["Drag across the letters to spell a word, then let go. Or tap the letters and tap \u2713.", "A board word drops into its squares. Any other real word goes in the bonus jar.", "Stuck? Shuffle the wheel, or use a hint."],
+    details: ["Each letter once per word. Words have 3 letters or more.", "Every 5 bonus words earn a free hint.", "Hints: a letter (+10 s), a square you pick (+15 s) or a whole word (+30 s). Free hints cost no time; a whole word takes 3.", "In House Rules your next level goes up each time you finish one. 10 levels to a scene, from 4 letters up to 7."],
+    scoring: ["Race: finishing beats not finishing, then the fastest time wins (hint seconds added). If nobody finishes, the most words wins.", "On this phone: a finish scores 100 plus every second left on the clock. Didn't finish: 1 point per percent of words found."],
+    tips: ["Find the short words first, then add a letter: ARE, CARE, RACE.", "Try plurals: an S on the end often makes another word.", "The longest word uses every letter on the wheel."],
+    end: "Done when the board is full, or the clock runs out."
   },
   letterLock: {
     like: "Wordle",
@@ -19712,7 +19736,18 @@ const GAME_EXPLAINERS = {
       { label: "4 + 4", points: "8 points" },
       { label: "Most points when time is up", points: "Wins" }
     ]
+  },  wordWheel: {
+    setup: [
+      { tokens: 6, tone: "gold", mark: "A", label: "A wheel of 4 to 7 letters" }
+    ],
+    turn: ["Drag across the letters", "Board words fill their squares", "Spare words fill the jar"],
+    values: [
+      { label: "Finish", points: "100 + seconds left" },
+      { label: "Didn't finish", points: "1 per percent of words" },
+      { label: "Hint", points: "+10 to +30 s" }
+    ]
   },
+
   coverYourAssets: {
     deck: [
       { face: "$", tone: "green" },
