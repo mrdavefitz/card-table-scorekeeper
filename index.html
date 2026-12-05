@@ -1346,6 +1346,46 @@
   @media (prefers-reduced-motion: reduce) {
     button.primary, .table-tool-button-primary, .mini-game-button-primary { transition: none !important; }
   }
+
+  /* Game picker as picture tiles, the same as House Rules (Dave, Dec 5: fewer words, more game).
+     Each tile: picture, name, then icon chips (players, how it ends, high or low wins). The star sits
+     in the corner; the full one-line summary is still read out and shown on hover. */
+  .game-section { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 8px; }
+  .game-section > :not(.game-row-wrap) { grid-column: 1 / -1; }
+  .game-section .game-row-wrap, .game-section .game-row-wrap.is-custom { display: block; position: relative; }
+  .game-section .game-row {
+    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 4px; padding: 16px 8px; border-radius: 20px; text-align: center; min-height: 152px;
+    transition: transform 160ms var(--ease);
+  }
+  .game-section .game-row:active { transform: scale(.96); }
+  .game-section .game-row .game-badge { width: 64px; height: 64px; border-radius: 16px; font-size: 1.1rem; margin-bottom: 4px; }
+  .game-section .game-row .game-words { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+  .game-section .game-row .game-title { font-size: 1rem; line-height: 1.15; overflow-wrap: break-word; }
+  .game-section .game-row .game-summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .game-section .game-row .game-check { position: absolute; left: 12px; top: 8px; }
+  .game-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; font-size: 0.8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .game-meta > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .meta-ppl { width: 14px; height: 14px; display: inline-block; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .game-section .favorite-toggle { position: absolute; right: 0; top: 0; width: 44px; min-height: 44px; height: 44px; background: none; font-size: 1.3rem; border-radius: 12px; }
+  .favorites-hint.slim { padding: 8px 16px; gap: 8px; }
+  .favorites-hint.slim .favorites-hint-star { width: 32px; height: 32px; border-radius: 10px; font-size: 1.1rem; }
+  .favorites-hint.slim b { margin: 0; font-size: 0.95rem; }
+  @media (prefers-reduced-motion: reduce) { .game-section .game-row { transition: none; } .game-section .game-row:active { transform: none; } }
+
+  /* Button pass (Dave, Dec 5), same rules as House Rules: every button 44px or more, corners 12px,
+     secondary buttons flat with press feedback; one-primary.js keeps one lit primary per screen and
+     draws any other primary on the same screen flat ("flatp"). */
+  button { border-radius: 12px; transition: transform 160ms var(--ease); }
+  button:active:not(:disabled):not(.primary):not(.table-tool-button-primary):not(.mini-game-button-primary) { transform: scale(.97); }
+  .category-chips button { min-height: 44px; }
+  .game-list-tools .segmented button { min-height: 44px; }
+  .flatp, button.primary.flatp { box-shadow: none !important; background: color-mix(in srgb, var(--accent) 22%, var(--surface-muted)) !important; color: var(--text-primary) !important; }
+  .flatp:active:not(:disabled) { translate: none !important; transform: scale(.97); }
+  @media (prefers-reduced-motion: reduce) { button { transition: none !important; } button:active { transform: none !important; } }
+  /* Small-looking text buttons still get a 44px place to touch. */
+  .crumb button, .link-button { position: relative; }
+  .crumb button::after, .link-button::after { content: ""; position: absolute; inset: -12px -6px; }
   /* No clipped words (2026-12-05, kept in step with House Rules): text wraps instead of ending in "…".
      Player names are capped when they're typed, so a name takes at most two lines; long words break. */
   .leaderboard-name, .player-name, .entry-name strong, .round-table thead th, .podium-name, .crumb b,
@@ -1711,6 +1751,7 @@
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
 <script src="first-pick.js"></script>
+<script src="one-primary.js"></script>
 <script src="season.js"></script>
 <script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
@@ -23746,14 +23787,38 @@ function gameRowHtml(gameKey) {
   const badgeText = isCustom ? "+" : getGameBadgeText(title);
   const isFavorite = !isCustom && (appState.favoriteGameKeys || []).includes(gameKey);
   return '<div class="game-row-wrap' + (isCustom ? " is-custom" : "") + '" style="--game-color:' + color + ";--game-text:" + chooseTextColorFor(color) + '">' +
-    '<button type="button" class="game-row' + (isCustom ? " is-custom" : "") + '" data-game-key="' + gameKey + '" aria-pressed="' + isChosen + '">' +
+    '<button type="button" class="game-row' + (isCustom ? " is-custom" : "") + '" data-game-key="' + gameKey + '" aria-pressed="' + isChosen + '" title="' + escapeHtml(summary) + '">' +
       (isCustom ? '<span class="game-badge" aria-hidden="true">+</span>' : gameBadgeHTML(gameKey, title)) +
-      '<span><span class="game-title">' + escapeHtml(title) + '</span><span class="game-summary">' + escapeHtml(summary) + "</span></span>" +
+      '<span class="game-words"><span class="game-title">' + escapeHtml(title) + '</span><span class="game-summary">' + escapeHtml(summary) + "</span>" +
+      (isCustom ? '<span class="game-meta"><span>✏️ your own scoring</span></span>' : gameMetaHtml(gameKey)) + "</span>" +
       '<span class="game-check" aria-hidden="true">' + (isChosen ? "✓" : "") + "</span>" +
     "</button>" +
     (isCustom ? "" : '<button type="button" class="favorite-toggle" data-favorite-key="' + gameKey + '" aria-pressed="' + isFavorite +
       '" aria-label="' + (isFavorite ? "Remove " : "Add ") + escapeHtml(title) + (isFavorite ? " from favorites" : " to favorites") + '">' + (isFavorite ? "★" : "☆") + "</button>") +
   "</div>";
+}
+
+/**
+ * A game's tile shows icons and numbers, not a sentence (Dave, Dec 5: "reads like a book"):
+ * who can play, how it ends, and whether high or low wins. Same look as House Rules' picker tiles.
+ */
+function gameMetaHtml(gameKey) {
+  const libraryGame = GAME_LIBRARY[gameKey];
+  const settings = libraryGame.settings || {};
+  const range = getPlayerRange(gameKey);
+  const players = range ? (range[1] >= 99 ? range[0] + "+" : range[0] === range[1] ? String(range[0]) : range[0] + "–" + range[1]) : "";
+  let goal = "";
+  if (settings.modeKey === "target") goal = "🏁 " + formatScore(settings.targetScore);
+  else if (settings.modeKey === "limit") goal = "🏁 " + formatScore(settings.limitScore);
+  else if (settings.modeKey === "countdown") goal = "⏬ " + formatScore(settings.countdownStartingScore);
+  else if (settings.modeKey === "phases") goal = "🔟 phases";
+  else if (settings.modeKey === "rounds") goal = "🔁 " + (libraryGame.roundsPerPlayers ? "rounds" : settings.roundLimit + (libraryGame.roundLabelStyle === "holes" ? " holes" : ""));
+  const low = settings.winningRule === "lowest" || settings.modeKey === "limit" || settings.modeKey === "countdown";
+  return '<span class="game-meta">' +
+    (players ? '<span><span class="meta-ppl" aria-hidden="true"></span>' + players + "</span>" : "") +
+    (goal ? "<span>" + escapeHtml(goal) + "</span>" : "") +
+    (settings.modeKey === "phases" ? "" : '<span title="' + (low ? "Lowest score wins" : "Highest score wins") + '">' + (low ? "⬇ low wins" : "⬆ high wins") + "</span>") +
+  "</span>";
 }
 
 /** The color of the game chosen on the setup screen (a custom game uses its scoring style's color). */
@@ -23791,7 +23856,7 @@ function renderGameList() {
       (shownFavorites.length > 0
         ? '<div class="game-section-heading"><h3 class="section-label"><span class="favorites-star" aria-hidden="true">★</span> Favorites</h3><span class="section-count">' + shownFavorites.length + "</span></div>" + shownFavorites.map(gameRowHtml).join("")
         : favoriteKeys.length > 0 ? '<p class="favorites-hint">None of your favorites fit that many players.</p>'
-        : '<div class="favorites-hint"><span class="favorites-hint-star" aria-hidden="true">★</span><span><b>Keep your favorites up here</b>Tap the ☆ on any game and it moves to the top.</span></div>') + "</div>";
+        : '<div class="favorites-hint slim"><span class="favorites-hint-star" aria-hidden="true">★</span><b>Tap ☆ to pin a game here</b></div>') + "</div>";
     if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Played lately") + shownRecent.map(gameRowHtml).join("") + "</div>";
     html += '<div class="game-list-tools"><span class="section-label">' +
       (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "All games") + "</span>" +
@@ -23806,7 +23871,7 @@ function renderGameList() {
       html += '<div class="game-section" data-section="' + category.key + '" id="game-section-' + category.key + '">' +
         gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("") + "</div>";
     });
-    if (shownCount === 0) html += '<p class="no-results">No games here for that many players. Try another number, or Any.</p>';
+    if (shownCount === 0) html += '<p class="no-results">🔍 No games for that many players</p>';
     /* Custom game last: for anything not in the list. */
     html += '<div class="game-section" data-section="custom">' + groupLabel("Not in the list?") + gameRowHtml("custom") + "</div>";
   } else {
