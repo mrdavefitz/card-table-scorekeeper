@@ -78,7 +78,7 @@
     --ok: #86c9bb;
     --caution: #f0a15b;
     --fault: #e8735f;
-    --attn: #e255b4; /* attention: Needs you only (magenta, matches House Rules) */
+    --attn: #e255b4; /* attention (magenta, matches House Rules): armed tap-again buttons */
     --font-display: "Fredoka", ui-rounded, "Inter", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -734,7 +734,8 @@
   .pick-row[aria-pressed="true"] .pick-mark { background: var(--surface); color: var(--text-primary); }
   .pick-row:disabled { opacity: 0.5; }
   .end-game-button { margin-right: auto; }
-  .end-game-button.is-confirming { background: var(--negative); color: #FFFFFF; }
+  /* Armed second tap: the attention magenta, as House Rules arms Resign/Undo/End (its PR 100). */
+  .end-game-button.is-confirming { background: var(--attn); border-color: var(--attn); color: #FFFFFF; }
   .entry-hint.is-balanced { color: var(--positive); }
 
   /* ---------- Settle up (chips) ---------- */
@@ -2832,7 +2833,7 @@ const GAME_ROUND_ENTRY = {
   fiveHundred: { pattern: "teams", roundHint: "Bidders: type the bid's value, or switch +/− to − if set. Other team: 10 per trick won." },
   flip7: { pattern: "everyone", roundHint: "Type each player's cards: number total (×2 if held), plus modifiers, plus 15 for Flip 7. Bust: 0." },
   ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." },
-  goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). The books add up to 13." },
+  goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). A book is all 4 of one card, like four 7s. The books add up to 13." },
   golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −." },
   handAndFoot: { pattern: "teams", roundHint: "Each team types its hand total: cards laid down plus bonuses, minus cards left. Below 0? Switch +/− to −." },
   hearts: { pattern: "everyone", roundHint: "Everyone types points taken: hearts 1 each, queen of spades 13. Shot the moon? 0 for them, 26 for the rest." },
@@ -24087,6 +24088,22 @@ function finishInfoFromRules(rules) {
  * so walking through the steps explains the whole game.
  * @returns {Array<{title: string, visualHtml: string, textHtml: string}>}
  */
+/**
+ * The written aim and ending with this game's own target (House Rules PRs 92 and 101): Gin set to 50 reads
+ * "First to 50 wins", Cribbage to 61 "Be the first to reach 61 points". Only the library's default
+ * number is swapped, so other numbers in the same line ("first to 5 queens") stay as written.
+ */
+function tableGoal(text, libraryKey, finishInfo) {
+  const line = String(text || "");
+  const libraryGame = GAME_LIBRARY[libraryKey];
+  const preset = libraryGame && libraryGame.settings && libraryGame.settings.modeKey === "target" ? Number(libraryGame.settings.targetScore) : 0;
+  const target = finishInfo && finishInfo.modeKey === "target" ? Number(finishInfo.target) : 0;
+  if (!line || !preset || !(target > 0) || target === preset) { return line; }
+  const presetPattern = "(?:" + preset.toLocaleString("en-US").replace(/,/g, ",") + "|" + preset + ")";
+  const phrase = new RegExp("\\b(first to (?:reach )?|reach(?:es)? )" + presetPattern + "(?![\\d,]*\\d)", "gi");
+  return line.replace(phrase, function (match, lead) { return lead + target.toLocaleString("en-US"); });
+}
+
 function buildGuideSteps(libraryKey, finishInfo) {
   const libraryGame = GAME_LIBRARY[libraryKey];
   const guide = GAME_RULES[libraryKey];
@@ -24108,7 +24125,7 @@ function buildGuideSteps(libraryKey, finishInfo) {
   steps.push({
     title: "The game",
     visualHtml: '<div class="ex-hero"><span class="game-badge ex-badge' + (badgeText.length >= 4 ? " is-long" : "") + '">' + escapeHtml(badgeText) + "</span>" +
-      '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(guide.goal) + "</div></div></div>",
+      '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(tableGoal(guide.goal, libraryKey, finishInfo)) + "</div></div></div>",
     textHtml: (guide.like ? paragraph("Plays like " + guide.like + ".") : "") + paragraph(guide.players) + paragraph(guide.needs)
   });
   steps.push({
@@ -24152,7 +24169,7 @@ function buildGuideSteps(libraryKey, finishInfo) {
   steps.push({
     title: "Winning",
     visualHtml: finishVisualHtml(finishInfo),
-    textHtml: paragraph(guide.end) + (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "")
+    textHtml: paragraph(tableGoal(guide.end, libraryKey, finishInfo)) + (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "")
   });
   return steps;
 }
