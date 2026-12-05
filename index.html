@@ -1670,6 +1670,7 @@
 <script src="game-art.js"></script>
 <script src="saucer-shootout.js"></script>
 <script src="arcade-games.js"></script>
+<script src="maze-hunters.js"></script>
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
@@ -2576,6 +2577,16 @@ const GAME_LIBRARY = {
     summary: "Play on this phone \u00b7 most points",
     note: "Tap Play on this phone: each player plays the same 40-second wave in turn. Save result keeps everyone's points."
   },
+  mazeHunters: {
+    title: "Maze Hunters",
+    aliases: ["tanks", "tank game", "tank maze", "maze", "battle tanks", "arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "mazeHunters",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen, each with their own pad and Fire button. Save result keeps everyone's points."
+  },
   klondike: {
     title: "Klondike",
     aliases: ["solitaire", "patience", "klondike solitaire", "computer solitaire"],
@@ -2841,13 +2852,13 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
-    gameKeys: ["cometDodge", "echo", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
+    gameKeys: ["cometDodge", "echo", "mazeHunters", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
     gameKeys: ["bingo", "closestGuess", "familyTrivia"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
-    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
+    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
@@ -2909,6 +2920,7 @@ const GAME_ROUND_ENTRY = {
   popUpAliens: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
   starBricks: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
   cometDodge: { pattern: "everyone", roundHint: "Type each player's points for this wave, bonus included.", emptyMeansZero: true },
+  mazeHunters: { pattern: "everyone", roundHint: "Type each player's points: +1 for every tank they hit, +2 for each round they were last rolling.", emptyMeansZero: true },
   klondike: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   freecell: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   spider: { pattern: "everyone", roundHint: "Type how many king-to-ace runs each player made (8 is all of them). First to finish: add 2.", emptyMeansZero: true },
@@ -4923,6 +4935,18 @@ const GAME_RULES = {
     scoring: ["Your streak multiplies each star's points.", "3 points for every second you stay flying."],
     tips: ["Stay near the middle so you can go either way.", "A big comet is worth going around early."],
     end: "After the last wave the highest total wins. A tie shares the win."
+  },
+  mazeHunters: {
+    players: "1 to 4 players round this screen; 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat (Play on this phone), or House Rules on everyone's phones.",
+    goal: "Be the last tank rolling. Score points for every tank you hit.",
+    setup: ["Pick Battle or Hunt together, what score wins, and a speed.", "Everyone sits round the screen: each person has a pad and a Fire button in their own colour. Players 2 and 4 sit across the table."],
+    start: "Every tank starts in a corner of the same maze. After a 3-second countdown, go!",
+    play: ["Push your pad toward where you want to go: your tank turns and drives there.", "Tap Fire to shoot.", "Bounce shells off the walls to hit tanks around corners."],
+    details: ["Shells bounce up to 3 times, then fade. You can have 3 in the air at once, and your own shells can hit you.", "One hit knocks a tank out for the round. A shield pickup saves you once.", "Every round is a new maze: Backyard, Crossroads, Hedge maze, Ice rink (tanks slide), Tunnels (you only see near you) and Moving walls.", "Hunt together: clear every hunter tank to reach the next level. You get 3 tries for 12 levels."],
+    scoring: ["+1 for every tank you hit (+3 for a boss hunter).", "+2 for being the last tank rolling, or for clearing a Hunt level."],
+    tips: ["Shoot along a long lane and let it bounce back round the corner.", "Don't fire into a wall right next to you: your shell can bounce back at you."],
+    end: "Battle: first to the winning score. Hunt: after level 12 or when the tries run out, most points wins."
   },
   klondike: {
     players: "1 player, or race up to 8 on the same deal.",
