@@ -557,9 +557,14 @@
 }
 /* ---------- Word games: Hangman and Letter Lock (same look as House Rules) ---------- */
 .mini-game-word-stage { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 100%; }
-.mini-game-hangman-figure { width: 96px; height: 116px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.mini-game-hangman-figure .ghost { stroke: var(--surface-muted); stroke-width: 4; }
-.mini-game-hangman-figure .drawn { stroke: var(--text-primary); stroke-width: 4; }
+.mini-game-hangman-figure { width: 104px; height: 124px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mini-game-hangman-figure .balloon-string { stroke: var(--text-secondary); stroke-width: 1.2; }
+.mini-game-hangman-figure .balloon-gone { stroke: var(--text-secondary); stroke-opacity: .35; stroke-width: 2; stroke-dasharray: 3 3; }
+.mini-game-hangman-figure .balloon { animation: mini-game-balloon-sway 3s ease-in-out infinite alternate; }
+.mini-game-hangman-figure .balloon-burst { animation: mini-game-balloon-pop .35s ease-out forwards; }
+@keyframes mini-game-balloon-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes mini-game-balloon-pop { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.5); opacity: .6; } 100% { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mini-game-hangman-figure .balloon { animation: none; } .mini-game-hangman-figure .balloon-burst { display: none; } }
 .mini-game-hangman-clue { margin: 0; font-weight: 600; }
 .saucer-sky { position: relative; width: 100%; height: min(70dvh, 640px); aspect-ratio: 2 / 3; max-width: 100%; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #22283a; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .saucer-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -2395,18 +2400,37 @@
   const HANGMAN_SOLVE_BONUS = 3;
   const HANGMAN_STUMP_POINTS = 3;
 
-  function drawHangmanFigure(misses, lives) {
-    const parts = ['M10 112h60', 'M24 112V8', 'M24 8h50', 'M74 8v14', 'CIRCLE', 'M74 42v32', 'M74 50l-14 12', 'M74 50l14 12', 'M74 74l-12 20', 'M74 74l12 20'];
-    const shown = Math.min(parts.length, (lives === 10 ? 0 : 4) + misses);
-    const svg = createSvgElement('svg', { viewBox: '0 0 100 120', class: 'mini-game-hangman-figure', role: 'img', 'aria-label': misses + ' of ' + lives + ' wrong letters' });
-    ['ghost', 'drawn'].forEach(function addLayer(layerName) {
-      const layer = createSvgElement('g', { class: layerName });
-      parts.forEach(function addPart(part, index) {
-        if (layerName === 'drawn' && index >= shown) { return; }
-        layer.appendChild(part === 'CIRCLE' ? createSvgElement('circle', { cx: 74, cy: 32, r: 10 }) : createSvgElement('path', { d: part }));
-      });
-      svg.appendChild(layer);
+  /* A bunch of balloons instead of a gallows (kid-safe, same as House Rules):
+     one balloon per wrong letter allowed; a wrong letter pops one, outer ones first.
+     The balloon that just popped bursts (off under Reduce motion). */
+  const BALLOON_AT = [[50, 22], [32, 30], [68, 30], [41, 44], [59, 44], [22, 48], [78, 48], [50, 58], [31, 62], [69, 62]];
+  const BALLOON_INK = ['#e5484d', '#f2cf6b', '#4cc38a', '#5b9bf0', '#c86bd6', '#ff9a52', '#e5484d', '#5b9bf0', '#4cc38a', '#f2cf6b'];
+
+  function drawHangmanFigure(misses, lives, justPopped) {
+    const total = Math.min(lives, BALLOON_AT.length);
+    const popped = Math.min(total, misses);
+    const svg = createSvgElement('svg', { viewBox: '0 0 100 120', class: 'mini-game-hangman-figure balloons', role: 'img', 'aria-label': (total - popped) + ' of ' + total + ' balloons left' });
+    BALLOON_AT.slice(0, total).forEach(function addBalloon(spot, index) {
+      const x = spot[0];
+      const y = spot[1];
+      if (index >= total - popped) {
+        const isNew = justPopped && index === total - popped;
+        svg.appendChild(createSvgElement('circle', { cx: x, cy: y, r: 9, class: 'balloon-gone' }));
+        if (isNew) {
+          const burst = createSvgElement('g', { class: 'balloon-burst', style: 'transform-origin:' + x + 'px ' + y + 'px' });
+          burst.appendChild(createSvgElement('ellipse', { cx: x, cy: y, rx: 9, ry: 11, fill: BALLOON_INK[index] }));
+          svg.appendChild(burst);
+        }
+        return;
+      }
+      const balloon = createSvgElement('g', { class: 'balloon', style: 'animation-delay:' + (index * -0.37) + 's;transform-origin:50px 104px' });
+      balloon.appendChild(createSvgElement('path', { d: 'M' + x + ' ' + (y + 10) + 'L50 104', class: 'balloon-string' }));
+      balloon.appendChild(createSvgElement('ellipse', { cx: x, cy: y, rx: 9, ry: 11, fill: BALLOON_INK[index] }));
+      balloon.appendChild(createSvgElement('path', { d: 'M' + (x - 2) + ' ' + (y + 10) + 'h4l-2 3z', fill: BALLOON_INK[index] }));
+      balloon.appendChild(createSvgElement('ellipse', { cx: x - 3, cy: y - 4, rx: 2.2, ry: 3.2, fill: 'rgba(255,255,255,.55)' }));
+      svg.appendChild(balloon);
     });
+    svg.appendChild(createSvgElement('path', { d: 'M46 104h8l-2 12h-4z', fill: '#b07a4f' }));
     return svg;
   }
 
@@ -2418,10 +2442,10 @@
       choices: [{ label: 'The app (with a clue)', value: 'app' }, { label: 'Players take turns', value: 'players' }],
       onChoose: function chooseWords(wordsMode) {
         session.showSetupChoice({
-          title: 'Wrong letters allowed',
-          text: 'With 10, the stand is drawn before the person, which is easier for little ones.',
+          title: 'Balloons',
+          text: 'Each wrong letter pops a balloon. 10 balloons is easier for little ones.',
           settingName: 'hangmanLives',
-          choices: [{ label: '6', value: 6 }, { label: '10 (easier)', value: 10 }],
+          choices: [{ label: '🎈 6', value: 6 }, { label: '🎈 10 (easier)', value: 10 }],
           onChoose: function chooseLives(lives) { playHangman(session, wordsMode, lives); }
         });
       }
@@ -2430,19 +2454,22 @@
 
   /**
    * One word per player. Guessers take turns: a right letter scores 1 for
-   * each copy and goes again; a wrong one adds to the drawing and passes.
+   * each copy and goes again (two right in a row, then the turn passes, as in
+   * House Rules); a wrong one pops a balloon and passes.
    */
   function playHangman(session, wordsMode, lives) {
     const count = session.players.length;
     const scores = session.players.map(function zero() { return 0; });
     const used = [];
-    const state = { wordNumber: 0, word: '', clue: '', setter: null, guessed: [], misses: 0, current: 0, lastLine: '' };
+    const state = { wordNumber: 0, word: '', clue: '', setter: null, guessed: [], misses: 0, current: 0, lastLine: '', streak: 0, justPopped: false };
 
     function startWord() {
       state.wordNumber += 1;
       state.guessed = [];
       state.misses = 0;
       state.lastLine = '';
+      state.streak = 0;
+      state.justPopped = false;
       if (wordsMode === 'players') {
         state.setter = (session.startingPosition() + state.wordNumber - 1) % count;
         state.current = (state.setter + 1) % count;
@@ -2517,6 +2544,7 @@
       const guesser = session.players[state.current];
       state.guessed.push(lower);
       const hits = state.word.split('').filter(function same(ch) { return ch === lower; }).length;
+      state.justPopped = false;
       if (hits) {
         scores[state.current] += hits;
         if (state.word.split('').every(function shown(ch) { return state.guessed.indexOf(ch) >= 0; })) {
@@ -2524,8 +2552,20 @@
           endWord(guesser.name + ' finished it (+' + HANGMAN_SOLVE_BONUS + ')');
           return;
         }
-        state.lastLine = guesser.name + ' found ' + hits + ' ' + letter + (hits === 1 ? '' : '’s') + ' (+' + hits + ') and goes again';
+        state.streak += 1;
+        const guessers = count - (state.setter !== null ? 1 : 0);
+        const again = state.streak < 2 || guessers < 2;
+        const found = guesser.name + ' found ' + hits + ' ' + letter + (hits === 1 ? '' : '’s') + ' (+' + hits + ')';
+        if (again) {
+          state.lastLine = found + ' and goes again';
+        } else {
+          state.streak = 0;
+          nextGuesser();
+          state.lastLine = found + ' and passes to ' + session.players[state.current].name;
+        }
       } else {
+        state.streak = 0;
+        state.justPopped = true;
         state.misses += 1;
         state.lastLine = guesser.name + ' tried ' + letter + ': not in the word';
         if (state.misses >= lives) {
@@ -2544,7 +2584,8 @@
 
     function wordStage(revealAll) {
       const stage = createElement('section', { className: 'mini-game-word-stage' });
-      stage.appendChild(drawHangmanFigure(state.misses, lives));
+      stage.appendChild(drawHangmanFigure(state.misses, lives, state.justPopped && !revealAll));
+      state.justPopped = false;
       if (state.clue) { stage.appendChild(createElement('p', { className: 'mini-game-hangman-clue', text: 'Clue · ' + state.clue })); }
       const slots = createElement('div', { className: 'mini-game-hangman-slots', attributes: { 'aria-label': 'The word' } });
       state.word.split('').forEach(function addSlot(ch) {
@@ -2552,7 +2593,7 @@
       });
       stage.appendChild(slots);
       const wrong = state.guessed.filter(function miss(ch) { return state.word.indexOf(ch) < 0; }).map(function upper(ch) { return ch.toUpperCase(); });
-      stage.appendChild(createElement('p', { className: 'mini-game-message', text: (wrong.length ? 'Not in it: ' + wrong.join(' ') : 'No wrong letters yet') + ' · ' + (lives - state.misses) + ' left' }));
+      stage.appendChild(createElement('p', { className: 'mini-game-message', text: (wrong.length ? 'Not in it: ' + wrong.join(' ') : 'No wrong letters yet') + ' · 🎈 ' + (lives - state.misses) + ' left' }));
       return stage;
     }
 

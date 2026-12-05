@@ -265,6 +265,16 @@
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
+  /* Cribbage pegboard (renderPegboard), the same board as House Rules: a wooden plank, front and back pegs. */
+  .pegboard { margin-top: 12px; padding: 8px 14px 8px 12px; border-radius: 14px; background: #6b4a2b; box-shadow: inset 0 2px 0 #ffffff22, 0 1px 2px #0003; display: flex; flex-direction: column; gap: 6px; }
+  .pegboard[hidden] { display: none; }
+  .pegboard .pblane { display: grid; grid-template-columns: minmax(44px, 72px) 1fr 34px; align-items: center; gap: 10px; }
+  .pegboard .pbn { font-size: 12px; font-weight: 600; color: #f6e7d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pegboard .pbv { font-size: 14px; font-weight: 700; color: #fff3dc; text-align: right; }
+  .pegboard .ptrack { position: relative; height: 12px; margin-right: 14px; border-radius: 6px; background: #4b321c repeating-linear-gradient(90deg, #0000 0 calc(100% / 24 - 2px), #f6e7d044 calc(100% / 24 - 2px) calc(100% / 24)); }
+  .pegboard .ptrack::after { content: "🏁"; position: absolute; right: -4px; top: 50%; transform: translate(100%, -50%); font-size: 11px; }
+  .pegboard .peg { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--pc); box-shadow: 0 0 0 2px #fff, 0 2px 4px #0008; }
+  .pegboard .peg.back { width: 9px; height: 9px; opacity: .55; box-shadow: 0 0 0 1px #fff8; }
   /* Winner screen (showFinishScreen), the same beats as House Rules: crown, name, total counting up, Nice try! */
   .finish-show { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 420px); place-content: center; align-items: center; padding: 16px; background: #0000008c; }
   .finish-card { box-sizing: border-box; width: 100%; min-width: 0; max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--surface); color: var(--text-primary); border-radius: 16px; padding: 24px 20px 16px; text-align: center; }
@@ -1201,6 +1211,7 @@
     #play-hero { grid-column: 1 / -1; }
     #play-top { display: grid; grid-column: 1 / -1; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; }
     #play-top > .card { min-height: 0; }
+    #play-top > .pegboard { grid-column: 1 / -1; margin-top: 0; }
     #play-top #trend-card { overflow: hidden; }
     #play-top #trend-chart-holder svg { max-height: 168px; }
     .play-panels { grid-column: 1 / -1; margin: 0; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
@@ -1422,6 +1433,7 @@
          on a phone the hero leads the scoring view and the chart lives under Standings (placePlayCards()). -->
     <div id="play-top">
       <section id="play-summary" class="card sk-hero" aria-label="Who leads"></section>
+      <div id="pegboard" class="pegboard" role="img" hidden></div>
     </div>
 
     <nav class="play-tabs" role="tablist" aria-label="Game views">
@@ -4599,11 +4611,11 @@ const GAME_RULES = {
   hangman: {
     players: "2 to 6 players.",
     needs: "Paper and a pencil, or this phone (Play on this phone).",
-    goal: "Find the secret word one letter at a time, before the drawing is finished. Score the most points.",
+    goal: "Find the secret word one letter at a time, before all the balloons pop. Score the most points.",
     setup: ["One player thinks of a word and draws a dash for each letter. Everyone else guesses.", "Or let the app pick a word and show a clue, like Animals."],
     start: "The blanks show how many letters the word has. The clue says what kind of thing it is.",
-    play: ["Tap a letter you think is in the word.", "If it's in the word, it fills in everywhere it appears. You score 1 point for each one, and you go again.", "If it isn't, a piece of the drawing goes up and the next player guesses."],
-    details: ["Fill in the last letter for 3 extra points.", "When players pick the words, the picker sits that word out. If nobody gets it, the picker scores 3.", "With 10 wrong letters allowed, the stand gets drawn before the person."],
+    play: ["Tap a letter you think is in the word.", "If it's in the word, it fills in everywhere it appears. You score 1 point for each one, and you go again. After two right in a row, the turn passes.", "If it isn't, a balloon pops and the next player guesses."],
+    details: ["Fill in the last letter for 3 extra points.", "When players pick the words, the picker sits that word out. If nobody gets it, the picker scores 3.", "Each balloon is one wrong letter you can still make: 6, or 10 for an easier game."],
     scoring: ["1 point for each copy of a right letter.", "3 more for the letter that finishes the word.", "3 for a picker whose word nobody got."],
     tips: ["Start with common letters: E, A, R, O, I, T.", "Think about the clue. A short animal word might be ZEBRA or TIGER."],
     end: "After everyone has had the same number of words, the most points wins."
@@ -4617,7 +4629,7 @@ const GAME_RULES = {
     start: "Pass the phone. After a 3-second countdown your wave flies for 30 seconds.",
     play: ["Tap a target to shoot it.", "Hits in a row build a streak: 3 in a row doubles your points, 6 triples them, 10 makes them ×4.", "A miss, or shooting the cow, resets your streak."],
     details: ["The mothership takes 3 hits: its lights go out one by one as you hit it.", "Hit 5 or more in a wave for a sharpshooter bonus: your accuracy × 50.", "Each wave is a little faster than the last."],
-    scoring: ["Saucer 10, alien scout 20, mothership 50, comet 75. Cow −30.", "Your streak multiplies each hit's points."],
+    scoring: ["Saucer 10, alien scout 20, mothership 50, comet 75. Cow −30, but a wave never goes below 0.", "Your streak multiplies each hit's points."],
     tips: ["Wait for a clean shot instead of tapping wildly: one miss costs your whole streak.", "Save your streak for the comet: it is worth the most."],
     end: "After the last wave the highest total wins. A tie shares the win."
   },
@@ -22450,9 +22462,12 @@ function formatScore(numberValue) {
   if (Math.abs(numberValue) - whole === 0.5) return (numberValue < 0 ? "−" : "") + (whole ? whole.toLocaleString("en-US") : "") + "½";
   return (numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
 }
-/** A total as this game shows it: letters games show the letters taken ("SP", or "–" for none); others show the number. */
+/** A total as this game shows it: letters games show the letters taken with blanks for the rest ("M A _ _", as in House Rules); others show the number. */
 function formatGameScore(game, numberValue) {
-  if (game.rules.modeKey === "letters") return numberValue > 0 ? cleanLettersWord(game.rules.lettersWord).slice(0, numberValue) : "–";
+  if (game.rules.modeKey === "letters") {
+    const word = cleanLettersWord(game.rules.lettersWord);
+    return word.split("").map(function (letter, index) { return index < numberValue ? letter : "_"; }).join("\u00A0");
+  }
   return formatScore(numberValue);
 }
 function joinNames(names) {
@@ -24610,6 +24625,7 @@ function renderPlayScreen() {
   renderRoundTable(game, view);
   renderTrendChart(game, view);
   renderPlaySummary(game, view);
+  renderPegboard(game, view);
   renderPlaySections(game, view);
   placePlayCards();
   renderPlayRules(game);
@@ -24617,6 +24633,44 @@ function renderPlayScreen() {
   document.getElementById("open-word-check-button").hidden = !(libraryGame && libraryGame.wordCheck);
   renderPlayOnPhoneButton(game, view);
   animatePlayChanges(game, view);
+}
+
+/**
+ * Cribbage: a pegboard, as in House Rules. One lane per player, a front peg at the total and a
+ * back peg where it was before the last hand. After a hand is saved the front peg hops forward.
+ */
+let lastPegboard = null;
+function renderPegboard(game, view) {
+  const board = document.getElementById("pegboard");
+  const isCribbage = game.libraryKey === "cribbage" && game.rules.modeKey === "target";
+  board.hidden = !isCribbage;
+  if (!isCribbage) { board.innerHTML = ""; return; }
+  const target = Number(game.rules.targetScore) || 121;
+  const lastRound = view.appliedPointsByRound[view.appliedPointsByRound.length - 1] || {};
+  const pct = function (n) { return (Math.max(0, Math.min(n, target)) / target) * 100 + "%"; };
+  const lanes = game.players.map(function (player) {
+    const score = view.scoresByPlayer[player.identifier] || 0;
+    return { player: player, score: score, back: score - (lastRound[player.identifier] || 0) };
+  });
+  board.setAttribute("aria-label", "Pegboard: " + lanes.map(function (lane) { return lane.player.name + " " + lane.score; }).join(", ") + " of " + target);
+  board.innerHTML = lanes.map(function (lane) {
+    return '<div class="pblane" style="--pc:' + lane.player.color + '"><span class="pbn">' + escapeHtml(lane.player.name) + '</span>' +
+      '<div class="ptrack"><i class="peg back" style="left:' + pct(lane.back) + '"></i><i class="peg front" style="left:' + pct(lane.score) + '"></i></div>' +
+      '<b class="pbv tabular">' + lane.score + "</b></div>";
+  }).join("");
+  const justSaved = lastPegboard && lastPegboard.game === game && game.rounds.length === lastPegboard.roundCount + 1;
+  lastPegboard = { game: game, roundCount: game.rounds.length };
+  if (!justSaved || !window.FX || window.FX.reduceMotion()) return;
+  board.querySelectorAll(".pblane").forEach(function (laneElement, index) {
+    const lane = lanes[index];
+    if (lane.back === lane.score) return;
+    const from = pct(lane.back), to = pct(lane.score);
+    laneElement.querySelector(".peg.front").animate([
+      { left: from, transform: "translate(-50%, -50%)" },
+      { left: "calc((" + from + " + " + to + ") / 2)", transform: "translate(-50%, -110%) scale(1.3)", offset: 0.5 },
+      { left: to, transform: "translate(-50%, -50%)" }
+    ], { duration: 650, delay: index * 120, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" });
+  });
 }
 
 /*
@@ -24641,6 +24695,15 @@ function animatePlayChanges(game, view) {
         const id = player.identifier;
         const delta = now.stack[id] - previous.stack[id];
         let floated = false;
+        /* Farkle: a 0 for the turn is a bust, so it gets its own FARKLE! moment (as in House Rules). */
+        if (game.libraryKey === "farkle" && delta === 0) {
+          const shown = Array.prototype.find.call(document.querySelectorAll('[data-total-for="' + id + '"]'), function (element) { return element.getClientRects().length; });
+          if (shown) {
+            const row = shown.closest(".entry-row, .pick-row");
+            window.FX.floater((row && row.querySelector("input, .locked-zero, .pick-mark")) || shown, "FARKLE!", "bust");
+            if (row) row.animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "none" }], { duration: 360, easing: "ease-out" });
+          }
+        }
         document.querySelectorAll('[data-total-for="' + id + '"]').forEach(function (element) {
           if (!element.getClientRects().length) return;
           const kind = element.dataset.totalOf;
@@ -24662,7 +24725,7 @@ function animatePlayChanges(game, view) {
   if (!previous.isLocked && view.isLocked && !isEditing()) showFinishScreen(game, view);
 }
 
-/** How many rounds each player had the best score in (ties count for everyone tied). */
+/** How many rounds each player had the best score in on their own. A tie is not a win (as in House Rules). */
 function countRoundsWonByPlayer(game, view) {
   const wins = {};
   game.players.forEach(function (player) { wins[player.identifier] = 0; });
@@ -24672,8 +24735,8 @@ function countRoundsWonByPlayer(game, view) {
     const points = view.appliedPointsByRound[roundIndex];
     const values = game.players.map(function (player) { return points[player.identifier] || 0; });
     const best = lowest ? Math.min.apply(null, values) : Math.max.apply(null, values);
-    if (values.every(function (value) { return value === best; })) return;
-    game.players.forEach(function (player) { if ((points[player.identifier] || 0) === best) wins[player.identifier] += 1; });
+    const leaders = game.players.filter(function (player) { return (points[player.identifier] || 0) === best; });
+    if (leaders.length === 1) wins[leaders[0].identifier] += 1;
   });
   return wins;
 }
@@ -24739,7 +24802,7 @@ function showFinishScreen(game, view) {
     card.animate([{ transform: "translateY(24px) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.25,1)" });
     const scoreElement = overlay.querySelector(".finish-score b");
     if (Number.isInteger(winners[0].score)) window.FX.countUp(scoreElement, 0, 900);
-    window.FX.celebrate(overlay.querySelector(".finish-crown"));
+    if (!isTie) window.FX.celebrate(overlay.querySelector(".finish-crown"));
     overlay.querySelectorAll(".finish-row").forEach(function (row, index) {
       row.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 700 + index * 140, fill: "backwards" });
     });
@@ -25567,13 +25630,16 @@ function placePlayCards() {
   const summary = document.getElementById("play-summary");
   const trend = document.getElementById("trend-card");
   const top = document.getElementById("play-top");
+  const pegboard = document.getElementById("pegboard");
   if (isWideScreen()) {
     if (summary.parentElement !== top) top.appendChild(summary);
     if (trend.parentElement !== top) top.appendChild(trend);
+    top.appendChild(pegboard);
   } else {
     const scorePanel = document.getElementById("panel-score");
     const afterBack = scorePanel.querySelector("#game-notice");
     if (summary.parentElement !== scorePanel) scorePanel.insertBefore(summary, afterBack);
+    if (summary.nextElementSibling !== pegboard) summary.after(pegboard);
     const standings = document.getElementById("panel-standings");
     if (trend.parentElement !== standings) standings.insertBefore(trend, standings.querySelector(".play-footer"));
   }

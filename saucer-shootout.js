@@ -181,7 +181,7 @@ function star(c, x, y, R, r, col) { c.fillStyle = col; c.beginPath(); for (let i
       const hit = hitTest(list, me.gone, x, y, t);
       if (!hit) { me.streak = 0; fx.push({ kind: 'miss', x: x, y: y, txt: '', at: performance.now() }); return; }
       const g = hit.g, k = KINDS[g.k];
-      if (k.friend) { me.score += k.pts; me.streak = 0; me.gone[g.id] = 1; fx.push({ kind: 'bad', x: hit.p.x, y: hit.p.y, txt: '−30', at: performance.now() }); return; }
+      if (k.friend) { me.score = Math.max(0, me.score + k.pts); me.streak = 0; box.querySelector('.saucer-score').textContent = me.score; me.gone[g.id] = 1; fx.push({ kind: 'bad', x: hit.p.x, y: hit.p.y, txt: '−30', at: performance.now() }); return; }
       me.hits++;
       me.hp[g.id] = (me.hp[g.id] === undefined ? k.hp : me.hp[g.id]) - 1;
       if (me.hp[g.id] > 0) { fx.push({ kind: 'ding', x: hit.p.x, y: hit.p.y, txt: '', at: performance.now() }); return; }
