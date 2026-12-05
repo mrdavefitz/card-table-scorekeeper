@@ -1383,6 +1383,14 @@
   .flatp, button.primary.flatp { box-shadow: none !important; background: color-mix(in srgb, var(--accent) 22%, var(--surface-muted)) !important; color: var(--text-primary) !important; }
   .flatp:active:not(:disabled) { translate: none !important; transform: scale(.97); }
   @media (prefers-reduced-motion: reduce) { button { transition: none !important; } button:active { transform: none !important; } }
+  .chosen-meta .game-meta { justify-content: flex-start; font-size: 0.9rem; }
+  .morebox > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; color: var(--text-secondary); font-size: 0.9rem; font-weight: 600; }
+  .morebox > summary::-webkit-details-marker { display: none; }
+  .morebox[open] > summary { color: var(--text-primary); }
+  .morebox > p { margin-top: 4px; }
+  .chip-button { background: var(--surface-muted); color: var(--text-primary); }
+  .chosen-actions { gap: 8px; }
+  #game-card .chosen-actions button, #game-card #change-game-button { background: var(--surface); color: var(--text-primary); padding-inline: 16px; }
   /* Small-looking text buttons still get a 44px place to touch. */
   .crumb button, .link-button { position: relative; }
   .crumb button::after, .link-button::after { content: ""; position: absolute; inset: -12px -6px; }
@@ -1470,11 +1478,16 @@
           </div>
           <button id="change-game-button" type="button">Change game</button>
         </div>
-        <p id="rule-explanation" class="rule-explanation"></p>
-        <p id="game-note" class="game-note" hidden></p>
+        <div id="chosen-meta" class="chosen-meta"></div>
+        <!-- The scoring sentence and the game's tip fold away behind one tap (Dave, Dec 5: fewer words). A custom game opens it. -->
+        <details id="rule-more" class="morebox">
+          <summary>ⓘ Scoring details</summary>
+          <p id="rule-explanation" class="rule-explanation"></p>
+          <p id="game-note" class="game-note" hidden></p>
+        </details>
         <div class="chosen-actions">
-          <button id="how-to-play-button" type="button" class="how-to-play-button">How to play</button>
-          <button id="adjust-rules-button" type="button" class="link-button" aria-expanded="false">Adjust rules or name</button>
+          <button id="how-to-play-button" type="button" class="how-to-play-button"><span aria-hidden="true">📖</span> How to play</button>
+          <button id="adjust-rules-button" type="button" class="chip-button" aria-expanded="false">Adjust rules or name</button>
         </div>
         <div id="rules-panel" class="rules-panel" hidden>
           <div id="mode-grid-wrap" class="field">
@@ -24118,6 +24131,8 @@ function renderGameCard() {
   if (chosenArt) chosenBadge.innerHTML = window.GameArt.gameArt(chosenArt, 56); else chosenBadge.textContent = chosenBadgeText;
   chosenBadge.classList.toggle("has-art", !!chosenArt);
   chosenBadge.classList.toggle("is-long", !chosenArt && chosenBadgeText.length >= 4);
+  document.getElementById("chosen-meta").innerHTML = isCustom ? "" : gameMetaHtml(setup.presetKey);
+  if (isCustom) document.getElementById("rule-more").open = true;
   const noteElement = document.getElementById("game-note");
   noteElement.textContent = libraryGame && libraryGame.note ? libraryGame.note : "";
   noteElement.hidden = !(libraryGame && libraryGame.note);
@@ -24126,7 +24141,7 @@ function renderGameCard() {
   const panelIsOpen = (isCustom && setupStep === "rules") || rulesPanelOpen;
   const adjustButton = document.getElementById("adjust-rules-button");
   adjustButton.hidden = isCustom && setupStep === "rules";
-  adjustButton.textContent = rulesPanelOpen ? "Hide rules" : (libraryGame && libraryGame.fixedRules ? "Name this game" : "Adjust rules or name");
+  adjustButton.textContent = rulesPanelOpen ? "✕ Hide rules" : (libraryGame && libraryGame.fixedRules ? "✏️ Name this game" : "⚙️ Adjust rules or name");
   adjustButton.setAttribute("aria-expanded", String(rulesPanelOpen));
   document.getElementById("rules-panel").hidden = !panelIsOpen;
   document.getElementById("mode-grid-wrap").hidden = !isCustom;
