@@ -328,7 +328,7 @@
   .finish-reason { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.9rem; }
   .finish-others { margin-top: 16px; text-align: left; border-top: 1px solid var(--divider); padding-top: 12px; }
   .finish-nice { margin: 0 0 8px; font: 600 1.1rem/1.2 var(--font-display); text-align: center; }
-  .finish-row { display: grid; grid-template-columns: 24px 12px 1fr auto; align-items: center; gap: 8px; padding: 6px 0; }
+  .finish-row { display: grid; grid-template-columns: minmax(32px, auto) 12px 1fr auto; align-items: center; gap: 8px; padding: 6px 0; }
   .finish-row .color-dot { display: inline-block; }
   .finish-row b { overflow-wrap: anywhere; }
   .finish-place { color: var(--text-secondary); text-align: center; }
@@ -1281,6 +1281,10 @@
   .setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .setting.is-changed > .section-label { color: var(--amber); }
   .reset-setting { min-height: 44px; min-width: 64px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--amber); color: var(--amber); }
+  /* A game's end choices on the chosen game (House Rules round 16: Kings Corner to 10). */
+  .game-ends { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+  .game-ends .segmented { flex-wrap: wrap; }
+  .game-ends .segmented button { min-height: 44px; }
 
   /* Left rail: desktop only. */
 
@@ -1531,6 +1535,8 @@
         <div id="chosen-meta" class="chosen-meta"></div>
         <!-- This game's own leaderboard from finished games on this phone (same rule as House Rules: 3 games in 30 days). -->
         <div id="game-board" class="game-board" hidden></div>
+        <!-- House Rules' end choices for this game (Kings Corner 10/25/50/100, Cribbage 61/121). Amber with a Reset once changed. -->
+        <div id="game-ends" class="setting game-ends" hidden></div>
         <!-- The scoring sentence and the game's tip fold away behind one tap (Dave, Dec 5: fewer words). A custom game opens it. -->
         <details id="rule-more" class="morebox">
           <summary>ⓘ Scoring details</summary>
@@ -2124,6 +2130,10 @@ const RULE_FIELD_DEFINITIONS = {
     playerRange       optional: [fewest, most] players (99 = or more); otherwise GAME_PLAYER_RANGES has it
     miniGame          optional: a game in mini-games.js that can be played on the phone; its result is saved as a round
     note              optional: one scoring tip shown when the game is chosen
+    gameEnds          optional: House Rules' end choices as chips on the chosen game ({ label, choices: [{ value, label }],
+                      simple: the default in Simple mode }); they set the target (or the limit) and show amber with a
+                      Reset when they differ from the default
+    stopsAtTarget     optional, with "target": no total goes past the target (Cribbage: you peg out in the game hole)
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
 const GAME_LIBRARY = {
@@ -2180,7 +2190,7 @@ const GAME_LIBRARY = {
     aliases: ["sorry style", "pawn race cards", "bump"],
     entryStyle: "winners", scoreUnit: { one: "game", many: "games" }, settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 a game won · most wins",
-    note: "Plays like Sorry!, the same as House Rules' Bump Home. Each round is one game: tap Won? next to whoever got every pawn Home first, then Next round."
+    note: "Plays like Sorry!, the same as House Rules' Bump Home. Each round is one game: tap Won? next to whoever got every pawn Home first, then Next round. Short on time or playing with young kids? Use 2 pawns each."
   },
   milestones: {
     title: "Milestones",
@@ -2231,7 +2241,10 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 5000 },
     note: "Add teams as players. Switch +/− to − for a negative hand." },
   cribbage: { title: "Cribbage", aliases: ["crib"],
-    settings: { modeKey: "target", targetScore: 121 } },
+    settings: { modeKey: "target", targetScore: 121 },
+    /* As House Rules: 61 or 121, and you peg out in the game hole, so no total goes past the target. */
+    gameEnds: { label: "Game to", choices: [{ value: 61, label: "61 (half game)" }, { value: 121, label: "121" }] },
+    stopsAtTarget: true },
   dutchBlitz: { title: "Dutch Blitz", aliases: ["blitz"],
     settings: { modeKey: "target", targetScore: 75 },
     note: "+1 per card played to the Dutch piles, −2 per card left in your Blitz pile. Switch +/− to − for a negative hand." },
@@ -2401,7 +2414,9 @@ const GAME_LIBRARY = {
     title: "Kings Corner",
     aliases: ["kings in the corner", "king's corner", "kings corners"],
     settings: { modeKey: "limit", limitScore: 25 },
-    note: "Whoever empties their hand enters 0. Everyone else enters 1 for each card left in hand and 10 for each King. Many groups play to 50 instead of 25."
+    /* House Rules round 16: a "10 points" game, the default in Simple mode (to 25 took Grandma 45 minutes). */
+    gameEnds: { label: "Game ends when someone reaches", choices: [{ value: 10, label: "10 points" }, { value: 25, label: "25 points" }, { value: 50, label: "50 points" }, { value: 100, label: "100 points" }], simple: 10 },
+    note: "Whoever empties their hand enters 0. Everyone else enters 1 for each card left in hand and 10 for each King. Play to 10 for a quick game; many groups play to 50 instead of 25."
   },
   liverpoolRummy: {
     title: "Liverpool Rummy",
@@ -3639,7 +3654,7 @@ const GAME_RULES = {
     players: "2 to 4 players.",
     needs: "A square track board with 15 squares a side, 4 pawns per color, and a 45-card deck: five 1s, four each of 2, 3, 4, 5, 7, 8, 10, 11, 12, and four Bump! cards.",
     goal: "Be the first to get all your pawns from Start, round the board, up your safe lane and into Home.",
-    setup: ["Each player picks a color and puts 4 pawns in that color's Start circle (3 for a quicker game).", "Shuffle the cards and put them face down in the middle."],
+    setup: ["Each player picks a color and puts 4 pawns in that color's Start circle: 3 for a quicker game, 2 for the quickest (best for young kids and Simple mode).", "Shuffle the cards and put them face down in the middle."],
     start: "The youngest player goes first. Play goes to the left.",
     play: ["Draw the top card and do what it says with one of your pawns.", "A 1 or a 2 is the only way out of Start. A 2 also lets you draw again.", "Land on another pawn and it goes back to its Start. You can't land on your own pawn.", "No move you can make? Your turn is over."],
     details: ["4 moves back 4. 7 can be split between two pawns, like 4 and 3. 10 is forward 10 or back 1.", "11 is forward 11, or swap places with another color's pawn on the track.", "Bump! takes a pawn from your Start and puts it on any other pawn on the track, sending that pawn to its Start.", "Land on the start of another color's slide and zoom to its end, bumping every pawn on the slide back to Start. Your own color's slides don't move you.", "Your safe lane is yours alone. You need the exact count to get into Home."],
@@ -5048,7 +5063,7 @@ const GAME_RULES = {
       "Move piles together to open spaces for your cards.",
       "Play kings to corners as soon as you can: they cost 10 if you're caught."
     ],
-    end: "Play hands until someone reaches the agreed total, such as 25 or 50. Lowest total wins. This preset ends at 25; change the limit for a longer game."
+    end: "Play hands until someone reaches the agreed total: 10 for a quick game, 25 as usual, or 50. Lowest total wins. Pick 10, 25, 50 or 100 when you choose the game (Simple mode starts at 10)."
   },
   liverpoolRummy: {
     like: "Phase 10",
@@ -5218,10 +5233,10 @@ const GAME_RULES = {
   },
   thirtyOne: {
     players: "2 to 9 players (best with 3 or more).",
-    needs: "A standard 52-card deck, no jokers. Three coins, chips or tokens for each player to count lives.",
+    needs: "A standard 52-card deck, no jokers. Something to count 3 lives for each player: chips, tokens or this app.",
     goal: "Hold three cards of one suit that add up as close to 31 as you can. Don't have the lowest hand when the hand ends. Last player with lives left wins.",
     setup: [
-      "Give each player 3 coins: their lives.",
+      "Give each player 3 lives.",
       "Deal 3 cards each. Turn the next card face up as the discard pile and put the rest face down as the draw pile.",
       "The player to the dealer's left goes first, then play goes left. The deal moves left each hand."
     ],
@@ -5236,13 +5251,13 @@ const GAME_RULES = {
       "Hold exactly 31 at any time (even from the deal)? Show it: you win the hand and everyone else loses a life.",
       "After a knock, the lowest hand loses a life. A knocker who is lowest alone loses 2. If the knocker ties for lowest, they're safe and the others who tied lose 1.",
       "If the draw pile runs out, play on while each player takes the last discard. When someone won't, the hand ends.",
-      "With no coins left you're “on the county”: still playing. Lose one more life and you're out.",
+      "With no lives left you're “on the county”: still playing. Lose one more life and you're out.",
       "House rules some groups use: three of a kind counts 30 (or 30½); no knocking on the first time round; a lowest knocker loses only 1."
     ],
     scoring: [
       "There are no points: you only lose lives.",
       "Each hand, enter 1 for every player who lost a life, 2 for a knocker who was lowest all alone, and 0 for everyone else. When someone shows 31, enter 1 for every other player.",
-      "Each player's total in the app is their lives lost. The 4th life lost (3 coins plus one “on the county”) puts that player out."
+      "Each player's total in the app is their lives lost. The 4th life lost (3 lives plus one “on the county”) puts that player out."
     ],
     tips: [
       "Pick one suit early and stick to it.",
@@ -21545,7 +21560,7 @@ const GAME_EXPLAINERS = {
       { hand: 3, label: "3 cards each" },
       { stack: 40, label: "Draw pile (stock)" },
       { stack: 1, up: true, faces: ["10♦"], label: "Discard pile" },
-      { tokens: 3, tone: "red", mark: "♥", label: "3 lives each (coins or chips)" }
+      { tokens: 3, tone: "red", mark: "♥", label: "3 lives each" }
     ],
     turn: [
       "Draw from the stock or take the discard",
@@ -21558,7 +21573,7 @@ const GAME_EXPLAINERS = {
       { face: "A♥", label: "Ace: 11, the highest card" },
       { face: "K♠", label: "King, Queen and Jack: 10 each" },
       { face: "31", kind: "token", tone: "gold", label: "Hold 31? Show it at once: everyone else loses a life" },
-      { face: "♥", kind: "token", tone: "red", label: "Out of coins: you're “on the county”. One more loss and you're out" }
+      { face: "♥", kind: "token", tone: "red", label: "No lives left: you're “on the county”. One more loss and you're out" }
     ],
     values: [
       { faces: ["A♠", "K♠", "10♠"], points: "31: best hand" },
@@ -23282,6 +23297,10 @@ function calculateGameView(game) {
     chipsBoughtByPlayer[player.identifier] = rules.modeKey === "chips" ? rules.startingScore : 0;
   }
   let finish = null;
+  /* Cribbage: you peg out in the game hole, so the board, the total and the result all stop at the target
+     (House Rules round 14: 61–52, never 62 on paper and 61 on the board). */
+  const libraryGameForView = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const stopsAtTarget = Boolean(libraryGameForView && libraryGameForView.stopsAtTarget) && rules.modeKey === "target" && rules.targetScore > 0;
 
   game.rounds.forEach(function (round, roundIndex) {
     if (round.isRebuy) {
@@ -23292,6 +23311,10 @@ function calculateGameView(game) {
     const appliedThisRound = {};
     for (const player of game.players) {
       const result = applyPoints(rules, scoresByPlayer[player.identifier], round.pointsByPlayer[player.identifier] || 0);
+      if (stopsAtTarget && result.scoreAfter > rules.targetScore && scoresByPlayer[player.identifier] <= rules.targetScore) {
+        result.scoreAfter = rules.targetScore;
+        result.appliedPoints = rules.targetScore - scoresByPlayer[player.identifier];
+      }
       scoresByPlayer[player.identifier] = result.scoreAfter;
       appliedThisRound[player.identifier] = result.appliedPoints;
       if (isPhaseGame && round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier]
@@ -23957,9 +23980,12 @@ function gameRowHtml(gameKey) {
  * A game's tile shows icons and numbers, not a sentence (Dave, Dec 5: "reads like a book"):
  * who can play, how it ends, and whether high or low wins. Same look as House Rules' picker tiles.
  */
-function gameMetaHtml(gameKey) {
+function gameMetaHtml(gameKey, fromSetup) {
   const libraryGame = GAME_LIBRARY[gameKey];
-  const settings = libraryGame.settings || {};
+  /* The chosen game shows the end picked on its chips (Kings Corner to 10), not the library's default. */
+  const endsField = fromSetup ? gameEndsField(libraryGame) : null;
+  const settings = endsField && appState.setup.modeKey === libraryGame.settings.modeKey
+    ? Object.assign({}, libraryGame.settings, { [endsField]: appState.setup[endsField] }) : (libraryGame.settings || {});
   const range = getPlayerRange(gameKey);
   const players = range ? (range[1] >= 99 ? range[0] + "+" : range[0] === range[1] ? String(range[0]) : range[0] + "–" + range[1]) : "";
   let goal = "";
@@ -24330,8 +24356,9 @@ function renderGameCard() {
   if (chosenArt) chosenBadge.innerHTML = window.GameArt.gameArt(chosenArt, 56); else chosenBadge.textContent = chosenBadgeText;
   chosenBadge.classList.toggle("has-art", !!chosenArt);
   chosenBadge.classList.toggle("is-long", !chosenArt && chosenBadgeText.length >= 4);
-  document.getElementById("chosen-meta").innerHTML = isCustom ? "" : gameMetaHtml(setup.presetKey);
+  document.getElementById("chosen-meta").innerHTML = isCustom ? "" : gameMetaHtml(setup.presetKey, true);
   renderGameBoard(isCustom ? null : setup.presetKey);
+  renderGameEnds();
   if (isCustom) document.getElementById("rule-more").open = true;
   const noteElement = document.getElementById("game-note");
   noteElement.textContent = libraryGame && libraryGame.note ? libraryGame.note : "";
@@ -24351,6 +24378,53 @@ function renderGameCard() {
   renderModeGrid();
   renderRuleFields();
 }
+
+/*
+  A game's end choices (House Rules' game options, round 16): Kings Corner to 10, 25, 50 or 100; Cribbage to 61 or 121.
+  They set the same number as the target (or limit) box under "Adjust rules or name". A choice that differs from the
+  default turns the label amber and shows a Reset, as the display settings do. Simple mode starts Kings Corner at 10.
+*/
+function gameEndsField(libraryGame) {
+  return libraryGame && libraryGame.gameEnds && libraryGame.settings
+    ? (libraryGame.settings.modeKey === "limit" ? "limitScore" : libraryGame.settings.modeKey === "target" ? "targetScore" : null) : null;
+}
+function gameEndsDefault(libraryGame) {
+  const field = gameEndsField(libraryGame);
+  if (!field) return null;
+  return appState.simpleMode === true && libraryGame.gameEnds.simple ? libraryGame.gameEnds.simple : libraryGame.settings[field];
+}
+function renderGameEnds() {
+  const element = document.getElementById("game-ends");
+  const setup = appState.setup;
+  const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
+  const field = gameEndsField(libraryGame);
+  if (!field || setup.modeKey !== libraryGame.settings.modeKey) { element.hidden = true; element.innerHTML = ""; return; }
+  const current = Number(setup[field]);
+  const changed = current !== gameEndsDefault(libraryGame);
+  const label = libraryGame.gameEnds.label;
+  element.classList.toggle("is-changed", changed);
+  element.innerHTML = '<span class="section-label" id="game-ends-label">' + escapeHtml(label) + "</span>" +
+    '<div class="setting-row"><div class="segmented" role="group" aria-labelledby="game-ends-label">' +
+    libraryGame.gameEnds.choices.map(function (choice) {
+      return '<button type="button" data-game-ends="' + choice.value + '" aria-pressed="' + (current === choice.value) + '">' + escapeHtml(choice.label) + "</button>";
+    }).join("") + "</div>" +
+    (changed ? '<button type="button" class="reset-setting" data-game-ends-reset aria-label="Reset ' + escapeHtml(label.toLowerCase()) + ' to the default">Reset</button>' : "") +
+    "</div>";
+  element.hidden = false;
+}
+document.getElementById("game-ends").addEventListener("click", function (clickEvent) {
+  const libraryGame = GAME_LIBRARY[appState.setup.presetKey] || null;
+  const field = gameEndsField(libraryGame);
+  if (!field) return;
+  const choice = clickEvent.target.closest("[data-game-ends]");
+  const reset = clickEvent.target.closest("[data-game-ends-reset]");
+  if (!choice && !reset) return;
+  appState.setup[field] = choice ? Number(choice.dataset.gameEnds) : gameEndsDefault(libraryGame);
+  saveState();
+  renderGameCard();
+  const focusTarget = document.querySelector(reset ? "#game-ends [data-game-ends][aria-pressed=\"true\"]" : '#game-ends [data-game-ends="' + appState.setup[field] + '"]');
+  if (focusTarget) focusTarget.focus({ preventScroll: true });
+});
 
 /** Keeps rules that depend on the number of players up to date (Wizard: 60 ÷ players rounds). */
 function syncAutomaticRules() {
@@ -24375,6 +24449,9 @@ function chooseGame(gameKey) {
     Object.assign(setup, GAME_LIBRARY[gameKey].settings);
     setup.entryStyle = getLibraryEntryStyle(gameKey);
     setup.presetKey = gameKey;
+    /* Simple mode starts a game at its short end (House Rules round 16: Kings Corner to 10). */
+    const endsField = gameEndsField(GAME_LIBRARY[gameKey]);
+    if (endsField) setup[endsField] = gameEndsDefault(GAME_LIBRARY[gameKey]);
   }
   /* A name that was just another game's title gives way to the new game's title. */
   const typedName = String(setup.gameName || "").trim();
@@ -24550,6 +24627,8 @@ function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCom
     const lettersLeft = cleanLettersWord(rules.lettersWord).length - score;
     return lettersLeft > 0 ? lettersLeft + (lettersLeft === 1 ? " more loss and out" : " more losses and out") : "Out";
   }
+  /* Lowest wins: "Behind by 3 (low wins)", as House Rules' side panel (round 16). */
+  if (!isLeader && rules.winningRule === "lowest") return "Behind by " + formatScore(Math.abs(score - leaderScore)) + " (low wins)";
   return isLeader ? "Leading" : formatScore(Math.abs(score - leaderScore)) + " behind";
 }
 
@@ -25097,6 +25176,14 @@ function chooseTextColorFor(hexColor) {
   return (1.05 / (luminance + 0.05)) >= ((luminance + 0.05) / 0.064) ? "#FFFFFF" : "#1C211E";
 }
 
+/** A place in words: "2nd", or "Tied 2nd" when someone shares it (House Rules round 15). */
+function placeText(rankedEntry, ranked) {
+  const rank = rankedEntry.rank;
+  const ordinal = rank + (["th", "st", "nd", "rd"][rank % 10 > 3 || [11, 12, 13].includes(rank % 100) ? 0 : rank % 10]);
+  const shared = ranked.filter(function (entry) { return entry.rank === rank; }).length > 1;
+  return shared ? "Tied " + ordinal : ordinal;
+}
+
 /**
  * Podium: the top three in leaderboard order, drawn as 2nd · 1st · 3rd.
  * Step height follows place in the order (tallest in the middle); the number on the step is the
@@ -25120,7 +25207,7 @@ function renderPodium(game, view) {
       '<div class="podium-place" style="--player-color:' + player.color + ";--step-text:" + chooseTextColorFor(player.color) + '">' +
         '<span class="podium-name" title="' + escapeHtml(player.name) + '">' + escapeHtml(player.name) + "</span>" +
         '<span class="podium-score">' + (game.rules.modeKey === "chips" ? formatSignedNumber(rankedEntry.score) : formatGameScore(game, rankedEntry.score)) + "</span>" +
-        '<div class="podium-step height-' + Math.min(rankedEntry.rank, 3) + '" aria-label="Place ' + rankedEntry.rank + '">' + rankedEntry.rank + "</div>" +
+        '<div class="podium-step height-' + Math.min(rankedEntry.rank, 3) + '" aria-label="' + placeText(rankedEntry, rankedPlayers) + '">' + rankedEntry.rank + "</div>" +
       "</div>"
     );
   }).join("");
@@ -26282,7 +26369,9 @@ function describeHandStamp(game, view, round) {
   const key = game.libraryKey || "";
   const inCards = GAME_CATEGORIES.some(function (category) { return HAND_STAMP_CATEGORIES.includes(category.key) && category.gameKeys.includes(key); });
   if (!inCards) return null;
-  const points = round.pointsByPlayer || {};
+  /* The points that counted: Cribbage's last hand stops at the target (House Rules round 14). */
+  const roundIndex = game.rounds.indexOf(round);
+  const points = (roundIndex >= 0 && view && view.appliedPointsByRound && view.appliedPointsByRound[roundIndex]) || round.pointsByPlayer || {};
   const gainOf = function (player) { return Number(points[player.identifier]) || 0; };
   if (key === "colorClash" || key === "colorClashDare") {
     const outPlayer = game.players.find(function (player) { return gainOf(player) > 0; });
@@ -26361,7 +26450,7 @@ function showFinishScreen(game, view) {
       (finalScoreLine(game, view) ? '<p class="finish-line tabular">' + escapeHtml(finalScoreLine(game, view)) + "</p>" : "") +
       '<p class="finish-reason">' + escapeHtml(describeFinishReason(game, view)) + "</p>" +
       (others.length ? '<div class="finish-others"><p class="finish-nice">Nice try!</p>' + others.map(function (entry) {
-        return '<div class="finish-row"><span class="finish-place tabular">' + entry.rank + '</span><i class="color-dot" style="background:' + entry.player.color + '"></i>' +
+        return '<div class="finish-row"><span class="finish-place tabular">' + placeText(entry, ranked) + '</span><i class="color-dot" style="background:' + entry.player.color + '"></i>' +
           '<b>' + escapeHtml(entry.player.name) + "</b>" +
           '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + " · " + wonText(entry.player.identifier) + "</span></div>";
       }).join("") + "</div>" : "") +
@@ -26545,6 +26634,7 @@ document.getElementById("rule-fields").addEventListener("input", function (input
   appState.setup[fieldKey] = Math.max(RULE_FIELD_DEFINITIONS[fieldKey].minimum, Math.round(typedNumber));
   saveState();
   renderRuleExplanation();
+  renderGameEnds();
 });
 
 /* When a number field loses focus, show the value actually in use (for example after raising it to the minimum). */
@@ -27228,7 +27318,13 @@ function playSummaryHtml(game, view, forHome) {
   else if (modeKey === "chips") bigNumber = formatSignedNumber(leader.score);
   else bigNumber = formatScore(leader.score);
   let gapText = "";
-  if (runnerUp && modeKey !== "phases" && modeKey !== "letters") {
+  /* A game the lowest score wins says so (House Rules round 16, Grandma: "The most, by 1" while she was losing). */
+  const lowWins = game.rules.winningRule === "lowest" && modeKey !== "phases" && modeKey !== "letters";
+  if (lowWins && leaders.length > 1) {
+    gapText = "Tied for the lead (low wins)";
+  } else if (lowWins && runnerUp) {
+    gapText = "Ahead by " + formatScore(Math.abs(runnerUp.score - leader.score)) + " (low wins)";
+  } else if (runnerUp && modeKey !== "phases" && modeKey !== "letters") {
     const gap = Math.abs(leader.score - runnerUp.score);
     gapText = formatScore(gap) + " ahead of " + runnerUp.player.name;
   } else if (leaders.length > 1) {
