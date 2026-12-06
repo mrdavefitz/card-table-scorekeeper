@@ -806,13 +806,25 @@
    * @param {number[]} scoresByPosition
    * @returns {string}
    */
+  /* House Rules' result line gives the score (round 13): "Dave won 202–189", against the runner-up.
+     Empty unless one player has the top score and someone else has a number. */
+  function wonScoreLine(players, scoresByPosition) {
+    if (!players || players.length < 2 || !scoresByPosition || scoresByPosition.length < players.length) return '';
+    const scores = players.map(function at(player, position) { return Number(scoresByPosition[position]); });
+    if (scores.some(function bad(n) { return !isFinite(n); })) return '';
+    const sorted = scores.slice().sort(function down(a, b) { return b - a; });
+    if (sorted[0] === sorted[1]) return '';
+    const show = function show(n) { return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-US'); };
+    return players[scores.indexOf(sorted[0])].name + ' won ' + show(sorted[0]) + '–' + show(sorted[1]);
+  }
+
   function buildHighestScoreHeadline(players, scoresByPosition) {
     const highestScore = Math.max.apply(null, scoresByPosition);
     const leaders = players.filter(function isLeader(player, position) {
       return scoresByPosition[position] === highestScore;
     });
     if (leaders.length === 1) {
-      return leaders[0].name + ' wins';
+      return wonScoreLine(players, scoresByPosition) || leaders[0].name + ' wins';
     }
     if (leaders.length === players.length) {
       return 'Draw';
@@ -2153,9 +2165,9 @@
             const next = createButton(session.players.length > 1 ? 'See who won' : 'Save result', function finish() {
               session.buildEmptyScreen({ hasBoard: false });
               session.showFinishedResult({
-                headline: session.players.length > 1 ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : lines[0],
+                headline: session.players.length > 1 ? wonScoreLine(session.players, totals) || winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : lines[0],
                 detail: setup.title + ' · ' + session.players.map(function both(p, i) { return p.name + ' ' + lines[i]; }).join(' · '),
-                summary: session.players.length > 1 ? winners.join(' & ') + ' won ' + setup.title + ' with ' + best : session.players[0].name + ' scored ' + best + ' at ' + setup.title,
+                summary: session.players.length > 1 ? (wonScoreLine(session.players, totals) ? wonScoreLine(session.players, totals) + ' at ' + setup.title : winners.join(' & ') + ' won ' + setup.title + ' with ' + best) : session.players[0].name + ' scored ' + best + ' at ' + setup.title,
                 pointsByPosition: totals.slice()
               });
             }, { isPrimary: true });
@@ -2241,9 +2253,9 @@
             const next = createButton('See who won', function finish() {
               session.buildEmptyScreen({ hasBoard: false });
               session.showFinishedResult({
-                headline: winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins'),
+                headline: wonScoreLine(session.players, totals) || winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins'),
                 detail: 'Saucer Shootout, ' + totalWaves + (totalWaves === 1 ? ' wave' : ' waves') + '.',
-                summary: winners.join(' & ') + ' won Saucer Shootout with ' + best,
+                summary: wonScoreLine(session.players, totals) ? wonScoreLine(session.players, totals) + ' at Saucer Shootout' : winners.join(' & ') + ' won Saucer Shootout with ' + best,
                 pointsByPosition: totals.slice()
               });
             }, { isPrimary: true });
@@ -2337,9 +2349,9 @@
             const next = createButton('See who won', function finish() {
               session.buildEmptyScreen({ hasBoard: false });
               session.showFinishedResult({
-                headline: winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins'),
+                headline: wonScoreLine(session.players, totals) || winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins'),
                 detail: game.title + ', ' + totalWaves + (totalWaves === 1 ? ' wave' : ' waves') + '.',
-                summary: winners.join(' & ') + ' won ' + game.title + ' with ' + best,
+                summary: wonScoreLine(session.players, totals) ? wonScoreLine(session.players, totals) + ' at ' + game.title : winners.join(' & ') + ' won ' + game.title + ' with ' + best,
                 pointsByPosition: totals.slice()
               });
             }, { isPrimary: true });

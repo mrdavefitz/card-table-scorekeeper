@@ -1439,8 +1439,8 @@ function drawSides(v) {
   const cost = (k, sec) => (free >= (k === 'word' ? 3 : 1) ? '<i class="free">free</i>' : `<i class="mono">+${sec} s</i>`);
   const fill = Math.round((100 * (v.jar || 0)) / (v.jarSize || 5));
   host.querySelector('.ww-side.l').innerHTML = `
-    <div class="ww-jar ${free ? 'has' : ''}" role="img" aria-label="Bonus jar: ${v.jar} of ${v.jarSize}${free ? `, ${free} free ${free === 1 ? 'hint' : 'hints'}` : ''}"><span class="jar"><span class="lvl" style="height:${fill}%"></span>${free ? `<b class="fh mono">${free}</b>` : ''}</span><span class="jt mono">${v.jar}/${v.jarSize}</span></div>
-    <button class="ww-tool" data-w="shuffle" ${live ? '' : 'disabled'} aria-label="Shuffle the letters"><span class="ic">🔀</span><i>Mix</i></button>`;
+    <div class="ww-jar ${free ? 'has' : ''}" role="img" aria-label="Bonus jar: ${v.jar} of ${v.jarSize}${free ? `, ${free} free ${free === 1 ? 'hint' : 'hints'}` : ''}"><span class="jar"><span class="lvl" style="height:${fill}%"></span>${free ? `<b class="fh mono">${free}</b>` : ''}</span><span class="jt mono">${v.jar}/${v.jarSize}</span></div>`;
+  // One shuffle (round 13): the 🔀 in the middle of the wheel. The side "Mix" button was a second one.
   host.querySelector('.ww-side.r').innerHTML = `
     <button class="ww-tool" data-w="letter" ${off} aria-label="Show a letter"><span class="ic">💡</span>${cost('letter', v.cost.letter)}</button>
     <button class="ww-tool ${picking ? 'on' : ''}" data-w="pick" ${off} aria-label="Show a square you pick"><span class="ic">🎯</span>${picking ? '<i>Tap one</i>' : cost('pick', v.cost.pick)}</button>
@@ -1450,7 +1450,6 @@ function sideClick(e) {
   const b = e.target.closest('[data-w]');
   if (!b || b.disabled || !A.live()) return;
   const k = b.dataset.w;
-  if (k === 'shuffle') { shuffleWheel(); return; }
   if (k === 'pick') {
     picking = !picking; host.classList.toggle('picking', picking); drawSides(V);
     if (picking) say('Tap an empty square', 'gold');
