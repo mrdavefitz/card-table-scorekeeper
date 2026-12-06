@@ -324,6 +324,7 @@
   .finish-score { font: 700 3rem/1 var(--font-display); margin-top: 8px; }
   .finish-score b { font-weight: inherit; }
   .finish-score small { font-size: 1rem; font-weight: 500; color: var(--text-secondary); margin-left: 6px; }
+  .finish-line { margin: 10px 0 0; font-weight: 600; font-size: 1.05rem; }
   .finish-reason { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.9rem; }
   .finish-others { margin-top: 16px; text-align: left; border-top: 1px solid var(--divider); padding-top: 12px; }
   .finish-nice { margin: 0 0 8px; font: 600 1.1rem/1.2 var(--font-display); text-align: center; }
@@ -24453,7 +24454,21 @@ function describeRoundNumber(game, roundNumber) {
   return "Round " + roundNumber;
 }
 
-/** "Kelsey leads · 17", "Tied: Kelsey and David · 17", or the winner once the game is over. */
+/**
+ * The final score in one line, as House Rules' result line (round 13): "Dave won 202–189", against the runner-up.
+ * Only for one winner in a game of plain points; letters, phases and chips games keep their own wording.
+ */
+function finalScoreLine(game, view) {
+  const modeKey = game.rules.modeKey;
+  if (modeKey === "letters" || modeKey === "phases" || modeKey === "chips") return "";
+  const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  const winners = ranked.filter(function (entry) { return entry.rank === 1; });
+  const runnerUp = ranked.find(function (entry) { return entry.rank > 1; });
+  if (winners.length !== 1 || !runnerUp) return "";
+  return winners[0].player.name + " won " + formatScore(winners[0].score) + "–" + formatScore(runnerUp.score);
+}
+
+/** "Kelsey leads · 17", "Tied: Kelsey and David · 17", or the winner once the game is over ("Kelsey won 202–189"). */
 function describeLeaderForStatus(game, view, usePastTense) {
   const leaders = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
   const leaderNames = joinNames(leaders.map(function (rankedEntry) { return rankedEntry.player.name; }));
@@ -24463,6 +24478,7 @@ function describeLeaderForStatus(game, view, usePastTense) {
     : game.rules.modeKey === "chips" ? formatSignedNumber(leaders[0].score)
     : game.rules.modeKey === "target" ? formatScore(leaders[0].score) + " of " + formatScore(game.rules.targetScore)
     : formatScore(leaders[0].score);
+  if (view.isLocked && finalScoreLine(game, view)) return finalScoreLine(game, view);
   if (view.isLocked) return (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + (usePastTense ? " won" : " wins")) + " · " + leaderValue;
   return (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads") + " · " + leaderValue;
 }
@@ -24508,7 +24524,7 @@ function renderResultBanner(game, view) {
     : game.rules.modeKey === "letters" ? winnerNames[0] + " wins"
     : game.rules.modeKey === "chips" ? winnerNames[0] + " is up " + formatScore(winners[0].score) + " chips" +
         (game.rules.moneyPerChip > 0 ? " (" + formatMoney(winners[0].score * game.rules.moneyPerChip) + ")" : "")
-    : winnerNames[0] + " wins with " + describeScoreWithUnit(game, winners[0].score);
+    : finalScoreLine(game, view) || winnerNames[0] + " wins with " + describeScoreWithUnit(game, winners[0].score);
   document.getElementById("result-reason").textContent = view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
   bannerElement.hidden = false;
 }
@@ -26212,6 +26228,10 @@ function animatePlayChanges(game, view) {
       const player = game.players.find(function (entry) { return String(entry.identifier) === id; });
       if (tag && window.FX) window.FX.callout(tag.text, { kind: tag.kind, sub: player ? player.name : "", delay: 350 + index * 1400 });
     });
+    /* Then who took the hand, in House Rules' words: "Kelly took the hand by 25", or Color Clash's "Max went out: +45". */
+    /* The hand that ends the game says it on the winner screen instead, so the stamp never covers it. */
+    const handStamp = view.isLocked ? null : describeHandStamp(game, view, savedRound);
+    if (handStamp) window.FX.callout(handStamp.text, { kind: "combo", sub: handStamp.sub, sound: false, delay: 350 + Math.min(4, Object.keys(savedRound.calloutByPlayer || {}).length) * 1400 });
     requestAnimationFrame(function () {
       game.players.forEach(function (player) {
         const id = player.identifier;
@@ -26245,6 +26265,50 @@ function animatePlayChanges(game, view) {
     });
   }
   if (!previous.isLocked && view.isLocked && !isEditing()) showFinishScreen(game, view);
+}
+
+/* Games whose rounds are hands of cards or tiles: their round end gets House Rules' hand stamp. */
+const HAND_STAMP_CATEGORIES = ["playing-cards", "boxed-cards", "tiles"];
+/**
+ * The stamp after a saved hand, as House Rules' hand-over (rounds 12 and 13). Color Clash says who went out and
+ * how far they are ("Max went out: +45" / "Max reaches 200 with 212"); other card and tile games name who took
+ * the hand and by how much ("Kelly took the hand by 25", a hole in Golf). Nothing for a tie at the top, a rebuy,
+ * tap-only games, chips, letters or phases.
+ */
+function describeHandStamp(game, view, round) {
+  const rules = game.rules;
+  if (!round || round.isRebuy || game.players.length < 2) return null;
+  if (["chips", "letters", "phases"].includes(rules.modeKey) || isTapOnlyEntryStyle(getEntryStyle(rules))) return null;
+  const key = game.libraryKey || "";
+  const inCards = GAME_CATEGORIES.some(function (category) { return HAND_STAMP_CATEGORIES.includes(category.key) && category.gameKeys.includes(key); });
+  if (!inCards) return null;
+  const points = round.pointsByPlayer || {};
+  const gainOf = function (player) { return Number(points[player.identifier]) || 0; };
+  if (key === "colorClash" || key === "colorClashDare") {
+    const outPlayer = game.players.find(function (player) { return gainOf(player) > 0; });
+    if (!outPlayer || game.players.filter(function (player) { return gainOf(player) > 0; }).length > 1) return null;
+    const have = view.standingsScoresByPlayer[outPlayer.identifier];
+    const goal = rules.modeKey === "target" ? rules.targetScore : null;
+    return { text: outPlayer.name + " went out: +" + formatScore(gainOf(outPlayer)),
+      sub: goal ? (have >= goal ? outPlayer.name + " reaches " + formatScore(goal) + " with " + formatScore(have) : outPlayer.name + " has " + formatScore(have) + " of " + formatScore(goal)) : "" };
+  }
+  if (!game.players.some(function (player) { return gainOf(player) !== 0; })) return null;
+  const lowest = rules.winningRule === "lowest";
+  const order = game.players.slice().sort(function (a, b) { return lowest ? gainOf(a) - gainOf(b) : gainOf(b) - gainOf(a); });
+  if (gainOf(order[0]) === gainOf(order[1])) return null;
+  const unit = rules.roundLabelStyle === "holes" ? "hole" : "hand";
+  return { text: order[0].name + " took the " + unit + " by " + formatScore(Math.abs(gainOf(order[0]) - gainOf(order[1]))), sub: "" };
+}
+
+/** Why the game ended. Color Clash's last hand says it in House Rules' words: "Max went out: +45. Max reaches 200 with 212." */
+function describeFinishReason(game, view) {
+  if (!view.finish) return "";
+  const key = game.libraryKey;
+  if ((key === "colorClash" || key === "colorClashDare") && view.finish.roundNumber === game.rounds.length) {
+    const stamp = describeHandStamp(game, view, game.rounds[game.rounds.length - 1]);
+    if (stamp && /reaches/.test(stamp.sub)) return stamp.text + ". " + stamp.sub + ".";
+  }
+  return view.finish.reason;
 }
 
 /** How many rounds each player had the best score in on their own. A tie is not a win (as in House Rules). */
@@ -26294,7 +26358,8 @@ function showFinishScreen(game, view) {
         return '<span><i class="color-dot" style="background:' + entry.player.color + '"></i>' + escapeHtml(entry.player.name) + "</span>";
       }).join("") + "</h2>" +
       '<div class="finish-score tabular"><b>' + escapeHtml(scoreText(winners[0])) + "</b>" + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
-      '<p class="finish-reason">' + escapeHtml(view.finish ? view.finish.reason : "") + "</p>" +
+      (finalScoreLine(game, view) ? '<p class="finish-line tabular">' + escapeHtml(finalScoreLine(game, view)) + "</p>" : "") +
+      '<p class="finish-reason">' + escapeHtml(describeFinishReason(game, view)) + "</p>" +
       (others.length ? '<div class="finish-others"><p class="finish-nice">Nice try!</p>' + others.map(function (entry) {
         return '<div class="finish-row"><span class="finish-place tabular">' + entry.rank + '</span><i class="color-dot" style="background:' + entry.player.color + '"></i>' +
           '<b>' + escapeHtml(entry.player.name) + "</b>" +
@@ -27157,7 +27222,7 @@ function playSummaryHtml(game, view, forHome) {
   const modeKey = game.rules.modeKey;
   const leaderNames = joinNames(leaders.map(function (entry) { return entry.player.name; }));
   const kicker = (forHome ? escapeHtml(game.name) + (view.isLocked ? " · finished · " : " in progress · ") : "") +
-    escapeHtml(view.isLocked ? (leaders.length > 1 ? "Tie: " + leaderNames : leaderNames + " won") : (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads"));
+    escapeHtml(view.isLocked ? (leaders.length > 1 ? "Tie: " + leaderNames : finalScoreLine(game, view) || leaderNames + " won") : (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads"));
   let bigNumber;
   if (modeKey === "phases") bigNumber = leader.phasesCompleted >= PHASE_10_PHASES.length ? "Done" : "Phase " + (leader.phasesCompleted + 1);
   else if (modeKey === "chips") bigNumber = formatSignedNumber(leader.score);
