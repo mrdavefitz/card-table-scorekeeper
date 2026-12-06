@@ -2221,8 +2221,8 @@ const GAME_LIBRARY = {
     title: "Ring Rush",
     aliases: ["color stack", "color stack challenge", "rings and posts", "ring stack", "stacking rings", "ring race"],
     entryStyle: "winners", scoreUnit: { one: "round", many: "rounds" }, settings: { modeKey: "target", targetScore: 2 },
-    summary: "First to match the card · best of 3",
-    note: "Plays like Color Stack Challenge, the same as House Rules' Ring Rush. Each round is one pattern card: tap Won? next to whoever matched the card first. First to 2 rounds wins (best of 3). The Pattern cards tool deals a card and times the race."
+    summary: "First to sort the colors · best of 3",
+    note: "Plays like Color Stack Challenge, the same as House Rules' Ring Rush. Each round is one challenge card: tap Won? next to whoever sorted every color first. First to 2 rounds wins (best of 3). The Challenge cards tool deals a card to set up and times the race."
   },
   coverYourAssets: { title: "Cover Your Assets", aliases: ["cya"], scoreUnit: { prefix: "$" },
     settings: { modeKey: "target", targetScore: 1000000 },
@@ -3715,14 +3715,14 @@ const GAME_RULES = {
   ringRush: {
     like: "Color Stack Challenge",
     players: "2 to 6 players, or play alone and beat your best time.",
-    needs: "For each player: a base with 6 posts and 12 to 16 rings in 4 colors (3 or 4 of each). A deck of pattern cards. (On screen, the app deals the cards.)",
-    goal: "Be first to make your posts look exactly like the pattern card. Win the most rounds (best of 3).",
-    setup: ["Everyone starts from the same posts: rings on four posts, two posts empty. On screen they're mixed up the same way for everyone; at the table, set yours up like one player's base.", "Pick Easy cards (one color on each post) or Hard cards (colors mixed on every post)."],
-    start: "Flip a pattern card. After 3, 2, 1, go, everyone plays at once. There are no turns.",
-    play: ["Lift the top ring off any post. Only the top ring can move.", "Drop it on another post. A full post can't take another ring.", "Keep moving one ring at a time until your posts match the card, bottom to top, on the same posts.", "Matched it? Shout (or on screen it happens by itself). First to match wins the round."],
-    details: ["Easy cards: 3 rings on a post, one color per post. Hard cards: up to 5 rings, colors mixed.", "Each color has its own shape too: red circle, yellow triangle, green square, blue diamond.", "On screen, tap a post to lift its top ring, then tap where it goes. Or drag it.", "If nobody matches in time (3 minutes Easy, 5 Hard), the most rings in place wins the round."],
-    scoring: ["The first to match the card wins the round.", "Best of 3: first to win 2 rounds wins. Best of 5 and one quick round are options.", "Each round here is one pattern card: tap who matched the card first. First to 2 rounds wins."],
-    tips: ["Start from the bottom: the bottom ring of each post is the hardest to change.", "Keep an empty post free as a parking spot.", "Count how many rings sit right from the bottom up. That number never needs to change."],
+    needs: "For each player: a rack with 6 posts and 10 rings in each of 4 colors (40 rings). A deck of challenge cards. (The Challenge cards tool deals them.)",
+    goal: "Be first to sort the rings so every color has a post of its own. Win the most rounds (best of 3).",
+    setup: ["Flip a challenge card. Everyone sets up their rack exactly like the card: rings mixed up on the first four posts, the last two posts empty.", "Classic uses 10 rings of each color. Quick uses 5 of each, for little kids or a short game."],
+    start: "Count 3, 2, 1, go. Everyone plays at once. There are no turns.",
+    play: ["Lift the top ring off any post. Only the top ring can move.", "Put it on an empty post, or on top of a ring of the same color. A full post (10 rings, or 5 in Quick) takes no more.", "Keep going until each color is on its own post and two posts are empty. Any post can hold any color.", "Done? Shout (on screen it happens by itself). The others check your rack. First to finish wins the round."],
+    details: ["On screen, tap a post to lift its top rings of one color, then tap where they go. Or drag them. They all move together, as many as fit.", "Each color has its own shape too: red circle, yellow triangle, green square, blue diamond.", "A sorted post gets a green check.", "If nobody finishes in time (3 minutes Quick, 6 Classic), the most rings sorted wins the round."],
+    scoring: ["The first to sort all the colors wins the round.", "Best of 3: first to win 2 rounds wins. Best of 5 and one quick round are options.", "Each round here is one challenge card: tap who sorted every color first. First to 2 rounds wins."],
+    tips: ["Use the empty posts as parking spots, but don't fill them both with different colors.", "Start a color's post on an empty post, then feed it the same color.", "Look for a post with only one or two rings of the wrong color on top: clear it and it becomes a home."],
     end: "The first player to win most of the rounds wins. Alone, try to beat your best time."
   },
   rollCall: {
@@ -27179,7 +27179,7 @@ document.addEventListener("click", function (clickEvent) {
 document.addEventListener("click", function (clickEvent) {
   const toolsButton = clickEvent.target.closest("#sk-rail [data-open-tools], #play-sections [data-open-tools]");
   if (toolsButton && typeof openToolsSheet === "function") {
-    /* The Chess clock and Pattern cards rows open that tool directly. */
+    /* The Chess clock and Challenge cards rows open that tool directly. */
     if (toolsButton.dataset.toolKey) chosenToolKey = toolsButton.dataset.toolKey;
     openToolsSheet();
   }
@@ -27358,7 +27358,7 @@ function renderPlaySections(game, view) {
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "") + (game.libraryKey === "ringRush"
-    ? '<button type="button" data-open-tools data-tool-key="patternCards"><span class="gr"><b>Pattern cards</b><span>Deal a card to build · race clock</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    ? '<button type="button" data-open-tools data-tool-key="patternCards"><span class="gr"><b>Challenge cards</b><span>Deal a card to set up · race clock</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "") + '<button type="button" data-open-tools><span class="gr"><b>Dice and timer</b><span>Roll, flip, who goes first, timer</span></span><span class="chev" aria-hidden="true">›</span></button>';
   document.querySelectorAll(".crumb-game-link").forEach(function (link) { link.textContent = game.name || "Game"; });
 }
