@@ -2154,8 +2154,10 @@ const GAME_LIBRARY = {
   tenSteps: {
     title: "Ten Steps",
     aliases: ["phase 10 style", "ten phases", "steps rummy"],
-    settings: { modeKey: "phases" }, fixedRules: true,
-    note: "Plays like Phase 10, the same as House Rules' Ten Steps. Points left in hand: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap \u201CMade it?\u201D for everyone who laid down their step."
+    settings: { modeKey: "phases", phaseCount: 10 }, fixedRules: true,
+    /* House Rules round 19: a short game of the first 5 steps. */
+    gameEnds: { label: "Length", choices: [{ value: 10, label: "All 10 steps" }, { value: 5, label: "Short game: 5 steps" }] },
+    note: "Plays like Phase 10, the same as House Rules' Ten Steps. Short on time? Play the first 5 steps. Points left in hand: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap \u201CMade it?\u201D for everyone who laid down their step."
   },
   flipStreak: {
     title: "Flip Streak",
@@ -2261,7 +2263,10 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 200 },
     note: "A bust scores 0 for that round." },
   ginRummy: { title: "Gin Rummy", aliases: ["gin"],
-    settings: { modeKey: "target", targetScore: 100 } },
+    settings: { modeKey: "target", targetScore: 100 },
+    /* House Rules round 19: a 50-point short game. */
+    gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points (shorter)" }, { value: 100, label: "100 points" }] },
+    note: "Play to 50 for a shorter game." },
   golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
     note: "Switch +/− to − for a negative hole." },
@@ -2285,12 +2290,14 @@ const GAME_LIBRARY = {
     note: "Double-12 set: each round shows its starting double, from 12 down to blank." },
   nertz: { title: "Nertz", aliases: ["nerts", "pounce"],
     settings: { modeKey: "target", targetScore: 100 },
-    note: "Cards played to the middle, minus 2 for each card left in your Nertz pile. Switch +/− to − for a negative hand." },
+    /* House Rules round 19: a 50-point short game. */
+    gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points (shorter)" }, { value: 100, label: "100 points" }] },
+    note: "Cards played to the middle, minus 2 for each card left in your Nertz pile. Switch +/− to − for a negative hand. Play to 50 for a shorter game." },
   ohHell: { title: "Oh Hell", aliases: ["up and down the river", "oh heck", "oh pshaw", "nomination whist"],
     settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
     note: "Set the number of rounds to the hands you'll deal. Switch +/− to − for a missed bid if you score that way." },
   phase10: { title: "Phase 10", aliases: ["phase ten", "phase10"],
-    settings: { modeKey: "phases" }, fixedRules: true,
+    settings: { modeKey: "phases", phaseCount: 10 }, fixedRules: true,
     note: "Points left in hand: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap \u201CMade it?\u201D for everyone who completed their phase." },
   playNine: { title: "Play Nine", aliases: ["play 9", "play9"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
@@ -2339,7 +2346,9 @@ const GAME_LIBRARY = {
     title: "Shanghai Rummy",
     aliases: ["shanghai", "contract rummy", "shanghai rum"],
     settings: { modeKey: "rounds", roundLimit: 7, winningRule: "lowest" },
-    note: "Seven rounds, each with a harder contract. Whoever goes out scores 0."
+    /* House Rules round 19: a short game of the first 4 rounds. */
+    gameEnds: { label: "Length", choices: [{ value: 7, label: "All 7 rounds" }, { value: 4, label: "Short: first 4 rounds" }] },
+    note: "Seven rounds, each with a harder contract (the first 4 for a short game). Whoever goes out scores 0."
   },
   pinochle: {
     title: "Pinochle",
@@ -2361,6 +2370,8 @@ const GAME_LIBRARY = {
     note: "Enter each side's total for the hand: miles plus bonuses." },
   yaniv: { title: "Yaniv", aliases: ["jhyap", "dhumbal"],
     settings: { modeKey: "limit", limitScore: 200 },
+    /* House Rules round 19: the short game ends when someone goes over 100. */
+    gameEnds: { label: "Game ends when someone goes over", choices: [{ value: 100, label: "100 (short game)" }, { value: 200, label: "200" }] },
     note: "Landing on exactly 100 drops you to 50, exactly 200 to 100. Enter the result for the hand: from 180 with 20 in hand, switch +/− to − and enter 80." },
   farkle: { title: "Farkle", aliases: ["10000", "10,000", "zilch", "dice"],
     settings: { modeKey: "target", targetScore: 10000 },
@@ -2422,7 +2433,9 @@ const GAME_LIBRARY = {
     title: "Liverpool Rummy",
     aliases: ["liverpool", "liverpool rum"],
     settings: { modeKey: "rounds", roundLimit: 7, winningRule: "lowest" },
-    note: "Seven rounds, each with its own contract. Whoever goes out enters 0; everyone else enters the cards left in hand: 2 to 9 are 5 each, 10 to King 10 each, Aces and jokers 15 each."
+    /* House Rules round 19: a short game of the first 4 rounds. */
+    gameEnds: { label: "Length", choices: [{ value: 7, label: "All 7 rounds" }, { value: 4, label: "Short: first 4 rounds" }] },
+    note: "Seven rounds, each with its own contract (the first 4 for a short game). Whoever goes out enters 0; everyone else enters the cards left in hand: 2 to 9 are 5 each, 10 to King 10 each, Aces and jokers 15 each."
   },
   lostCities: {
     title: "Lost Cities",
@@ -3052,7 +3065,7 @@ const GAME_LIBRARY = {
     settings: { modeKey: "letters", lettersWord: "MAID" },
     playerRange: [2, 8],
     summary: "Stuck with the Old Maid? Get a letter · spell MAID and you're out",
-    note: "Each round is one hand: tap the player left holding the Old Maid. They get the next letter of M-A-I-D; spell the whole word and you're out, and the last player still in wins."
+    note: "Each round is one hand: tap the player left holding the Old Maid. They get the next letter of M-A-I-D; spell the whole word and you're out, and the last player still in wins. Playing with little ones? One quick hand is a whole game: whoever is left holding the Old Maid loses."
   },
   poker: {
     title: "Poker (Texas Hold'em)",
@@ -3107,9 +3120,11 @@ const GAME_LIBRARY = {
     title: "Spoons",
     aliases: ["spoon", "spoons card game", "pig", "donkey"],
     settings: { modeKey: "letters", lettersWord: "SPOON" },
+    /* House Rules round 19: the short game spells P-I-G. */
+    gameEnds: { label: "Spell", choices: [{ value: "PIG", label: "P-I-G (short game)" }, { value: "SPOON", label: "S-P-O-O-N" }] },
     playerRange: [3, 12],
     summary: "No spoon? Get a letter · spell SPOON and you're out",
-    note: "Each round is one deal: tap the player left without a spoon. They get the next letter of S-P-O-O-N; spell the whole word and you're out, and the last player still in wins."
+    note: "Each round is one deal: tap the player left without a spoon. They get the next letter of S-P-O-O-N (P-I-G in the short game); spell the whole word and you're out, and the last player still in wins."
   },
   war: {
     title: "War",
@@ -3376,7 +3391,7 @@ const GAME_ROUND_ENTRY = {
   spit: { pattern: "winners", roundHint: "Tap who got rid of all their cards. Enter nothing between deals; one round is one whole game." },
   spiteAndMalice: { pattern: "oneScorer", pickerQuestion: "Who emptied their pile?", roundHint: "Tap who emptied their pay-off pile, then type 5 plus 1 per card left in the other piles. Stuck? Nobody." },
   splendor: { pattern: "everyone", roundHint: "Type the points each player gained this turn: card points plus 3 for a noble. 0 if none.", emptyMeansZero: true },
-  spoons: { pattern: "losers", roundHint: "Tap who was left without a spoon; they get the next letter of SPOON." },
+  spoons: { pattern: "losers", roundHint: "Tap who was left without a spoon; they get the next letter of the word." },
   sushiGo: { pattern: "everyone", roundHint: "Type each player's points this round. Round 3: add pudding (+6 most, −6 fewest; switch +/− if below 0)." },
   swoop: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: aces 1, 2–9 face value, J Q K 10, 10s and jokers 50." },
   taboo: { pattern: "teams", roundHint: "After each turn: the describing team types cards guessed; the other team types cards skipped or squeaked." },
@@ -3524,6 +3539,12 @@ const PHASE_10_PHASES = [
   "2 sets of 3", "1 set of 3 + 1 run of 4", "1 set of 4 + 1 run of 4", "1 run of 7", "1 run of 8",
   "1 run of 9", "2 sets of 4", "7 cards of 1 color", "1 set of 5 + 1 set of 2", "1 set of 5 + 1 set of 3"
 ];
+/** How many phases this game plays: all 10, or the first 5 in Ten Steps' short game (House Rules round 19).
+ *  Games saved before the choice existed have no phaseCount and play all 10. */
+function phaseCountOf(rules) {
+  const count = Number(rules && rules.phaseCount);
+  return count >= 1 && count <= PHASE_10_PHASES.length ? Math.floor(count) : PHASE_10_PHASES.length;
+}
 
 /** Five Crowns: round N deals N + 2 cards, and that rank is wild (3s … 10s, then Jacks, Queens, Kings). */
 function describeFiveCrownsWildCard(roundNumber) {
@@ -4050,7 +4071,7 @@ const GAME_RULES = {
       "Watch what your opponent picks up from the discard pile, and don't feed them.",
       "Knock early when you can: waiting for gin is risky."
     ],
-    end: "First to 100 wins. Optional extras after the game: 100 for winning, 20 for each hand won, and the winning bonus doubles if the loser scored nothing."
+    end: "First to 100 wins (50 for a shorter game). Optional extras after the game: 100 for winning, 20 for each hand won, and the winning bonus doubles if the loser scored nothing."
   },
   golf: {
     like: "Skyjo and Play Nine",
@@ -4271,7 +4292,7 @@ const GAME_RULES = {
       "Empty your Nertz pile first: each card left costs 2.",
       "Keep an eye on the middle for cards you can add."
     ],
-    end: "Keep playing hands until someone reaches 100. Highest score wins."
+    end: "Keep playing hands until someone reaches 100 (50 for a shorter game). Highest score wins."
   },
   ohHell: {
     like: "Wizard",
@@ -4633,7 +4654,7 @@ const GAME_RULES = {
       "Use your buys early, while you're building the contract.",
       "After you go down, get rid of jokers and aces first."
     ],
-    end: "After 7 rounds, the lowest total wins."
+    end: "After 7 rounds, the lowest total wins. For a short game, play the first 4 rounds."
   },
   pinochle: {
     players: "4 players in two teams of two. Partners sit across from each other.",
@@ -4778,7 +4799,7 @@ const GAME_RULES = {
       "Keep jokers and aces: they're nearly free.",
       "Wait to call until you're sure: Assaf costs 30."
     ],
-    end: "A player whose total goes over 200 is out. This scorekeeper ends the game when anyone reaches 200 and ranks the lowest score first."
+    end: "A player whose total goes over 200 is out (over 100 in the short game). This scorekeeper ends the game when anyone reaches the limit and ranks the lowest score first."
   },
   farkle: {
     like: "Zilch and 10,000",
@@ -5102,7 +5123,7 @@ const GAME_RULES = {
       "Buy cards early in a round, when you need them for the contract.",
       "After you go down, shed high cards first."
     ],
-    end: "After round 7, the lowest total wins."
+    end: "After round 7, the lowest total wins. For a short game, play the first 4 rounds."
   },
   lostCities: {
     players: "2 players.",
@@ -6381,9 +6402,9 @@ const GAME_RULES = {
     needs: "A standard 52-card deck with 1 queen taken out (51 cards). Or use 1 joker as the Old Maid, or a special Old Maid deck.",
     goal: "Get rid of your cards in pairs, and don't be the one left holding the Old Maid.",
     setup: [
-      "Take one queen out without showing anyone: its partner is now the Old Maid.",
+      "Take the queen of clubs out. The queen of spades is now the Old Maid: she never makes a pair.",
       "Deal out every card face down. Some players get one more.",
-      "Everyone lays down their pairs (two 7s). Three of a kind: lay down two, keep one."
+      "Everyone lays down their pairs: two cards with the same number or picture, like two 7s or two kings. Three of a kind: lay down two, keep one."
     ],
     play: [
       "Hold your cards face down to the player on your left. They take one without looking.",
@@ -6392,6 +6413,7 @@ const GAME_RULES = {
     ],
     details: [
       "Run out of cards and you're safe for this hand.",
+      "Colors and suits don't matter for a pair: 7♥ and 7♠ pair, and so do the Q♥ and Q♦. Only the Old Maid (Q♠) never pairs.",
       "Keep a straight face: whoever has the Old Maid wants someone to take it!",
       "Lay down two cards that aren't a pair by mistake and you're the Old Maid this hand.",
       "Next hand, pass the deal left."
@@ -6403,7 +6425,7 @@ const GAME_RULES = {
     tips: [
       "Shuffle your hand after someone takes a card."
     ],
-    end: "The last player who hasn't spelled MAID wins."
+    end: "The last player who hasn't spelled MAID wins. With little ones, play one quick hand instead: whoever is left holding the Old Maid loses."
   },
   poker: {
     players: "2 to 10 players; 5 to 8 is best. Other poker games, like 5-card draw, 7-card stud or Omaha, deal and bet differently but keep score exactly the same way.",
@@ -6587,14 +6609,14 @@ const GAME_RULES = {
       "Nobody may touch a spoon before someone has four of a kind."
     ],
     scoring: [
-      "The player left without a spoon gets the next letter of S-P-O-O-N. Spell it and you're out, and one spoon is taken away.",
+      "The player left without a spoon gets the next letter of S-P-O-O-N (P-I-G in the short game). Spell it and you're out, and one spoon is taken away.",
       "Each round in this app is one deal. Tap Lost? next to the player left without a spoon, then tap Next round.",
       "Touched a spoon before anyone had four of a kind? Agree before you start whether that player gets the letter instead (then tap Lost? next to them)."
     ],
     tips: [
       "Keep one eye on the spoons."
     ],
-    end: "The last player who hasn't spelled SPOON wins."
+    end: "The last player who hasn't spelled the word wins. For a shorter game, spell P-I-G instead of S-P-O-O-N."
   },
   war: {
     players: "2 players; 3 or 4 can play too.",
@@ -22391,13 +22413,13 @@ const GAME_EXPLAINERS = {
   oldMaid: {
     deck: ["Q♠", "Q♥", "Q♦", "K♣", "7♥", "7♠", "3♦", "3♣", "9♠"],
     setup: [
-      { stack: 1, label: "Take 1 queen out, unseen: 51 cards" },
+      { stack: 1, label: "Take the Q♣ out: 51 cards" },
       { hand: 6, label: "Deal every card out, face down" },
-      { row: 2, up: true, faces: ["7♥", "7♠"], label: "Lay down your pairs" }
+      { row: 2, up: true, faces: ["7♥", "7♠"], label: "Lay down your pairs: same number or picture" }
     ],
     turn: ["Take 1 card from the player on your right", "Made a pair? Lay it down", "Hold your cards out to your left", "Out of cards? You're safe"],
     special: [
-      { face: "Q♠", label: "The queen with no partner: the Old Maid" },
+      { face: "Q♠", label: "The Old Maid: she never pairs" },
       { face: "JK", ink: "red", label: "Or put in 1 joker as the Old Maid" },
       { face: "3♦", label: "Three of a kind: lay down 2, keep 1" }
     ],
@@ -23141,7 +23163,7 @@ function buildRulesFromSetup(setup) {
   rules.entryStyle = TYPED_ENTRY_STYLES.includes(setup.entryStyle) ? setup.entryStyle : "numbers";
   if (setup.modeKey === "phases") {
     rules.winningRule = "lowest";   // points break ties between players on the same phase
-    rules.phaseCount = PHASE_10_PHASES.length;
+    rules.phaseCount = phaseCountOf(setup);
   }
   /* A library game (Five Crowns, Play Nine, Mexican Train) can rename rounds. */
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
@@ -23318,7 +23340,7 @@ function calculateGameView(game) {
       scoresByPlayer[player.identifier] = result.scoreAfter;
       appliedThisRound[player.identifier] = result.appliedPoints;
       if (isPhaseGame && round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier]
-          && phasesCompletedByPlayer[player.identifier] < PHASE_10_PHASES.length) {
+          && phasesCompletedByPlayer[player.identifier] < phaseCountOf(rules)) {
         phasesCompletedByPlayer[player.identifier] += 1;
       }
     }
@@ -23384,11 +23406,11 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
     }
   } else if (rules.modeKey === "phases") {
     const finishedPlayers = game.players.filter(function (player) {
-      return phasesCompletedByPlayer[player.identifier] >= PHASE_10_PHASES.length;
+      return phasesCompletedByPlayer[player.identifier] >= phaseCountOf(rules);
     }).map(function (player) { return player.name; });
     if (finishedPlayers.length > 0) {
       return { roundNumber: finishedRoundNumber, reason: joinNames(finishedPlayers) + (finishedPlayers.length === 1 ? " finished" : finishedPlayers.length === 2 ? " both finished" : " all finished") +
-        " Phase 10 in round " + finishedRoundNumber + (finishedPlayers.length > 1 ? ", so the fewest points wins." : ".") };
+        " Phase " + phaseCountOf(rules) + " in round " + finishedRoundNumber + (finishedPlayers.length > 1 ? ", so the fewest points wins." : ".") };
     }
   } else if (rules.modeKey === "letters") {
     const wordLength = cleanLettersWord(rules.lettersWord).length;
@@ -23923,7 +23945,7 @@ function summarizeLibraryGame(libraryGame) {
   if (libraryGame.summary) return libraryGame.summary;
   if (settings.modeKey === "countdown") return "Count down from " + formatScore(settings.countdownStartingScore) + " · first to 0 wins";
   if (settings.modeKey === "free") return "Keep score as you go · " + (settings.winningRule === "lowest" ? "lowest" : "highest") + " wins";
-  if (settings.modeKey === "phases") return "10 phases · fewest points breaks ties";
+  if (settings.modeKey === "phases") return phaseCountOf(settings) + " phases · fewest points breaks ties";
   if (settings.modeKey === "target") return "First to " + formatScore(settings.targetScore) + " · highest wins";
   if (settings.modeKey === "limit") return "Ends at " + formatScore(settings.limitScore) + " · lowest wins";
   if (settings.modeKey === "rounds") {
@@ -23992,13 +24014,13 @@ function gameMetaHtml(gameKey, fromSetup) {
   if (settings.modeKey === "target") goal = "🏁 " + formatScore(settings.targetScore);
   else if (settings.modeKey === "limit") goal = "🏁 " + formatScore(settings.limitScore);
   else if (settings.modeKey === "countdown") goal = "⏬ " + formatScore(settings.countdownStartingScore);
-  else if (settings.modeKey === "phases") goal = "🔟 phases";
+  else if (settings.modeKey === "phases") goal = phaseCountOf(settings) === PHASE_10_PHASES.length ? "🔟 phases" : "🔁 " + phaseCountOf(settings) + " phases";
   else if (settings.modeKey === "rounds") goal = "🔁 " + (libraryGame.roundsPerPlayers ? "rounds" : settings.roundLimit + (libraryGame.roundLabelStyle === "holes" ? " holes" : ""));
   const low = settings.winningRule === "lowest" || settings.modeKey === "limit" || settings.modeKey === "countdown";
   return '<span class="game-meta">' +
     (players ? '<span><span class="meta-ppl" aria-hidden="true"></span>' + players + "</span>" : "") +
     (goal ? "<span>" + escapeHtml(goal) + "</span>" : "") +
-    (settings.modeKey === "phases" ? "" : '<span title="' + (low ? "Lowest score wins" : "Highest score wins") + '">' + (low ? "⬇ low wins" : "⬆ high wins") + "</span>") +
+    (settings.modeKey === "phases" || settings.modeKey === "letters" ? "" : '<span title="' + (low ? "Lowest score wins" : "Highest score wins") + '">' + (low ? "⬇ low wins" : "⬆ high wins") + "</span>") +
   "</span>";
 }
 
@@ -24380,18 +24402,24 @@ function renderGameCard() {
 }
 
 /*
-  A game's end choices (House Rules' game options, round 16): Kings Corner to 10, 25, 50 or 100; Cribbage to 61 or 121.
-  They set the same number as the target (or limit) box under "Adjust rules or name". A choice that differs from the
-  default turns the label amber and shows a Reset, as the display settings do. Simple mode starts Kings Corner at 10.
+  A game's end choices (House Rules' game options, rounds 16 and 19): Kings Corner to 10, 25, 50 or 100; Cribbage to
+  61 or 121; Gin and Nertz to 50 or 100; Yaniv out over 100 or 200; Liverpool and Shanghai 4 or 7 rounds; Ten Steps
+  5 or 10 steps; Spoons spells P-I-G or S-P-O-O-N. They set the same value as the target, limit, rounds or word box
+  under "Adjust rules or name" (Ten Steps' steps have no box). A choice that differs from the default turns the label
+  amber and shows a Reset, as the display settings do. Simple mode starts Kings Corner at 10.
 */
+const GAME_ENDS_FIELD_BY_MODE = { limit: "limitScore", target: "targetScore", rounds: "roundLimit", phases: "phaseCount", letters: "lettersWord" };
 function gameEndsField(libraryGame) {
-  return libraryGame && libraryGame.gameEnds && libraryGame.settings
-    ? (libraryGame.settings.modeKey === "limit" ? "limitScore" : libraryGame.settings.modeKey === "target" ? "targetScore" : null) : null;
+  return libraryGame && libraryGame.gameEnds && libraryGame.settings ? (GAME_ENDS_FIELD_BY_MODE[libraryGame.settings.modeKey] || null) : null;
+}
+/** A choice's value as the setup keeps it: the word in capitals, everything else a number. */
+function gameEndsValue(field, value) {
+  return field === "lettersWord" ? String(value == null ? "" : value).trim().toUpperCase() : Number(value);
 }
 function gameEndsDefault(libraryGame) {
   const field = gameEndsField(libraryGame);
   if (!field) return null;
-  return appState.simpleMode === true && libraryGame.gameEnds.simple ? libraryGame.gameEnds.simple : libraryGame.settings[field];
+  return gameEndsValue(field, appState.simpleMode === true && libraryGame.gameEnds.simple ? libraryGame.gameEnds.simple : libraryGame.settings[field]);
 }
 function renderGameEnds() {
   const element = document.getElementById("game-ends");
@@ -24399,14 +24427,14 @@ function renderGameEnds() {
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
   const field = gameEndsField(libraryGame);
   if (!field || setup.modeKey !== libraryGame.settings.modeKey) { element.hidden = true; element.innerHTML = ""; return; }
-  const current = Number(setup[field]);
+  const current = gameEndsValue(field, setup[field]);
   const changed = current !== gameEndsDefault(libraryGame);
   const label = libraryGame.gameEnds.label;
   element.classList.toggle("is-changed", changed);
   element.innerHTML = '<span class="section-label" id="game-ends-label">' + escapeHtml(label) + "</span>" +
     '<div class="setting-row"><div class="segmented" role="group" aria-labelledby="game-ends-label">' +
     libraryGame.gameEnds.choices.map(function (choice) {
-      return '<button type="button" data-game-ends="' + choice.value + '" aria-pressed="' + (current === choice.value) + '">' + escapeHtml(choice.label) + "</button>";
+      return '<button type="button" data-game-ends="' + escapeHtml(String(choice.value)) + '" aria-pressed="' + (current === gameEndsValue(field, choice.value)) + '">' + escapeHtml(choice.label) + "</button>";
     }).join("") + "</div>" +
     (changed ? '<button type="button" class="reset-setting" data-game-ends-reset aria-label="Reset ' + escapeHtml(label.toLowerCase()) + ' to the default">Reset</button>' : "") +
     "</div>";
@@ -24419,7 +24447,7 @@ document.getElementById("game-ends").addEventListener("click", function (clickEv
   const choice = clickEvent.target.closest("[data-game-ends]");
   const reset = clickEvent.target.closest("[data-game-ends-reset]");
   if (!choice && !reset) return;
-  appState.setup[field] = choice ? Number(choice.dataset.gameEnds) : gameEndsDefault(libraryGame);
+  appState.setup[field] = choice ? gameEndsValue(field, choice.dataset.gameEnds) : gameEndsDefault(libraryGame);
   saveState();
   renderGameCard();
   const focusTarget = document.querySelector(reset ? "#game-ends [data-game-ends][aria-pressed=\"true\"]" : '#game-ends [data-game-ends="' + appState.setup[field] + '"]');
@@ -24499,7 +24527,7 @@ function renderSetupScreen() {
 /* ---------- Rendering: play screen ---------- */
 
 function describeModeForStatus(rules) {
-  if (rules.modeKey === "phases") return "10 phases, fewest points breaks ties";
+  if (rules.modeKey === "phases") return phaseCountOf(rules) + " phases, fewest points breaks ties";
   if (rules.modeKey === "target") return "First to " + rules.targetScore;
   if (rules.modeKey === "limit") return "Play to " + rules.limitScore + ", lowest wins";
   if (rules.modeKey === "rounds") return rules.roundLimit + (rules.roundLimit === 1 ? " round, " : " rounds, ") + rules.winningRule + " wins";
@@ -24532,7 +24560,8 @@ function describeRoundNumber(game, roundNumber) {
 }
 
 /**
- * The final score in one line, as House Rules' result line (round 13): "Dave won 202–189", against the runner-up.
+ * The final score in one line, as House Rules' result line (round 13): "Dave won 202–189", against the runner-up,
+ * or "Dave won 9 to 13 (low wins)" when the lowest score wins (round 18).
  * Only for one winner in a game of plain points; letters, phases and chips games keep their own wording.
  */
 function finalScoreLine(game, view) {
@@ -24542,6 +24571,9 @@ function finalScoreLine(game, view) {
   const winners = ranked.filter(function (entry) { return entry.rank === 1; });
   const runnerUp = ranked.find(function (entry) { return entry.rank > 1; });
   if (winners.length !== 1 || !runnerUp) return "";
+  /* Low wins (Hearts, Kings Corner): "won 9–13" read like a loss, so it says "won 9 to 13 (low wins)" (House Rules round 18). */
+  const lowWins = game.rules.winningRule === "lowest";
+  if (lowWins) return winners[0].player.name + " won " + formatScore(winners[0].score) + " to " + formatScore(runnerUp.score) + " (low wins)";
   return winners[0].player.name + " won " + formatScore(winners[0].score) + "–" + formatScore(runnerUp.score);
 }
 
@@ -24550,7 +24582,7 @@ function describeLeaderForStatus(game, view, usePastTense) {
   const leaders = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
   const leaderNames = joinNames(leaders.map(function (rankedEntry) { return rankedEntry.player.name; }));
   const leaderValue = game.rules.modeKey === "phases"
-    ? (leaders[0].phasesCompleted >= PHASE_10_PHASES.length ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
+    ? (leaders[0].phasesCompleted >= phaseCountOf(game.rules) ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
     : game.rules.modeKey === "letters" ? (leaders[0].score > 0 ? formatGameScore(game, leaders[0].score) : "no letters")
     : game.rules.modeKey === "chips" ? formatSignedNumber(leaders[0].score)
     : game.rules.modeKey === "target" ? formatScore(leaders[0].score) + " of " + formatScore(game.rules.targetScore)
@@ -24610,7 +24642,7 @@ function renderResultBanner(game, view) {
 function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCompleted) {
   const rules = game.rules;
   if (rules.modeKey === "phases") {
-    return phasesCompleted >= PHASE_10_PHASES.length ? "Finished Phase 10" : "On Phase " + (phasesCompleted + 1);
+    return phasesCompleted >= phaseCountOf(rules) ? "Finished Phase " + phaseCountOf(rules) : "On Phase " + (phasesCompleted + 1);
   }
   if (rules.modeKey === "target") {
     const pointsToGo = rules.targetScore - score;
@@ -24650,7 +24682,7 @@ function describeGoalLine(game, view) {
       roundsLeft + " to go";
   }
   if (rules.modeKey === "countdown") return "First to count down from " + formatScore(rules.startingScore) + " to exactly 0 wins";
-  if (rules.modeKey === "phases") return "Finish all 10 phases first · fewest points breaks ties";
+  if (rules.modeKey === "phases") return "Finish all " + phaseCountOf(rules) + " phases first · fewest points breaks ties";
   if (rules.modeKey === "chips") return "Each hand adds up to 0 · End game to settle up";
   if (rules.modeKey === "letters") return "Spell " + cleanLettersWord(rules.lettersWord) + " and you're out · last one in wins";
   return "No finish line · " + (isWins ? "most wins" : (rules.winningRule === "lowest" ? "lowest" : "highest") + " total") + " leads · End game when you're done";
@@ -24959,10 +24991,10 @@ function renderEntryCard(game, view) {
     let middleControlHtml;
     if (isPhaseGame) {
       const phasesDone = phasesGoingIn[player.identifier];
-      const isAllDone = phasesDone >= PHASE_10_PHASES.length;
-      const phaseNumber = Math.min(phasesDone + 1, PHASE_10_PHASES.length);
+      const isAllDone = phasesDone >= phaseCountOf(game.rules);
+      const phaseNumber = Math.min(phasesDone + 1, phaseCountOf(game.rules));
       nameDetailsHtml = '<span class="tabular">' + formatScore(scoresGoingIn[player.identifier]) + " pts</span>" +
-        '<span class="phase-description">' + (isAllDone ? "Finished all 10 phases" : "Phase " + phaseNumber + ": " + PHASE_10_PHASES[phaseNumber - 1]) + "</span>";
+        '<span class="phase-description">' + (isAllDone ? "Finished all " + phaseCountOf(game.rules) + " phases" : "Phase " + phaseNumber + ": " + PHASE_10_PHASES[phaseNumber - 1]) + "</span>";
       middleControlHtml = isAllDone
         ? '<span></span>'
         : '<button type="button" class="phase-toggle" data-phase-player="' + player.identifier + '" aria-pressed="' + Boolean(playerDraft.madePhase) +
@@ -25501,8 +25533,9 @@ function finishVisualHtml(finish) {
   }
   if (mode === "phases") {
     let phases = "";
-    for (let phaseNumber = 1; phaseNumber <= PHASE_10_PHASES.length; phaseNumber++) phases += '<span class="ex-round-dot">' + phaseNumber + "</span>";
-    return '<div class="ex-rounds">' + phases + '</div><p class="ex-finish-line">First to finish <b>Phase 10</b> · tie → fewest points</p>';
+    const phaseCount = phaseCountOf(finish);
+    for (let phaseNumber = 1; phaseNumber <= phaseCount; phaseNumber++) phases += '<span class="ex-round-dot">' + phaseNumber + "</span>";
+    return '<div class="ex-rounds">' + phases + '</div><p class="ex-finish-line">First to finish <b>Phase ' + phaseCount + '</b> · tie → fewest points</p>';
   }
   if (mode === "chips") {
     return '<div class="ex-row">' + ["red", "blue", "green", "dark", "white"].map(function (tone) { return '<span class="mini-token tone-' + tone + '" aria-hidden="true"></span>'; }).join("") + "</div>" +
@@ -25524,14 +25557,14 @@ function finishInfoFromSetup() {
   return { modeKey: setup.modeKey, target: setup.targetScore, limit: setup.limitScore, rounds: setup.roundLimit,
            countdownStart: setup.countdownStartingScore, winningRule: setup.modeKey === "limit" || setup.modeKey === "phases" ? "lowest" : setup.winningRule,
            roundWord: GAME_LIBRARY[setup.presetKey] && GAME_LIBRARY[setup.presetKey].roundLabelStyle === "holes" ? "hole" : "round",
-           chipBuyIn: setup.chipBuyIn, lettersWord: setup.lettersWord, entryStyle: setup.entryStyle };
+           chipBuyIn: setup.chipBuyIn, lettersWord: setup.lettersWord, entryStyle: setup.entryStyle, phaseCount: setup.phaseCount };
 }
 
 /** The finish details from a game in progress. */
 function finishInfoFromRules(rules) {
   return { modeKey: rules.modeKey, target: rules.targetScore, limit: rules.limitScore, rounds: rules.roundLimit,
            countdownStart: rules.startingScore, winningRule: rules.winningRule, roundWord: rules.roundLabelStyle === "holes" ? "hole" : "round",
-           chipBuyIn: rules.startingScore, lettersWord: rules.lettersWord, entryStyle: rules.entryStyle };
+           chipBuyIn: rules.startingScore, lettersWord: rules.lettersWord, entryStyle: rules.entryStyle, phaseCount: rules.phaseCount };
 }
 
 /**
@@ -27314,7 +27347,7 @@ function playSummaryHtml(game, view, forHome) {
   const kicker = (forHome ? escapeHtml(game.name) + (view.isLocked ? " · finished · " : " in progress · ") : "") +
     escapeHtml(view.isLocked ? (leaders.length > 1 ? "Tie: " + leaderNames : finalScoreLine(game, view) || leaderNames + " won") : (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads"));
   let bigNumber;
-  if (modeKey === "phases") bigNumber = leader.phasesCompleted >= PHASE_10_PHASES.length ? "Done" : "Phase " + (leader.phasesCompleted + 1);
+  if (modeKey === "phases") bigNumber = leader.phasesCompleted >= phaseCountOf(game.rules) ? "Done" : "Phase " + (leader.phasesCompleted + 1);
   else if (modeKey === "chips") bigNumber = formatSignedNumber(leader.score);
   else bigNumber = formatScore(leader.score);
   let gapText = "";
