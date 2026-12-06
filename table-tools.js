@@ -12,7 +12,7 @@
  *      firstPlayer  Pick who goes first with a quick mini game (first-pick.js, shared with House Rules).
  *      timer        A countdown timer for turn limits and word games.
  *      chessClock   A two-sided chess clock with the same time controls as House Rules.
- *      patternCards Ring Rush pattern cards (Easy or Hard) with a race clock.
+ *      patternCards Ring Rush challenge cards (Quick or Classic) with a race clock.
  *      teams        Randomly split the players into balanced teams.
  *
  *  The module has no dependencies and does not touch the rest of the page.
@@ -167,7 +167,7 @@
             control: '10+0'
         },
         patternCards: {
-            level: 'easy',
+            level: 'classic',
             posts: null,                // The card on show: six posts of color numbers, bottom first.
             cardNumber: 0,
             startedAt: null,            // Date.now() when Start turned the card over, or null.
@@ -563,7 +563,7 @@
 .table-tool-chess-state { font-size: 0.9rem; font-weight: 600; min-height: 1.2em; }
 .table-tool-chess-middle { display: grid; gap: 8px; }
 
-/* ---------- Pattern cards (Ring Rush) ----------
+/* ---------- Challenge cards (Ring Rush) ----------
    The card fills the width; the race clock is as big as the timer's digits. */
 .table-tool-ring-display { gap: 10px; padding: 16px 12px; }
 .table-tool-ring-label { font-weight: 700; font-size: 1rem; }
@@ -2150,17 +2150,18 @@
     }
 
     /* ========================================================================
-     *  Section 10b — Tool: Pattern cards (Ring Rush)
+     *  Section 10b — Tool: Challenge cards (Ring Rush)
      *
      *  For families with a real ring-and-post toy (plays like Color Stack
-     *  Challenge). Deals a pattern card the table races to build: six posts,
-     *  rings in four colors, each color with its own shape so it works without
-     *  telling colors apart. The same cards and look as House Rules' Ring Rush:
-     *    Easy  three rings of one color on four posts, two posts empty.
-     *    Hard  sixteen rings (four of each color) mixed on four posts, 3 to 5
-     *          high, every post with two colors or more, two posts empty.
-     *  The card is dealt face down; Start turns it over and starts the race
-     *  clock (counting up, from the wall clock), Stop freezes it.
+     *  Challenge). Deals a challenge card: everyone sets up their rack like it
+     *  (rings mixed on the first four posts, the last two empty), then races to
+     *  sort every color onto a post of its own. Rings go on an empty post or on
+     *  the same color. The same cards and look as House Rules' Ring Rush:
+     *    Quick    five of each color, posts hold five.
+     *    Classic  ten of each color (the real game), posts hold ten.
+     *  Each color has its own shape so it works without telling colors apart.
+     *  Start starts the race clock (counting up, from the wall clock), Stop
+     *  freezes it. (House Rules issue 197: the old cards were a picture to copy.)
      * ======================================================================== */
 
     const RING_COLORS = [
@@ -2169,58 +2170,56 @@
         { name: 'green', shape: 'square', fill: '#59b36b', ink: '#123d1c', mark: '<rect x="1.9" y="1.9" width="6.2" height="6.2" rx=".6"/>' },
         { name: 'blue', shape: 'diamond', fill: '#4f8fe8', ink: '#0f2c57', mark: '<path d="M5 .9 L9.1 5 L5 9.1 L.9 5 Z"/>' }
     ];
-    const RING_HARD_HEIGHTS = [[4, 4, 4, 4], [5, 4, 4, 3], [5, 5, 3, 3], [3, 5, 4, 4], [4, 3, 5, 4]];
+    /** Rings of each color, colors per post and longest same-color run, as in House Rules (server/games/ring-rush.js). */
+    const RING_LEVELS = { quick: { per: 5, minColors: 2, maxRun: 2 }, classic: { per: 10, minColors: 3, maxRun: 3 } };
+    function ringLevel(level) { return RING_LEVELS[level] ? level : level === 'easy' ? 'quick' : 'classic'; }
 
-    /** A new pattern card: six posts, each a list of color numbers from the bottom up. */
+    /** A new challenge card: six posts, each a list of color numbers from the bottom up. */
     function dealPatternCard(level) {
-        const posts = [[], [], [], [], [], []];
-        const usedPosts = createShuffledCopy([0, 1, 2, 3, 4, 5]).slice(0, 4).sort(function byNumber(a, b) { return a - b; });
-        if (level !== 'hard') {
-            const colors = createShuffledCopy([0, 1, 2, 3]);
-            usedPosts.forEach(function fillPost(post, index) { posts[post] = [colors[index], colors[index], colors[index]]; });
-            return posts;
-        }
-        const heights = RING_HARD_HEIGHTS[getFairRandomWholeNumberBelow(RING_HARD_HEIGHTS.length)];
-        for (;;) {
-            const bag = createShuffledCopy([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
-            usedPosts.forEach(function fillPost(post, index) { posts[post] = bag.splice(0, heights[index]); });
-            const everyPostMixed = usedPosts.every(function isMixed(post) { return new Set(posts[post]).size >= 2; });
-            if (everyPostMixed) return posts;
+        const rule = RING_LEVELS[ringLevel(level)];
+        for (let tries = 0; ; tries++) {
+            const bag = [];
+            for (let color = 0; color < 4; color++) for (let n = 0; n < rule.per; n++) bag.push(color);
+            const mixed = createShuffledCopy(bag);
+            const posts = [0, 1, 2, 3].map(function slicePost(index) { return mixed.slice(index * rule.per, (index + 1) * rule.per); }).concat([[], []]);
+            const longestRun = Math.max.apply(null, posts.slice(0, 4).map(function runOf(post) {
+                let best = 1, run = 1;
+                for (let k = 1; k < post.length; k++) { run = post[k] === post[k - 1] ? run + 1 : 1; best = Math.max(best, run); }
+                return best;
+            }));
+            const mixedEnough = posts.slice(0, 4).every(function isMixed(post) { return new Set(post).size >= rule.minColors; });
+            if ((mixedEnough && longestRun <= rule.maxRun) || tries > 200) return posts;
         }
     }
 
     /** The card as a picture: a cream card, a base, six posts and the rings. */
-    function drawPatternCard(posts, level, faceDown) {
-        const ringHeight = level === 'hard' ? 26 : 32;
-        const postsHeight = (level === 'hard' ? 5 : 3) * ringHeight + 18;
+    function drawPatternCard(posts, level) {
+        const per = RING_LEVELS[ringLevel(level)].per;
+        const ringHeight = per === 10 ? 18 : 30;
+        const postsHeight = per * ringHeight + 18;
         const width = 360;
         const height = postsHeight + 30;
         const step = 56;
         const left = (width - step * 6) / 2;
         let inside = '<rect x="2" y="2" width="' + (width - 4) + '" height="' + (height - 4) + '" rx="18" fill="#fbf6ec" stroke="#e6dac4" stroke-width="3"/>';
-        if (faceDown) {
-            inside += '<text x="' + width / 2 + '" y="' + (height / 2 + 8) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#17181a" font-family="system-ui, sans-serif">Tap Start to turn it over</text>';
-        } else {
-            const baseY = height - 24;
-            inside += '<rect x="14" y="' + baseY + '" width="' + (width - 28) + '" height="12" rx="6" fill="#d8cbb3"/>';
-            posts.forEach(function drawPost(rings, postIndex) {
-                const centerX = left + step * postIndex + step / 2;
-                inside += '<rect x="' + (centerX - 4) + '" y="' + (baseY - postsHeight + 6) + '" width="8" height="' + (postsHeight - 6) + '" rx="4" fill="#d8cbb3"/>';
-                rings.forEach(function drawRing(color, ringIndex) {
-                    const ring = RING_COLORS[color];
-                    const top = baseY - (ringIndex + 1) * ringHeight + 1;
-                    const markSize = ringHeight * 0.62;
-                    inside += '<rect x="' + (centerX - 23) + '" y="' + top + '" width="46" height="' + (ringHeight - 2) + '" rx="' + (ringHeight - 2) / 2 + '" fill="' + ring.fill + '"/>' +
-                        '<svg x="' + (centerX - markSize / 2) + '" y="' + (top + (ringHeight - 2 - markSize) / 2) + '" width="' + markSize + '" height="' + markSize + '" viewBox="0 0 10 10" fill="' + ring.ink + '">' + ring.mark + '</svg>';
-                });
+        const baseY = height - 24;
+        inside += '<rect x="14" y="' + baseY + '" width="' + (width - 28) + '" height="12" rx="6" fill="#d8cbb3"/>';
+        posts.forEach(function drawPost(rings, postIndex) {
+            const centerX = left + step * postIndex + step / 2;
+            inside += '<rect x="' + (centerX - 4) + '" y="' + (baseY - postsHeight + 6) + '" width="8" height="' + (postsHeight - 6) + '" rx="4" fill="#d8cbb3"/>';
+            rings.forEach(function drawRing(color, ringIndex) {
+                const ring = RING_COLORS[color];
+                const top = baseY - (ringIndex + 1) * ringHeight + 1;
+                const markSize = ringHeight * 0.62;
+                inside += '<rect x="' + (centerX - 23) + '" y="' + top + '" width="46" height="' + (ringHeight - 2) + '" rx="' + (ringHeight - 2) / 2 + '" fill="' + ring.fill + '"/>' +
+                    '<svg x="' + (centerX - markSize / 2) + '" y="' + (top + (ringHeight - 2 - markSize) / 2) + '" width="' + markSize + '" height="' + markSize + '" viewBox="0 0 10 10" fill="' + ring.ink + '">' + ring.mark + '</svg>';
             });
-        }
-        return '<svg class="table-tool-ring-card" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + describePatternCard(posts, faceDown) + '">' + inside + '</svg>';
+        });
+        return '<svg class="table-tool-ring-card" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + describePatternCard(posts) + '">' + inside + '</svg>';
     }
 
-    function describePatternCard(posts, faceDown) {
-        if (faceDown) return 'Pattern card, face down. Tap Start to turn it over.';
-        return 'Pattern card. ' + posts.map(function describePost(rings, postIndex) {
+    function describePatternCard(posts) {
+        return 'Challenge card. Set up your rack like this. ' + posts.map(function describePost(rings, postIndex) {
             return 'Post ' + (postIndex + 1) + ': ' + (rings.length ? rings.map(function nameRing(color) { return RING_COLORS[color].name + ' ' + RING_COLORS[color].shape; }).join(', ') + ' (top)' : 'empty');
         }).join('. ') + '.';
     }
@@ -2248,8 +2247,8 @@
         const newCardButton = createButton('New card', '', dealNewCard);
         const levelRow = createChoiceRow({
             accessibleLabel: 'Card level',
-            choices: [{ value: 'easy', label: 'Easy · one color a post' }, { value: 'hard', label: 'Hard · mixed posts' }],
-            selectedValue: cardMemory.level,
+            choices: [{ value: 'classic', label: 'Classic · 10 of each' }, { value: 'quick', label: 'Quick · 5 of each' }],
+            selectedValue: ringLevel(cardMemory.level),
             handleChoice: function handleLevelChoice(level) {
                 cardMemory.level = level;
                 dealNewCard();
@@ -2258,7 +2257,7 @@
         levelRow.element.classList.add('table-tool-ring-levels');
         controls.appendChild(startButton);
         controls.appendChild(newCardButton);
-        controls.appendChild(createLabelledField('Cards', levelRow.element));
+        controls.appendChild(createLabelledField('Size', levelRow.element));
         rootElement.appendChild(display);
         rootElement.appendChild(controls);
 
@@ -2280,7 +2279,7 @@
             refresh();
         }
 
-        /** Start turns the card over and starts the clock; Stop freezes it; after that, Start deals the next card. */
+        /** Set up from the card, then Start starts the clock; Stop freezes it; after that, Start deals the next card. */
         function toggleRace() {
             if (cardMemory.startedAt === null) {
                 cardMemory.startedAt = Date.now();
@@ -2302,14 +2301,14 @@
         function refresh() {
             const started = cardMemory.startedAt !== null;
             const stopped = cardMemory.stoppedAt !== null;
-            cardLabel.textContent = (cardMemory.level === 'hard' ? 'Hard card' : 'Easy card') + ' · ' + (cardMemory.cardNumber + 1);
-            cardHolder.innerHTML = drawPatternCard(cardMemory.posts, cardMemory.level, !started);
+            cardLabel.textContent = (ringLevel(cardMemory.level) === 'quick' ? 'Quick card' : 'Classic card') + ' · ' + (cardMemory.cardNumber + 1);
+            cardHolder.innerHTML = drawPatternCard(cardMemory.posts, cardMemory.level);
             digits.textContent = formatRaceTime(elapsedMilliseconds());
             digits.classList.toggle('is-running', started && !stopped);
-            startButton.textContent = !started ? 'Start' : !stopped ? 'Stop · matched!' : 'Next card';
-            if (!started) statusLine.textContent = 'Everyone builds this card. First to match it calls it.';
-            else if (!stopped) statusLine.textContent = 'Go! One ring at a time, top ring only.';
-            else statusLine.textContent = 'Matched in ' + formatRaceTime(elapsedMilliseconds()) + '. Record who was first.';
+            startButton.textContent = !started ? 'Start' : !stopped ? 'Stop · sorted!' : 'Next card';
+            if (!started) statusLine.textContent = 'Everyone sets up their rack like this card. Then tap Start.';
+            else if (!stopped) statusLine.textContent = 'Go! Top ring only, onto the same color or an empty post.';
+            else statusLine.textContent = 'Sorted in ' + formatRaceTime(elapsedMilliseconds()) + '. Record who was first.';
         }
 
         function startRefresh() {
@@ -2370,8 +2369,8 @@
         },
         {
             key: 'patternCards',
-            title: 'Pattern cards',
-            description: 'Ring Rush: deal an Easy or Hard card and time the race to build it.',
+            title: 'Challenge cards',
+            description: 'Ring Rush: deal a Quick or Classic card to set up, then time the race to sort the colors.',
             render: renderPatternCardsTool
         },
         {
