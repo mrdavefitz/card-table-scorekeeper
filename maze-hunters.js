@@ -297,7 +297,9 @@ function floatStick({ zone, base, knob, flip = false, onMove }) {
     onMove([(dx * k) / L, (dy * k) / L]);
   };
   zone.addEventListener('pointerdown', (e) => {
-    if (id != null || e.target.closest('button')) return;
+    // A new thumb always takes the stick (issue 195: a lost "let go" left it held, pushing one way, and
+    // every later touch was refused, so kids couldn't move at all).
+    if (e.target.closest('button')) return;
     e.preventDefault();
     id = e.pointerId;
     try { zone.setPointerCapture(id); } catch { /* already gone */ }
@@ -308,16 +310,22 @@ function floatStick({ zone, base, knob, flip = false, onMove }) {
     put(base, off[0], off[1]);
     track(e);
   });
-  zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) track(e); });
+  // Moves and the lift are heard on the whole page, not just the stick area: when the game screen
+  // redraws, the stick area is put back in the page and loses its hold on the thumb, and a thumb that
+  // then slides off the area and lifts must still let go of the stick.
   const end = (e) => {
-    if (e && e.pointerId !== id) return;
+    if (id == null || (e && e.pointerId !== id)) return;
     id = null; off = [0, 0];
     base.classList.remove('held');
     put(base, 0, 0); put(knob, 0, 0);
     onMove([0, 0]);
   };
-  zone.addEventListener('pointerup', end);
-  zone.addEventListener('pointercancel', end);
+  const moved = (e) => { if (e.pointerId === id && zone.isConnected && rest) track(e); };
+  addEventListener('pointermove', moved);
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  // An app that goes to the background never hears the lift.
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) end(); });
   return { reset: () => end() };
 }
 
