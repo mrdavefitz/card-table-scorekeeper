@@ -2141,19 +2141,21 @@ const GAME_LIBRARY = {
     title: "Color Clash",
     aliases: ["uno style", "color match", "colors"],
     settings: { modeKey: "target", targetScore: 200 },
-    /* House Rules round 23: a 100-point quick game, the default in Simple mode (to 200 ran 21 minutes). */
-    gameEnds: { label: "Play to", choices: [{ value: 100, label: "100 points (quick)" }, { value: 200, label: "200 points" }, { value: 500, label: "500 points" }], simple: 100 },
+    /* House Rules round 24: 3 hands, most points wins, is the quick game and the default in Simple mode (round 23's
+       "to 100" could end in one hand: Pip went out for 107). */
+    gameEnds: { label: "Play to", choices: [{ value: "three", label: "3 hands (quick)", settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" } }, { value: 100, label: "100 points" }, { value: 200, label: "200 points" }, { value: 500, label: "500 points" }], simple: "three" },
     summary: "Winner scores the others' cards · first to 200",
-    note: "Plays like Uno, the same as House Rules' Color Clash. Tap who went out, then type the cards left in everyone else's hands: numbers face value, Skip, Turn Around and Draw Two 20, wilds 50. Everyone else gets 0. Play to 100 for a quick game."
+    note: "Plays like Uno, the same as House Rules' Color Clash. Tap who went out, then type the cards left in everyone else's hands: numbers face value, Skip, Turn Around and Draw Two 20, wilds 50. Everyone else gets 0. Play 3 hands for a quick game: most points wins."
   },
   colorClashDare: {
     title: "Color Clash Dare",
     aliases: ["uno dare", "dare cards", "color clash dares"],
     settings: { modeKey: "target", targetScore: 200 },
-    /* House Rules round 23: a 100-point quick game, the default in Simple mode (to 200 ran 21 minutes). */
-    gameEnds: { label: "Play to", choices: [{ value: 100, label: "100 points (quick)" }, { value: 200, label: "200 points" }, { value: 500, label: "500 points" }], simple: 100 },
+    /* House Rules round 24: 3 hands, most points wins, is the quick game and the default in Simple mode (round 23's
+       "to 100" could end in one hand: Pip went out for 107). */
+    gameEnds: { label: "Play to", choices: [{ value: "three", label: "3 hands (quick)", settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" } }, { value: 100, label: "100 points" }, { value: 200, label: "200 points" }, { value: 500, label: "500 points" }], simple: "three" },
     summary: "Winner scores the others' cards · first to 200",
-    note: "Plays like Uno Dare, the same as House Rules' Color Clash Dare. Score like Color Clash: tap who went out and type the cards left in everyone else's hands (numbers face value, actions and Dare cards 20, wilds 50). Play to 100 for a quick game."
+    note: "Plays like Uno Dare, the same as House Rules' Color Clash Dare. Score like Color Clash: tap who went out and type the cards left in everyone else's hands (numbers face value, actions and Dare cards 20, wilds 50). Play 3 hands for a quick game: most points wins."
   },
   tenSteps: {
     title: "Ten Steps",
@@ -2573,8 +2575,8 @@ const GAME_LIBRARY = {
     title: "Closest Guess",
     aliases: ["guess the number", "estimation", "closest wins", "number quiz"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
-    summary: "Closest guess 1 point · spot on 3 · highest wins",
-    note: "Plays on phones in House Rules. At the table, one person reads a question with a number answer, everyone writes a guess, then reveal together and enter each player's points."
+    summary: "Within 10% 3 · 25% 2 · half 1 · closest +1 · highest wins",
+    note: "Plays on phones in House Rules. At the table, one person reads an estimate question (\"How tall is the Eiffel Tower, in feet?\"), everyone writes a whole-number guess, then reveal together and enter each player's points."
   },
   colorFlood: {
     title: "Color Flood",
@@ -3330,8 +3332,8 @@ const GAME_ROUND_ENTRY = {
   wordWheel: { pattern: "everyone", roundHint: "Type each player's Word Wheel points: 100 plus seconds left for a finish, otherwise 1 per percent of words found.", emptyMeansZero: true },
   letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
   secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
-  familyTrivia: { pattern: "everyone", roundHint: "Type each player's points for this question: 1 if right, 1 more for the fastest right answer.", emptyMeansZero: true },
-  closestGuess: { pattern: "everyone", roundHint: "Type each player's points: 1 for the closest guess (ties all get it), 3 if spot on.", emptyMeansZero: true },
+  familyTrivia: { pattern: "everyone", roundHint: "Type each player's points for this question: 1 if right, +2 (fastest +1) for the fastest right answer.", emptyMeansZero: true },
+  closestGuess: { pattern: "everyone", roundHint: "Type each player's points: within 10% of the answer 3, within 25% 2, within half 1, and 1 more for the closest guess (ties all get it).", emptyMeansZero: true },
   colorFlood: { pattern: "winners", roundHint: "Tap who had the biggest area." },
   echo: { pattern: "winners", roundHint: "Tap the last player still in." },
   catan: { pattern: "everyone", roundHint: "Type points gained this turn: settlement 1, city +1, Longest Road or Army 2. Lost one? Switch +/− to −, 2.", emptyMeansZero: true },
@@ -3602,7 +3604,7 @@ const GAME_RULES = {
     details: ["Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
     scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around and Draw Two: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
     tips: ["Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of.", "Watch for players who forget to say \"Clash!\" and catch them."],
-    end: "The first player to reach 200 points wins. You can also play to 100 for a quick game, to 500, or just one hand (first one out wins)."
+    end: "The first player to reach 200 points wins. You can also play to 100 or 500, play 3 hands (most points wins), or just one hand (first one out wins)."
   },
   colorClashDare: {
     like: "Uno Dare",
@@ -3615,7 +3617,7 @@ const GAME_RULES = {
     details: ["Dare card: the next player gets a silly dare that everyone can see, like \"Talk like a robot until your next turn\" or \"Do 5 jumping jacks\". Do it and tap \"Did it!\", or take 2 cards instead. Then they take their turn as usual.", "Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
     scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around, Draw Two and Dare: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
     tips: ["Every dare is safe at the table and fine for little ones. Doing it saves you 2 cards!", "Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of."],
-    end: "The first player to reach 200 points wins. You can also play to 100 for a quick game, to 500, or just one hand (first one out wins)."
+    end: "The first player to reach 200 points wins. You can also play to 100 or 500, play 3 hands (most points wins), or just one hand (first one out wins)."
   },
   tenSteps: {
     like: "Phase 10",
@@ -5766,11 +5768,11 @@ const GAME_RULES = {
   closestGuess: {
     players: "2 to 8 players.",
     needs: "House Rules on each phone. At the table: questions with number answers, and paper and a pencil each.",
-    goal: "Get the most points by guessing closest to the right number.",
-    setup: ["5 or 10 questions, each with a number for an answer, like \"How many keys are on a piano?\""],
+    goal: "Get the most points by guessing close to the right number. Nobody knows these exactly: make your best guess.",
+    setup: ["5, 8 or 10 questions, each with a number to guess, like \"How tall is the Eiffel Tower, in feet?\""],
     start: "Everyone answers each question at the same time.",
     play: ["Read the question.", "Write or type your guess and lock it in before time runs out.", "When everyone has answered, the answer and every guess show."],
-    details: ["Closest guess gets 1 point; ties all get it. Spot on gets 3.", "Questions your family wrote are mixed in. Whoever wrote one sits it out."],
+    details: ["Within 10% of the answer is 3 points, within 25% is 2, within half is 1.", "The closest guess gets 1 more point; ties all get it.", "Questions your family wrote are mixed in. Whoever wrote one sits it out."],
     tips: ["If you have no idea, think of something you do know that's close.", "In House Rules, add your own family questions from Home: Family questions."],
     end: "Most points after the last question wins."
   },
@@ -6280,7 +6282,7 @@ const GAME_RULES = {
       "Each player starts with two pieces in opposite corners."
     ],
     play: [
-      "Tap one of your pieces, then a gold square.",
+      "Tap one of your pieces, then a pink square.",
       "Next door (even on a slant): a new piece grows there and the old one stays.",
       "Two squares away: the piece jumps there and its old square empties.",
       "Every enemy piece touching where you land turns your color."
@@ -24018,8 +24020,11 @@ function gameMetaHtml(gameKey, fromSetup) {
   const libraryGame = GAME_LIBRARY[gameKey];
   /* The chosen game shows the end picked on its chips (Kings Corner to 10), not the library's default. */
   const endsField = fromSetup ? gameEndsField(libraryGame) : null;
-  const settings = endsField && appState.setup.modeKey === libraryGame.settings.modeKey
-    ? Object.assign({}, libraryGame.settings, { [endsField]: appState.setup[endsField] }) : (libraryGame.settings || {});
+  const endsChoice = endsField ? libraryGame.gameEnds.choices.find(function (choice) { return gameEndsChoiceSettings(libraryGame, choice).modeKey === appState.setup.modeKey; }) : null;
+  const setupField = endsChoice ? GAME_ENDS_FIELD_BY_MODE[appState.setup.modeKey] : null;
+  /* Color Clash's 3 hands shows "🔁 3 · high wins" (House Rules round 24). */
+  const settings = setupField
+    ? Object.assign({}, libraryGame.settings, gameEndsChoiceSettings(libraryGame, endsChoice), { [setupField]: appState.setup[setupField] }) : (libraryGame.settings || {});
   const range = getPlayerRange(gameKey);
   const players = range ? (range[1] >= 99 ? range[0] + "+" : range[0] === range[1] ? String(range[0]) : range[0] + "–" + range[1]) : "";
   let goal = "";
@@ -24416,11 +24421,13 @@ function renderGameCard() {
 /*
   A game's end choices (House Rules' game options, rounds 16 and 19): Kings Corner to 10, 25, 50 or 100; Cribbage to
   61 or 121; Gin and Nertz to 50 or 100; Yaniv out over 100 or 200; Liverpool and Shanghai 4 or 7 rounds; Ten Steps
-  5 or 10 steps; Spoons spells P-I-G or S-P-O-O-N; Spades to 300 or 500; Color Clash to 100, 200 or 500; Farkle to
-  3,000, 5,000 or 10,000 (round 23). They set the same value as the target, limit, rounds or word box
-  under "Adjust rules or name" (Ten Steps' steps have no box). A choice that differs from the default turns the label
-  amber and shows a Reset, as the display settings do. Simple mode starts a game at its `simple`
-  choice: Kings Corner at 10, Hearts and Yaniv at 50, President at 5, Spades at 300, Color Clash at 100, Farkle at 3,000.
+  5 or 10 steps; Spoons spells P-I-G or S-P-O-O-N; Spades to 300 or 500; Color Clash 3 hands (round 24) or to 100, 200
+  or 500; Farkle to 3,000, 5,000 or 10,000 (round 23). They set the same value as the target, limit, rounds or word box
+  under "Adjust rules or name" (Ten Steps' steps have no box). A choice with its own `settings` switches the scoring
+  style too: Color Clash's "3 hands (quick)" is a set number of rounds, most points wins. A choice that differs from
+  the default turns the label amber and shows a Reset, as the display settings do. Simple mode starts a game at its
+  `simple` choice: Kings Corner at 10, Hearts and Yaniv at 50, President at 5, Spades at 300, Color Clash at 3 hands,
+  Farkle at 3,000.
 */
 const GAME_ENDS_FIELD_BY_MODE = { limit: "limitScore", target: "targetScore", rounds: "roundLimit", phases: "phaseCount", letters: "lettersWord" };
 function gameEndsField(libraryGame) {
@@ -24430,25 +24437,42 @@ function gameEndsField(libraryGame) {
 function gameEndsValue(field, value) {
   return field === "lettersWord" ? String(value == null ? "" : value).trim().toUpperCase() : Number(value);
 }
-function gameEndsDefault(libraryGame) {
+/** What a choice sets: its own scoring style and number (Color Clash's 3 hands), or the game's end number. */
+function gameEndsChoiceSettings(libraryGame, choice) {
+  if (choice.settings) return choice.settings;
+  const field = gameEndsField(libraryGame);
+  return { modeKey: libraryGame.settings.modeKey, [field]: gameEndsValue(field, choice.value) };
+}
+/** Whether the setup is on these end settings: the same scoring style and the same end number. */
+function gameEndsSettingsMatch(settings, setup) {
+  const field = GAME_ENDS_FIELD_BY_MODE[settings.modeKey];
+  return setup.modeKey === settings.modeKey && gameEndsValue(field, setup[field]) === gameEndsValue(field, settings[field]);
+}
+/** The default end: the `simple` choice in Simple mode, otherwise the game's own settings. */
+function gameEndsDefaultSettings(libraryGame) {
   const field = gameEndsField(libraryGame);
   if (!field) return null;
-  return gameEndsValue(field, appState.simpleMode === true && libraryGame.gameEnds.simple ? libraryGame.gameEnds.simple : libraryGame.settings[field]);
+  const simple = appState.simpleMode === true && libraryGame.gameEnds.simple != null ? libraryGame.gameEnds.simple : null;
+  const choice = libraryGame.gameEnds.choices.find(function (each) {
+    return simple != null ? String(each.value) === String(simple) : !each.settings && gameEndsValue(field, each.value) === gameEndsValue(field, libraryGame.settings[field]);
+  });
+  return choice ? gameEndsChoiceSettings(libraryGame, choice)
+    : { modeKey: libraryGame.settings.modeKey, [field]: gameEndsValue(field, simple != null ? simple : libraryGame.settings[field]) };
 }
 function renderGameEnds() {
   const element = document.getElementById("game-ends");
   const setup = appState.setup;
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
   const field = gameEndsField(libraryGame);
-  if (!field || setup.modeKey !== libraryGame.settings.modeKey) { element.hidden = true; element.innerHTML = ""; return; }
-  const current = gameEndsValue(field, setup[field]);
-  const changed = current !== gameEndsDefault(libraryGame);
+  const choices = field ? libraryGame.gameEnds.choices : [];
+  if (!choices.some(function (choice) { return gameEndsChoiceSettings(libraryGame, choice).modeKey === setup.modeKey; })) { element.hidden = true; element.innerHTML = ""; return; }
+  const changed = !gameEndsSettingsMatch(gameEndsDefaultSettings(libraryGame), setup);
   const label = libraryGame.gameEnds.label;
   element.classList.toggle("is-changed", changed);
   element.innerHTML = '<span class="section-label" id="game-ends-label">' + escapeHtml(label) + "</span>" +
     '<div class="setting-row"><div class="segmented" role="group" aria-labelledby="game-ends-label">' +
-    libraryGame.gameEnds.choices.map(function (choice) {
-      return '<button type="button" data-game-ends="' + escapeHtml(String(choice.value)) + '" aria-pressed="' + (current === gameEndsValue(field, choice.value)) + '">' + escapeHtml(choice.label) + "</button>";
+    choices.map(function (choice, index) {
+      return '<button type="button" data-game-ends="' + index + '" aria-pressed="' + gameEndsSettingsMatch(gameEndsChoiceSettings(libraryGame, choice), setup) + '">' + escapeHtml(choice.label) + "</button>";
     }).join("") + "</div>" +
     (changed ? '<button type="button" class="reset-setting" data-game-ends-reset aria-label="Reset ' + escapeHtml(label.toLowerCase()) + ' to the default">Reset</button>' : "") +
     "</div>";
@@ -24456,15 +24480,15 @@ function renderGameEnds() {
 }
 document.getElementById("game-ends").addEventListener("click", function (clickEvent) {
   const libraryGame = GAME_LIBRARY[appState.setup.presetKey] || null;
-  const field = gameEndsField(libraryGame);
-  if (!field) return;
-  const choice = clickEvent.target.closest("[data-game-ends]");
+  if (!gameEndsField(libraryGame)) return;
+  const choiceButton = clickEvent.target.closest("[data-game-ends]");
   const reset = clickEvent.target.closest("[data-game-ends-reset]");
+  const choice = choiceButton ? libraryGame.gameEnds.choices[Number(choiceButton.dataset.gameEnds)] : null;
   if (!choice && !reset) return;
-  appState.setup[field] = choice ? gameEndsValue(field, choice.dataset.gameEnds) : gameEndsDefault(libraryGame);
+  Object.assign(appState.setup, choice ? gameEndsChoiceSettings(libraryGame, choice) : gameEndsDefaultSettings(libraryGame));
   saveState();
   renderGameCard();
-  const focusTarget = document.querySelector(reset ? "#game-ends [data-game-ends][aria-pressed=\"true\"]" : '#game-ends [data-game-ends="' + appState.setup[field] + '"]');
+  const focusTarget = document.querySelector(reset ? "#game-ends [data-game-ends][aria-pressed=\"true\"]" : '#game-ends [data-game-ends="' + choiceButton.dataset.gameEnds + '"]');
   if (focusTarget) focusTarget.focus({ preventScroll: true });
 });
 
@@ -24492,8 +24516,7 @@ function chooseGame(gameKey) {
     setup.entryStyle = getLibraryEntryStyle(gameKey);
     setup.presetKey = gameKey;
     /* Simple mode starts a game at its short end (House Rules round 16: Kings Corner to 10). */
-    const endsField = gameEndsField(GAME_LIBRARY[gameKey]);
-    if (endsField) setup[endsField] = gameEndsDefault(GAME_LIBRARY[gameKey]);
+    if (gameEndsField(GAME_LIBRARY[gameKey])) Object.assign(setup, gameEndsDefaultSettings(GAME_LIBRARY[gameKey]));
   }
   /* A name that was just another game's title gives way to the new game's title. */
   const typedName = String(setup.gameName || "").trim();
@@ -25632,6 +25655,11 @@ function tableGoal(text, libraryKey, finishInfo) {
   const line = String(text || "");
   const libraryGame = GAME_LIBRARY[libraryKey];
   const preset = libraryGame && libraryGame.settings && libraryGame.settings.modeKey === "target" ? Number(libraryGame.settings.targetScore) : 0;
+  /* Color Clash's 3 hands (House Rules round 24) reads "After 3 hands, the most points wins." */
+  const handsChoice = preset && libraryGame.gameEnds && libraryGame.gameEnds.choices.some(function (choice) { return choice.settings && choice.settings.modeKey === "rounds"; });
+  if (line && handsChoice && finishInfo && finishInfo.modeKey === "rounds" && Number(finishInfo.rounds) > 0) {
+    return line.replace(/\b(?:The first player to reach|First to) [\d,]+ points wins\.?(?: You can also[^.]*\.(?:[^.]*\))?)?/i, "After " + finishInfo.rounds + " hands, the most points wins.");
+  }
   const target = finishInfo && finishInfo.modeKey === "target" ? Number(finishInfo.target) : 0;
   if (!line || !preset || !(target > 0) || target === preset) { return line; }
   const presetPattern = "(?:" + preset.toLocaleString("en-US").replace(/,/g, ",") + "|" + preset + ")";
@@ -26462,6 +26490,17 @@ function describeHandStamp(game, view, round) {
     if (!outPlayer || game.players.filter(function (player) { return gainOf(player) > 0; }).length > 1) return null;
     const have = view.standingsScoresByPlayer[outPlayer.identifier];
     const goal = rules.modeKey === "target" ? rules.targetScore : null;
+    /* 3 hands, most points wins (House Rules round 24): "Pip leads with 150. Last hand next!", then "After 3 hands Pip wins with 150." */
+    if (rules.modeKey === "rounds" && rules.roundLimit > 0) {
+      const handNumber = game.rounds.slice(0, roundIndex + 1).filter(function (each) { return !each.isRebuy; }).length;
+      const best = Math.max.apply(null, game.players.map(function (player) { return Number(view.standingsScoresByPlayer[player.identifier]) || 0; }));
+      const leaders = game.players.filter(function (player) { return (Number(view.standingsScoresByPlayer[player.identifier]) || 0) === best; });
+      const leaderNames = leaders.map(function (player) { return player.name; }).join(" & ");
+      const left = rules.roundLimit - handNumber;
+      return { text: outPlayer.name + " went out: +" + formatScore(gainOf(outPlayer)),
+        sub: left <= 0 ? "After " + rules.roundLimit + " hands " + leaderNames + (leaders.length > 1 ? " share the win" : " wins") + " with " + formatScore(best)
+          : (leaders.length > 1 ? leaderNames + " lead" : leaderNames + " leads") + " with " + formatScore(best) + ". " + (left === 1 ? "Last hand next!" : left + " hands to go.") };
+    }
     return { text: outPlayer.name + " went out: +" + formatScore(gainOf(outPlayer)),
       sub: goal ? (have >= goal ? outPlayer.name + " reaches " + formatScore(goal) + " with " + formatScore(have) : outPlayer.name + " has " + formatScore(have) + " of " + formatScore(goal)) : "" };
   }
@@ -26473,13 +26512,14 @@ function describeHandStamp(game, view, round) {
   return { text: order[0].name + " took the " + unit + " by " + formatScore(Math.abs(gainOf(order[0]) - gainOf(order[1]))), sub: "" };
 }
 
-/** Why the game ended. Color Clash's last hand says it in House Rules' words: "Max went out: +45. Max reaches 200 with 212." */
+/** Why the game ended. Color Clash's last hand says it in House Rules' words: "Max went out: +45. Max reaches 200 with 212."
+    (or, over 3 hands, "Max went out: +45. After 3 hands Max wins with 150."). */
 function describeFinishReason(game, view) {
   if (!view.finish) return "";
   const key = game.libraryKey;
   if ((key === "colorClash" || key === "colorClashDare") && view.finish.roundNumber === game.rounds.length) {
     const stamp = describeHandStamp(game, view, game.rounds[game.rounds.length - 1]);
-    if (stamp && /reaches/.test(stamp.sub)) return stamp.text + ". " + stamp.sub + ".";
+    if (stamp && /reaches|^After \d+ hands/.test(stamp.sub)) return stamp.text + ". " + stamp.sub + ".";
   }
   return view.finish.reason;
 }
