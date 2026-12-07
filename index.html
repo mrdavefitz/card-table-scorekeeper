@@ -1978,7 +1978,7 @@ const GAME_MODES = {
     defaultSign: "plus",
     explain: function (setup) {
       return "Everyone starts at 0. When a round ends with anyone at " + setup.limitScore +
-        " or more, the game is over and the lowest score wins.";
+        " or more" + (Number(setup.roundCap) > 0 ? ", or after round " + setup.roundCap : "") + ", the game is over and the lowest score wins.";
     }
   },
   rounds: {
@@ -2132,7 +2132,9 @@ const RULE_FIELD_DEFINITIONS = {
     note              optional: one scoring tip shown when the game is chosen
     gameEnds          optional: House Rules' end choices as chips on the chosen game ({ label, choices: [{ value, label }],
                       simple: the default in Simple mode }); they set the target (or the limit) and show amber with a
-                      Reset when they differ from the default
+                      Reset when they differ from the default. A choice's own `settings` can also carry roundCap (a
+                      "limit" game that also stops after that many rounds: Rummy's 50 points or 3 hands) and endVariant
+                      (tells apart two choices with the same numbers: Casino's whole-deck and half-deck hands)
     stopsAtTarget     optional, with "target": no total goes past the target (Cribbage: you peg out in the game hole)
     playsOnWhenTied   optional, with "rounds": the game goes on while the lead is tied after the last round (Casino's
                       one-hand game, as House Rules)
@@ -2338,9 +2340,10 @@ const GAME_LIBRARY = {
     title: "Spades",
     aliases: [],
     settings: { modeKey: "target", targetScore: 500 },
-    /* House Rules round 23: 300 for a shorter game, the default in Simple mode (about 10 minutes). */
-    gameEnds: { label: "Game ends at", choices: [{ value: 300, label: "300 points (shorter)" }, { value: 500, label: "500 points" }], simple: 300 },
-    note: "Add teams as players. When a team misses its bid, switch the +/− button to −. Play to 300 for a shorter game."
+    /* House Rules round 23: 300 for a shorter game. Round 27: 200 for a quick game, the default in Simple mode (to 300
+       ran about 12 minutes for 4 hands and on). */
+    gameEnds: { label: "Game ends at", choices: [{ value: 200, label: "200 points (quick)" }, { value: 300, label: "300 points (shorter)" }, { value: 500, label: "500 points" }], simple: 200 },
+    note: "Add teams as players. When a team misses its bid, switch the +/− button to −. Play to 200 for a quick game, 300 for a shorter one."
   },
   sushiGo: { title: "Sushi Go!", aliases: ["sushi go", "sushigo"],
     settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
@@ -2367,9 +2370,10 @@ const GAME_LIBRARY = {
     title: "Shanghai Rummy",
     aliases: ["shanghai", "contract rummy", "shanghai rum"],
     settings: { modeKey: "rounds", roundLimit: 7, winningRule: "lowest" },
-    /* House Rules round 19: a short game of the first 4 rounds. */
-    gameEnds: { label: "Length", choices: [{ value: 7, label: "All 7 rounds" }, { value: 4, label: "Short: first 4 rounds" }] },
-    note: "Seven rounds, each with a harder contract (the first 4 for a short game). Whoever goes out scores 0."
+    /* House Rules round 19: a short game of the first 4 rounds. Round 27: a quick game of the first 2 rounds, the default
+       in Simple mode (4 rounds ran 22 to 37 minutes). */
+    gameEnds: { label: "Length", choices: [{ value: 7, label: "All 7 rounds" }, { value: 4, label: "Short: first 4 rounds" }, { value: 2, label: "Quick: first 2 rounds" }], simple: 2 },
+    note: "Seven rounds, each with a harder contract (the first 4 for a short game, the first 2 for a quick one). Whoever goes out scores 0."
   },
   pinochle: {
     title: "Pinochle",
@@ -2429,9 +2433,10 @@ const GAME_LIBRARY = {
     title: "Big Two",
     aliases: ["big 2", "deuces", "choh dai di", "cho dai di", "dai di", "pusoy dos"],
     settings: { modeKey: "limit", limitScore: 100 },
-    /* House Rules round 26: 25 for a quick game, the default in Simple mode (to 50 ran 15 to 30 minutes). */
-    gameEnds: { label: "Game ends when someone reaches", choices: [{ value: 25, label: "25 points (quick)" }, { value: 50, label: "50 points" }, { value: 100, label: "100 points (long)" }], simple: 25 },
-    note: "The winner enters 0. Everyone else enters a penalty for the cards left in hand: 1 per card with 9 or fewer, 2 per card with 10 to 12, and 39 for all 13. Play to 25 for a quick game."
+    /* House Rules round 26: 25 for a quick game (to 50 ran 15 to 30 minutes). Round 27: 10 for a quick game, the default
+       in Simple mode (to 25 ran about 25 minutes). */
+    gameEnds: { label: "Game ends when someone reaches", choices: [{ value: 10, label: "10 points (quick)" }, { value: 25, label: "25 points" }, { value: 50, label: "50 points" }, { value: 100, label: "100 points (long)" }], simple: 10 },
+    note: "The winner enters 0. Everyone else enters a penalty for the cards left in hand: 1 per card with 9 or fewer, 2 per card with 10 to 12, and 39 for all 13. Play to 10 for a quick game."
   },
   cabo: {
     title: "Cabo",
@@ -2460,9 +2465,10 @@ const GAME_LIBRARY = {
     title: "Liverpool Rummy",
     aliases: ["liverpool", "liverpool rum"],
     settings: { modeKey: "rounds", roundLimit: 7, winningRule: "lowest" },
-    /* House Rules round 19: a short game of the first 4 rounds. */
-    gameEnds: { label: "Length", choices: [{ value: 7, label: "All 7 rounds" }, { value: 4, label: "Short: first 4 rounds" }] },
-    note: "Seven rounds, each with its own contract (the first 4 for a short game). Whoever goes out enters 0; everyone else enters the cards left in hand: 2 to 9 are 5 each, 10 to King 10 each, Aces and jokers 15 each."
+    /* House Rules round 19: a short game of the first 4 rounds. Round 27: a quick game of the first 2 rounds, the default
+       in Simple mode (4 rounds ran 22 to 37 minutes). */
+    gameEnds: { label: "Length", choices: [{ value: 7, label: "All 7 rounds" }, { value: 4, label: "Short: first 4 rounds" }, { value: 2, label: "Quick: first 2 rounds" }], simple: 2 },
+    note: "Seven rounds, each with its own contract (the first 4 for a short game, the first 2 for a quick one). Whoever goes out enters 0; everyone else enters the cards left in hand: 2 to 9 are 5 each, 10 to King 10 each, Aces and jokers 15 each."
   },
   lostCities: {
     title: "Lost Cities",
@@ -2563,8 +2569,10 @@ const GAME_LIBRARY = {
     entryStyle: "winners",
     scoreUnit: { one: "point", many: "points" },
     playerRange: [2, 2],
+    /* House Rules round 27: one game takes about 15 minutes, the quick game and the default in Simple mode. */
+    gameEnds: { label: "Play to", choices: [{ value: 1, label: "1 game (about 15 min)" }, { value: 3, label: "3 points" }, { value: 5, label: "5 points" }], simple: 1 },
     summary: "1 a game, 2 a gammon, 3 a backgammon · first to 3",
-    note: "Each round is one game. Tap Won? next to the winner, then switch to 2 for a gammon (the loser bore off none) or 3 for a backgammon. Same rules as House Rules' Backgammon."
+    note: "Play 1 game for a quick game, about 15 minutes. Each round is one game. Tap Won? next to the winner, then switch to 2 for a gammon (the loser bore off none) or 3 for a backgammon. Same rules as House Rules' Backgammon."
   },
   patternHunt: {
     title: "Pattern Hunt",
@@ -3178,12 +3186,15 @@ const GAME_LIBRARY = {
     aliases: ["cassino", "kasino", "big casino", "little casino"],
     playerRange: [2, 4],
     settings: { modeKey: "target", targetScore: 21 },
-    /* House Rules round 26: one hand, most points wins, is the quick game and the default in Simple mode (to 21 ran about
-       25 minutes, to 11 about 18). A tied one-hand game plays another hand. */
-    gameEnds: { label: "Play to", choices: [{ value: 21, label: "21 points" }, { value: 11, label: "11 points (shorter)" }, { value: "one", label: "One hand (quick)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" } }], simple: "one" },
+    /* House Rules round 26: one hand, most points wins (to 21 ran about 25 minutes, to 11 about 18). A tied one-hand game
+       plays another hand. Round 27: a whole-deck hand ran 11 minutes, so the quick hand uses about half the deck (28
+       cards for 2 or 3 players, 36 for 4) and is the default in Simple mode. */
+    gameEnds: { label: "Play to", choices: [{ value: 21, label: "21 points" }, { value: 11, label: "11 points (shorter)" },
+      { value: "one", label: "One hand (whole deck)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" } },
+      { value: "quick", label: "Quick hand (half the deck)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest", endVariant: "halfDeck" } }], simple: "quick" },
     playsOnWhenTied: true,
     summary: "Capture cards · 11 points a hand · first to 21",
-    note: "Each round is one hand: the whole deck, dealt 4 at a time until it runs out. After the last card is played, enter each player's points: most cards 3, most spades 1, the 10♦ 2, the 2♠ 1, each ace 1 (plus 1 per sweep if you play sweeps). With 4 players, add teams as players. Play one hand for a quick game: most points wins, and a tie plays another hand."
+    note: "Each round is one hand: the whole deck, dealt 4 at a time until it runs out. After the last card is played, enter each player's points: most cards 3, most spades 1, the 10♦ 2, the 2♠ 1, each ace 1 (plus 1 per sweep if you play sweeps). With 4 players, add teams as players. Play one hand for a shorter game: most points wins, and a tie plays another hand. For a quick hand, count out 28 cards (36 with 4 players) and set the rest aside unseen, so the 10♦ or 2♠ may not turn up."
   },
   president: {
     title: "President",
@@ -3200,8 +3211,11 @@ const GAME_LIBRARY = {
     aliases: ["rum", "basic rummy", "straight rummy", "standard rummy", "classic rummy", "rummy basic"],
     playerRange: [2, 6],
     settings: { modeKey: "limit", limitScore: 100 },
+    /* House Rules round 27: the quick game ends at 50 points or after 3 hands, whichever comes first, the default in
+       Simple mode (to 100 was unfinished at 23 minutes). */
+    gameEnds: { label: "Game ends at", choices: [{ value: 100, label: "100 points" }, { value: "quick", label: "50 points or 3 hands (quick)", settings: { modeKey: "limit", limitScore: 50, roundCap: 3 } }], simple: "quick" },
     summary: "Cards left in hand count against you · 100 ends it · lowest wins",
-    note: "Tap who went out (they get 0). Everyone else types the cards left in their hand: Jacks, Queens and Kings 10, Aces 1, the rest their number. If the winner went rummy, double everyone's number."
+    note: "Tap who went out (they get 0). Everyone else types the cards left in their hand: Jacks, Queens and Kings 10, Aces 1, the rest their number. If the winner went rummy, double everyone's number. The quick game ends at 50 points or after 3 hands."
   },
   spiteAndMalice: {
     title: "Spite and Malice",
@@ -4525,7 +4539,7 @@ const GAME_RULES = {
       "Don't overshoot: bags add up to a 100-point loss.",
       "Help a nil-bidding partner by winning tricks for them."
     ],
-    end: "First team to 500 wins (300 for a shorter game). If both reach the target in the same hand, the higher score wins. Some groups say a team at −200 loses."
+    end: "First team to 500 wins (200 for a quick game, 300 for a shorter one). If both reach the target in the same hand, the higher score wins. Some groups say a team at −200 loses."
   },
   sushiGo: {
     players: "2 to 5 players.",
@@ -4689,7 +4703,7 @@ const GAME_RULES = {
       "Use your buys early, while you're building the contract.",
       "After you go down, get rid of jokers and aces first."
     ],
-    end: "After 7 rounds, the lowest total wins. For a short game, play the first 4 rounds."
+    end: "After 7 rounds, the lowest total wins. For a short game, play the first 4 rounds; for a quick game, the first 2."
   },
   pinochle: {
     players: "4 players in two teams of two. Partners sit across from each other.",
@@ -5031,7 +5045,7 @@ const GAME_RULES = {
       "Get rid of low singles early, while others are still playing low.",
       "A five-card hand can dump lots of cards at once."
     ],
-    end: "Lowest total is ahead. There's no fixed end in the traditional game; this preset ends when someone reaches 100 penalty points, and the lowest total wins. For a quick game, play to 25."
+    end: "Lowest total is ahead. There's no fixed end in the traditional game; this preset ends when someone reaches 100 penalty points, and the lowest total wins. For a quick game, play to 10."
   },
   cabo: {
     players: "2 to 4 players (Bezier Games edition, 2019).",
@@ -5158,7 +5172,7 @@ const GAME_RULES = {
       "Buy cards early in a round, when you need them for the contract.",
       "After you go down, shed high cards first."
     ],
-    end: "After round 7, the lowest total wins. For a short game, play the first 4 rounds."
+    end: "After round 7, the lowest total wins. For a short game, play the first 4 rounds; for a quick game, the first 2."
   },
   lostCities: {
     players: "2 players.",
@@ -5750,7 +5764,7 @@ const GAME_RULES = {
     details: ["A checker on the bar must come back in on the far side before you move anything else.", "You must use both numbers if you can. If only one can be used, use the bigger one.", "Once all 15 are home, roll to bear them off. A high number can take off your farthest checker."],
     scoring: ["A win is 1 point. Win before the other player has borne any off: a gammon, 2. If they also still have a checker on the bar or in your home: a backgammon, 3."],
     tips: ["Keep checkers in pairs: two on a point can't be hit.", "Build a wall of points in front of a checker you've sent to the bar."],
-    end: "First to bear off all 15 wins the game. Play to 3 points for a short match."
+    end: "First to bear off all 15 wins the game. Play one game (about 15 minutes) for a quick game, or to 3 or 5 points for a match."
   },
   patternHunt: {
     players: "2 to 6 players.",
@@ -6752,7 +6766,7 @@ const GAME_RULES = {
       "Grab spades and aces when you can.",
       "Don't trail a card that lets the next player add up to a capture."
     ],
-    end: "The first to 21 at the end of a hand wins. If two reach it, the higher total wins. For a quick game, play one hand: the higher total wins, and a tie plays another hand."
+    end: "The first to 21 at the end of a hand wins. If two reach it, the higher total wins. For a shorter game, play one hand: the higher total wins, and a tie plays another hand. For a quick hand, play it with 28 cards (36 with 4 players) and set the rest aside unseen."
   },
   president: {
     players: "4 to 7 players is best; 3 can play.",
@@ -6818,7 +6832,7 @@ const GAME_RULES = {
       "Get rid of high cards that don't fit anything.",
       "Watch what others pick up so you don't feed them."
     ],
-    end: "When anyone reaches 100 at the end of a hand, the lowest score wins."
+    end: "When anyone reaches 100 at the end of a hand, the lowest score wins. The quick game ends at 50 points or after 3 hands, whichever comes first."
   },
   spiteAndMalice: {
     like: "Skip-Bo",
@@ -22871,6 +22885,8 @@ function createDefaultSetup() {
     chipBuyIn: 100,
     chipValue: "",
     lettersWord: "SPOON",
+    roundCap: null,          // a "limit" game that also stops after this many rounds (Rummy's quick game)
+    endVariant: null,        // which of two same-numbered end choices was picked (Casino's half-deck hand)
     entryStyle: "numbers",   // "numbers" or "winners" (see getEntryStyle)
     playerNames: ["", "", "", ""],   // empty boxes show "Player 1" and so on as a grey hint
     playerColors: []
@@ -23204,6 +23220,8 @@ function buildRulesFromSetup(setup) {
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
   rules.roundLabelStyle = libraryGame && libraryGame.roundLabelStyle ? libraryGame.roundLabelStyle : null;
   if (setup.modeKey === "rounds" && libraryGame && libraryGame.playsOnWhenTied) rules.playsOnWhenTied = true;
+  /* Rummy's quick game (House Rules round 27): 50 points or 3 hands, whichever comes first. */
+  if (setup.modeKey === "limit" && Number(setup.roundCap) > 0) rules.roundCap = Number(setup.roundCap);
   return rules;
 }
 
@@ -23442,6 +23460,9 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
     const playersAtLimit = namesWhere(function (score) { return score >= rules.limitScore; });
     if (playersAtLimit.length > 0) {
       return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtLimit) + " reached the limit of " + formatScore(rules.limitScore) + " in round " + finishedRoundNumber + "." };
+    }
+    if (rules.roundCap > 0 && finishedRoundNumber >= rules.roundCap) {
+      return { roundNumber: finishedRoundNumber, reason: "All " + rules.roundCap + " " + getRoundWord(game) + "s are done." };
     }
   } else if (rules.modeKey === "rounds") {
     if (finishedRoundNumber >= rules.roundLimit) {
@@ -24462,7 +24483,10 @@ function renderGameCard() {
   Farkle at 3,000. House Rules round 26 adds quick games: Swoop to 200 (or 250, 500), Canasta one hand (or 1,500, 2,500,
   3,000, 5,000), Casino one hand (or 11, 21; a tied one-hand game plays another hand), Fairway 3 holes (or 5, 9), Hand
   and Foot one hand (or 2, 4), Big Two to 25 (or 50, 100), Pitch to 7 (or 11, 15, 21) and Trash's six-card quick game,
-  each the Simple mode default.
+  each the Simple mode default. Round 27 makes the quick games shorter still, each the Simple mode default: Rummy 50
+  points or 3 hands (or 100), Big Two to 10, Casino's quick hand with half the deck (beside the whole-deck hand), Spades
+  to 200, Liverpool and Shanghai the first 2 rounds, and Backgammon one game (about 15 minutes; the usual default stays
+  3 points).
 */
 const GAME_ENDS_FIELD_BY_MODE = { limit: "limitScore", target: "targetScore", rounds: "roundLimit", phases: "phaseCount", letters: "lettersWord" };
 function gameEndsField(libraryGame) {
@@ -24472,16 +24496,25 @@ function gameEndsField(libraryGame) {
 function gameEndsValue(field, value) {
   return field === "lettersWord" ? String(value == null ? "" : value).trim().toUpperCase() : Number(value);
 }
+/* Extra end keys a choice can carry (House Rules round 27): Rummy's 3-hand cap and Casino's half-deck hand. Every
+   choice sets them, to null when it doesn't use them, so picking another choice clears them. */
+const GAME_ENDS_EXTRA_KEYS = ["roundCap", "endVariant"];
+function withGameEndsExtras(settings) {
+  const filled = Object.assign({}, settings);
+  GAME_ENDS_EXTRA_KEYS.forEach(function (key) { if (filled[key] === undefined) filled[key] = null; });
+  return filled;
+}
 /** What a choice sets: its own scoring style and number (Color Clash's 3 hands), or the game's end number. */
 function gameEndsChoiceSettings(libraryGame, choice) {
-  if (choice.settings) return choice.settings;
+  if (choice.settings) return withGameEndsExtras(choice.settings);
   const field = gameEndsField(libraryGame);
-  return { modeKey: libraryGame.settings.modeKey, [field]: gameEndsValue(field, choice.value) };
+  return withGameEndsExtras({ modeKey: libraryGame.settings.modeKey, [field]: gameEndsValue(field, choice.value) });
 }
-/** Whether the setup is on these end settings: the same scoring style and the same end number. */
+/** Whether the setup is on these end settings: the same scoring style, end number and extra keys. */
 function gameEndsSettingsMatch(settings, setup) {
   const field = GAME_ENDS_FIELD_BY_MODE[settings.modeKey];
-  return setup.modeKey === settings.modeKey && gameEndsValue(field, setup[field]) === gameEndsValue(field, settings[field]);
+  return setup.modeKey === settings.modeKey && gameEndsValue(field, setup[field]) === gameEndsValue(field, settings[field]) &&
+    GAME_ENDS_EXTRA_KEYS.every(function (key) { return (setup[key] == null ? null : setup[key]) === (settings[key] == null ? null : settings[key]); });
 }
 /** The default end: the `simple` choice in Simple mode, otherwise the game's own settings. */
 function gameEndsDefaultSettings(libraryGame) {
@@ -24492,7 +24525,7 @@ function gameEndsDefaultSettings(libraryGame) {
     return simple != null ? String(each.value) === String(simple) : !each.settings && gameEndsValue(field, each.value) === gameEndsValue(field, libraryGame.settings[field]);
   });
   return choice ? gameEndsChoiceSettings(libraryGame, choice)
-    : { modeKey: libraryGame.settings.modeKey, [field]: gameEndsValue(field, simple != null ? simple : libraryGame.settings[field]) };
+    : withGameEndsExtras({ modeKey: libraryGame.settings.modeKey, [field]: gameEndsValue(field, simple != null ? simple : libraryGame.settings[field]) });
 }
 function renderGameEnds() {
   const element = document.getElementById("game-ends");
@@ -24543,6 +24576,8 @@ function syncAutomaticRules() {
 /** Picks a game from the list: copies its scoring into the setup and closes the picker. */
 function chooseGame(gameKey) {
   const setup = appState.setup;
+  /* Rummy's 3-hand cap and Casino's half-deck hand belong to the game they were picked for. */
+  GAME_ENDS_EXTRA_KEYS.forEach(function (key) { setup[key] = null; });
   if (gameKey === "custom") {
     setup.presetKey = "custom";
     if (setup.modeKey === "phases") setup.modeKey = "free";
@@ -24601,7 +24636,7 @@ function renderSetupScreen() {
 function describeModeForStatus(rules) {
   if (rules.modeKey === "phases") return phaseCountOf(rules) + " phases, fewest points breaks ties";
   if (rules.modeKey === "target") return "First to " + rules.targetScore;
-  if (rules.modeKey === "limit") return "Play to " + rules.limitScore + ", lowest wins";
+  if (rules.modeKey === "limit") return "Play to " + rules.limitScore + (rules.roundCap > 0 ? " or " + rules.roundCap + " rounds" : "") + ", lowest wins";
   if (rules.modeKey === "rounds") return rules.roundLimit + (rules.roundLimit === 1 ? " round, " : " rounds, ") + rules.winningRule + " wins";
   if (rules.modeKey === "countdown") return "Count down from " + rules.startingScore;
   if (rules.modeKey === "chips") return "Buy-in " + formatScore(rules.startingScore) + " chips";
@@ -24784,7 +24819,8 @@ function describeGoalLine(game, view) {
   /* Worked out from the game's own rules, so it stays right after "Adjust rules or name". */
   const isWins = getEntryStyle(rules) === "winners" && !isDrawSplitGame(game);
   if (rules.modeKey === "target") return "First to " + (isWins ? describeScoreWithUnit(game, rules.targetScore) : formatScore(rules.targetScore)) + " wins";
-  if (rules.modeKey === "limit") return "Game ends when anyone reaches " + formatScore(rules.limitScore) + " · lowest wins";
+  if (rules.modeKey === "limit") return "Game ends when anyone reaches " + formatScore(rules.limitScore) +
+    (rules.roundCap > 0 ? " or after " + rules.roundCap + " " + getRoundWord(game) + "s" : "") + " · lowest wins";
   if (rules.modeKey === "rounds") {
     const roundsLeft = Math.max(0, rules.roundLimit - game.rounds.length);
     return (rules.winningRule === "lowest" ? "Lowest" : "Highest") + " total after " + rules.roundLimit + " " + getRoundWord(game) + (rules.roundLimit === 1 ? "" : "s") + " wins · " +
@@ -25693,7 +25729,7 @@ function tableGoal(text, libraryKey, finishInfo) {
   /* Color Clash's 3 hands (House Rules round 24) reads "After 3 hands, the most points wins." */
   const handsChoice = preset && libraryGame.gameEnds && libraryGame.gameEnds.choices.some(function (choice) { return choice.settings && choice.settings.modeKey === "rounds"; });
   if (line && handsChoice && finishInfo && finishInfo.modeKey === "rounds" && Number(finishInfo.rounds) > 0) {
-    return line.replace(/\b(?:The first player to reach|First to) [\d,]+ points wins\.?(?: You can also[^.]*\.(?:[^.]*\))?)?/i, "After " + finishInfo.rounds + " hands, the most points wins.");
+    return line.replace(/\b(?:The first player to reach|First to) [\d,]+ points wins\.?(?: You can also[^.]*\.(?:[^.]*\))?)?/i, Number(finishInfo.rounds) === 1 ? "The most points after one hand wins." : "After " + finishInfo.rounds + " hands, the most points wins.");
   }
   const target = finishInfo && finishInfo.modeKey === "target" ? Number(finishInfo.target) : 0;
   if (!line || !preset || !(target > 0) || target === preset) { return line; }
@@ -26791,6 +26827,8 @@ document.getElementById("rule-fields").addEventListener("input", function (input
   const typedNumber = Number(inputEvent.target.value.trim().replace(/−/g, "-"));
   if (inputEvent.target.value.trim() === "" || !Number.isFinite(typedNumber)) return;
   appState.setup[fieldKey] = Math.max(RULE_FIELD_DEFINITIONS[fieldKey].minimum, Math.round(typedNumber));
+  /* A typed end is your own: it drops a quick game's 3-hand cap or half-deck hand. */
+  GAME_ENDS_EXTRA_KEYS.forEach(function (key) { appState.setup[key] = null; });
   saveState();
   renderRuleExplanation();
   renderGameEnds();
