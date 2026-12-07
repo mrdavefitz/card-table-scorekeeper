@@ -182,11 +182,12 @@
 .grid-game-squares { display: grid; gap: 4px; width: var(--mini-game-square-board-width, min(100%, 420px)); padding: 4px; border-radius: 14px; background: var(--surface-muted); }
 .grid-game-square { aspect-ratio: 1; border: 0; padding: 0; border-radius: 8px; background: var(--surface); display: flex; align-items: center; justify-content: center; font: 700 18px/1 var(--font-body); color: var(--text-secondary); min-width: 0; min-height: 0; touch-action: manipulation; }
 .grid-game-square:disabled { cursor: default; }
-.grid-game-square.grid-game-arrow { background: transparent; color: var(--accent); }
+/* Tap-here marks are the attention magenta, as House Rules' playable pieces and targets (its round 24); gold is for wins. */
+.grid-game-square.grid-game-arrow { background: transparent; color: var(--attn, #e255b4); }
 .grid-game-square.grid-game-arrow:disabled { color: var(--surface); }
 .grid-game-square.grid-game-corner { visibility: hidden; }
 .grid-game-square.grid-game-wall { background: var(--text-secondary); opacity: .35; }
-.grid-game-square.grid-game-target { box-shadow: inset 0 0 0 3px var(--accent); }
+.grid-game-square.grid-game-target { box-shadow: inset 0 0 0 3px var(--attn, #e255b4); }
 .grid-game-square.grid-game-picked { box-shadow: inset 0 0 0 4px var(--text-primary); }
 .grid-game-piece { width: 80%; height: 80%; border-radius: 50%; display: block; }
 .grid-game-piece.grid-game-block { border-radius: 26%; }
@@ -580,7 +581,7 @@
     if (kind === 'walls') [16, 18, 30, 32].forEach(function (k) { cells[k] = WALL; });
     cells[0] = 0; cells[n * n - 1] = 0; cells[n - 1] = 1; cells[n * (n - 1)] = 1;
     const state = { current: session.startingPosition(), picked: null, last: null, flips: [], over: false, moves: 0 };
-    const ui = screen(session, 'Tap one of your pieces, then a gold square.');
+    const ui = screen(session, 'Tap one of your pieces, then a pink square.');
     const grid = el('div', { className: 'grid-game-squares', attributes: { 'aria-label': 'Spread board' } });
     grid.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
     session.boardAreaElement.appendChild(grid);
@@ -617,14 +618,14 @@
     function tap(k, targets) {
       if (state.over) return;
       if (cells[k] === state.current) { state.picked = state.picked === k ? null : k; render(); return; }
-      if (state.picked === null || targets.indexOf(k) < 0) { ui.message.textContent = 'Tap one of your pieces first, then a gold square.'; return; }
+      if (state.picked === null || targets.indexOf(k) < 0) { ui.message.textContent = 'Tap one of your pieces first, then a pink square.'; return; }
       const from = state.picked; const jump = reach(from, 2).indexOf(k) >= 0;
       if (jump) cells[from] = null;
       cells[k] = state.current;
       state.flips = reach(k, 1).filter(function (x) { return cells[x] === 1 - state.current; });
       state.flips.forEach(function (x) { cells[x] = state.current; });
       state.last = k; state.picked = null; state.moves++;
-      ui.message.textContent = state.flips.length ? session.players[state.current].name + ' turned ' + state.flips.length + '.' : 'Tap one of your pieces, then a gold square.';
+      ui.message.textContent = state.flips.length ? session.players[state.current].name + ' turned ' + state.flips.length + '.' : 'Tap one of your pieces, then a pink square.';
       if (end()) return;
       if (movesFor(1 - state.current).length) state.current = 1 - state.current;
       else ui.message.textContent = session.players[1 - state.current].name + ' can\'t move, so ' + session.players[state.current].name + ' goes again.';
