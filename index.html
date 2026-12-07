@@ -44,6 +44,39 @@
   body { margin: 0; font-size: 14px; }
   [hidden] { display: none !important; }
 
+  /* Rate / rank / comment sheet (House Rules, Dec 7): calm, phone first; Skip as big as Send, always in view. */
+  .rate-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.45); }
+  .rate-card { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: var(--surface); color: var(--text-primary, inherit); border-radius: 24px 24px 0 0; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+  @media (min-width: 700px) { .rate-sheet { align-items: center; } .rate-card { border-radius: 24px; } }
+  .rate-card h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+  .rate-kicker { margin: 0; color: var(--text-secondary); font-size: 14px; }
+  .rate-label { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; color: var(--text-secondary); font-size: 12px; }
+  .rate-numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 520px) { .rate-numbers { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+  .rate-number, .rate-face { min-height: 52px; min-width: 0; padding: 0; border-radius: 14px; font-size: 20px; font-weight: 600; }
+  .rate-face { min-height: 72px; font-size: 30px; line-height: 1; }
+  @media (min-width: 400px) { .rate-face { font-size: 40px; } }
+  .rate-faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .rate-number.is-on, .rate-face.is-on, .rate-chip.is-on { background: var(--accent); color: var(--accent-text-on); border-color: var(--accent); }
+  .rate-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); padding: 0 4px; }
+  .rate-list { list-style: none; margin: 0; padding: 4px; max-height: 236px; overflow-y: auto; border-radius: 14px; background: rgba(127,127,127,.12); }
+  .rate-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border-radius: 10px; }
+  .rate-row.is-mine { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 600; }
+  .rate-place { width: 24px; text-align: right; color: var(--text-secondary); flex: none; }
+  .rate-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .rate-move { display: flex; gap: 4px; flex: none; }
+  .rate-move button { width: 44px; height: 44px; min-height: 44px; padding: 0; }
+  .rate-move button:disabled { opacity: .35; }
+  .rate-note { margin: 0; color: var(--text-secondary); }
+  .rate-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rate-chip { min-height: 44px; border-radius: 999px; padding: 0 16px; }
+  .rate-comment { position: relative; display: block; }
+  .rate-comment textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: none; padding: 12px 12px 24px; border-radius: 12px; font: inherit; }
+  .rate-count { position: absolute; right: 12px; bottom: 8px; font-size: 12px; color: var(--text-secondary); }
+  .rate-buttons { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: inherit; border-top: 1px solid rgba(127,127,127,.25); }
+  .rate-buttons button { min-height: 56px; font-size: 18px; width: 100%; }
+  .rate-send:disabled { opacity: .5; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -1592,6 +1625,12 @@
         <button type="button" data-sound-choice="on">🔊 On</button>
         <button type="button" data-sound-choice="off">🔇 Off</button>
       </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
+      <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
+        <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
+        <button type="button" data-ratings-choice="off">Off</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="ratings" hidden>Reset</button></div>
+      <div class="setting-row"><button type="button" class="report-open" data-copy-ratings hidden>📋 Copy ratings</button></div></div>
       <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
     </div>
 
@@ -1746,7 +1785,13 @@
             <button type="button" data-sound-choice="on">🔊 On</button>
             <button type="button" data-sound-choice="off">🔇 Off</button>
           </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
-          <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
+          <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
+      <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
+        <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
+        <button type="button" data-ratings-choice="off">Off</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="ratings" hidden>Reset</button></div>
+      <div class="setting-row"><button type="button" class="report-open" data-copy-ratings hidden>📋 Copy ratings</button></div></div>
+      <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
         </div>
       </section>
 
@@ -26696,7 +26741,7 @@ function showFinishScreen(game, view) {
       "</div>" +
     "</div>";
   document.body.appendChild(overlay);
-  const close = function () { overlay.remove(); document.removeEventListener("keydown", onKey); };
+  const close = function () { overlay.remove(); document.removeEventListener("keydown", onKey); maybeAskRating(game); };
   const onKey = function (keyEvent) { if (keyEvent.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
   overlay.addEventListener("click", function (clickEvent) {
@@ -27329,7 +27374,8 @@ const DISPLAY_SETTING_DEFAULTS = {
   accent: { isChanged: function () { return Boolean(appState.accentChoice) && appState.accentChoice !== "gold"; }, reset: function () { appState.accentChoice = "gold"; saveState(); applyAccentChoice(); } },
   season: { isChanged: function () { return Boolean(appState.seasonChoice) && appState.seasonChoice !== "classic"; }, reset: function () { appState.seasonChoice = "classic"; saveState(); applySeasonChoice(); } },
   simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
-  sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } }
+  sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } },
+  ratings: { isChanged: function () { return loadRatings().on === false; }, reset: function () { const ratings = loadRatings(); ratings.on = true; saveRatings(ratings); applyRatingsChoice(); } }
 };
 function markChangedSettings() {
   document.querySelectorAll("[data-setting]").forEach(function (settingElement) {
@@ -27350,6 +27396,167 @@ document.addEventListener("click", function (clickEvent) {
   const setting = DISPLAY_SETTING_DEFAULTS[resetButton.dataset.resetSetting];
   if (setting) setting.reset();
 });
+
+/* ---------- Rate / rank / comment after a finished game (House Rules, Dec 7: Dave's "dev mode") ----------
+   After the winner screen closes, a calm sheet asks how the game was: a score from 1 to 10 (five big faces in
+   Simple mode), where it sits in this phone's own ranked list of games (up and down to move it), and quick chips
+   or a short comment. Skip is as big as Send. Once a day per game. Settings > Game ratings turns it off (on by
+   default), and Copy ratings puts every answer on the clipboard as tab-separated rows. Kept on this phone only. */
+const RATINGS_STORAGE_KEY = "scorekeeper.ratings.v1";
+const RATE_CHIPS = ["Too long", "Too hard", "Too easy", "Boring", "Confusing", "Loved it"];
+const RATE_FACES = [[2, "😖", "Did not like it"], [4, "🙁", "Not much"], [6, "😐", "Okay"], [8, "🙂", "Liked it"], [10, "😍", "Loved it"]];
+function loadRatings() {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(RATINGS_STORAGE_KEY) || "null"); } catch (readError) { stored = null; }
+  return Object.assign({ on: true, list: [], rank: [], names: {}, asked: {} }, stored || {});
+}
+function saveRatings(ratings) {
+  try { localStorage.setItem(RATINGS_STORAGE_KEY, JSON.stringify(ratings)); } catch (storageError) { /* full: not kept */ }
+}
+function ratingKeyFor(game) { return game.libraryKey || ("name:" + String(game.name || "").trim().toLowerCase()); }
+function latestScores(ratings) {
+  const scores = {};
+  ratings.list.forEach(function (entry) { if (Number.isFinite(entry.score)) scores[entry.key] = entry.score; });
+  return scores;
+}
+function placeByScore(list, key, score, scores) {
+  const out = list.filter(function (k) { return k !== key; });
+  let at = out.length;
+  if (Number.isFinite(score)) for (let i = 0; i < out.length; i += 1) { const s = scores[out[i]]; if (Number.isFinite(s) && s < score) { at = i; break; } }
+  out.splice(at, 0, key);
+  return out;
+}
+let rateDraft = null;
+/** Called when the winner screen closes. */
+function maybeAskRating(game) {
+  if (!game || !(game.rounds || []).length) return;
+  const ratings = loadRatings();
+  if (!ratings.on) return;
+  const key = ratingKeyFor(game);
+  if (ratings.asked[key] && Date.now() - ratings.asked[key] < 24 * 60 * 60 * 1000) return;
+  if (document.getElementById("rate-sheet")) return;
+  const scores = latestScores(ratings);
+  rateDraft = { key: key, name: game.name || "this game", game: game, score: null, scores: scores, rank: placeByScore(ratings.rank, key, null, scores), moved: false, comment: "", chips: [], faces: appState.simpleMode === true };
+  setTimeout(renderRateSheet, 450);
+}
+function renderRateSheet() {
+  const draft = rateDraft; if (!draft) return;
+  const ratings = loadRatings();
+  let sheet = document.getElementById("rate-sheet");
+  const fresh = !sheet;
+  if (fresh) {
+    sheet = document.createElement("div");
+    sheet.id = "rate-sheet"; sheet.className = "rate-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-labelledby", "rate-sheet-title");
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", onRateClick);
+    sheet.addEventListener("input", function (inputEvent) {
+      if (inputEvent.target.id !== "rate-comment" || !rateDraft) return;
+      rateDraft.comment = inputEvent.target.value.slice(0, 200);
+      sheet.querySelector(".rate-count").textContent = String(200 - rateDraft.comment.length);
+      sheet.querySelector('[data-rate="send"]').disabled = !rateReady();
+    });
+  }
+  const nameOf = function (key) { return key === draft.key ? draft.name : (ratings.names[key] || key); };
+  const scoreButtons = draft.faces
+    ? '<div class="rate-faces" role="group" aria-label="How was it?">' + RATE_FACES.map(function (face) { return '<button type="button" class="rate-face' + (draft.score === face[0] ? " is-on" : "") + '" data-rate="score" data-value="' + face[0] + '" aria-pressed="' + (draft.score === face[0]) + '" aria-label="' + face[2] + '"><span aria-hidden="true">' + face[1] + "</span></button>"; }).join("") + "</div>"
+    : '<div class="rate-numbers" role="group" aria-label="Score from 1 to 10">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" class="rate-number tabular' + (draft.score === n ? " is-on" : "") + '" data-rate="score" data-value="' + n + '" aria-pressed="' + (draft.score === n) + '" aria-label="' + n + ' out of 10">' + n + "</button>"; }).join("") + '</div><div class="rate-ends" aria-hidden="true"><span>not for me</span><span>the best</span></div>';
+  const position = draft.rank.indexOf(draft.key);
+  const rows = draft.rank.map(function (key, index) {
+    const mine = key === draft.key;
+    const score = mine ? draft.score : draft.scores[key];
+    return '<li class="rate-row' + (mine ? " is-mine" : "") + '"><span class="rate-place tabular">' + (index + 1) + '</span><span class="rate-name">' + escapeHtml(nameOf(key)) + '</span><span class="rate-score tabular">' + (score || "") + "</span>" +
+      (mine ? '<span class="rate-move"><button type="button" data-rate="move" data-value="-1"' + (index === 0 ? " disabled" : "") + ' aria-label="Move ' + escapeHtml(draft.name) + ' up">▲</button><button type="button" data-rate="move" data-value="1"' + (index === draft.rank.length - 1 ? " disabled" : "") + ' aria-label="Move ' + escapeHtml(draft.name) + ' down">▼</button></span>' : "") + "</li>";
+  }).join("");
+  const rank = draft.rank.length > 1
+    ? '<div class="rate-label"><span class="section-label">Your games, best first</span><span class="tabular">#' + (position + 1) + " of " + draft.rank.length + '</span></div><ol class="rate-list">' + rows + "</ol>"
+    : '<div class="rate-label"><span class="section-label">Your games</span></div><p class="rate-note">' + escapeHtml(draft.name) + " starts your list. Rate more games and you can rank them here.</p>";
+  sheet.innerHTML =
+    '<div class="rate-card">' +
+      '<p class="rate-kicker">' + (draft.faces ? "Quick question" : "Help pick the family's best games") + '</p><h2 id="rate-sheet-title">How was ' + escapeHtml(draft.name) + "?</h2>" +
+      '<div class="rate-label"><span class="section-label">' + (draft.faces ? "Tap a face" : "Rate it") + "</span>" + (draft.faces ? "" : '<span class="tabular">1 to 10</span>') + "</div>" + scoreButtons +
+      rank +
+      '<div class="rate-label"><span class="section-label">' + (draft.faces ? "Anything else?" : "Comment") + '</span><span>optional</span></div>' +
+      '<div class="rate-chips" role="group" aria-label="Quick comments">' + RATE_CHIPS.map(function (chip) { return '<button type="button" class="rate-chip' + (draft.chips.indexOf(chip) >= 0 ? " is-on" : "") + '" data-rate="chip" data-value="' + chip + '" aria-pressed="' + (draft.chips.indexOf(chip) >= 0) + '">' + chip + "</button>"; }).join("") + "</div>" +
+      (draft.faces ? "" : '<label class="rate-comment"><span class="visually-hidden">Comment</span><textarea id="rate-comment" maxlength="200" rows="2" placeholder="What made it fun, or not?">' + escapeHtml(draft.comment) + '</textarea><span class="rate-count tabular">' + (200 - draft.comment.length) + "</span></label>") +
+      '<div class="rate-buttons"><button type="button" class="rate-skip" data-rate="skip">Skip</button><button type="button" class="primary rate-send" data-rate="send"' + (rateReady() ? "" : " disabled") + ">Send</button></div>" +
+    "</div>";
+  if (fresh) {
+    document.documentElement.classList.add("sheet-open");
+    if (window.FX && !window.FX.reduceMotion()) sheet.querySelector(".rate-card").animate([{ transform: "translateY(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.2,.8,.25,1)" });
+  }
+}
+function rateReady() { return Boolean(rateDraft && (rateDraft.score || rateDraft.chips.length || rateDraft.comment.trim())); }
+function closeRateSheet() {
+  const sheet = document.getElementById("rate-sheet");
+  if (sheet) sheet.remove();
+  document.documentElement.classList.remove("sheet-open");
+  rateDraft = null;
+}
+function onRateClick(clickEvent) {
+  const button = clickEvent.target.closest("[data-rate]");
+  const draft = rateDraft;
+  if (!button || !draft) return;
+  const kind = button.dataset.rate;
+  if (kind === "score") {
+    draft.score = Number(button.dataset.value);
+    if (!draft.moved) draft.rank = placeByScore(draft.rank, draft.key, draft.score, draft.scores);
+  } else if (kind === "move") {
+    const from = draft.rank.indexOf(draft.key); const to = from + Number(button.dataset.value);
+    if (to >= 0 && to < draft.rank.length) { draft.rank[from] = draft.rank[to]; draft.rank[to] = draft.key; draft.moved = true; }
+  } else if (kind === "chip") {
+    const chip = button.dataset.value;
+    draft.chips = draft.chips.indexOf(chip) >= 0 ? draft.chips.filter(function (c) { return c !== chip; }) : draft.chips.concat([chip]);
+  } else if (kind === "skip" || kind === "send") {
+    const ratings = loadRatings();
+    ratings.asked[draft.key] = Date.now();
+    if (kind === "send" && rateReady()) {
+      ratings.names[draft.key] = draft.name;
+      ratings.rank = draft.rank;
+      const game = draft.game;
+      ratings.list.push({ at: Date.now(), key: draft.key, game: draft.name, score: draft.score, rank: draft.rank.indexOf(draft.key) + 1, of: draft.rank.length, comment: draft.comment.trim(), chips: draft.chips,
+        players: (game.players || []).length, rounds: (game.rounds || []).length, mins: game.createdAt ? Math.max(1, Math.round((Date.now() - game.createdAt) / 60000)) : null });
+      if (ratings.list.length > 2000) ratings.list.splice(0, ratings.list.length - 2000);
+    }
+    saveRatings(ratings);
+    closeRateSheet();
+    applyRatingsChoice();
+    return;
+  }
+  renderRateSheet();
+}
+/* Settings > Game ratings: on (the default) or off, and Copy ratings. */
+function applyRatingsChoice() {
+  const ratings = loadRatings();
+  document.querySelectorAll("[data-ratings-choice]").forEach(function (choiceButton) {
+    choiceButton.setAttribute("aria-pressed", String((choiceButton.dataset.ratingsChoice === "on") === ratings.on));
+  });
+  document.querySelectorAll("[data-copy-ratings]").forEach(function (copyButton) {
+    copyButton.hidden = !ratings.list.length;
+    copyButton.textContent = "📋 Copy " + ratings.list.length + (ratings.list.length === 1 ? " rating" : " ratings");
+  });
+  markChangedSettings();
+}
+document.addEventListener("click", async function (clickEvent) {
+  const choiceButton = clickEvent.target.closest("[data-ratings-choice]");
+  if (choiceButton) {
+    const ratings = loadRatings();
+    ratings.on = choiceButton.dataset.ratingsChoice === "on";
+    saveRatings(ratings);
+    applyRatingsChoice();
+    return;
+  }
+  const copyButton = clickEvent.target.closest("[data-copy-ratings]");
+  if (!copyButton) return;
+  const ratings = loadRatings();
+  const cell = function (value) { return String(value == null ? "" : value).replace(/[\t\n]+/g, " "); };
+  const rows = [["When", "Game", "Score", "Rank", "Of", "Comment", "Chips", "Players", "Rounds", "Minutes"]].concat(ratings.list.map(function (entry) {
+    return [new Date(entry.at).toLocaleString("en-US"), entry.game, entry.score, entry.rank, entry.of, entry.comment, (entry.chips || []).join(", "), entry.players, entry.rounds, entry.mins];
+  }));
+  const copied = await copyReportText(rows.map(function (row) { return row.map(cell).join("\t"); }).join("\n"));
+  copyButton.textContent = copied ? "✓ Copied" : "Copy did not work here";
+  setTimeout(applyRatingsChoice, 1800);
+});
+applyRatingsChoice();
 
 /* ---------- Family dashboard standard (December 2026), shared with House Rules ----------
    App colour, the left rail on laptops, the hero (who leads and by how much), the hand check,
