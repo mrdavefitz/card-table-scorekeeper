@@ -2729,7 +2729,7 @@ const GAME_LIBRARY = {
     aliases: ["i doubt it", "bluff", "liar", "bs"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 per hand won · most wins",
-    note: "Each round is one hand: tap Won? for whoever played their last card without being caught, then Next round. Same rules as House Rules' Cheat."
+    note: "Each round is one hand: tap Won? for whoever played their last card without being caught, then Next round. Short on time? Stop a hand after 10 rounds (everyone has played 10 times): the fewest cards wins it. Same rules as House Rules' Cheat."
   },
   mancala: { miniGame: "mancala",
     title: "Mancala",
@@ -3159,8 +3159,10 @@ const GAME_LIBRARY = {
     aliases: ["scum", "kings and peasants", "presidents", "president and scum", "capitalism", "rich man poor man"],
     playerRange: [3, 7],
     settings: { modeKey: "target", targetScore: 11 },
+    /* House Rules round 22: a 5-point quick game, the default in Simple mode (to 11 ran 35+ minutes). */
+    gameEnds: { label: "Game ends at", choices: [{ value: 5, label: "5 points (quick)" }, { value: 7, label: "7 points (shorter)" }, { value: 11, label: "11 points" }], simple: 5 },
     summary: "Get rid of your cards first · 2 for President, 1 for Vice · first to 11",
-    note: "Enter 2 for the President (first out), 1 for the Vice-President (second out) and 0 for everyone else."
+    note: "Enter 2 for the President (first out), 1 for the Vice-President (second out) and 0 for everyone else. Play to 5 for a quick game."
   },
   rummy: {
     title: "Rummy (basic)",
@@ -3293,7 +3295,7 @@ const GAME_ROUND_ENTRY = {
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
   bingo: { pattern: "winners", roundHint: "Tap whoever called Bingo with a good card. They get 1 win." },
-  cheat: { pattern: "winners", roundHint: "Tap whoever played their last card without being caught. They get 1 win." },
+  cheat: { pattern: "winners", roundHint: "Tap whoever played their last card without being caught (or had the fewest cards after 10 rounds in the quicker game). They get 1 win." },
   cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
   canasta: { pattern: "teams", roundHint: "Type each team's hand: melds + bonuses − cards left in hand. Switch +/− to − if negative." },
   carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
@@ -6052,7 +6054,7 @@ const GAME_RULES = {
     start: "The player left of the dealer plays aces, the next player 2s, then 3s, up to kings and around again.",
     play: ["Put 1 to 4 cards face down on the pile and say they're the rank it's up to. You may lie!", "Anyone can call Cheat! before the next player plays.", "On a Cheat! call the cards are turned over. If any is wrong, the liar picks up the whole pile. If all are true, the caller does."],
     tips: ["Mix true plays with small lies.", "Call Cheat! when someone claims cards you're holding."],
-    end: "The first to play their last card, and not get caught, wins the hand."
+    end: "The first to play their last card, and not get caught, wins the hand. For a quicker game, stop after 10 rounds (everyone has played 10 times): the fewest cards wins, and a tie shares the win."
   },
   bunco: {
     players: "2 or more players. Best with 4 at one table (2 teams of 2), or 12 at a party (3 tables of 4).",
@@ -6752,7 +6754,7 @@ const GAME_RULES = {
       "Save 2s and aces to take control.",
       "Play low singles and pairs early."
     ],
-    end: "The first to 11 points wins. Pick a different target under Adjust rules or name for a shorter or longer game."
+    end: "The first to 11 points wins (5 for a quick game, 7 for a shorter one). Pick a different target under Adjust rules or name for a longer game."
   },
   rummy: {
     players: "2 to 6 players, each playing for themselves (best with 2 to 4).",
