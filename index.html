@@ -2134,6 +2134,8 @@ const RULE_FIELD_DEFINITIONS = {
                       simple: the default in Simple mode }); they set the target (or the limit) and show amber with a
                       Reset when they differ from the default
     stopsAtTarget     optional, with "target": no total goes past the target (Cribbage: you peg out in the game hole)
+    playsOnWhenTied   optional, with "rounds": the game goes on while the lead is tied after the last round (Casino's
+                      one-hand game, as House Rules)
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
 const GAME_LIBRARY = {
@@ -2247,7 +2249,10 @@ const GAME_LIBRARY = {
     note: "Enter each player's asset total for the round." },
   canasta: { title: "Canasta", aliases: [],
     settings: { modeKey: "target", targetScore: 5000 },
-    note: "Add teams as players. Switch +/− to − for a negative hand." },
+    /* House Rules round 26: one hand, most points wins, is the quick game and the default in Simple mode (to 5,000 ran
+       2 hands in 14 minutes and kept going); 2,500 is new too. */
+    gameEnds: { label: "Play to", choices: [{ value: "one", label: "One hand (quick)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" } }, { value: 5000, label: "5,000 points" }, { value: 3000, label: "3,000 points" }, { value: 2500, label: "2,500 points (shorter)" }, { value: 1500, label: "1,500 points" }], simple: "one" },
+    note: "Add teams as players. Switch +/− to − for a negative hand. Play one hand for a quick game: most points wins." },
   cribbage: { title: "Cribbage", aliases: ["crib"],
     settings: { modeKey: "target", targetScore: 121 },
     /* As House Rules: 61 or 121, and you peg out in the game hole, so no total goes past the target. */
@@ -2278,7 +2283,9 @@ const GAME_LIBRARY = {
     note: "Switch +/− to − for a negative hole." },
   fairway: { title: "Fairway", aliases: ["fairway golf", "8 card golf", "eight card golf", "play nine with cards"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
-    note: "Two decks and four jokers. Switch +/− to − for a negative hole (jokers, matching bonuses)." },
+    /* House Rules round 26: 3 holes for a quick game, the default in Simple mode (9 holes ran about 20 minutes). */
+    gameEnds: { label: "Length", choices: [{ value: 9, label: "9 holes" }, { value: 5, label: "5 holes (shorter)" }, { value: 3, label: "3 holes (quick)" }], simple: 3 },
+    note: "Two decks and four jokers. Switch +/− to − for a negative hole (jokers, matching bonuses). Play 3 holes for a quick game." },
   summit: { title: "Summit", aliases: ["12 card golf", "twelve card golf", "skyjo with cards"],
     settings: { modeKey: "limit", limitScore: 100 },
     note: "Two decks and four jokers. Switch +/− to − for a negative round. Ended the round without the lowest score? Double their points." },
@@ -2286,7 +2293,9 @@ const GAME_LIBRARY = {
     title: "Hand and Foot",
     aliases: ["hand & foot", "hand n foot"],
     settings: { modeKey: "rounds", roundLimit: 4, winningRule: "highest" },
-    note: "Add teams as players. Switch +/− to − for a negative hand. If your family plays to 5,000 points instead of 4 hands, change the scoring to a target score."
+    /* House Rules round 26: one hand for a quick game, the default in Simple mode (4 hands ran about 22 minutes, 2 about 12). */
+    gameEnds: { label: "Game length", choices: [{ value: 4, label: "4 hands" }, { value: 2, label: "2 hands (shorter)" }, { value: 1, label: "One hand (quick)" }], simple: 1 },
+    note: "Add teams as players. Switch +/− to − for a negative hand. Play one hand for a quick game. If your family plays to 5,000 points instead of 4 hands, change the scoring to a target score."
   },
   hearts: { title: "Hearts", aliases: ["black lady"],
     settings: { modeKey: "limit", limitScore: 100 },
@@ -2338,7 +2347,9 @@ const GAME_LIBRARY = {
     note: "Add pudding points after round 3." },
   swoop: { title: "Swoop", aliases: [],
     settings: { modeKey: "limit", limitScore: 500 },
-    note: "Enter the cards left in hand: Aces 1, 2–9 face value, J Q K 10, 10s and Jokers 50." },
+    /* House Rules round 26: 200 for a quick game, the default in Simple mode (to 500 ran 25+ minutes). */
+    gameEnds: { label: "Game ends at", choices: [{ value: 200, label: "200 points (quick)" }, { value: 250, label: "250 points (shorter)" }, { value: 500, label: "500 points" }], simple: 200 },
+    note: "Enter the cards left in hand: Aces 1, 2–9 face value, J Q K 10, 10s and Jokers 50. Play to 200 for a quick game." },
   uno: { title: "Uno", aliases: ["uno flip"],
     settings: { modeKey: "target", targetScore: 500 },
     note: "Tap who won the hand, then type their points: the cards left in everyone else's hands (numbers face value, action cards 20, wilds 50). Everyone else gets 0." },
@@ -2374,7 +2385,9 @@ const GAME_LIBRARY = {
   },
   pitch: { title: "Pitch", aliases: ["setback", "high low jack", "auction pitch"],
     settings: { modeKey: "target", targetScore: 11 },
-    note: "Switch +/− to − when the bidder is set back." },
+    /* House Rules round 26: 7 for a quick game, the default in Simple mode (to 11 ran 10 to 18 minutes). */
+    gameEnds: { label: "Play to", choices: [{ value: 7, label: "7 points (quick)" }, { value: 11, label: "11 points" }, { value: 15, label: "15 points" }, { value: 21, label: "21 points (long)" }], simple: 7 },
+    note: "Switch +/− to − when the bidder is set back. Play to 7 for a quick game." },
   milleBornes: { title: "Mille Bornes", aliases: ["1000 miles", "mille"],
     settings: { modeKey: "target", targetScore: 5000 },
     note: "Enter each side's total for the hand: miles plus bonuses." },
@@ -2416,7 +2429,9 @@ const GAME_LIBRARY = {
     title: "Big Two",
     aliases: ["big 2", "deuces", "choh dai di", "cho dai di", "dai di", "pusoy dos"],
     settings: { modeKey: "limit", limitScore: 100 },
-    note: "The winner enters 0. Everyone else enters a penalty for the cards left in hand: 1 per card with 9 or fewer, 2 per card with 10 to 12, and 39 for all 13."
+    /* House Rules round 26: 25 for a quick game, the default in Simple mode (to 50 ran 15 to 30 minutes). */
+    gameEnds: { label: "Game ends when someone reaches", choices: [{ value: 25, label: "25 points (quick)" }, { value: 50, label: "50 points" }, { value: 100, label: "100 points (long)" }], simple: 25 },
+    note: "The winner enters 0. Everyone else enters a penalty for the cards left in hand: 1 per card with 9 or fewer, 2 per card with 10 to 12, and 39 for all 13. Play to 25 for a quick game."
   },
   cabo: {
     title: "Cabo",
@@ -2508,8 +2523,10 @@ const GAME_LIBRARY = {
     title: "Trash",
     aliases: ["garbage", "trash can", "rubbish"],
     settings: { modeKey: "target", targetScore: 10 },
+    /* House Rules round 26: the quick game ends when someone wins with six cards (5 rounds won), the default in Simple mode. */
+    gameEnds: { label: "Length", choices: [{ value: 10, label: "Full game (win with one card)" }, { value: 5, label: "Quick (win with six cards)" }], simple: 5 },
     summary: "Win with 10 cards, then 9, then 8 · first to win with 1 card",
-    note: "Tap Won? for the player who won the round, then Next round. Your total is the rounds you have won: next round, deal yourself 10 minus your total. Reaching 10 means you won a round with a single card, and that wins the game."
+    note: "Tap Won? for the player who won the round, then Next round. Your total is the rounds you have won: next round, deal yourself 10 minus your total. Reaching 10 means you won a round with a single card, and that wins the game. The quick game ends at 5, a win with six cards."
   },
   azul: {
     title: "Azul",
@@ -3161,8 +3178,12 @@ const GAME_LIBRARY = {
     aliases: ["cassino", "kasino", "big casino", "little casino"],
     playerRange: [2, 4],
     settings: { modeKey: "target", targetScore: 21 },
+    /* House Rules round 26: one hand, most points wins, is the quick game and the default in Simple mode (to 21 ran about
+       25 minutes, to 11 about 18). A tied one-hand game plays another hand. */
+    gameEnds: { label: "Play to", choices: [{ value: 21, label: "21 points" }, { value: 11, label: "11 points (shorter)" }, { value: "one", label: "One hand (quick)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" } }], simple: "one" },
+    playsOnWhenTied: true,
     summary: "Capture cards · 11 points a hand · first to 21",
-    note: "Each round is one hand: the whole deck, dealt 4 at a time until it runs out. After the last card is played, enter each player's points: most cards 3, most spades 1, the 10♦ 2, the 2♠ 1, each ace 1 (plus 1 per sweep if you play sweeps). With 4 players, add teams as players."
+    note: "Each round is one hand: the whole deck, dealt 4 at a time until it runs out. After the last card is played, enter each player's points: most cards 3, most spades 1, the 10♦ 2, the 2♠ 1, each ace 1 (plus 1 per sweep if you play sweeps). With 4 players, add teams as players. Play one hand for a quick game: most points wins, and a tie plays another hand."
   },
   president: {
     title: "President",
@@ -3885,7 +3906,7 @@ const GAME_RULES = {
       "Throw a black 3 to block the next player from taking the pile.",
       "Talk with your partner before going out: you need a canasta first."
     ],
-    end: "Play hands until a team reaches 5,000. If both pass 5,000 in the same hand, the higher total wins."
+    end: "Play hands until a team reaches 5,000. If both pass 5,000 in the same hand, the higher total wins. For a quick game, play one hand: the higher total wins."
   },
   cribbage: {
     players: "2 players (3 or 4 with variations).",
@@ -4147,7 +4168,7 @@ const GAME_RULES = {
       "Two columns of the same number are worth a bonus, so a second pair of 6s beats a lone low card.",
       "Don't turn your last card up too soon: everyone else gets one more turn after you."
     ],
-    end: "After 9 holes, the lowest total wins."
+    end: "After 9 holes, the lowest total wins. For a quick game, play 3 holes."
   },
   summit: {
     like: "Skyjo",
@@ -4220,7 +4241,7 @@ const GAME_RULES = {
       "Keep wild cards for finishing books.",
       "Talk to your partner before going out."
     ],
-    end: "Play 4 hands, with the first-meld minimum rising each hand. Highest total after hand 4 wins."
+    end: "Play 4 hands, with the first-meld minimum rising each hand. Highest total after hand 4 wins. For a quick game, play one hand."
   },
   hearts: {
     players: "4 players, each playing for themselves (3 to 6 can play with small changes).",
@@ -4556,7 +4577,7 @@ const GAME_RULES = {
       "Save 10s and jokers to clear a big pile.",
       "Play matching cards together to set up a swoop."
     ],
-    end: "When anyone reaches 500, the game ends and the lowest total wins."
+    end: "When anyone reaches 500, the game ends and the lowest total wins. For a quick game, play to 200."
   },
   uno: {
     players: "2 to 10 players.",
@@ -4753,7 +4774,7 @@ const GAME_RULES = {
       "Bid in a suit where you hold the ace or the jack.",
       "Save your 10s for tricks you can win: they decide Game."
     ],
-    end: "First to 11 wins (7, 15 and 21 are common too). If several reach it in one hand, the pitcher's points count first, then High, Low, Jack and Game."
+    end: "First to 11 wins (7 for a quick game; 15 and 21 are common too). If several reach it in one hand, the pitcher's points count first, then High, Low, Jack and Game."
   },
   milleBornes: {
     players: "2 to 6 players. With 2 or 3, everyone plays alone. With 4, play two teams of 2; with 6, three teams of 2. Partners share one set of piles on the table.",
@@ -5010,7 +5031,7 @@ const GAME_RULES = {
       "Get rid of low singles early, while others are still playing low.",
       "A five-card hand can dump lots of cards at once."
     ],
-    end: "Lowest total is ahead. There's no fixed end in the traditional game; this preset ends when someone reaches 100 penalty points. This preset ends when someone reaches 100 penalty points, and the lowest total wins."
+    end: "Lowest total is ahead. There's no fixed end in the traditional game; this preset ends when someone reaches 100 penalty points, and the lowest total wins. For a quick game, play to 25."
   },
   cabo: {
     players: "2 to 4 players (Bezier Games edition, 2019).",
@@ -5367,7 +5388,7 @@ const GAME_RULES = {
       "Grab discards that fill one of your face-down spots.",
       "Play a jack in the spot you're least likely to fill."
     ],
-    end: "When a player is down to one spot (the ace) and fills it, they win the game. That is their tenth round won, so the app shows them reaching 10."
+    end: "When a player is down to one spot (the ace) and fills it, they win the game. That is their tenth round won, so the app shows them reaching 10. In the quick game, the first to win with six cards (a fifth round won) wins."
   },
   azul: {
     players: "2 to 4 players.",
@@ -6731,7 +6752,7 @@ const GAME_RULES = {
       "Grab spades and aces when you can.",
       "Don't trail a card that lets the next player add up to a capture."
     ],
-    end: "The first to 21 at the end of a hand wins. If two reach it, the higher total wins."
+    end: "The first to 21 at the end of a hand wins. If two reach it, the higher total wins. For a quick game, play one hand: the higher total wins, and a tie plays another hand."
   },
   president: {
     players: "4 to 7 players is best; 3 can play.",
@@ -23182,6 +23203,7 @@ function buildRulesFromSetup(setup) {
   /* A library game (Five Crowns, Play Nine, Mexican Train) can rename rounds. */
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
   rules.roundLabelStyle = libraryGame && libraryGame.roundLabelStyle ? libraryGame.roundLabelStyle : null;
+  if (setup.modeKey === "rounds" && libraryGame && libraryGame.playsOnWhenTied) rules.playsOnWhenTied = true;
   return rules;
 }
 
@@ -23393,6 +23415,13 @@ function calculateGameView(game) {
   };
 }
 
+/** Whether two or more players share the best total (highest or lowest, by the game's winning rule). */
+function leadIsTied(game, scoresByPlayer) {
+  const totals = game.players.map(function (player) { return Number(scoresByPlayer[player.identifier]) || 0; });
+  const best = game.rules.winningRule === "lowest" ? Math.min.apply(null, totals) : Math.max.apply(null, totals);
+  return totals.filter(function (total) { return total === best; }).length > 1;
+}
+
 /**
  * Decides whether the game is over right after a round.
  * @returns {null | { roundNumber: number, reason: string }}
@@ -23416,7 +23445,10 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
     }
   } else if (rules.modeKey === "rounds") {
     if (finishedRoundNumber >= rules.roundLimit) {
-      return { roundNumber: finishedRoundNumber, reason: rules.roundLimit === 1 ? "The only round is done." : "All " + rules.roundLimit + " rounds are done." };
+      /* Casino's one-hand game (House Rules round 26): a tied lead plays another hand. */
+      if (rules.playsOnWhenTied && leadIsTied(game, scoresByPlayer)) return null;
+      return { roundNumber: finishedRoundNumber, reason: finishedRoundNumber > rules.roundLimit ? "Round " + finishedRoundNumber + " broke the tie."
+        : rules.roundLimit === 1 ? "The only round is done." : "All " + rules.roundLimit + " rounds are done." };
     }
   } else if (rules.modeKey === "phases") {
     const finishedPlayers = game.players.filter(function (player) {
@@ -24427,7 +24459,10 @@ function renderGameCard() {
   style too: Color Clash's "3 hands (quick)" is a set number of rounds, most points wins. A choice that differs from
   the default turns the label amber and shows a Reset, as the display settings do. Simple mode starts a game at its
   `simple` choice: Kings Corner at 10, Hearts and Yaniv at 50, President at 5, Spades at 300, Color Clash at 3 hands,
-  Farkle at 3,000.
+  Farkle at 3,000. House Rules round 26 adds quick games: Swoop to 200 (or 250, 500), Canasta one hand (or 1,500, 2,500,
+  3,000, 5,000), Casino one hand (or 11, 21; a tied one-hand game plays another hand), Fairway 3 holes (or 5, 9), Hand
+  and Foot one hand (or 2, 4), Big Two to 25 (or 50, 100), Pitch to 7 (or 11, 15, 21) and Trash's six-card quick game,
+  each the Simple mode default.
 */
 const GAME_ENDS_FIELD_BY_MODE = { limit: "limitScore", target: "targetScore", rounds: "roundLimit", phases: "phaseCount", letters: "lettersWord" };
 function gameEndsField(libraryGame) {
@@ -24752,8 +24787,8 @@ function describeGoalLine(game, view) {
   if (rules.modeKey === "limit") return "Game ends when anyone reaches " + formatScore(rules.limitScore) + " · lowest wins";
   if (rules.modeKey === "rounds") {
     const roundsLeft = Math.max(0, rules.roundLimit - game.rounds.length);
-    return (rules.winningRule === "lowest" ? "Lowest" : "Highest") + " total after " + rules.roundLimit + " " + getRoundWord(game) + "s wins · " +
-      roundsLeft + " to go";
+    return (rules.winningRule === "lowest" ? "Lowest" : "Highest") + " total after " + rules.roundLimit + " " + getRoundWord(game) + (rules.roundLimit === 1 ? "" : "s") + " wins · " +
+      (roundsLeft === 0 && rules.playsOnWhenTied ? "tied, so play another" : roundsLeft + " to go");
   }
   if (rules.modeKey === "countdown") return "First to count down from " + formatScore(rules.startingScore) + " to exactly 0 wins";
   if (rules.modeKey === "phases") return "Finish all " + phaseCountOf(rules) + " phases first · fewest points breaks ties";
