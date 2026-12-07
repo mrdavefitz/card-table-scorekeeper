@@ -5624,7 +5624,7 @@ const GAME_RULES = {
     setup: ["Two decks. Deal ten columns: 6 cards in the first four, 5 in the rest. Only the top cards are face up.", "The other 50 cards are the draw pile: five new rows of ten."],
     start: "Press Start. The clock runs after 3, 2, 1.",
     play: ["Tap a card: it moves onto a card one higher, any suit.", "Cards move together only when they're one suit and in order.", "Stuck? Tap the draw pile to deal one card onto every column."],
-    details: ["Every column needs at least one card before you deal a new row.", "A king-to-ace run in one suit leaves the table by itself.", "Suits: one (easy), two, or four (hard)."],
+    details: ["Every column needs at least one card before you deal a new row (unless fewer cards are left on the table than columns).", "A king-to-ace run in one suit leaves the table by itself.", "Suits: one (easy), two, or four (hard)."],
     scoring: ["Race: everyone gets the same puzzle at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.", "With real cards: everyone deals their own two decks and plays at once. Score the runs you made; the first to finish adds 2."],
     tips: ["Build on the same suit whenever you can: mixed runs are hard to move.", "Empty columns are gold. Use them to sort runs."],
     end: "Done when all 8 runs are made, or the clock runs out."
@@ -17172,7 +17172,7 @@ const GAME_EXAMPLES = {
         "Each card back is one trick: 7 + 6 = 13.",
         "Team A: 50 + 2 = 52, and 2 bags go on its bag count."
       ],
-      "result": "Team A 52 · Team B 60"
+      "result": "Team A +52 · Team B +60"
     },
     {
       "title": "Nil made, partner set",
@@ -17234,7 +17234,7 @@ const GAME_EXAMPLES = {
         "Tricks: 0 + 3 + 10 = 13.",
         "Team B's 5 bags add to its bag count; at 10 bags it loses 100."
       ],
-      "result": "Team A 60 · Team B 55"
+      "result": "Team A +60 (missed, your nil made) · Team B +55"
     }
   ],
   speed: [
