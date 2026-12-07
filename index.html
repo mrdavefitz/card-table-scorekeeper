@@ -2330,6 +2330,13 @@ const GAME_LIBRARY = {
   skullKing: { title: "Skull King", aliases: [],
     settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
     note: "Switch +/− to − for a missed bid." },
+  elimino: { entryStyle: "winners", scoreUnit: { one: "card gone", many: "cards gone" },
+    title: "Elimino!",
+    aliases: ["elimino", "eliminate", "wishing well elimino"],
+    settings: { modeKey: "target", targetScore: 8 },
+    summary: "Fill your row, lose a card each round you win · first to eliminate all 8 wins",
+    note: "Tap Won? for the player who completed their sequence, then Next round. Your total is the cards you've eliminated, so it matches your tracker card: next round, deal yourself 8 minus your total. Reaching 8 wins the game."
+  },
   skyjo: {
     title: "Skyjo",
     aliases: ["sky jo"],
@@ -3259,7 +3266,7 @@ const GAME_CATEGORIES = [
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
-    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "elimino", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
     gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid", "wordWheel", "littleStack", "tallTowers"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
@@ -3296,7 +3303,7 @@ const GAME_PLAYER_RANGES = {
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
   racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 6], rollCall: [1, 6], pegJump: [1, 6], starHop: [2, 6], homeStretch: [2, 4], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
   scattergories: [2, 6], scrabble: [2, 4], shanghaiRummy: [3, 8], sixNimmt: [2, 10], skipBo: [2, 6], skullKing: [2, 8],
-  skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
+  elimino: [2, 10], skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
   thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], uno: [2, 10], upwords: [2, 4],
   wizard: [3, 6], yahtzee: [1, 99], yaniv: [2, 5]
 };
@@ -3431,6 +3438,7 @@ const GAME_ROUND_ENTRY = {
   sixNimmt: { pattern: "everyone", roundHint: "Type the bull heads in each player's pile, not the card numbers. 0 if they took no cards." },
   skipBo: { pattern: "oneScorer", pickerQuestion: "Who won the game?", roundHint: "Tap who emptied their stockpile, then type 25 plus 5 for each card left in the others' stockpiles." },
   skullKing: { pattern: "everyone", roundHint: "Type bid points plus bonuses (bonuses only on an exact bid). Missed bid: switch +/− to −." },
+  elimino: { pattern: "winners", roundHint: "Tap who completed their sequence first. They turn their tracker down one; next round they get one card fewer." },
   skyjo: { pattern: "everyone", roundHint: "Type each player's grid total; below 0: switch +/− to −. Ender not lowest alone? Double their score." },
   slapjack: { pattern: "winners", roundHint: "Tap who won all the cards. Each round is one whole game." },
   sleepingQueens: { pattern: "winners", roundHint: "Tap who reached the queen goal (or had the most queen points if every queen woke)." },
@@ -4487,6 +4495,38 @@ const GAME_RULES = {
       "Enter the bid points plus bonuses as one number. Switch +/− to − for a missed bid."
     ],
     end: "Highest total after round 10 wins."
+  },
+  elimino: {
+    players: "2 to 5 players with one set; add a second set for 6 to 10.",
+    needs: "Elimino!: the 1 to 8 number cards, the special cards (wild, sabotage, draw/dig, X) and a tracker card for each player.",
+    goal: "Be the first to eliminate all your cards. Each round you win, you start the next round with one card fewer.",
+    setup: [
+      "Each player sets their tracker card to 8.",
+      "Deal each player eight cards face down in a row, without looking: they stand for 1 to 8, left to right.",
+      "Put the rest face down as the draw pile."
+    ],
+    start: "The player to the dealer's left goes first. Play goes left.",
+    play: [
+      "Draw a card and put it face up in its spot (a 3 goes in spot 3).",
+      "Flip the card you replaced. If it fits a spot that's still face down, play it and keep the chain going.",
+      "When a card can't be played, put it on the discard pile. Your turn is over."
+    ],
+    details: [
+      "Wild cards go in any face-down spot.",
+      "Sabotage: steal a card from another player and put a sabotage card in its place. They have to replace it with the right number or a wild to win the round. Replacing a sabotage card ends your turn.",
+      "Draw/dig cards let you pull from the discard pile. Follow the text on the card.",
+      "X cards and anything not covered here: follow the rule sheet in the box.",
+      "The first player with every card face up in order wins the round and turns their tracker down one. Everyone else keeps their number of cards."
+    ],
+    scoring: [
+      "There are no points. Each round has one winner.",
+      "Tap Won? next to the round's winner, then tap Next round. Your total in the app is the cards you've eliminated, so it matches your tracker: 8 minus your total is how many cards you get next round."
+    ],
+    tips: [
+      "Save a sabotage for whoever is closest to winning.",
+      "Use a draw/dig card when the discard pile holds a number you still need."
+    ],
+    end: "In the final round each player still in it has one card left. The first player to get a 1 for that last spot eliminates their last card and wins the game."
   },
   skyjo: {
     players: "2 to 8 players.",
