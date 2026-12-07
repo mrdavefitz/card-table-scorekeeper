@@ -2284,6 +2284,8 @@ const GAME_LIBRARY = {
   },
   hearts: { title: "Hearts", aliases: ["black lady"],
     settings: { modeKey: "limit", limitScore: 100 },
+    /* House Rules round 20: a 50-point game, the default in Simple mode (to 100 ran 10 hands). */
+    gameEnds: { label: "Game ends when someone reaches", choices: [{ value: 50, label: "50 (quick)" }, { value: 100, label: "100" }], simple: 50 },
     note: "Hearts are 1 each, the Queen of Spades 13. Shooting the moon: 26 to everyone else." },
   mexicanTrain: { title: "Mexican Train (dominoes)", aliases: ["mexican train", "dominoes", "train dominoes"],
     settings: { modeKey: "rounds", roundLimit: 13, winningRule: "lowest" }, roundLabelStyle: "mexican-train",
@@ -2370,8 +2372,8 @@ const GAME_LIBRARY = {
     note: "Enter each side's total for the hand: miles plus bonuses." },
   yaniv: { title: "Yaniv", aliases: ["jhyap", "dhumbal"],
     settings: { modeKey: "limit", limitScore: 200 },
-    /* House Rules round 19: the short game ends when someone goes over 100. */
-    gameEnds: { label: "Game ends when someone goes over", choices: [{ value: 100, label: "100 (short game)" }, { value: 200, label: "200" }] },
+    /* House Rules round 19: the short game ends when someone goes over 100; round 20 adds 50, the default in Simple mode. */
+    gameEnds: { label: "Game ends when someone goes over", choices: [{ value: 50, label: "50 (quick)" }, { value: 100, label: "100 (short game)" }, { value: 200, label: "200" }], simple: 50 },
     note: "Landing on exactly 100 drops you to 50, exactly 200 to 100. Enter the result for the hand: from 180 with 20 in hand, switch +/− to − and enter 80." },
   farkle: { title: "Farkle", aliases: ["10000", "10,000", "zilch", "dice"],
     settings: { modeKey: "target", targetScore: 10000 },
@@ -24614,9 +24616,37 @@ function renderGameNotice(game, view) {
     noticeText = "Playing on past the finish in round " + view.finish.roundNumber + ". Scores keep counting, and no new winner is declared.";
   } else if (!view.finish && rules.modeKey === "rounds" && view.currentRoundNumber === rules.roundLimit) {
     noticeText = "Final " + getRoundWord(game) + ".";
+  } else if (!view.finish && game.libraryKey === "kingsCorner") {
+    noticeText = kingsCornerHandLine(game, view);
   }
   noticeElement.textContent = noticeText;
   noticeElement.hidden = noticeText === "";
+}
+
+/** Kings Corner's hand-over line, as House Rules (round 20), without sums: "Pip went out · Ann takes 3, Bo 6 · Pip leads 8 to 11",
+ *  and "Ann and Pip even at 9" for a tie at the top. */
+function kingsCornerHandLine(game, view) {
+  const last = view.appliedPointsByRound[game.rounds.length - 1];
+  if (!last || game.players.length < 2) return "";
+  const outPlayer = game.players.find(function (player) { return (last[player.identifier] || 0) === 0; });
+  const head = outPlayer ? outPlayer.name + " went out" : "Nobody could play";
+  const took = game.players.filter(function (player) { return player !== outPlayer; })
+    .map(function (player, index) { return player.name + (index ? " " : " takes ") + formatScore(last[player.identifier] || 0); }).join(", ");
+  const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  const first = ranked[0];
+  const second = ranked[1];
+  const stand = first.score === second.score
+    ? joinNames(ranked.filter(function (entry) { return entry.score === first.score; }).map(function (entry) { return entry.player.name; })) + " even at " + formatScore(first.score)
+    : first.player.name + " leads " + formatScore(first.score) + " to " + formatScore(second.score);
+  return head + " · " + (took ? took + " · " : "") + stand;
+}
+
+/** Old Maid's loss line, as House Rules (round 20): who was left holding her at the end. */
+function oldMaidLossLine(game, view) {
+  const last = view.appliedPointsByRound[view.finish.roundNumber - 1];
+  if (!last) return "";
+  const losers = game.players.filter(function (player) { return (last[player.identifier] || 0) > 0; });
+  return losers.length === 1 ? losers[0].name + " was left with the old maid. " : "";
 }
 
 function renderResultBanner(game, view) {
@@ -24634,7 +24664,7 @@ function renderResultBanner(game, view) {
     : game.rules.modeKey === "chips" ? winnerNames[0] + " is up " + formatScore(winners[0].score) + " chips" +
         (game.rules.moneyPerChip > 0 ? " (" + formatMoney(winners[0].score * game.rules.moneyPerChip) + ")" : "")
     : finalScoreLine(game, view) || winnerNames[0] + " wins with " + describeScoreWithUnit(game, winners[0].score);
-  document.getElementById("result-reason").textContent = view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
+  document.getElementById("result-reason").textContent = (game.libraryKey === "oldMaid" ? oldMaidLossLine(game, view) : "") + view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
   bannerElement.hidden = false;
 }
 
@@ -27434,6 +27464,17 @@ function renderHandCheck() {
   const total = typed.reduce(function (sum, value) { return sum + value; }, 0);
   const zeroCount = typed.filter(function (value) { return value === 0; }).length;
   const shotTheMoon = zeroCount === 1 && typed.every(function (value) { return value === 0 || value === handTotal; });
+  /* House Rules round 20: a moon shot shows 0 for the shooter and 26 for everyone else, never +26 for the shooter.
+     One player typed with all 26 and the rest 0 is that shot written the other way round: offer to turn it. */
+  const allTakenBy = game.players.length >= 3 && typed.filter(function (value) { return value === handTotal; }).length === 1 && zeroCount === typed.length - 1
+    ? game.players[typed.indexOf(handTotal)] : null;
+  if (allTakenBy) {
+    checkElement.innerHTML = '<span class="pill caution">Moon</span><p>' + escapeHtml(allTakenBy.name) + ' took all <span class="mono">' + handTotal +
+      "</span>: that's shooting the moon, so " + escapeHtml(allTakenBy.name) + ' scores <span class="mono">0</span> and everyone else <span class="mono">' + handTotal + "</span>.</p>" +
+      '<button type="button" data-moon-hand="' + allTakenBy.identifier + '">Score the moon</button>';
+    checkElement.hidden = false;
+    return;
+  }
   if (total === handTotal || shotTheMoon) { checkElement.hidden = true; return; }
   const roundNumber = isEditing() ? entryFormState.editingRoundIndex + 1 : game.rounds.length + 1;
   const gap = handTotal - total;
@@ -27444,6 +27485,19 @@ function renderHandCheck() {
   checkElement.hidden = false;
 }
 document.getElementById("hand-check").addEventListener("click", function (clickEvent) {
+  const moonButton = clickEvent.target.closest("[data-moon-hand]");
+  if (moonButton) {
+    const shooter = Number(moonButton.dataset.moonHand);
+    const handTotal = HAND_TOTALS[appState.game.libraryKey];
+    const draft = getActiveDraft();
+    appState.game.players.forEach(function (player) {
+      draft[player.identifier].text = String(player.identifier === shooter ? 0 : handTotal);
+      draft[player.identifier].sign = "plus";
+    });
+    renderEntryCard(appState.game, calculateGameView(appState.game));
+    renderHandCheck();
+    return;
+  }
   const fixButton = clickEvent.target.closest("[data-fix-hand]");
   if (!fixButton) return;
   const box = document.querySelector("#entry-rows input");
