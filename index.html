@@ -2141,15 +2141,19 @@ const GAME_LIBRARY = {
     title: "Color Clash",
     aliases: ["uno style", "color match", "colors"],
     settings: { modeKey: "target", targetScore: 200 },
+    /* House Rules round 23: a 100-point quick game, the default in Simple mode (to 200 ran 21 minutes). */
+    gameEnds: { label: "Play to", choices: [{ value: 100, label: "100 points (quick)" }, { value: 200, label: "200 points" }, { value: 500, label: "500 points" }], simple: 100 },
     summary: "Winner scores the others' cards · first to 200",
-    note: "Plays like Uno, the same as House Rules' Color Clash. Tap who went out, then type the cards left in everyone else's hands: numbers face value, Skip, Turn Around and Draw Two 20, wilds 50. Everyone else gets 0."
+    note: "Plays like Uno, the same as House Rules' Color Clash. Tap who went out, then type the cards left in everyone else's hands: numbers face value, Skip, Turn Around and Draw Two 20, wilds 50. Everyone else gets 0. Play to 100 for a quick game."
   },
   colorClashDare: {
     title: "Color Clash Dare",
     aliases: ["uno dare", "dare cards", "color clash dares"],
     settings: { modeKey: "target", targetScore: 200 },
+    /* House Rules round 23: a 100-point quick game, the default in Simple mode (to 200 ran 21 minutes). */
+    gameEnds: { label: "Play to", choices: [{ value: 100, label: "100 points (quick)" }, { value: 200, label: "200 points" }, { value: 500, label: "500 points" }], simple: 100 },
     summary: "Winner scores the others' cards · first to 200",
-    note: "Plays like Uno Dare, the same as House Rules' Color Clash Dare. Score like Color Clash: tap who went out and type the cards left in everyone else's hands (numbers face value, actions and Dare cards 20, wilds 50)."
+    note: "Plays like Uno Dare, the same as House Rules' Color Clash Dare. Score like Color Clash: tap who went out and type the cards left in everyone else's hands (numbers face value, actions and Dare cards 20, wilds 50). Play to 100 for a quick game."
   },
   tenSteps: {
     title: "Ten Steps",
@@ -2323,7 +2327,9 @@ const GAME_LIBRARY = {
     title: "Spades",
     aliases: [],
     settings: { modeKey: "target", targetScore: 500 },
-    note: "Add teams as players. When a team misses its bid, switch the +/− button to −."
+    /* House Rules round 23: 300 for a shorter game, the default in Simple mode (about 10 minutes). */
+    gameEnds: { label: "Game ends at", choices: [{ value: 300, label: "300 points (shorter)" }, { value: 500, label: "500 points" }], simple: 300 },
+    note: "Add teams as players. When a team misses its bid, switch the +/− button to −. Play to 300 for a shorter game."
   },
   sushiGo: { title: "Sushi Go!", aliases: ["sushi go", "sushigo"],
     settings: { modeKey: "rounds", roundLimit: 3, winningRule: "highest" },
@@ -2377,7 +2383,9 @@ const GAME_LIBRARY = {
     note: "Landing on exactly 100 drops you to 50, exactly 200 to 100. Enter the result for the hand: from 180 with 20 in hand, switch +/− to − and enter 80." },
   farkle: { title: "Farkle", aliases: ["10000", "10,000", "zilch", "dice"],
     settings: { modeKey: "target", targetScore: 10000 },
-    note: "Each round is one turn each. Enter 0 for a farkle." },
+    /* House Rules round 23: 3,000 for a quick game, the default in Simple mode (5 to 10 minutes). */
+    gameEnds: { label: "Play to", choices: [{ value: 10000, label: "10,000 points" }, { value: 5000, label: "5,000 points (quicker)" }, { value: 3000, label: "3,000 points (quick)" }], simple: 3000 },
+    note: "Each round is one turn each. Enter 0 for a farkle. Play to 3,000 for a quick game." },
   rummikub: { title: "Rummikub", aliases: ["rummy tiles", "rummycube", "rummicube", "rummikube", "tiles"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Losers switch +/− to − and enter the tiles left on their rack (joker 30); the winner enters everyone else's total." },
@@ -2729,7 +2737,7 @@ const GAME_LIBRARY = {
     aliases: ["i doubt it", "bluff", "liar", "bs"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     summary: "1 per hand won · most wins",
-    note: "Each round is one hand: tap Won? for whoever played their last card without being caught, then Next round. Short on time? Stop a hand after 10 rounds (everyone has played 10 times): the fewest cards wins it. Same rules as House Rules' Cheat."
+    note: "Each round is one hand: tap Won? for whoever played their last card without being caught, then Next round. Short on time? Stop a hand as soon as someone is down to 5 cards, or after 20 rounds (everyone has played 20 times): the fewest cards wins it. Same rules as House Rules' Cheat."
   },
   mancala: { miniGame: "mancala",
     title: "Mancala",
@@ -3295,7 +3303,7 @@ const GAME_ROUND_ENTRY = {
   boggle: { pattern: "everyone", roundHint: "Cross off shared words, then type each player's points: 3–4 letters 1, 5 is 2, 6 is 3, 7 is 5, 8+ is 11." },
   bunco: { pattern: "winners", roundHint: "Tap every player on the team that won the round. Each gets 1 win." },
   bingo: { pattern: "winners", roundHint: "Tap whoever called Bingo with a good card. They get 1 win." },
-  cheat: { pattern: "winners", roundHint: "Tap whoever played their last card without being caught (or had the fewest cards after 10 rounds in the quicker game). They get 1 win." },
+  cheat: { pattern: "winners", roundHint: "Tap whoever played their last card without being caught (or had the fewest cards in the quicker game: someone down to 5 cards, or 20 rounds up). They get 1 win." },
   cabo: { pattern: "everyone", roundHint: "Type each player's card total. Cabo caller: 0 if lowest, else total + 10. Kamikaze: 0, others 50." },
   canasta: { pattern: "teams", roundHint: "Type each team's hand: melds + bonuses − cards left in hand. Switch +/− to − if negative." },
   carcassonne: { pattern: "everyone", roundHint: "Type what each player scored this turn around (finished roads, cities, monasteries). Final scoring goes last.", emptyMeansZero: true },
@@ -3594,7 +3602,7 @@ const GAME_RULES = {
     details: ["Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
     scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around and Draw Two: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
     tips: ["Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of.", "Watch for players who forget to say \"Clash!\" and catch them."],
-    end: "The first player to reach 200 points wins. You can also play to 500, or just one hand (first one out wins)."
+    end: "The first player to reach 200 points wins. You can also play to 100 for a quick game, to 500, or just one hand (first one out wins)."
   },
   colorClashDare: {
     like: "Uno Dare",
@@ -3607,7 +3615,7 @@ const GAME_RULES = {
     details: ["Dare card: the next player gets a silly dare that everyone can see, like \"Talk like a robot until your next turn\" or \"Do 5 jumping jacks\". Do it and tap \"Did it!\", or take 2 cards instead. Then they take their turn as usual.", "Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
     scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around, Draw Two and Dare: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
     tips: ["Every dare is safe at the table and fine for little ones. Doing it saves you 2 cards!", "Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of."],
-    end: "The first player to reach 200 points wins. You can also play to 500, or just one hand (first one out wins)."
+    end: "The first player to reach 200 points wins. You can also play to 100 for a quick game, to 500, or just one hand (first one out wins)."
   },
   tenSteps: {
     like: "Phase 10",
@@ -4494,7 +4502,7 @@ const GAME_RULES = {
       "Don't overshoot: bags add up to a 100-point loss.",
       "Help a nil-bidding partner by winning tricks for them."
     ],
-    end: "First team to 500 wins. If both reach 500 in the same hand, the higher score wins. Some groups say a team at −200 loses."
+    end: "First team to 500 wins (300 for a shorter game). If both reach the target in the same hand, the higher score wins. Some groups say a team at −200 loses."
   },
   sushiGo: {
     players: "2 to 5 players.",
@@ -4835,7 +4843,7 @@ const GAME_RULES = {
       "With only one or two dice left, banking is usually safer.",
       "You don't have to keep every scoring die: setting aside fewer leaves more dice to roll."
     ],
-    end: "When a player reaches 10,000, everyone after them gets one last turn. The highest total wins."
+    end: "When a player reaches 10,000 (5,000 or 3,000 for a shorter game), everyone after them gets one last turn. The highest total wins."
   },
   rummikub: {
     players: "2 to 4 players.",
@@ -6054,7 +6062,7 @@ const GAME_RULES = {
     start: "The player left of the dealer plays aces, the next player 2s, then 3s, up to kings and around again.",
     play: ["Put 1 to 4 cards face down on the pile and say they're the rank it's up to. You may lie!", "Anyone can call Cheat! before the next player plays.", "On a Cheat! call the cards are turned over. If any is wrong, the liar picks up the whole pile. If all are true, the caller does."],
     tips: ["Mix true plays with small lies.", "Call Cheat! when someone claims cards you're holding."],
-    end: "The first to play their last card, and not get caught, wins the hand. For a quicker game, stop after 10 rounds (everyone has played 10 times): the fewest cards wins, and a tie shares the win."
+    end: "The first to play their last card, and not get caught, wins the hand. For a quicker game, stop as soon as someone is down to 5 cards, or after 20 rounds (everyone has played 20 times): the fewest cards wins, and a tie shares the win."
   },
   bunco: {
     players: "2 or more players. Best with 4 at one table (2 teams of 2), or 12 at a party (3 tables of 4).",
@@ -24408,9 +24416,11 @@ function renderGameCard() {
 /*
   A game's end choices (House Rules' game options, rounds 16 and 19): Kings Corner to 10, 25, 50 or 100; Cribbage to
   61 or 121; Gin and Nertz to 50 or 100; Yaniv out over 100 or 200; Liverpool and Shanghai 4 or 7 rounds; Ten Steps
-  5 or 10 steps; Spoons spells P-I-G or S-P-O-O-N. They set the same value as the target, limit, rounds or word box
+  5 or 10 steps; Spoons spells P-I-G or S-P-O-O-N; Spades to 300 or 500; Color Clash to 100, 200 or 500; Farkle to
+  3,000, 5,000 or 10,000 (round 23). They set the same value as the target, limit, rounds or word box
   under "Adjust rules or name" (Ten Steps' steps have no box). A choice that differs from the default turns the label
-  amber and shows a Reset, as the display settings do. Simple mode starts Kings Corner at 10.
+  amber and shows a Reset, as the display settings do. Simple mode starts a game at its `simple`
+  choice: Kings Corner at 10, Hearts and Yaniv at 50, President at 5, Spades at 300, Color Clash at 100, Farkle at 3,000.
 */
 const GAME_ENDS_FIELD_BY_MODE = { limit: "limitScore", target: "targetScore", rounds: "roundLimit", phases: "phaseCount", letters: "lettersWord" };
 function gameEndsField(libraryGame) {
@@ -24565,7 +24575,8 @@ function describeRoundNumber(game, roundNumber) {
 
 /**
  * The final score in one line, as House Rules' result line (round 13): "Dave won 202–189", against the runner-up,
- * or "Dave won 9 to 13 (low wins)" when the lowest score wins (round 18).
+ * "Dave won 9 to 13 (low wins)" when the lowest score wins (round 18), or "Bea won with 6 books · Bo 3" when the
+ * score has its own unit (round 23).
  * Only for one winner in a game of plain points; letters, phases and chips games keep their own wording.
  */
 function finalScoreLine(game, view) {
@@ -24577,6 +24588,14 @@ function finalScoreLine(game, view) {
   if (winners.length !== 1 || !runnerUp) return "";
   /* Low wins (Hearts, Kings Corner): "won 9–13" read like a loss, so it says "won 9 to 13 (low wins)" (House Rules round 18). */
   const lowWins = game.rules.winningRule === "lowest";
+  /* A score counted in something other than points names it (House Rules round 23: "Bea won with 6 · you 3" said 6 of
+     what?): "Bea won with 6 books · Bo 3", "Ann won with 4 wins · Bo 2", "Kim won with $1,050,000 · Lee $800,000". */
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const unit = (libraryGame && libraryGame.scoreUnit) || (getEntryStyle(game.rules) === "winners" ? { one: "win" } : null);
+  if (unit && unit.one !== "point") {
+    return winners[0].player.name + " won with " + describeScoreWithUnit(game, winners[0].score) + " · " + runnerUp.player.name + " " +
+      (unit.prefix ? describeScoreWithUnit(game, runnerUp.score) : formatScore(runnerUp.score)) + (lowWins ? " (low wins)" : "");
+  }
   if (lowWins) return winners[0].player.name + " won " + formatScore(winners[0].score) + " to " + formatScore(runnerUp.score) + " (low wins)";
   return winners[0].player.name + " won " + formatScore(winners[0].score) + "–" + formatScore(runnerUp.score);
 }
@@ -24643,12 +24662,12 @@ function kingsCornerHandLine(game, view) {
   return head + " · " + (took ? took + " · " : "") + stand;
 }
 
-/** Old Maid's loss line, as House Rules (round 20): who was left holding her at the end. */
+/** Old Maid's loss line, as House Rules (rounds 20 and 23): who was left holding her at the end, "Pip was left with the old maid (Q♠)." */
 function oldMaidLossLine(game, view) {
   const last = view.appliedPointsByRound[view.finish.roundNumber - 1];
   if (!last) return "";
   const losers = game.players.filter(function (player) { return (last[player.identifier] || 0) > 0; });
-  return losers.length === 1 ? losers[0].name + " was left with the old maid. " : "";
+  return losers.length === 1 ? losers[0].name + " was left with the old maid (Q\u2660). " : "";
 }
 
 function renderResultBanner(game, view) {
