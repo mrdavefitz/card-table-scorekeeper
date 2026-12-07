@@ -2330,6 +2330,13 @@ const GAME_LIBRARY = {
   skullKing: { title: "Skull King", aliases: [],
     settings: { modeKey: "rounds", roundLimit: 10, winningRule: "highest" },
     note: "Switch +/− to − for a missed bid." },
+  elimino: { entryStyle: "winners", scoreUnit: { one: "card gone", many: "cards gone" },
+    title: "Elimino!",
+    aliases: ["elimino", "eliminate", "wishing well elimino"],
+    settings: { modeKey: "target", targetScore: 8 },
+    summary: "Fill your row, lose a card each round you win · first to eliminate all 8 wins",
+    note: "Tap Won? for the player who completed their sequence, then Next round. Your total is the cards you've eliminated, so it matches your tracker card: next round, deal yourself 8 minus your total. Reaching 8 wins the game."
+  },
   skyjo: {
     title: "Skyjo",
     aliases: ["sky jo"],
@@ -2533,14 +2540,6 @@ const GAME_LIBRARY = {
     gameEnds: { label: "Length", choices: [{ value: 10, label: "Full game (win with one card)" }, { value: 5, label: "Quick (win with six cards)" }], simple: 5 },
     summary: "Win with 10 cards, then 9, then 8 · first to win with 1 card",
     note: "Tap Won? for the player who won the round, then Next round. Your total is the rounds you have won: next round, deal yourself 10 minus your total. Reaching 10 means you won a round with a single card, and that wins the game. The quick game ends at 5, a win with six cards."
-  },
-  trashAttack: { entryStyle: "winners", scoreUnit: { one: "win", many: "wins" },
-    title: "Trash Attack",
-    aliases: ["elimino", "trash with stealing", "garbage attack", "sabotage trash"],
-    settings: { modeKey: "target", targetScore: 8 },
-    gameEnds: { label: "Length", choices: [{ value: 8, label: "Full game (win with one spot)" }, { value: 4, label: "Quick (win four rounds)" }], simple: 4 },
-    summary: "Win with 8 cards, then 7, then 6 · first to win with 1 card",
-    note: "Tap Won? for the player who won the round, then Next round. Your total is the rounds you have won: next round, deal yourself 8 minus your total. Reaching 8 means you won a round with a single card, and that wins the game. The quick game ends at 4."
   },
   azul: {
     title: "Azul",
@@ -3263,11 +3262,11 @@ const GAME_CATEGORIES = [
   { key: "playing-cards", label: "Playing cards", description: "Games for a regular deck of cards",
     gameKeys: ["bigTwo", "canasta", "crazyEights", "cribbage", "euchre", "fiveHundred", "ginRummy", "goFish", "golf", "fairway", "summit", "handAndFoot", "hearts",
       "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
-      "tonk", "trash", "trashAttack", "yaniv",
+      "tonk", "trash", "yaniv",
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
-    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "elimino", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
     gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid", "wordWheel", "littleStack", "tallTowers"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
@@ -3304,8 +3303,8 @@ const GAME_PLAYER_RANGES = {
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
   racko: [2, 4], rage: [3, 8], rockPaperScissors: [2, 6], rollCall: [1, 6], pegJump: [1, 6], starHop: [2, 6], homeStretch: [2, 4], rook: [4, 4], rummikub: [2, 4], rummy500: [2, 8],
   scattergories: [2, 6], scrabble: [2, 4], shanghaiRummy: [3, 8], sixNimmt: [2, 10], skipBo: [2, 6], skullKing: [2, 8],
-  skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
-  thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], trashAttack: [2, 6], uno: [2, 10], upwords: [2, 4],
+  elimino: [2, 10], skyjo: [2, 8], sleepingQueens: [2, 5], spades: [4, 4], splendor: [2, 4], sushiGo: [2, 5], swoop: [2, 8], taboo: [4, 99],
+  thirtyOne: [2, 9], ticTacToe: [2, 2], ticketToRide: [2, 5], tonk: [2, 6], trash: [2, 6], uno: [2, 10], upwords: [2, 4],
   wizard: [3, 6], yahtzee: [1, 99], yaniv: [2, 5]
 };
 
@@ -3439,6 +3438,7 @@ const GAME_ROUND_ENTRY = {
   sixNimmt: { pattern: "everyone", roundHint: "Type the bull heads in each player's pile, not the card numbers. 0 if they took no cards." },
   skipBo: { pattern: "oneScorer", pickerQuestion: "Who won the game?", roundHint: "Tap who emptied their stockpile, then type 25 plus 5 for each card left in the others' stockpiles." },
   skullKing: { pattern: "everyone", roundHint: "Type bid points plus bonuses (bonuses only on an exact bid). Missed bid: switch +/− to −." },
+  elimino: { pattern: "winners", roundHint: "Tap who completed their sequence first. They turn their tracker down one; next round they get one card fewer." },
   skyjo: { pattern: "everyone", roundHint: "Type each player's grid total; below 0: switch +/− to −. Ender not lowest alone? Double their score." },
   slapjack: { pattern: "winners", roundHint: "Tap who won all the cards. Each round is one whole game." },
   sleepingQueens: { pattern: "winners", roundHint: "Tap who reached the queen goal (or had the most queen points if every queen woke)." },
@@ -3457,7 +3457,6 @@ const GAME_ROUND_ENTRY = {
   ticketToRide: { pattern: "everyone", roundHint: "Enter once, at the end: track score plus tickets made, minus tickets missed, plus 10 for longest path." },
   tonk: { pattern: "everyone", roundHint: "Payers switch +/− to − and type chips paid; the winner types chips collected. The hand adds to 0." },
   trash: { pattern: "winners", roundHint: "Tap who called Trash! Next round each player deals themselves 10 minus their total." },
-  trashAttack: { pattern: "winners", roundHint: "Tap who called Trash Attack! Next round each player deals themselves 8 minus their total." },
   uno: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions 20, wilds 50." },
   littleStack: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass or swap." },
   tallTowers: { pattern: "everyone", roundHint: "Type each player's score for their turn; tiles 4 or more high count double." },
@@ -4497,6 +4496,38 @@ const GAME_RULES = {
     ],
     end: "Highest total after round 10 wins."
   },
+  elimino: {
+    players: "2 to 5 players with one set; add a second set for 6 to 10.",
+    needs: "Elimino!: the 1 to 8 number cards, the special cards (wild, sabotage, draw/dig, X) and a tracker card for each player.",
+    goal: "Be the first to eliminate all your cards. Each round you win, you start the next round with one card fewer.",
+    setup: [
+      "Each player sets their tracker card to 8.",
+      "Deal each player eight cards face down in a row, without looking: they stand for 1 to 8, left to right.",
+      "Put the rest face down as the draw pile."
+    ],
+    start: "The player to the dealer's left goes first. Play goes left.",
+    play: [
+      "Draw a card and put it face up in its spot (a 3 goes in spot 3).",
+      "Flip the card you replaced. If it fits a spot that's still face down, play it and keep the chain going.",
+      "When a card can't be played, put it on the discard pile. Your turn is over."
+    ],
+    details: [
+      "Wild cards go in any face-down spot.",
+      "Sabotage: steal a card from another player and put a sabotage card in its place. They have to replace it with the right number or a wild to win the round. Replacing a sabotage card ends your turn.",
+      "Draw/dig cards let you pull from the discard pile. Follow the text on the card.",
+      "X cards and anything not covered here: follow the rule sheet in the box.",
+      "The first player with every card face up in order wins the round and turns their tracker down one. Everyone else keeps their number of cards."
+    ],
+    scoring: [
+      "There are no points. Each round has one winner.",
+      "Tap Won? next to the round's winner, then tap Next round. Your total in the app is the cards you've eliminated, so it matches your tracker: 8 minus your total is how many cards you get next round."
+    ],
+    tips: [
+      "Save a sabotage for whoever is closest to winning.",
+      "Use a draw/dig card when the discard pile holds a number you still need."
+    ],
+    end: "In the final round each player still in it has one card left. The first player to get a 1 for that last spot eliminates their last card and wins the game."
+  },
   skyjo: {
     players: "2 to 8 players.",
     needs: "A Skyjo deck: 150 cards numbered −2 to 12 (five −2s, fifteen 0s, ten of every other number).",
@@ -5412,42 +5443,6 @@ const GAME_RULES = {
       "Play a jack in the spot you're least likely to fill."
     ],
     end: "When a player is down to one spot (the ace) and fills it, they win the game. That is their tenth round won, so the app shows them reaching 10. In the quick game, the first to win with six cards (a fifth round won) wins."
-  },
-  trashAttack: {
-    like: "Elimino",
-    players: "2 to 6 players.",
-    needs: "A regular deck with the jokers taken out: one deck for 2 or 3 players, two decks shuffled together for 4 to 6.",
-    goal: "Be the first to turn every card in your row face up in its right spot, Ace to 8. Each round you win, your row gets one spot shorter. Win a round with a single spot to win the game.",
-    setup: [
-      "Deal each player eight cards face down, without looking: your row. Top row is spots Ace, 2, 3, 4; bottom row 5, 6, 7, 8.",
-      "Put the rest face down as the draw pile and turn its top card face up to start the discard pile."
-    ],
-    start: "The player to the dealer's left goes first. Later, the last round's winner goes first.",
-    play: [
-      "Take the top card of the draw pile, or the top discard if it fits one of your open spots.",
-      "Put it face up in its spot (a 3 goes in spot 3) and pick up the card that was there.",
-      "Keep going with the card you picked up. When you can't use a card, put it on the discard pile and your turn ends."
-    ],
-    details: [
-      "Jack = wild. It goes in any open spot. If you later get the real card for that spot, swap it in and move the jack to another open spot.",
-      "Queen = Steal. Take a face-up card you need from someone else's row and put it in your own spot. Their spot is left empty and has to be filled again with the right card or a jack.",
-      "King = Dig. Look through the discard pile and take any card that fits one of your open spots, then place it.",
-      "9s and 10s are duds: they end your turn. So does a card whose spot is already face up.",
-      "No card to steal, or nothing in the discard pile fits? The queen or king is thrown away and your turn ends.",
-      "If the draw pile runs out, keep the top discard and shuffle the rest into a new draw pile.",
-      "The round ends the moment someone has every spot face up. They call “Trash Attack!” and win the round. In the next round they get one spot fewer; everyone else keeps theirs."
-    ],
-    scoring: [
-      "There are no points. Each round has one winner.",
-      "Your spots in the next round: 8 minus the rounds you have won. Three wins means five spots, Ace to 5.",
-      "Tap Won? next to the player who called Trash Attack!, then tap Next round. Everyone else gets 0, so your total in the app is the number of rounds you have won."
-    ],
-    tips: [
-      "Steal from whoever is closest to winning.",
-      "Grab a discard that fills one of your open spots: a sure card beats a surprise.",
-      "Put a jack in a spot whose cards are already gone from the table."
-    ],
-    end: "Fill your last single spot (the Ace) to win the game. In the quick game, the first to win four rounds wins."
   },
   azul: {
     players: "2 to 4 players.",
@@ -21763,43 +21758,6 @@ const GAME_EXPLAINERS = {
       { faces: ["7♠", "…", "3♦", "…", "K♣"], points: "Chain, then stop" },
       { label: "Won the round", points: "Tap Won?" },
       { label: "Won 3 rounds: next layout", points: "7 cards, A to 7" },
-      { faces: ["A♣"], points: "Win with 1 card: game" }
-    ]
-  },
-  trashAttack: {
-    deck: ["4♥", "Q♣", "7♠", "2♦", "K♥", "9♣", "J♠", "5♦", "A♣", "10♥", "3♠", "8♦"],
-    setup: [
-      { grid: [2, 4], up: 0, label: "Your row: 8 cards face down, two rows of four" },
-      { stack: 40, label: "Draw pile" },
-      { stack: 1, up: true, faces: ["9♣"], label: "Discard pile" },
-      {
-        grid: [2, 4],
-        up: 8,
-        faces: ["A♣", "2♥", "3♠", "4♦", "5♣", "6♥", "7♠", "8♦"],
-        label: "The goal: every spot face up. Top row A to 4, bottom 5 to 8"
-      },
-      { note: "Win a round: one card fewer next time" }
-    ],
-    turn: [
-      "Draw 1 (or take a useful discard)",
-      "Put it in its spot",
-      "Pick up the card that was there",
-      "Place that one too, and so on",
-      "Can't use it? Discard it"
-    ],
-    special: [
-      { face: "J♠", label: "Jack: wild. Goes in any open spot; move it when the real card turns up" },
-      { face: "Q♥", label: "Queen: steal. Take a face-up card you need from someone's row; their spot is left empty" },
-      { face: "K♣", label: "King: dig. Take any card you need out of the discard pile" },
-      { face: "9♦", label: "9 and 10: duds. Discard and your turn is over" }
-    ],
-    values: [
-      { faces: ["A♠", "2♥", "3♣", "4♦"], points: "Top row" },
-      { faces: ["5♠", "6♥", "7♣", "8♦"], points: "Bottom row" },
-      { faces: ["Q♥"], points: "Steal a card" },
-      { faces: ["K♣"], points: "Dig the discards" },
-      { label: "Won the round", points: "Tap Won?" },
-      { label: "Won 3 rounds: next row", points: "5 cards, A to 5" },
       { faces: ["A♣"], points: "Win with 1 card: game" }
     ]
   },

@@ -71,7 +71,7 @@ const ART = {
   'go-fish': ['custom', 'fish'], 'old-maid': ['cards', ['Q♣']], president: ['cards', ['2♠', '2♥']], blackjack: ['cards', ['A♠', 'K♥']],
   rummy: ['cards', ['5♣', '5♥', '5♠']], 'rummy-500': ['cards', ['A♥', '2♥', '3♥']], 'liverpool-rummy': ['cards', ['9♠', '9♥', '9♦']], 'shanghai-rummy': ['cards', ['4♣', '5♣', '6♣']],
   cribbage: ['custom', 'crib'], checkers: ['board', 'checkers'], chess: ['board', 'chess'], 'four-in-a-row': ['board', 'four'], 'dots-and-boxes': ['board', 'dots'],
-  mancala: ['board', 'mancala'], 'tic-tac-toe': ['board', 'ttt'], golf: ['cards', ['K♦', 'back', 'A♣']], fairway: ['cards', ['9♠', '9♥', 'back']], summit: ['cards', ['8♣', '8♦', '8♠']], trash: ['cards', ['A♠', '2♥', '3♣']], 'trash-attack': ['cards', ['Q♥', '3♣', 'K♠']], yaniv: ['cards', ['A♣', '2♦']],
+  mancala: ['board', 'mancala'], 'tic-tac-toe': ['board', 'ttt'], golf: ['cards', ['K♦', 'back', 'A♣']], fairway: ['cards', ['9♠', '9♥', 'back']], summit: ['cards', ['8♣', '8♦', '8♠']], trash: ['cards', ['A♠', '2♥', '3♣']], yaniv: ['cards', ['A♣', '2♦']],
   tonk: ['cards', ['K♣', 'K♦']], 'big-two': ['cards', ['2♠']], 'kings-corner': ['cards', ['K♥', 'Q♠']], 'thirty-one': ['cards', ['A♥', 'K♥', 'Q♥']], war: ['cards', ['K♠', 'K♦']],
   okey: ['tiles', [['7', '#e8735f'], ['8', '#4a78c9'], ['9', '#f2cf6b']]], 'manipulation-rummy': ['cards', ['6♠', '6♥', '7♥']], canasta: ['cards', ['2♣', 'A♦', 'A♠']], 'hand-and-foot': ['cards', ['back', 'back', '2♥']],
   poker: ['cards', ['A♠', 'A♥']], casino: ['cards', ['10♦', '2♠']], 'spite-and-malice': ['cards', ['A♣', 'back']], 'five-hundred': ['cards', ['★', 'J♠']], pinochle: ['cards', ['Q♠', 'J♦']],
@@ -135,7 +135,7 @@ const GENRES = [
   ['#24406b', ['hearts', 'spades', 'euchre', 'whist', 'oh-hell', 'bid-whist', 'five-hundred', 'pinochle', 'pitch']], // trick-taking: navy
   ['#1f5a40', ['gin-rummy', 'rummy', 'rummy-500', 'liverpool-rummy', 'shanghai-rummy', 'ten-steps', 'canasta', 'hand-and-foot', 'manipulation-rummy', 'tonk', 'yaniv', 'kings-corner']], // rummy: felt green
   ['#6a2f5e', ['crazy-eights', 'color-clash', 'color-clash-dare', 'go-fish', 'old-maid', 'president', 'big-two', 'cheat', 'sevens', 'durak', 'swoop', 'war', 'beggar-my-neighbour', 'memory', 'higher-or-lower', 'flip-streak', 'spite-and-malice']], // family and shedding: plum
-  ['#7a2f33', ['poker', 'blackjack', 'casino', 'main-street-deal', 'cribbage', 'thirty-one', 'golf', 'trash', 'trash-attack']], // casino and scoring: deep red
+  ['#7a2f33', ['poker', 'blackjack', 'casino', 'main-street-deal', 'cribbage', 'thirty-one', 'golf', 'trash']], // casino and scoring: deep red
   ['#1d5f66', ['nertz', 'speed', 'spit', 'california-speed', 'slapjack', 'egyptian-ratscrew', 'snap', 'spoons']], // fast games: teal
   ['#35502a', ['klondike', 'freecell', 'spider']], // solitaire: moss
   ['#1b2440', ['saucer-shootout', 'rock-splitter', 'pop-up-aliens', 'star-bricks', 'comet-dodge', 'maze-hunters', 'zombie-escape', 'gem-heist', 'yeti-tag', 'flag-raid', 'echo']], // arcade: night sky
