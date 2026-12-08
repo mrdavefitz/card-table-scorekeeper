@@ -292,7 +292,7 @@ const game = {
     const p = cell >= 0 ? ws.pops.find((q) => q.cell === cell && !ws.gone[q.id] && upAt(q, t)) : null;
     if (!p) { scoreMiss(ws); return { fx: { kind: 'miss', x, y } }; }
     const k = KINDS[p.k], c = CELLS[p.cell];
-    if (k.friend) { ws.score += k.pts; scoreMiss(ws); ws.gone[p.id] = round3(t); return { fx: { kind: 'bad', x: c.x, y: c.y - 60, txt: `${k.pts}` } }; }
+    if (k.friend) { ws.score = Math.max(0, ws.score + k.pts); scoreMiss(ws); ws.gone[p.id] = round3(t); return { fx: { kind: 'bad', x: c.x, y: c.y - 60, txt: `${k.pts}` } }; }
     ws.hp[p.id] = (ws.hp[p.id] ?? k.hp) - 1;
     if (ws.hp[p.id] > 0) { ws.hits++; return { fx: { kind: 'ding', x: c.x, y: c.y - 60 } }; }
     ws.gone[p.id] = round3(t);
@@ -478,7 +478,7 @@ const game = {
     nightSky(c, W, H, '#1f2433');
     for (const b of standing(ws)) drawBrick(c, b, ws.hp[b.id] ?? TYPES[b.k].hp);
     const px = ph ? ph.px : W / 2, half = (ws.paddle || 120) / 2;
-    c.fillStyle = '#ecedee'; c.beginPath(); c.roundRect(px - half, PADDLE_Y, half * 2, 16, 8); c.fill();
+    c.fillStyle = '#ecedee'; c.beginPath(); if (c.roundRect) c.roundRect(px - half, PADDLE_Y, half * 2, 16, 8); else c.rect(px - half, PADDLE_Y, half * 2, 16); c.fill();
     c.fillStyle = '#9dbbe8'; c.fillRect(px - half + 12, PADDLE_Y + 6, half * 2 - 24, 4);
     if (t >= 0 && ws.lives > 0) { c.fillStyle = '#f4f4f1'; ell(c, ph ? ph.bx : px, ph ? ph.by : PADDLE_Y - BALL_R - 10, BALL_R, BALL_R); }
   },
@@ -490,7 +490,7 @@ const game = {
 function drawBrick(c, b, hp) {
   const T = TYPES[b.k];
   c.fillStyle = T.color[b.tint % T.color.length];
-  c.beginPath(); c.roundRect(b.x, b.y, BW, BH, 6); c.fill();
+  c.beginPath(); if (c.roundRect) c.roundRect(b.x, b.y, BW, BH, 6); else c.rect(b.x, b.y, BW, BH); c.fill();
   c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(b.x + 6, b.y + 4, BW - 12, 4);
   if (b.k === 'star') { c.fillStyle = '#fff3c4'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2, d = i % 2 ? 4 : 10; c.lineTo(b.x + BW / 2 + d * Math.cos(a), b.y + BH / 2 + d * Math.sin(a)); } c.fill(); }
   if (T.hp > 1) {
@@ -570,10 +570,12 @@ const game = {
     const out = [];
     if (ws.lives <= 0) return out;
     if (pointer) { const want = Math.max(40, Math.min(W - 40, pointer.x)), max = 900 * dt; ph.rx += Math.max(-max, Math.min(max, want - ph.rx)); }
+    // Checked over the whole stretch since the last frame, so a slow frame can't let a comet or star slip through.
+    const before = Math.min(ph.lt ?? t, t); ph.lt = t;
     for (const o of ws.objs) {
       if (ws.got[o.id] || ws.missed[o.id] || t < o.t0) continue;
-      const y = yAt(o, t);
-      if (Math.abs(y - ROCKET_Y) > KINDS[o.k].r + 30) continue;
+      const y = yAt(o, t), y0 = yAt(o, Math.max(o.t0, before)), reach = KINDS[o.k].r + 30;
+      if (y < ROCKET_Y - reach || y0 > ROCKET_Y + reach) continue;
       if (Math.abs(o.x - ph.rx) < KINDS[o.k].r + (o.k === 'star' ? 34 : 22)) out.push({ type: o.k === 'star' ? 'grab' : 'crash', id: o.id });
     }
     return out;
@@ -629,8 +631,16 @@ function drawRocket(c, x, lives, t, dy = 0) {
     box.innerHTML = '<canvas aria-label="The game"></canvas><div class="saucer-hud"><div class="saucer-row"><span class="saucer-score">0</span><span class="arcade-lives"></span><span class="saucer-dots"></span><b class="saucer-mult">×1</b></div><div class="saucer-time"><i></i></div><div class="saucer-count"></div></div>';
     container.appendChild(box);
     const cv = box.querySelector('canvas'), c = cv.getContext('2d');
-    const startAt = performance.now() + 3000;
-    const time = function () { return (performance.now() - startAt) / 1000; };
+    let startAt = performance.now() + 3000;
+    const time = function () { return ((hiddenAt || performance.now()) - startAt) / 1000; };
+    // The wave clock stops while the app is in the background (a call, a text), so the turn isn't lost.
+    let hiddenAt = 0;
+    const onHide = function () {
+      if (!box.isConnected) { document.removeEventListener('visibilitychange', onHide); return; }
+      if (document.hidden) { if (!hiddenAt) { hiddenAt = performance.now(); } return; }
+      if (hiddenAt) { startAt += performance.now() - hiddenAt; hiddenAt = 0; }
+    };
+    document.addEventListener('visibilitychange', onHide);
     function toSky(e) { const b = cv.getBoundingClientRect(), s = Math.min(b.width / E.W, b.height / E.H); return { x: (e.clientX - b.left - (b.width - E.W * s) / 2) / s, y: (e.clientY - b.top - (b.height - E.H * s) / 2) / s }; }
     function move(a, t) { try { const r = E.apply(ws, a, t); if (r && r.fx) { fx.push(Object.assign({}, r.fx, { at: performance.now() })); } } catch (err) { /* not a legal move */ } }
     cv.addEventListener('pointerdown', function (e) {

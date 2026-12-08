@@ -60,7 +60,7 @@
     n = Math.max(2, Math.floor(n) || 2);
     const options = kindsFor(n);
     let k = options.find((x) => x.id === kind);
-    if (!k) k = options[below(options.length, rand)];
+    if (!k) k = options.length ? options[below(options.length, rand)] : KINDS[0]; // more than 8 people: the arrow works for any number
     const all = Array.from({ length: n }, (_, i) => i);
     const out = { kind: k.id, n, winner: 0, rounds: [] };
 

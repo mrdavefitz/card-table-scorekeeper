@@ -2421,10 +2421,13 @@
         const best = Math.max.apply(null, result.points);
         const winners = result.winners.length ? result.winners.map(function nameAt(i) { return session.players[i].name; }) : [];
         const detail = mode === 'hunt' ? 'Hunt: reached level ' + result.level + ' of 12.' : 'Battle to ' + target + ' points.';
+        // A Hunt that ran out of tries is not a win: say how far the team got.
+        const huntLost = mode === 'hunt' && !(result.tries > 0);
         session.showFinishedResult({
-          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : 'A computer tank won',
+          headline: huntLost ? 'Out of tries on level ' + result.level : winners.length ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : 'A computer tank won',
           detail: detail,
-          summary: (winners.length ? winners.join(' & ') + ' won Maze Hunters with ' + best : 'Maze Hunters: a computer tank won') + (mode === 'hunt' ? ', level ' + result.level : ''),
+          summary: huntLost ? 'Maze Hunters hunt ended on level ' + result.level + (winners.length ? '. Most points: ' + winners.join(' & ') + ' with ' + best : '')
+            : (winners.length ? winners.join(' & ') + ' won Maze Hunters with ' + best : 'Maze Hunters: a computer tank won') + (mode === 'hunt' ? ', level ' + result.level : ''),
           pointsByPosition: result.points.slice()
         });
       }
@@ -2941,7 +2944,8 @@
       if (word.length !== 5) { state.message = 'Your word needs five letters.'; render(); return; }
       if (rows.some(function same(row) { return row.word === word; })) { state.message = 'You already tried ' + word.toUpperCase() + '.'; render(); return; }
       loadWordList().then(function check(words) {
-        if (!isKidSafeWord(word) || (words && !words.has(word))) { state.message = word.toUpperCase() + ' isn’t in the word list. Try another word.'; render(); return; }
+        if (!isKidSafeWord(word)) { state.message = 'That word can’t be played here. Try another word.'; render(); return; }
+        if (words && !words.has(word)) { state.message = word.toUpperCase() + ' isn’t in the word list. Try another word.'; render(); return; }
         const marks = markLetterLockGuess(word, state.answer);
         rows.push({ word: word, marks: marks });
         state.typed = '';

@@ -3,9 +3,12 @@
 
   How it works
     - On install, it saves every file the app needs into a cache named after APP_VERSION.
-    - The page itself (index.html) is fetched from the network first, so a new version
-      shows up the next time the app is opened online. If the network fails, the saved
-      copy is used.
+    - The page (index.html) and its scripts are fetched from the network first, so a new
+      version shows up the next time the app is opened online, and the page never runs with
+      scripts from an older version. If the network fails, or has not answered in 3 seconds
+      (Wi-Fi with no internet), the saved copy is used.
+    - A reply is only saved when it is really the app's own file: a hotel or airport sign-in
+      page, or an error page, is never saved over the app.
     - Fonts and icons never change between versions, so they come from the cache first.
     - When APP_VERSION changes, the old cache is deleted.
     - The word list for "Check a word" (dictionary/word-list.txt, about 2 MB) is not saved at
@@ -14,7 +17,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-07-elimino";
+const APP_VERSION = "2026-12-08-sweep";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
@@ -37,6 +40,7 @@ const APP_FILES = [
   "./bingo-caller.js",
   "./table-tools.js",
   "./first-pick.js",
+  "./one-primary.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
@@ -58,7 +62,8 @@ const APP_FILES = [
 self.addEventListener("install", function (installEvent) {
   installEvent.waitUntil(
     caches.open(CACHE_NAME)
-      .then(function (cache) { return cache.addAll(APP_FILES); })
+      /* "reload" skips the browser's own 10-minute copy, so a new version never saves old files under its name. */
+      .then(function (cache) { return cache.addAll(APP_FILES.map(function (file) { return new Request(file, { cache: "reload" }); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -84,19 +89,10 @@ self.addEventListener("fetch", function (fetchEvent) {
   const request = fetchEvent.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
 
-  /* The page: network first (so updates arrive), saved copy when offline. */
-  if (request.mode === "navigate") {
-    fetchEvent.respondWith(
-      fetch(request)
-        .then(function (networkResponse) {
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put("./index.html", copy); });
-          return networkResponse;
-        })
-        .catch(function () { return caches.match("./index.html"); })
-    );
-    return;
-  }
+  /* The page and its scripts: network first (so updates arrive together), saved copy when offline or slow. */
+  const path = new URL(request.url).pathname;
+  if (request.mode === "navigate") { fetchEvent.respondWith(freshFirst(fetchEvent, request, "./index.html", "text/html")); return; }
+  if (path.endsWith(".js") && !path.endsWith("/sw.js")) { fetchEvent.respondWith(freshFirst(fetchEvent, request, request, "javascript")); return; }
 
   /* The word list: saved copy first; the first time, download it and keep it in its own cache. */
   if (new URL(request.url).pathname.endsWith(WORD_LIST_PATH)) {
@@ -120,3 +116,37 @@ self.addEventListener("fetch", function (fetchEvent) {
     })
   );
 });
+
+/*
+  Network first, with the saved copy as the fallback when the network fails, answers with something that is not
+  the app's own file (a sign-in page, an error), or has not answered within 3 seconds.
+*/
+function freshFirst(fetchEvent, request, cacheKey, contentType) {
+  const saved = function () { return caches.match(cacheKey, { ignoreSearch: true }); };
+  /* A page reply that followed a redirect (the address without its last slash) cannot answer a page load as it is. */
+  const plain = function (response) {
+    if (!response.redirected) return Promise.resolve(response);
+    return response.blob().then(function (body) { return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers }); });
+  };
+  /* Resolves to { response, ours } or null when the network failed. */
+  const fromNetwork = fetch(request.url, { cache: "no-cache" }).then(function (networkResponse) {
+    const ours = networkResponse.ok && networkResponse.type === "basic" &&
+      (networkResponse.headers.get("content-type") || "").indexOf(contentType) !== -1;
+    return plain(networkResponse).then(function (response) {
+      if (ours) {
+        const copy = response.clone();
+        fetchEvent.waitUntil(caches.open(CACHE_NAME).then(function (cache) { return cache.put(cacheKey, copy); }));
+      }
+      return { response: response, ours: ours };
+    });
+  }).catch(function () { return null; });
+  const slow = new Promise(function (resolve) { setTimeout(resolve, 3000, null); });
+  return Promise.race([fromNetwork, slow]).then(function (first) {
+    if (first && first.ours) return first.response;
+    return saved().then(function (savedCopy) {
+      if (savedCopy) return savedCopy;
+      /* Nothing saved yet (a first visit): whatever the network says, even late, is the answer. */
+      return fromNetwork.then(function (late) { return late ? late.response : Response.error(); });
+    });
+  });
+}

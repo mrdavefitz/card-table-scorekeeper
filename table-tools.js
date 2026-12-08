@@ -184,6 +184,8 @@
      * Opening a new tool calls this first so only one tool is ever active.
      */
     let cleanUpCurrentlyOpenTool = null;
+    let busyCheckOfOpenTool = null;   // Returns true while the open tool's timer or clock is in use.
+    let keyOfOpenTool = null;
 
     /* ========================================================================
      *  Section 3 — Styles
@@ -1338,9 +1340,13 @@
         kindRow.element.classList.add('table-tool-first-pick-kinds');
         controlsElement.appendChild(createLabelledField('Pick with', kindRow.element));
 
+        /* Says when the game that was picked can't be used with this many people, instead of quietly playing another. */
+        const fitNote = createElementWithClass('p', 'table-tool-message', '');
+        fitNote.hidden = true;
+        controlsElement.appendChild(fitNote);
         if (gameHasPlayers) {
             controlsElement.appendChild(createElementWithClass('p', 'table-tool-message',
-                'Choosing from the ' + players.length + (players.length === 1 ? ' player' : ' players') + ' in this game. Rock, paper, scissors is for 2 to 4.'));
+                'Choosing from the ' + players.length + (players.length === 1 ? ' player' : ' players') + ' in this game.'));
         } else {
             const peopleCountStepper = createNumberStepper({
                 accessibleLabel: 'How many people are playing',
@@ -1368,6 +1374,9 @@
                 return;
             }
             const fits = FirstPick.kindsFor(pickPlayers.length).some(function kindFits(kind) { return kind.id === firstPlayerMemory.kind; });
+            const wanted = FirstPick.KINDS.find(function isWanted(kind) { return kind.id === firstPlayerMemory.kind; });
+            fitNote.hidden = fits || !wanted;
+            if (wanted && !fits) fitNote.textContent = wanted.name + ' is for ' + wanted.min + ' to ' + wanted.max + ' people, so with ' + pickPlayers.length + ' a different one was used.';
             const result = FirstPick.play(fits ? firstPlayerMemory.kind : 'random', pickPlayers.length);
             /* At a real table the result just stays up; Play again sits under it. */
             shown = FirstPick.show(feltElement, result, pickPlayers, { auto: 0, go: false });
@@ -1652,8 +1661,10 @@
                 if (!soundPlayer) {
                     soundPlayer = new AudioContextConstructor();
                 }
-                if (soundPlayer.state === 'suspended') {
-                    soundPlayer.resume();
+                if (soundPlayer.state !== 'running') {
+                    // iPhones report "interrupted", not "suspended", after a lock or a call.
+                    const waking = soundPlayer.resume();
+                    if (waking && waking.catch) { waking.catch(function ignore() {}); }
                 }
                 // Play a silent, very short sound to unlock audio on iOS.
                 const silentOscillator = soundPlayer.createOscillator();
@@ -1677,8 +1688,10 @@
                 return;
             }
             try {
-                if (soundPlayer.state === 'suspended') {
-                    soundPlayer.resume();
+                if (soundPlayer.state !== 'running') {
+                    // iPhones report "interrupted", not "suspended", after a lock or a call.
+                    const waking = soundPlayer.resume();
+                    if (waking && waking.catch) { waking.catch(function ignore() {}); }
                 }
                 const beepPitchInHertz = 880;
                 const beepLengthInSeconds = 0.18;
@@ -1792,6 +1805,8 @@
         }
 
         refreshTimerDisplay();
+        /* Lets the sheet stay alive (hidden) while the countdown runs, so Close does not stop it. */
+        cleanUpTimerTool.busy = function timerIsRunning() { return timerState.isRunning && !hasBeenCleanedUp; };
         return cleanUpTimerTool;
     }
 
@@ -2141,12 +2156,15 @@
 
         resetClock();
 
-        return function cleanUpChessClockTool() {
+        function cleanUpChessClockTool() {
             if (hasBeenCleanedUp) return;
             hasBeenCleanedUp = true;
             stopRefresh();
             document.removeEventListener('visibilitychange', handleVisibilityChange);
-        };
+        }
+        /* A chess game in progress (even paused) is kept when the sheet is closed. */
+        cleanUpChessClockTool.busy = function clockIsInUse() { return clockState.started && clockState.out === null && !hasBeenCleanedUp; };
+        return cleanUpChessClockTool;
     }
 
     /* ========================================================================
@@ -2438,6 +2456,8 @@
             }
         }
         cleanUpCurrentlyOpenTool = closeThisTool;
+        busyCheckOfOpenTool = typeof cleanUpThisTool.busy === 'function' ? cleanUpThisTool.busy : null;
+        keyOfOpenTool = toolDefinition.key;
 
         return { close: closeThisTool };
     }
@@ -2446,6 +2466,10 @@
         list: TOOL_DEFINITIONS.map(function describeToolForMenu(definition) {
             return { key: definition.key, title: definition.title, description: definition.description };
         }),
-        open: openTool
+        open: openTool,
+        /* The key of the open tool while its timer or clock is in use, else null. */
+        busy: function busyToolKey() { return cleanUpCurrentlyOpenTool && busyCheckOfOpenTool && busyCheckOfOpenTool() ? keyOfOpenTool : null; },
+        /* Stops the open tool: its timers, listeners and screen wake lock. */
+        close: function closeOpenTool() { if (cleanUpCurrentlyOpenTool) cleanUpCurrentlyOpenTool(); busyCheckOfOpenTool = null; keyOfOpenTool = null; }
     };
 })();

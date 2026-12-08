@@ -11,7 +11,7 @@ A free scorekeeper for card, dice and table games, for 1 to 8 players. Open it o
 
 ## What it does
 
-- 40 built-in games with their usual scoring and a how-to-play guide for each, plus a custom game for anything else.
+- Well over 100 built-in games with their usual scoring and a how-to-play guide for each, plus a custom game for anything else.
 - Search, favorites (tap ☆ to pin a game to the top) and recent games.
 - Score entry where everyone needs a score before the next round, rounds you can fix later, standings with one tick per round, and a trend chart.
 - A check that each Hearts hand adds up to 26 (shooting the moon counts too).

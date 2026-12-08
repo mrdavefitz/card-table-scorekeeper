@@ -498,6 +498,9 @@
       const line = lineOf(cells, at, N, N, 4);
       if (line) { state.win = line; state.over = true; render(); strikeWin(grid, 450); finishWithWinner(session, state.current, 'Four in a row.'); return; }
       if (cells.every(function (x) { return x !== null; })) { state.over = true; render(); finishDraw(session, 'The board filled up.'); return; }
+      // Every edge square taken: nothing can slide in any more, so it's a draw (same rule as House Rules).
+      const open = Object.keys(WIND).some(function (side) { for (let lane = 0; lane < N; lane++) { if (windLanding(cells, side, lane) >= 0) return true; } return false; });
+      if (!open) { state.over = true; render(); finishDraw(session, 'Every edge is full, so nothing can slide in.'); return; }
       state.current = 1 - state.current;
       render();
     }
@@ -728,7 +731,7 @@
       }
     }
     function turn(position) {
-      cover(position, session.players[position].name + '’s turn', 'Hand the phone to ' + session.players[position].name + '. ' + afloat(1 - position) + ' of their boats are still afloat.', function () { firing(position); });
+      cover(position, session.players[position].name + '’s turn', 'Hand the phone to ' + session.players[position].name + '. ' + (afloat(1 - position) === 1 ? '1 of their boats is' : afloat(1 - position) + ' of their boats are') + ' still afloat.', function () { firing(position); });
     }
     function firing(position) {
       const other = 1 - position;
