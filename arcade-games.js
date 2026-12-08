@@ -292,7 +292,7 @@ const game = {
     const p = cell >= 0 ? ws.pops.find((q) => q.cell === cell && !ws.gone[q.id] && upAt(q, t)) : null;
     if (!p) { scoreMiss(ws); return { fx: { kind: 'miss', x, y } }; }
     const k = KINDS[p.k], c = CELLS[p.cell];
-    if (k.friend) { ws.score = Math.max(0, ws.score + k.pts); scoreMiss(ws); ws.gone[p.id] = round3(t); return { fx: { kind: 'bad', x: c.x, y: c.y - 60, txt: `${k.pts}` } }; }
+    if (k.friend) { ws.score += k.pts; scoreMiss(ws); ws.gone[p.id] = round3(t); return { fx: { kind: 'bad', x: c.x, y: c.y - 60, txt: `${k.pts}` } }; }
     ws.hp[p.id] = (ws.hp[p.id] ?? k.hp) - 1;
     if (ws.hp[p.id] > 0) { ws.hits++; return { fx: { kind: 'ding', x: c.x, y: c.y - 60 } }; }
     ws.gone[p.id] = round3(t);
