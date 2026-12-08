@@ -97,6 +97,11 @@
   --mini-game-square-board-width: min(100%, max(260px, calc(100dvh - 330px)));
   --mini-game-connect-four-board-width: min(100%, max(344px, calc((100dvh - 330px) * 7 / 6)));
 }
+/* On a narrow phone the sheet's own side padding is enough: the board gets the full width (a 9 x 9 Number Place
+   was cut off at both sides on a 320 px screen). */
+@media (max-width: 380px) {
+  .mini-game-root { padding-left: 0; padding-right: 0; }
+}
 .mini-game-root *,
 .mini-game-root *::before,
 .mini-game-root *::after {
@@ -588,16 +593,17 @@
 .saucer-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .saucer-hud { position: absolute; inset: 0; pointer-events: none; color: #f4f4f1; display: flex; flex-direction: column; }
 .saucer-row { display: flex; align-items: center; gap: 8px; padding: 8px 16px 4px; }
-.saucer-score { flex: 1; font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
-.saucer-dots { display: flex; gap: 4px; }
-.saucer-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(244,244,241,.18); }
+.saucer-score { flex: 1 0 auto; font-size: 40px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.saucer-dots { display: flex; gap: 4px; flex: 0 1 auto; min-width: 0; }
+/* The streak dots give way first when a big score needs the room, so the ×2 at the end is never cut off. */
+.saucer-dots i { flex: 0 1 8px; min-width: 2px; height: 8px; border-radius: 50%; background: rgba(244,244,241,.18); }
 .saucer-dots i.on { background: #f2cf6b; }
-.saucer-mult { min-width: 32px; text-align: right; color: rgba(244,244,241,.5); font-variant-numeric: tabular-nums; }
+.saucer-mult { flex: none; min-width: 32px; text-align: right; color: rgba(244,244,241,.5); font-variant-numeric: tabular-nums; }
 .saucer-mult.lit { color: #f2cf6b; }
 .saucer-time { height: 4px; margin: 4px 16px 0; background: rgba(244,244,241,.12); border-radius: 4px; overflow: hidden; }
 .saucer-time i { display: block; height: 100%; background: #86c9bb; }
 .saucer-count { margin: auto; font-size: 96px; font-weight: 300; }
-.arcade-lives { display: flex; gap: 4px; margin-right: 8px; }
+.arcade-lives { display: flex; gap: 4px; margin-right: 8px; flex: none; }
 .arcade-lives i { width: 10px; height: 10px; border-radius: 50%; background: rgba(244,244,241,.18); }
 .arcade-lives i.on { background: #86c9bb; }
 .mini-game-hangman-slots { display: flex; gap: 4px; justify-content: center; width: 100%; }
