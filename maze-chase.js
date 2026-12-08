@@ -396,7 +396,7 @@ const findPath = cFindPath;
 
 /** players: [{ id, name, bot }] (bot = 'easy' | 'medium' | 'hard' or null). */
 function create(G, players, options = {}, seed = 1) {
-  const opts = { speed: SPEEDS[options.speed] ? options.speed : 'normal', rounds: [1, 3, 5].includes(Number(options.rounds)) ? Number(options.rounds) : 3, ...G.defaults };
+  const opts = { speed: SPEEDS[options.speed] ? options.speed : 'normal', rounds: [1, 3, 5, 8].includes(Number(options.rounds)) ? Number(options.rounds) : 3, ...G.defaults };
   for (const k of Object.keys(G.defaults || {})) if (options[k] != null && G.choices?.[k]?.includes(options[k])) opts[k] = options[k];
   const w = {
     game: G.id, opts, people: players.map((p, i) => ({ id: p.id, name: p.name, bot: p.bot || null, seat: i })),

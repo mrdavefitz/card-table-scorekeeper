@@ -165,9 +165,17 @@ function star(c, x, y, R, r, col) { c.fillStyle = col; c.beginPath(); for (let i
     container.appendChild(box);
     const cv = box.querySelector('canvas');
     const c = cv.getContext('2d');
-    const startAt = performance.now() + COUNTDOWN_MS;
+    let startAt = performance.now() + COUNTDOWN_MS;
     let finished = false;
-    const time = function waveTime() { return (performance.now() - startAt) / 1000; };
+    const time = function waveTime() { return ((hiddenAt || performance.now()) - startAt) / 1000; };
+    // The wave clock stops while the app is in the background (a call, a text), so the turn isn't lost.
+    let hiddenAt = 0;
+    const onHide = function () {
+      if (!box.isConnected) { document.removeEventListener('visibilitychange', onHide); return; }
+      if (document.hidden) { if (!hiddenAt) { hiddenAt = performance.now(); } return; }
+      if (hiddenAt) { startAt += performance.now() - hiddenAt; hiddenAt = 0; }
+    };
+    document.addEventListener('visibilitychange', onHide);
 
     cv.addEventListener('pointerdown', function onTap(e) {
       e.preventDefault();

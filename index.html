@@ -15,7 +15,7 @@
 <!-- interactive-widget=resizes-content: on Android the page shrinks to the space above the keyboard instead of sliding under it. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Card Table Scorekeeper</title>
-<meta name="description" content="Keep score for card and table games: 40 built-in games with rules, rounds you can fix, a podium and a trend chart.">
+<meta name="description" content="Keep score for card and table games: well over 100 built-in games with rules, rounds you can fix, a podium and a trend chart.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
@@ -1544,7 +1544,7 @@
           <div class="finder-bar">
             <div class="search-field">
               <span class="search-icon" aria-hidden="true"></span>
-              <input id="game-search-input" type="search" placeholder="Search 91 games" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+              <input id="game-search-input" type="search" placeholder="Search games" autocomplete="off" enterkeyhint="search" aria-label="Search games">
             </div>
             <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
             <label id="player-count-chips" class="player-pill"><span class="player-pill-icon" aria-hidden="true"></span><select id="player-count-select" aria-label="How many players"></select></label>
@@ -2218,6 +2218,8 @@ const GAME_LIBRARY = {
     title: "Flip Streak",
     aliases: ["flip 7 style", "flip seven", "push your luck cards"],
     settings: { modeKey: "target", targetScore: 200 },
+    /* The same two lengths as House Rules' Flip Streak. */
+    gameEnds: { label: "Play to", choices: [{ value: 200, label: "200 points" }, { value: 100, label: "100 points (shorter)" }] },
     summary: "Bank before you bust · first to 200",
     note: "Plays like Flip 7, the same as House Rules' Flip Streak. Each round, type each player's banked points: numbers (doubled with x2) plus + cards, plus 15 for seven different numbers. A bust scores 0."
   },
@@ -2448,9 +2450,12 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 5000 },
     note: "Enter each side's total for the hand: miles plus bonuses." },
   yaniv: { title: "Yaniv", aliases: ["jhyap", "dhumbal"],
-    settings: { modeKey: "limit", limitScore: 200 },
+    /* The game ends when someone goes OVER the limit, and the app ends a game at "limit or more", so each value is
+       one past it (the same way Cabo uses 101). Exactly 200 is not out: it drops to 100. */
+    settings: { modeKey: "limit", limitScore: 201 },
+    summary: "Over 200 ends it · lowest wins",
     /* House Rules round 19: the short game ends when someone goes over 100; round 20 adds 50, the default in Simple mode. */
-    gameEnds: { label: "Game ends when someone goes over", choices: [{ value: 50, label: "50 (quick)" }, { value: 100, label: "100 (short game)" }, { value: 200, label: "200" }], simple: 50 },
+    gameEnds: { label: "Game ends when someone goes over", choices: [{ value: 51, label: "50 (quick)" }, { value: 101, label: "100 (short game)" }, { value: 201, label: "200" }], simple: 51 },
     note: "Landing on exactly 100 drops you to 50, exactly 200 to 100. Enter the result for the hand: from 180 with 20 in hand, switch +/− to − and enter 80." },
   farkle: { title: "Farkle", aliases: ["10000", "10,000", "zilch", "dice"],
     settings: { modeKey: "target", targetScore: 10000 },
@@ -3376,7 +3381,7 @@ const GAME_ROUND_ENTRY = {
   frontier: { pattern: "winners", roundHint: "Tap who owns every land, or the most lands when you stop." },
   lineup: { pattern: "winners", roundHint: "Tap everyone on the side that finished its lines first." },
   tumbleTower: { pattern: "everyone", roundHint: "Tower fell: type 1 for everyone except whoever knocked it over (0)." },
-  ringRush: { pattern: "winners", roundHint: "Tap who matched the card first." },
+  ringRush: { pattern: "winners", roundHint: "Tap who sorted every color first." },
   azul: { pattern: "everyone", roundHint: "Type each player's wall points minus floor penalties (switch +/− to − if negative). End bonuses go last." },
   bananagrams: { pattern: "winners", roundHint: "Tap who called Bananas! with a good grid. They get 1 hand won." },
   bidWhist: { pattern: "oneScorer", pickerQuestion: "Which team bid?", roundHint: "Tap the bidding team. Made it: books over six. Set: switch +/− to − and type the bid. No trump doubles." },
@@ -3688,7 +3693,7 @@ const GAME_RULES = {
     goal: "Be the first to play all your cards. The winner of each hand scores the cards left in everyone else's hands. First to 200 points wins.",
     setup: ["Shuffle and deal 7 cards to each player.", "Put the rest face down as the deck and turn the top card over to start the pile. If it isn't a number, put it back and turn another."],
     start: "The player to the dealer's left goes first, then play goes around to the left.",
-    play: ["Play one card that matches the top of the pile: the same color, the same number, or the same symbol. A Wild goes on anything.", "Can't play? Tap the deck to draw one card. If it fits you may play it right away; if not, your turn is over.", "Down to one card? Tap the big \"Clash!\" button straight away. If someone taps \"Catch!\" first, you take 2 cards."],
+    play: ["Play one card that matches the top of the pile: the same color, the same number, or the same symbol. A Wild goes on anything.", "Can't play? Draw one card from the deck. If it fits you may play it right away; if not, your turn is over.", "Down to one card? Say \"Clash!\" straight away. If someone says \"Catch!\" first, you take 2 cards. (In House Rules these are buttons.)"],
     details: ["Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
     scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around and Draw Two: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
     tips: ["Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of.", "Watch for players who forget to say \"Clash!\" and catch them."],
@@ -3701,8 +3706,8 @@ const GAME_RULES = {
     goal: "Same as Color Clash: be the first to play all your cards, and score what's left in the other hands. First to 200 wins. Along the way, Dare cards hand out silly dares.",
     setup: ["Shuffle and deal 7 cards to each player.", "Put the rest face down as the deck and turn the top card over to start the pile. If it isn't a number, put it back and turn another."],
     start: "The player to the dealer's left goes first, then play goes around to the left.",
-    play: ["Play one card that matches the top of the pile: the same color, the same number, or the same symbol. A Wild goes on anything.", "Can't play? Tap the deck to draw one card. If it fits you may play it right away; if not, your turn is over.", "Down to one card? Tap the big \"Clash!\" button straight away. If someone taps \"Catch!\" first, you take 2 cards."],
-    details: ["Dare card: the next player gets a silly dare that everyone can see, like \"Talk like a robot until your next turn\" or \"Do 5 jumping jacks\". Do it and tap \"Did it!\", or take 2 cards instead. Then they take their turn as usual.", "Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
+    play: ["Play one card that matches the top of the pile: the same color, the same number, or the same symbol. A Wild goes on anything.", "Can't play? Draw one card from the deck. If it fits you may play it right away; if not, your turn is over.", "Down to one card? Say \"Clash!\" straight away. If someone says \"Catch!\" first, you take 2 cards. (In House Rules these are buttons.)"],
+    details: ["Dare card: the next player gets a silly dare that everyone can see, like \"Talk like a robot until your next turn\" or \"Do 5 jumping jacks\". Do it, or take 2 cards instead. Then they take their turn as usual.", "Skip: the next player misses their turn.", "Turn Around: play changes direction. With two players it works like Skip.", "Draw Two: the next player takes 2 cards and misses their turn.", "Wild: pick the color to play next. Wild Draw Four: pick the color; the next player takes 4 cards and misses their turn.", "If the deck runs out, shuffle the pile (except its top card) to make a new deck.", "Option: Stack Draw Twos: put your own Draw Two on one to pass it on; the next player takes 4 (and so on).", "Option: Draw until you can play: keep drawing until a card fits."],
     scoring: ["The player who goes out scores every card left in the other hands.", "Number cards: the number on them. Skip, Turn Around, Draw Two and Dare: 20. Wild and Wild Draw Four: 50.", "Each round here is one hand: tap who went out and type what the others had left."],
     tips: ["Every dare is safe at the table and fine for little ones. Doing it saves you 2 cards!", "Keep a Wild for when nothing else fits.", "Is the next player down to one or two cards? Hit them with a Draw Two or a Skip.", "When you pick a color, pick the one you hold the most of."],
     end: "The first player to reach 200 points wins. You can also play to 100 or 500, play 3 hands (most points wins), or just one hand (first one out wins)."
@@ -3740,9 +3745,9 @@ const GAME_RULES = {
     goal: "Be the first to have 3 full sets of streets, each a different color.",
     setup: ["Shuffle the deck and deal 5 cards to each player.", "Put the rest face down as the draw pile."],
     start: "A random player goes first. Play passes to the left.",
-    play: ["Start of your turn: draw 2 cards. If your hand is empty, draw 5.", "Play up to 3 cards: put money or action cards in your bank, lay streets in front of you, or use an action or rent card.", "Tap Done when you have finished. You can play fewer than 3.", "End your turn with no more than 7 cards in your hand: put extras back."],
+    play: ["Start of your turn: draw 2 cards. If your hand is empty, draw 5.", "Play up to 3 cards: put money or action cards in your bank, lay streets in front of you, or use an action or rent card.", "Say when you have finished. You can play fewer than 3.", "End your turn with no more than 7 cards in your hand: put extras back."],
     details: ["A group is full when it has as many streets as its card shows (most have 2; Cherry has 3, Bus Stops 4).", "Wild streets count as either color shown. An any-color wild joins a group you have already started.", "Rent cards charge for one of your groups: more streets, more rent. Two-color rent: everyone pays. Any-color rent: one player pays.", "Swipe a Street takes one street that isn't in a full set. Swap Streets trades one of yours for one of theirs. Take a Full Set takes a whole set.", "Collect $5: one player pays you 5. Everyone Pays $2: every other player pays you 2. Pass Payday: draw 2 more cards.", "Add a House (+$3) or Hotel (+$4) to a full set to raise its rent. Bus Stops and Utilities can't have them.", "No Thanks! stops a card played against you. The player can answer with their own No Thanks! to make it happen after all. On a phone you get a few seconds to decide; if time runs out, it happens.", "When you owe money, pay with your bank and your streets. You choose what to give. No change is given. If you can't pay it all, you pay everything you have.", "Street cards you pay with go onto the other player's table, not into their bank."],
-    scoring: ["There are no points: the first player with 3 full sets of different colors wins straight away.", "Long game? After 25 rounds (or 60 in the long game), the most full sets wins, then the most money in banks and on the table.", "Each round here is one game: tap Won? next to the winner."],
+    scoring: ["There are no points: the first player with 3 full sets of different colors wins straight away.", "If nobody has 3 full sets after 25 rounds (60 in the long game), the most full sets wins, then the most money in banks and on the table.", "Each round here is one game: tap Won? next to the winner."],
     tips: ["Bank some money early, so rent doesn't cost you your streets.", "Keep a No Thanks! for when someone tries to take a full set.", "Two of the same color plus a rent card is a big payday."],
     end: "The first player with 3 full sets of different colors wins."
   },
@@ -3826,7 +3831,7 @@ const GAME_RULES = {
   },
   lineup: {
     like: "Sequence",
-    players: "2 or 3 players on their own, or 4 or 6 players in teams of 2.",
+    players: "2, 3 or 5 players on their own, or 4 or 6 players in teams of 2.",
     needs: "Two regular decks (no jokers), the Lineup board (every card but the jacks twice, four free corners), and chips in a color for each side.",
     goal: "Make lines of five chips in a row. Two sides need 2 lines to win; three or more sides need 1 line. It's Five in a Row, played with cards.",
     setup: ["Shuffle both decks together.", "Deal 7 cards each with 2 players, 6 each with 3 or 4, and 5 each with 5 or 6.", "Teams sit so partners take turns in between: Blue, Green, Blue, Green."],
@@ -3965,7 +3970,6 @@ const GAME_RULES = {
       "Card values: jokers 50, aces and 2s 20, 8 to king 10, 4 to 7 and black 3s 5.",
       "Bonuses: natural canasta 500, mixed canasta 300, going out 100 (200 if you meld your whole hand at once without having melded before).",
       "Red 3s are 100 each, or 800 for all four. If your team hasn't melded when the hand ends, they count against you.",
-      "Your team's hand score = cards you melded + bonuses − cards still in both partners' hands.",
       "Team score for the hand = value of all melded cards + bonuses − value of cards still in both partners' hands. Switch +/− to − if it comes out negative."
     ],
     tips: [
@@ -4274,10 +4278,10 @@ const GAME_RULES = {
   handAndFoot: {
     like: "Canasta",
     players: "4 players in two teams of two, partners sitting across from each other (6 players make three teams of two).",
-    needs: "One standard deck with both jokers per player, plus one extra deck (5 decks for 4 players), shuffled together. Paper or this app to keep score.",
+    needs: "One more deck than there are players (5 decks for 4 players), jokers included, shuffled together. Paper or this app to keep score.",
     goal: "With your partner, lay down cards of the same rank and grow them into books of 7, playing through your hand and then your foot.",
     setup: [
-      "Shuffle one deck with both jokers per player, plus one extra deck (5 decks for 4 players).",
+      "Shuffle together one more deck than there are players (5 decks for 4 players), jokers included.",
       "Deal each player two face-down piles of 11: the hand (pick it up) and the foot (leave it face down until your hand is gone).",
       "Put the rest face down as the stock and turn the top card over to start the discard pile. If it's a 2, joker or red 3, bury it and turn another.",
       "The player to the left of the dealer goes first."
@@ -4300,7 +4304,6 @@ const GAME_RULES = {
     scoring: [
       "Card points: jokers 50, aces and 2s 20, 8 to king 10, 4 to 7 5, black 3s 5.",
       "Bonuses: clean book 500, dirty book 300, each red 3 laid down 100, going out 100.",
-      "Team score = cards your team laid down + bonuses − cards still in both partners' hands and feet. A red 3 stuck in a hand or foot costs 100.",
       "Team score for the hand = points of every card your team laid down + bonuses − points of cards still in both partners' hands and feet. A red 3 stuck in a hand or foot costs 100. Switch +/− to − if the total is negative."
     ],
     tips: [
@@ -4331,7 +4334,6 @@ const GAME_RULES = {
     ],
     scoring: [
       "Each heart you take is 1 point, the Q♠ is 13. That's 26 points every hand.",
-      "Shooting the moon: take all 13 hearts and the Q♠ and you get 0, everyone else 26.",
       "Shooting the moon: if one player wins all 13 hearts and the queen of spades, enter 0 for them and 26 for everyone else.",
       "In the app, everyone types the points they took this hand."
     ],
@@ -4418,7 +4420,6 @@ const GAME_RULES = {
     ],
     scoring: [
       "1 point for each trick you win, plus 10 if you won exactly what you bid.",
-      "Some groups subtract points for a missed bid instead.",
       "If your group subtracts points for a missed bid instead, switch +/− to −.",
       "In the app, everyone types their points for the hand."
     ],
@@ -4490,7 +4491,6 @@ const GAME_RULES = {
     ],
     scoring: [
       "Card points: kings, queens, jacks and 10s 10; 2 to 9 5; aces 15 (only 5 in a low A-2-3 run; some groups say 1); jokers 15.",
-      "Your hand score = cards you laid down − cards left in your hand.",
       "Your hand score = points of the cards you laid down − points of the cards left in your hand. Switch +/− to − if negative."
     ],
     tips: [
@@ -4653,7 +4653,7 @@ const GAME_RULES = {
     needs: "Standard decks with 2 jokers each: 2 decks for 2 to 4 players, 3 decks for 5 or 6, 4 decks for 7 or 8. Suits don't matter.",
     goal: "Be the first to get rid of every card: your hand and your table cards. Cards left over count against you.",
     setup: [
-      "Use decks with 2 jokers each: 2 decks for 3 or 4 players, 3 for 5 or 6, 4 for 7 or 8. Suits don't matter.",
+      "Use decks with 2 jokers each: 2 decks for 2 to 4 players, 3 for 5 or 6, 4 for 7 or 8. Suits don't matter.",
       "Deal 19 each. Without looking, lay 4 face down in a row, then 4 face up on top of them. The other 11 are your hand.",
       "Everyone draws from the leftovers: the highest card starts. In later rounds the start moves one seat left. Play goes clockwise."
     ],
@@ -4754,7 +4754,7 @@ const GAME_RULES = {
       "Get rid of high cards early: they cost the most if someone goes out.",
       "Change the suit to one you have lots of."
     ],
-    end: "Lowest total is ahead. The classic game has no fixed end; this preset ends when someone reaches 100. This preset ends when someone reaches 100 and the lowest total wins; change the limit if your group plays to a different number."
+    end: "Lowest total is ahead. The classic game has no fixed end. This preset ends when someone reaches 100 and the lowest total wins; change the limit if your group plays to a different number."
   },
   shanghaiRummy: {
     like: "Phase 10",
@@ -4813,8 +4813,7 @@ const GAME_RULES = {
       "Melds: run in trump (A 10 K Q J) 150. Marriage (K and Q of a suit) 40 in trump, 20 otherwise. Nine of trump 10. Pinochle (J♦ and Q♠) 40, double 300. One of a rank in every suit: aces 100, kings 80, queens 60, jacks 40.",
       "Tricks: ace 11, 10 is 10, king 4, queen 3, jack 2, 9 is 0, plus 10 for the last trick. 250 per hand.",
       "Each team adds its melds and trick points.",
-      "If the bidding team falls short, it scores nothing and loses its bid. The other team always scores its points.",
-      "If the bidding team's total is less than its bid, it is set: it scores nothing for the hand and loses the amount of its bid. Switch the +/− button to − and enter the bid."
+      "If the bidding team's total is less than its bid, it is set: it scores nothing for the hand and loses the amount of its bid. Switch the +/− button to − and enter the bid. The other team always scores its points."
     ],
     tips: [
       "Count your meld before bidding: it's points in the bank.",
@@ -4866,8 +4865,7 @@ const GAME_RULES = {
       "Low: 1 point to whoever was dealt the lowest trump played.",
       "Jack: 1 point to whoever wins the jack of trump in a trick (none if it wasn't dealt).",
       "Game: 1 point for the most card points in your tricks: 10s 10, aces 4, kings 3, queens 2, jacks 1. A tie scores nothing.",
-      "If the pitcher wins at least what they bid, they score all they won. If not, they lose their bid. Others always score what they won.",
-      "If the pitcher wins at least the points they bid, they score every point they won. If not, they are set back: they lose the amount they bid. Switch +/− to − and enter the bid."
+      "If the pitcher wins at least the points they bid, they score every point they won. If not, they are set back: they lose the amount they bid. Switch +/− to − and enter the bid. The others always score what they won."
     ],
     tips: [
       "Bid in a suit where you hold the ace or the jack.",
@@ -4925,7 +4923,6 @@ const GAME_RULES = {
     scoring: [
       "If the caller is lowest, they score 0 and everyone else scores their hand.",
       "If anyone ties or beats the caller (Assaf), the caller scores 30 plus their hand, and everyone else scores their own hand.",
-      "Land on exactly 100 and you drop to 50; exactly 200 drops to 100.",
       "If your total lands on exactly 100, it drops to 50; exactly 200 drops to 100. Enter the result for the hand: for example, from 180 with 20 in hand you would hit 200 and drop to 100, so switch +/− to − and enter 80."
     ],
     tips: [
@@ -4933,7 +4930,7 @@ const GAME_RULES = {
       "Keep jokers and aces: they're nearly free.",
       "Wait to call until you're sure: Assaf costs 30."
     ],
-    end: "A player whose total goes over 200 is out (over 100 in the short game). This scorekeeper ends the game when anyone reaches the limit and ranks the lowest score first."
+    end: "A player whose total goes over 200 is out (over 100 or 50 in the shorter games). This scorekeeper ends the game when anyone goes over and ranks the lowest score first."
   },
   farkle: {
     like: "Zilch and 10,000",
@@ -5718,8 +5715,8 @@ const GAME_RULES = {
     like: "Solitaire",
     goal: "Get all 52 cards onto four home piles, one per suit, from ace up to king.",
     setup: ["Deal seven columns: 1 card in the first, up to 7 in the last. Only the top card of each is face up.", "The rest of the deck is the draw pile."],
-    start: "Press Start. The clock runs after 3, 2, 1.",
-    play: ["Tap a card: it jumps home or onto a card one higher of the other color (a red 6 on a black 7).", "Tap the draw pile to turn over more cards. When it's empty, tap it to go around again.", "When a face-down card is uncovered it turns over by itself."],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1.",
+    play: ["Move a card home, or onto a card one higher of the other color (a red 6 on a black 7). In House Rules, tap the card and it jumps there.", "Turn over more cards from the draw pile. When it's empty, pick it up and go around again.", "When a face-down card is uncovered, turn it over."],
     details: ["You can move a run of face-up cards together.", "Only a king can go in an empty column.", "Cards that are safe to send home go there by themselves.", "Turn over: one card (easier) or three (harder)."],
     scoring: ["Race: everyone gets the same puzzle at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.", "With real cards: everyone deals their own deck and plays at once. Score the cards you got home; the first to finish adds 10."],
     tips: ["Uncover face-down cards first: that's where the cards you need are hiding.", "Don't rush to empty a column unless you have a king ready for it."],
@@ -5730,8 +5727,8 @@ const GAME_RULES = {
     needs: "A deck of cards each, or House Rules on everyone's phones.",
     goal: "Get all 52 cards onto four home piles, one per suit, from ace up to king.",
     setup: ["Deal the whole deck face up into eight columns.", "Four free cells and four home piles sit above."],
-    start: "Press Start. The clock runs after 3, 2, 1.",
-    play: ["Tap a card: it jumps home, onto a card one higher of the other color, or into a free cell.", "Free cells hold one card each while you dig for what you need."],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1.",
+    play: ["Move a card home, onto a card one higher of the other color, or into a free cell. In House Rules, tap the card and it jumps there.", "Free cells hold one card each while you dig for what you need."],
     details: ["You can move several cards at once when enough free cells and empty columns are open to help. The game shows how many.", "Any card can go in an empty column.", "Safe cards go home by themselves."],
     scoring: ["Race: everyone gets the same puzzle at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.", "With real cards: everyone deals their own deck and plays at once. Score the cards you got home; the first to finish adds 10."],
     tips: ["Free the aces and twos first.", "An empty column is worth more than a free cell. Keep one open if you can."],
@@ -5742,8 +5739,8 @@ const GAME_RULES = {
     needs: "Two decks each, or House Rules on everyone's phones.",
     goal: "Make 8 runs from king down to ace in one suit. Each finished run flies off the table.",
     setup: ["Two decks. Deal ten columns: 6 cards in the first four, 5 in the rest. Only the top cards are face up.", "The other 50 cards are the draw pile: five new rows of ten."],
-    start: "Press Start. The clock runs after 3, 2, 1.",
-    play: ["Tap a card: it moves onto a card one higher, any suit.", "Cards move together only when they're one suit and in order.", "Stuck? Tap the draw pile to deal one card onto every column."],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1.",
+    play: ["Move a card onto a card one higher, any suit. In House Rules, tap the card.", "Cards move together only when they're one suit and in order.", "Stuck? Deal one card from the draw pile onto every column."],
     details: ["Every column needs at least one card before you deal a new row (unless fewer cards are left on the table than columns).", "A king-to-ace run in one suit leaves the table by itself.", "Suits: one (easy), two, or four (hard)."],
     scoring: ["Race: everyone gets the same puzzle at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.", "With real cards: everyone deals their own two decks and plays at once. Score the runs you made; the first to finish adds 2."],
     tips: ["Build on the same suit whenever you can: mixed runs are hard to move.", "Empty columns are gold. Use them to sort runs."],
@@ -6275,8 +6272,6 @@ const GAME_RULES = {
     ],
     scoring: [
       "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). With the real game, tap Won? next to the winner, then tap Next round.",
-      "A draw scores nothing. On the phone, Save result records 0 for both; with the real game, don't save a round, or tap Won? for both if you count a draw as a win each.",
-      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). With the real game, tap Won? next to the winner, then tap Next round.",
       "A draw scores nothing. On the phone, Save result records 0 for both; with the real game, don't save a round, or tap Won? for both if you count a draw as a win each."
     ],
     tips: [
@@ -6453,8 +6448,6 @@ const GAME_RULES = {
     ],
     scoring: [
       "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). Playing on paper, tap Won? next to the winner, then tap Next round.",
-      "A draw scores nothing. On the phone, Save result records 0 for both; on paper, don't save a round, or tap Won? for both if you count a draw as a win each.",
-      "Each round is one game. On the phone, tap Save result when the game ends and the winner is saved as a round (Play again without saving skips it). Playing on paper, tap Won? next to the winner, then tap Next round.",
       "A draw scores nothing. On the phone, Save result records 0 for both; on paper, don't save a round, or tap Won? for both if you count a draw as a win each."
     ],
     tips: [
@@ -6598,7 +6591,7 @@ const GAME_RULES = {
       "Fold most hands before the flop: play pairs, high cards and suited connectors.",
       "Watch how others bet: big bets usually mean strong hands."
     ],
-    end: "Play as long as you like. Whoever has won the most chips is ahead. Play as long as you like, then tap End game. The Standings tab shows each player's chips won or lost and who pays whom (in money too, if you set a value per chip under Adjust rules or name)."
+    end: "Whoever has won the most chips is ahead. Play as long as you like, then tap End game. The Standings tab shows each player's chips won or lost and who pays whom (in money too, if you set a value per chip under Adjust rules or name)."
   },
   slapjack: {
     players: "2 to 8 players; great for young kids.",
@@ -6817,7 +6810,7 @@ const GAME_RULES = {
       "Count the jokers and aces in your hand before you bid.",
       "Downtown is strong when you hold lots of low cards and aces."
     ],
-    end: "First team to 7 or more wins. A team at −7 or lower loses right away. A team at −7 or lower loses the game right away: the app only watches for 7, so check for −7 yourselves: when a team gets there, the other team has won and you can stop."
+    end: "First team to 7 or more wins. A team at −7 or lower loses the game right away: the app only watches for 7, so check for −7 yourselves: when a team gets there, the other team has won and you can stop."
   },
   casino: {
     players: "2 to 4 players. Two is the classic game; three each play alone; four play as two teams of two, partners across from each other.",
@@ -6875,8 +6868,6 @@ const GAME_RULES = {
       "House rules some groups use: the 3♣ starts; matching the last card skips the next player; a 2 clears the middle; jokers are top cards."
     ],
     scoring: [
-      "Each hand: President 2, Vice-President 1, everyone else 0.",
-      "Some groups give minus points to the bottom ranks.",
       "Enter 2 for the President, 1 for the Vice-President and 0 for everyone else, then tap Next round.",
       "Some groups give minus points to the bottom ranks: with 5 players 2, 1, 0, −1, −2. For a minus score, switch +/− to −."
     ],
@@ -6951,7 +6942,7 @@ const GAME_RULES = {
       "Don't play a card that lets the next player play their pay-off card.",
       "Keep side piles in order so you can play several in a row."
     ],
-    end: "Play games until someone reaches 25 (many families play to 50 or 100). Many families play to 50 or 100; change the target under Adjust rules or name."
+    end: "Play games until someone reaches 25. Many families play to 50 or 100; change the target under Adjust rules or name."
   },
   whist: {
     players: "4 players in two teams of two. Partners sit across from each other.",
@@ -7859,10 +7850,10 @@ const GAME_EXAMPLES = {
             },
             {
               "faces": [
-                "S",
                 "T",
-                "A",
                 "I",
+                "S",
+                "A",
                 "N",
                 "E"
               ],
@@ -17975,10 +17966,6 @@ const GAME_EXAMPLES = {
                   "tone": "gold"
                 },
                 {
-                  "face": "C",
-                  "tone": "sky"
-                },
-                {
                   "face": "T",
                   "tone": "purple"
                 }
@@ -23547,7 +23534,7 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
       return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtLimit) + " reached the limit of " + formatScore(rules.limitScore) + " in round " + finishedRoundNumber + "." };
     }
     if (rules.roundCap > 0 && finishedRoundNumber >= rules.roundCap) {
-      return { roundNumber: finishedRoundNumber, reason: "All " + rules.roundCap + " " + getRoundWord(game) + "s are done." };
+      return { roundNumber: finishedRoundNumber, reason: rules.roundCap === 1 ? "The only " + getRoundWord(game) + " is done." : "All " + rules.roundCap + " " + getRoundWord(game) + "s are done." };
     }
   } else if (rules.modeKey === "rounds") {
     if (finishedRoundNumber >= rules.roundLimit) {
@@ -23759,9 +23746,13 @@ function findPlayersOut(game, scoresGoingIn) {
   return game.players.filter(function (player) { return scoresGoingIn[player.identifier] >= wordLength; });
 }
 
+let lastRoundSavedAt = 0;
 function submitEntryForm() {
   const game = appState.game;
   const entryStyle = getEntryStyle(game.rules);
+  /* A double tap on Next round must not save a second, empty round. In the games where an empty box means 0
+     (Carcassonne, Hangman, the arcade games) the second tap used to save a round of all zeros. */
+  if (!isEditing() && !entryFormState.balanceWarningShown && Date.now() - lastRoundSavedAt < 700) return;
   /* Tap who won / who lost: someone has to be tapped. */
   if (isTapOnlyEntryStyle(entryStyle)) {
     const draftToCheck = getActiveDraft();
@@ -23854,6 +23845,7 @@ function submitEntryForm() {
     closeEditing();
   } else {
     game.rounds.push(roundRecord);
+    lastRoundSavedAt = Date.now();
     resetNewRoundDraft();
     offerUndoOfLastRound();
   }
@@ -23871,7 +23863,8 @@ function submitEntryForm() {
 /* ---------- Formatting helpers ---------- */
 
 function formatSignedNumber(numberValue) {
-  return (numberValue > 0 ? "+" : numberValue < 0 ? "−" : "") + Math.abs(numberValue).toLocaleString("en-US");
+  /* Built on formatScore so a chess draw reads "+½" here, the same ½ as the totals. */
+  return (numberValue > 0 ? "+" : numberValue < 0 ? "−" : "") + formatScore(Math.abs(numberValue));
 }
 /** Games where tapping everyone is a draw (Chess): a win is 1 point and a draw splits it. */
 function isDrawSplitGame(game) {
@@ -25759,7 +25752,7 @@ function finishVisualHtml(finish) {
     for (let roundNumber = 1; roundNumber <= shown; roundNumber++) dots += '<span class="ex-round-dot">' + roundNumber + "</span>";
     if (finish.rounds > shown) dots += '<span class="ex-dots">… ' + finish.rounds + "</span>";
     return '<div class="ex-rounds">' + dots + "</div>" +
-      '<p class="ex-finish-line"><b>' + finish.rounds + " " + finish.roundWord + "s</b> · " + (finish.winningRule === "lowest" ? "lowest" : "highest") + " total wins</p>";
+      '<p class="ex-finish-line"><b>' + finish.rounds + " " + finish.roundWord + (finish.rounds === 1 ? "" : "s") + "</b> · " + (finish.winningRule === "lowest" ? "lowest" : "highest") + " total wins</p>";
   }
   if (mode === "phases") {
     let phases = "";
@@ -26183,11 +26176,29 @@ function openMiniGameSheet() {
     },
     onCancel: closeMiniGameSheet
   });
+  delete document.getElementById("close-mini-game").dataset.armed;
 }
 function closeMiniGameSheet() {
   document.getElementById("mini-game-sheet").hidden = true;
   document.getElementById("mini-game-body").innerHTML = "";
   document.documentElement.classList.remove("sheet-open");
+  clearTimeout(leaveMiniGameTimer);
+  document.getElementById("close-mini-game").textContent = "Close";
+}
+/* Close, Back and Escape on a game that is being played, or is over but not saved, ask once before throwing it away
+   (half an hour of Mancala used to vanish on one stray tap). A second tap within 4 seconds leaves. */
+let leaveMiniGameTimer = null;
+function askToCloseMiniGame() {
+  const body = document.getElementById("mini-game-body");
+  const closeButton = document.getElementById("close-mini-game");
+  const choosing = body.querySelector("[data-mini-game-setup-value]");
+  const saveButton = body.querySelector('[data-mini-game-action="save"]');
+  const nothingToLose = !body.firstChild || choosing || (saveButton && saveButton.disabled);
+  if (nothingToLose || closeButton.dataset.armed === "1") { delete closeButton.dataset.armed; closeMiniGameSheet(); return; }
+  closeButton.dataset.armed = "1";
+  closeButton.textContent = saveButton ? "Not saved. Tap again to leave" : "Tap again to leave the game";
+  clearTimeout(leaveMiniGameTimer);
+  leaveMiniGameTimer = setTimeout(function () { delete closeButton.dataset.armed; closeButton.textContent = "Close"; }, 4000);
 }
 
 /** The tool shown in the tools sheet; the last one used opens next time. */
@@ -26197,12 +26208,36 @@ function openToolsSheet() {
   if (!chosenToolKey) chosenToolKey = window.TableTools.list[0].key;
   document.getElementById("tools-sheet").hidden = false;
   document.documentElement.classList.add("sheet-open");
+  /* A timer or chess clock that was left running is still there, exactly as it was. */
+  const runningToolKey = window.TableTools.busy ? window.TableTools.busy() : null;
+  if (runningToolKey && document.getElementById("tools-body").firstChild) {
+    if (chosenToolKey === runningToolKey) return;
+    const cameFor = chosenToolKey;
+    chosenToolKey = runningToolKey;
+    renderToolChips();
+    if (!askBeforeStoppingTool(cameFor)) return;
+    chosenToolKey = cameFor;
+  }
   renderToolsSheet();
 }
-function renderToolsSheet() {
+/* Switching tools would stop a running timer or chess clock, so the first tap only asks (on that tool's chip). */
+let toolSwitchArmedFor = null;
+function askBeforeStoppingTool(wantedToolKey) {
+  const runningToolKey = window.TableTools.busy ? window.TableTools.busy() : null;
+  if (!runningToolKey || runningToolKey === wantedToolKey || toolSwitchArmedFor === wantedToolKey) { toolSwitchArmedFor = null; return true; }
+  toolSwitchArmedFor = wantedToolKey;
+  const chip = document.querySelector('#tools-chips [data-tool="' + wantedToolKey + '"]');
+  if (chip) chip.textContent = "Tap again: this stops the " + (runningToolKey === "timer" ? "timer" : "clock");
+  return false;
+}
+function renderToolChips() {
   document.getElementById("tools-chips").innerHTML = window.TableTools.list.map(function (tool) {
     return '<button type="button" data-tool="' + tool.key + '" aria-pressed="' + (tool.key === chosenToolKey) + '">' + escapeHtml(tool.title) + "</button>";
   }).join("");
+}
+function renderToolsSheet() {
+  toolSwitchArmedFor = null;
+  renderToolChips();
   const body = document.getElementById("tools-body");
   body.innerHTML = "";
   const players = appState.screen === "play" && appState.game
@@ -26216,9 +26251,13 @@ function renderToolsSheet() {
 }
 function closeToolsSheet() {
   document.getElementById("tools-sheet").hidden = true;
-  /* Clearing the tool stops its timer and releases the screen wake lock. */
-  document.getElementById("tools-body").innerHTML = "";
   document.documentElement.classList.remove("sheet-open");
+  toolSwitchArmedFor = null;
+  /* A running timer or a chess game in progress keeps going behind the closed sheet (closing used to wipe it with
+     no warning). Anything else is stopped properly: timers, listeners and the screen wake lock. */
+  if (window.TableTools.busy && window.TableTools.busy()) { renderToolChips(); return; }
+  if (window.TableTools.close) window.TableTools.close();
+  document.getElementById("tools-body").innerHTML = "";
 }
 
 /* ---------- Tell Dave (December 2026), shared with House Rules ----------
@@ -26315,7 +26354,7 @@ document.getElementById("report-github").addEventListener("click", function () {
 });
 
 document.getElementById("play-on-phone-button").addEventListener("click", openMiniGameSheet);
-document.getElementById("close-mini-game").addEventListener("click", closeMiniGameSheet);
+document.getElementById("close-mini-game").addEventListener("click", askToCloseMiniGame);
 document.querySelectorAll("[data-open-tools]").forEach(function (button) {
   button.hidden = !tableToolsAreAvailable;
   button.addEventListener("click", openToolsSheet);
@@ -26324,12 +26363,14 @@ document.getElementById("close-tools").addEventListener("click", closeToolsSheet
 document.getElementById("tools-chips").addEventListener("click", function (clickEvent) {
   const chip = clickEvent.target.closest("[data-tool]");
   if (!chip) return;
+  if (chip.dataset.tool === chosenToolKey && window.TableTools.busy && window.TableTools.busy()) return;
+  if (!askBeforeStoppingTool(chip.dataset.tool)) return;
   chosenToolKey = chip.dataset.tool;
   renderToolsSheet();
 });
 document.addEventListener("keydown", function (keyEvent) {
   if (keyEvent.key !== "Escape") return;
-  if (!document.getElementById("mini-game-sheet").hidden) closeMiniGameSheet();
+  if (!document.getElementById("mini-game-sheet").hidden) askToCloseMiniGame();
   if (!document.getElementById("tools-sheet").hidden) closeToolsSheet();
 });
 
@@ -26362,8 +26403,21 @@ document.getElementById("undo-button").addEventListener("click", undoLastRound);
   Undo the round just saved: for a few seconds after Next round, the hint offers "Undo".
 */
 let undoOfferTimer = null;
+/* Undo and "Tap again to end" belong to one game. Moving to another game forgets them, so Undo can never take a
+   round off a different game and End game never shows "Tap again" on a game nobody tapped. */
+let undoOfferFor = null;
+let lastGameOnScreen = null;
+function forgetPendingTaps() {
+  clearTimeout(undoOfferTimer);
+  entryFormState.undoAvailable = false;
+  entryFormState.endGameConfirming = false;
+  undoOfferFor = null;
+  const undoBar = document.getElementById("undo-bar");
+  if (undoBar) undoBar.hidden = true;
+}
 function offerUndoOfLastRound() {
   clearTimeout(undoOfferTimer);
+  undoOfferFor = { gameId: appState.game.id, rounds: appState.game.rounds.length };
   entryFormState.undoAvailable = true;
   undoOfferTimer = setTimeout(function () {
     entryFormState.undoAvailable = false;
@@ -26376,7 +26430,8 @@ function offerUndoOfLastRound() {
 }
 function undoLastRound() {
   const game = appState.game;
-  if (!game || game.rounds.length === 0) return;
+  if (!game || game.rounds.length === 0 || !undoOfferFor || undoOfferFor.gameId !== game.id || undoOfferFor.rounds !== game.rounds.length) { forgetPendingTaps(); return; }
+  if (isEditing()) closeEditing();
   const removedRound = game.rounds.pop();
   if (game.endedAfterRound && game.endedAfterRound > game.rounds.length) game.endedAfterRound = null;
   if (game.setAsideFinishRound && game.setAsideFinishRound > game.rounds.length) game.setAsideFinishRound = null;
@@ -26769,6 +26824,8 @@ function showFinishScreen(game, view) {
 
 function renderEverything() {
   const showPlayScreen = appState.screen === "play" && Boolean(appState.game);
+  const gameOnScreen = appState.game ? appState.game.id : null;
+  if (gameOnScreen !== lastGameOnScreen) { lastGameOnScreen = gameOnScreen; forgetPendingTaps(); }
   document.getElementById("setup-screen").hidden = showPlayScreen;
   document.getElementById("play-screen").hidden = !showPlayScreen;
   document.documentElement.classList.toggle("play-mode", showPlayScreen);
@@ -26832,8 +26889,10 @@ document.getElementById("saved-games").addEventListener("click", function (click
   else if (clickedButton.dataset.confirmDelete) {
     deleteGame(clickedButton.dataset.confirmDelete);
     savedGameAwaitingDeleteId = null;
-    /* The hero's "Back to game" button disappears if the deleted game was the one on screen. */
+    /* The hero's "Back to game" button disappears if the deleted game was the one on screen, and so do its
+       Resume card, rail icon and switcher row (they used to stay and do nothing when tapped). */
     document.getElementById("back-to-game-button").hidden = !appState.game;
+    renderEverything();
   }
   else if (clickedButton.hasAttribute("data-show-all-saved")) showAllSavedGames = true;
   else if (clickedButton.hasAttribute("data-show-fewer-saved")) showAllSavedGames = false;
@@ -27041,7 +27100,8 @@ entryRowsElement.addEventListener("input", function () {
   if (appState.game && appState.game.rules.modeKey === "chips") {
     if (entryFormState.balanceWarningShown) {
       entryFormState.balanceWarningShown = false;
-      document.getElementById("submit-entry-button").textContent = "Next hand";
+      /* The same label rule as the card itself, so a fix still says Save changes and a purchase Save purchase. */
+      document.getElementById("submit-entry-button").textContent = isEditing() ? "Save changes" : entryFormState.isRebuyEntry ? "Save purchase" : "Next hand";
     }
     renderEntryHint();
   }
@@ -27787,7 +27847,7 @@ function playSummaryHtml(game, view, forHome) {
       if (!biggest || points > biggest.points) biggest = { points: points, name: player.name, roundNumber: roundIndex + 1 };
     });
   });
-  const rows = [[capitalize(roundWord) + "s saved", String(savedCount) + " · " + game.players.length + " players"]];
+  const rows = [[capitalize(roundWord) + "s saved", String(savedCount) + " · " + game.players.length + (game.players.length === 1 ? " player" : " players")]];
   if (biggest && biggest.points > 0) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.points) + " · R" + biggest.roundNumber]);
   if (forHome) rows.push(["Last saved", describeWhenPlayed(game.updatedAt || Date.now())]);
   return '<div class="k">' + kicker + "</div>" +
@@ -27814,6 +27874,8 @@ function renderHomeHero() {
   document.getElementById("install-button").classList.toggle("primary", !show);
   const libraryCount = Object.keys(GAME_LIBRARY).length;
   document.getElementById("home-context").textContent = describeNow() + " · this device · " + libraryCount + " games";
+  /* One count, taken from the library itself: the search box used to say 91 under a header that said 148. */
+  document.getElementById("game-search-input").placeholder = "Search " + libraryCount + " games";
   if (!show) return;
   heroElement.innerHTML = playSummaryHtml(game, calculateGameView(game), true);
 }
@@ -27959,10 +28021,15 @@ wideScreenQuery.addEventListener("change", function () {
 
 /** Steps back one place inside the app. Returns false when there is nowhere further back. */
 function goBackInsideApp() {
+  /* Every overlay closes on Back, top one first. Four of them did not: Back moved the page behind them, or left the app. */
+  if (document.getElementById("rate-sheet")) { closeRateSheet(); return true; }
+  if (document.getElementById("finish-show")) { document.getElementById("finish-show").click(); return true; }
+  if (!document.getElementById("report-sheet").hidden) { closeReportSheet(); return true; }
+  if (!document.getElementById("games-sheet").hidden) { closeGamesSheet(); return true; }
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
   if (!document.getElementById("rules-sheet").hidden) { closeRulesSheet(); return true; }
   if (!document.getElementById("word-sheet").hidden) { closeWordSheet(); return true; }
-  if (!document.getElementById("mini-game-sheet").hidden) { closeMiniGameSheet(); return true; }
+  if (!document.getElementById("mini-game-sheet").hidden) { askToCloseMiniGame(); return true; }
   if (!document.getElementById("tools-sheet").hidden) { closeToolsSheet(); return true; }
   const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
   if (isOnPlayScreen) {

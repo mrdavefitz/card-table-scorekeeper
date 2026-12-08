@@ -174,7 +174,7 @@
   function unlockAudio() {
     if (!soundOn()) return;
     const c = ctx(); if (!c) return;
-    if (c.state === 'suspended') c.resume().catch(function () {});
+    if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(function () {});
     // A silent blip inside the gesture unlocks iOS Safari for good.
     try { const b = c.createBuffer(1, 1, c.sampleRate); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) { /* ignore */ }
   }

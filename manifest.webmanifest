@@ -1,7 +1,7 @@
 {
   "name": "Card Table Scorekeeper",
   "short_name": "Scorekeeper",
-  "description": "Keep score for card and table games, with rules for 40 games.",
+  "description": "Keep score for card and table games, with rules for well over 100 games.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

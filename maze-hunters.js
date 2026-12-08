@@ -931,7 +931,7 @@ function play(container, o) {
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
     const ids = humans.map((_, i) => `p${i}`);
     const win = (w.winners || []).filter((id) => ids.includes(id)).map((id) => ids.indexOf(id));
-    o.onDone?.({ points: ids.map((id) => w.points[id]), hits: ids.map((id) => w.hits[id]), lasts: ids.map((id) => w.lasts[id]), winners: win, botWon: !win.length, round: w.round, level: w.level, mode: w.mode });
+    o.onDone?.({ points: ids.map((id) => w.points[id]), hits: ids.map((id) => w.hits[id]), lasts: ids.map((id) => w.lasts[id]), winners: win, botWon: !win.length, round: w.round, level: w.level, tries: w.tries, mode: w.mode });
   }
   raf = requestAnimationFrame(frame);
   return { stop() { done = true; if (raf) cancelAnimationFrame(raf); box.remove(); } };

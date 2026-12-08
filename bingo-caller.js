@@ -42,23 +42,43 @@
     document.head.appendChild(style);
   }
 
+  /* The game in progress is kept on this phone, so a reload or a stray Close doesn't lose the numbers already
+     called (paper cards can't be un-marked). Kept for 6 hours. */
+  const SAVE_KEY = 'card-table-scorekeeper.bingo';
+  function loadSaved() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      const ok = saved && Array.isArray(saved.deck) && Array.isArray(saved.called) && saved.called.length > 0 && saved.deck.length > 0
+        && saved.deck.length + saved.called.length === 75 && Date.now() - saved.at < 6 * 3600 * 1000;
+      return ok ? saved : null;
+    } catch (e) { return null; }
+  }
+  function saveGame(deck, called, pace) { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ deck: deck, called: called, pace: pace, at: Date.now() })); } catch (e) { /* private mode: the game still plays */ } }
+  function forgetGame() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing kept */ } }
+
   function start(session) {
+    const saved = loadSaved();
+    const speeds = [{ label: 'Relaxed (every 7 s)', value: 7000 }, { label: 'Normal (every 5 s)', value: 5000 }, { label: 'Fast (every 3 s)', value: 3000 }, { label: 'I tap Next', value: 0 }];
     session.showSetupChoice({
       title: 'How fast should I call?',
-      text: 'This phone calls the numbers. Everyone marks their own paper card. Tap Bingo! when someone shouts it.',
+      text: saved
+        ? 'A game is in progress with ' + saved.called.length + ' of 75 numbers called. Carry on with it, or pick a speed to start a new game.'
+        : 'This phone calls the numbers. Everyone marks their own paper card. Tap Bingo! when someone shouts it.',
       settingName: 'bingoSpeed',
-      choices: [{ label: 'Relaxed (every 7 s)', value: 7000 }, { label: 'Normal (every 5 s)', value: 5000 }, { label: 'Fast (every 3 s)', value: 3000 }, { label: 'I tap Next', value: 0 }],
-      onChoose: function (ms) { play(session, ms); }
+      choices: saved ? [{ label: 'Carry on (' + saved.called.length + ' called)', value: 'resume' }].concat(speeds) : speeds,
+      onChoose: function (ms) { if (ms === 'resume') play(session, saved.pace, saved); else play(session, ms); }
     });
   }
 
-  function play(session, pace) {
+  function play(session, pace, saved) {
     injectStyle();
     session.buildEmptyScreen();
-    const deck = [];
-    for (let n = 1; n <= 75; n++) deck.push(n);
-    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-    const called = [];
+    const deck = saved ? saved.deck.slice() : [];
+    if (!saved) {
+      for (let n = 1; n <= 75; n++) deck.push(n);
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    }
+    const called = saved ? saved.called.slice() : [];
     let timer = null;
     let paused = false;
     const msg = session.createMessageLine('');
@@ -79,7 +99,8 @@
     session.boardAreaElement.appendChild(board);
 
     function speak(n) {
-      /* Read the call aloud where the phone can, like a real caller. */
+      /* Read the call aloud where the phone can, like a real caller. Silent when Sound is switched off in the app. */
+      if (window.FX && window.FX.soundOn && !window.FX.soundOn()) return;
       try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(letterOf(n) + ' ' + n); u.rate = 0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } } catch (e) { /* no voice: the ball still shows */ }
     }
     function draw(fresh) {
@@ -121,9 +142,12 @@
       if (pace && !paused && deck.length && document.body.contains(board)) timer = setTimeout(call, pace);
     }
     function call() {
+      /* The caller screen was closed while a call was waiting: no number is drawn or read out after that. */
+      if (!board.isConnected) { clearTimeout(timer); return; }
       if (!deck.length) { msg.textContent = 'All 75 numbers are out.'; return; }
       const n = deck.pop();
       called.push(n);
+      saveGame(deck, called, pace);
       speak(n);
       draw(true);
       schedule();
@@ -137,6 +161,7 @@
       const grid = el('div', { className: 'mini-game-option-grid' });
       session.players.forEach(function (p, i) {
         grid.appendChild(button(p.name, function () {
+          forgetGame();
           session.showFinishedResult({
             headline: p.name + ' wins',
             summary: p.name + ' wins',
@@ -156,7 +181,7 @@
       card.appendChild(grid);
       session.sidePanelElement.appendChild(card);
     }
-    call();
+    if (saved) { draw(false); schedule(); } else call();
   }
 
   MG.register({ key: 'bingo', title: 'Bingo', playerRange: [2, 99], description: 'This phone calls the numbers for paper cards, shows every number called, and saves who won.', start: start });
