@@ -2464,6 +2464,16 @@
     munchMeadow: { id: "munch-meadow", title: "Munch Meadow", button: "Dash", unit: 'points', tip: "Eat berries, grow, and bump the smaller critters.", rounds: [1,3,5], team: false },
     pelletPatrol: { id: "pellet-patrol", title: "Pellet Patrol", button: "Dash", unit: 'points', tip: "Munch dots on your turn. Tag munchers on patrol.", rounds: [2,4,6], team: true },
     snowballShowdown: { id: "snowball-showdown", title: "Snowball Showdown", button: "Throw", unit: 'points', tip: "Hit the other team with snowballs. Thaw your teammates.", rounds: [1,3,5], team: true },
+    puckPals: { id: "puck-pals", title: "Puck Pals", button: "Dash", unit: 'points', tip: "Knock the puck into the other goal.", rounds: [3,5,8], words: ["goal","goals"], team: true },
+    sheepShuffle: { id: "sheep-shuffle", title: "Sheep Shuffle", button: "Bark", unit: 'points', tip: "Walk the sheep into your pen.", rounds: [1,3,5], team: true },
+    hopAcross: { id: "hop-across", title: "Hop Across", button: "Dash", unit: 'points', tip: "Cross the lanes and bring a star home.", rounds: [1,3,5], team: false },
+    puddleKarts: { id: "puddle-karts", title: "Puddle Karts", button: "Boost", unit: 'points', tip: "Race three laps round the pond.", rounds: [1,3,5], team: false },
+    slideStones: { id: "slide-stones", title: "Slide Stones", button: "Slide", unit: 'points', tip: "Slide your stones into the rings.", rounds: [2,3,5], words: ["end","ends"], team: true },
+    statueSprint: { id: "statue-sprint", title: "Statue Sprint", button: "Dash", unit: 'points', tip: "Run on green. Freeze on red.", rounds: [1,3,5], team: false },
+    glowTrails: { id: "glow-trails", title: "Glow Trails", button: "Dash", unit: 'points', tip: "Stay off the other trails.", rounds: [1,3,5], team: false },
+    parcelPanic: { id: "parcel-panic", title: "Parcel Panic", button: "Dash", unit: 'points', tip: "Carry parcels to the chute of the same color.", rounds: [1,3,5], team: false },
+    fortFriends: { id: "fort-friends", title: "Fort Friends", button: "Build", unit: 'points', tip: "Keep the gremlins out of the fort.", rounds: [1,3,5], team: false },
+    shapeShifters: { id: "shape-shifters", title: "Shape Shifters", button: "Shift", unit: 'points', tip: "Hiders: Shift and hold still. Finder: Poke what looks wrong.", rounds: [1,3,5], team: false },
   });
   /* ACTION-GAMES:END */
   function startMazeChase(key) {
@@ -2481,7 +2491,7 @@
         settingName: key + 'Rounds',
         choices: flag ? [{ label: '1 capture', value: 1 }, { label: '3 captures', value: 3 }, { label: '5 captures', value: 5 }]
           : yeti ? [{ label: '3 rounds', value: 3 }, { label: '5 rounds', value: 5 }, { label: '8 rounds', value: 8 }]
-          : info.rounds ? info.rounds.map(function roundChoice(n) { return { label: n + (n === 1 ? ' round' : ' rounds'), value: n }; })
+          : info.rounds ? info.rounds.map(function roundChoice(n) { const words = info.words || ['round', 'rounds']; return { label: n + ' ' + (n === 1 ? words[0] : words[1]), value: n }; })
           : [{ label: '1 round', value: 1 }, { label: '3 rounds', value: 3 }, { label: '5 rounds', value: 5 }],
         onChoose: function chooseRounds(rounds) {
           session.showSetupChoice({
@@ -3243,6 +3253,76 @@
       playerRange: [1, 4],
       description: "A team snowball fight. A hit ices you for a moment, and a teammate can thaw you. Up to 4 people round one screen; computer players even the teams.",
       start: startMazeChase("snowballShowdown")
+    },
+    {
+      key: "puckPals",
+      title: "Puck Pals",
+      playerRange: [1, 4],
+      description: "Team hockey with one big puck. Knock it into the other goal. First team to the target wins. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("puckPals")
+    },
+    {
+      key: "sheepShuffle",
+      title: "Sheep Shuffle",
+      playerRange: [1, 4],
+      description: "Herd the sheep into your pen. They run from anyone who comes close, so get behind them. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("sheepShuffle")
+    },
+    {
+      key: "hopAcross",
+      title: "Hop Across",
+      playerRange: [1, 4],
+      description: "Cross the busy lanes, grab a star and carry it home. A cart bumps you back to the start. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("hopAcross")
+    },
+    {
+      key: "puddleKarts",
+      title: "Puddle Karts",
+      playerRange: [1, 4],
+      description: "Kart racing round the pond. Three laps, puddles that slow you and pads that speed you up. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("puddleKarts")
+    },
+    {
+      key: "slideStones",
+      title: "Slide Stones",
+      playerRange: [1, 4],
+      description: "Slide stones across the ice into the rings. Bump the other team out. Nearest the middle scores. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("slideStones")
+    },
+    {
+      key: "statueSprint",
+      title: "Statue Sprint",
+      playerRange: [1, 4],
+      description: "Run while the owl sleeps, freeze when it wakes. Anyone it sees moving goes back to the start. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("statueSprint")
+    },
+    {
+      key: "glowTrails",
+      title: "Glow Trails",
+      playerRange: [1, 4],
+      description: "Everyone leaves a glowing trail. Run into somebody else's and you get zapped. Yours is safe. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("glowTrails")
+    },
+    {
+      key: "parcelPanic",
+      title: "Parcel Panic",
+      playerRange: [1, 4],
+      description: "A team rush. Carry each parcel to the chute of its color. Hit the target together for a bonus. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("parcelPanic")
+    },
+    {
+      key: "fortFriends",
+      title: "Fort Friends",
+      playerRange: [1, 4],
+      description: "Defend the fort together. Bop the gremlins, build turrets, and keep the hearts until time is up. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("fortFriends")
+    },
+    {
+      key: "shapeShifters",
+      title: "Shape Shifters",
+      playerRange: [1, 4],
+      description: "Hide and seek in disguise. Turn into a bush, a barrel or a crate and hold still. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("shapeShifters")
     },
     /* ACTION-GAMES:END */
     {
