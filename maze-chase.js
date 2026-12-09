@@ -1958,6 +1958,1359 @@ function icon(c, kind = 'throw') {
 return { icon, default: G };
 })();
 
+// ---- public/arena/puck-pals.js
+const __m16 = (() => {
+const C = __m4;
+const K = __m6;
+// Puck Pals: team hockey with one big puck, an original Arcade game. Run into the puck to knock
+// it along; dash into it for a hard shot. Blue shoots at the top goal, Gold at the bottom goal.
+// First team to the target wins.
+
+const { CELL, R, TEAM } = K;
+const ROUND = 45, PR = 12, TAP = 130, HIT = 200, SLAP = 380, MOUTH = [1.5 * CELL, 5.5 * CELL];
+
+const G = {
+  id: 'puck-pals', name: 'Puck Pals', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    K.teams(w, (team, k) => [[3, 2, 4, 1, 5][k % 5], team === 0 ? w.rows - 3 : 2], (team, k) => ({ role: k === 1 ? 'def' : 'atk' }));
+    const [x, y] = C.centre(3, 5);
+    w.ac.push({ id: 'puck', kind: 'k', phys: 1, col: '#2a2b2e', x, y, a: 0, vx: 0, vy: 0, alive: 1, last: null });
+    w.ex = {};
+    C.say(w, w.round === 1 ? 'Blue shoots at the top, Gold at the bottom' : 'Face-off!');
+  },
+
+  speed: (w, a) => K.run(w, a),
+  action(w, a) { K.dash(a); },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    const p = puckOf(w), H = w.rows * CELL, W = w.cols * CELL, goalY = a.team === 0 ? 0 : H, ownY = a.team === 0 ? H : 0;
+    const mine = a.team === 0 ? p.y > H * 0.5 : p.y < H * 0.5;
+    if (a.role === 'def' && !mine) return K.toward(a, W / 2 + (p.x - W / 2) * 0.5, ownY + (a.team === 0 ? -1 : 1) * CELL * 1.6, 8);
+    if (K.dawdle(w, a, dt)) return [0, 0];
+    // Get behind the puck (on the side away from their goal), then run through it.
+    const gx = W / 2, dx = p.x - gx, dy = p.y - goalY, d = Math.hypot(dx, dy) || 1;
+    const bx = Math.max(R, Math.min(W - R, p.x + (dx / d) * 30)), by = Math.max(R, Math.min(H - R, p.y + (dy / d) * 30));
+    const lined = Math.hypot(bx - a.x, by - a.y) < 18 || (C.dist(a, p) < 46 && Math.abs(C.angDiff(Math.atan2(goalY - a.y, gx - a.x) - Math.atan2(p.y - a.y, p.x - a.x))) < 0.5);
+    if (lined) { if (a.cd <= 0 && C.dist(a, p) < CELL * 1.1) K.dash(a); return K.toward(a, p.x, p.y, 0); }
+    // Don't knock it toward our own goal on the way round.
+    const wrong = a.team === 0 ? a.y < p.y : a.y > p.y;
+    return wrong && Math.abs(a.x - p.x) < 34 ? K.toward(a, p.x + (a.x < p.x ? -50 : 50), by) : K.toward(a, bx, by);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const p = puckOf(w), H = w.rows * CELL;
+    // Everyone touching the puck pushes it; two at once share the push, so a face-off squirts sideways.
+    let hx = 0, hy = 0, hits = 0, hard = 0, ox = 0, oy = 0;
+    for (const a of w.ac) {
+      if (a === p || a.frozen) continue;
+      const d = C.dist(a, p);
+      if (d > R + PR) continue;
+      const nx = (p.x - a.x) / (d || 1), ny = (p.y - a.y) / (d || 1), sp = a.dash > 0 ? SLAP : a.moving || a.bot ? HIT : TAP;
+      hx += nx * sp; hy += ny * sp; hits++; if (sp > hard) { hard = sp; p.last = a.id; }
+      ox = a.x + nx * (R + PR + 1); oy = a.y + ny * (R + PR + 1);
+      if (a.dash > 0) C.fx(w, 'ring', p.x, p.y, '#ffffff');
+    }
+    if (hits === 1 && !C.hitWall(w.maze, ox, oy, PR)) { p.x = ox; p.y = oy; }
+    if (hits) {
+      p.vx = hx / hits; p.vy = hy / hits;
+      // A dead-even squeeze pops out to the side.
+      if (hits > 1 && Math.hypot(p.vx, p.vy) < 60) { const s = C.rnd(w) < 0.5 ? -1 : 1; p.vx = s * HIT * 0.8; p.vy = (C.rnd(w) - 0.5) * 80; }
+    }
+    // A goal: the puck reaches an end wall inside the goal mouth.
+    const ny = p.y + p.vy * dt, inMouth = p.x > MOUTH[0] + PR * 0.5 && p.x < MOUTH[1] - PR * 0.5;
+    if (inMouth && (ny < PR + 1 || ny > H - PR - 1)) {
+      const t = ny < H / 2 ? 0 : 1, by = w.ac.find((a) => a.id === p.last && a.team === t);
+      w.tw[t]++;
+      if (by) C.addPoints(w, by.id, 3);
+      C.fx(w, 'score', p.x, t === 0 ? 6 : H - 6, TEAM[t].col);
+      C.endRound(w, `${TEAM[t].name} scores!${by && C.isPerson(w, by) ? ` ${C.nameOf(w, by)} +3` : ''}`);
+      p.vx = p.vy = 0;
+      return true;
+    }
+    K.glide(w, p, dt, PR, 0.75, 0.8);
+    p.a += (Math.hypot(p.vx, p.vy) / 40) * dt;
+    if (w.clock >= ROUND) { C.endRound(w, 'Time! No goal, face off again'); return true; }
+    return false;
+  },
+
+  over(w) { return w.tw.some((n) => n >= w.opts.rounds) || w.round >= w.opts.rounds * 3; },
+  finish: K.teamFinish,
+  pack: (a) => K.pack(a),
+  extra(w) { return { left: K.left(w, ROUND), tw: w.tw }; },
+  line: (w) => `Face-off ${w.round} · Blue ${w.tw[0]} – ${w.tw[1]} Gold · first to ${w.opts.rounds}`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL;
+    C.drawMaze(c, sc, '#f1f6f9', '#8aa3b5', 'rgba(0,0,0,0)', () => {
+      c.strokeStyle = 'rgba(232,115,95,.45)'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+      c.beginPath(); c.arc(W / 2, H / 2, CELL, 0, 7); c.stroke();
+      c.strokeStyle = 'rgba(126,164,216,.5)'; for (const y of [H * 0.27, H * 0.73]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+      // Each end wears the color of the team that defends it: Blue at the bottom, Gold at the top.
+      [[0, TEAM[1]], [H, TEAM[0]]].forEach(([y, t]) => { c.fillStyle = t.ground; c.beginPath(); c.arc(W / 2, y, CELL * 1.5, 0, 7); c.fill(); });
+    });
+    c.fillStyle = TEAM[1].col; C.rr(c, MOUTH[0], -5, MOUTH[1] - MOUTH[0], 10, 5);
+    c.fillStyle = TEAM[0].col; C.rr(c, MOUTH[0], H - 5, MOUTH[1] - MOUTH[0], 10, 5);
+    K.people(c, sc, { skip: (p) => p.kind === 'k' });
+    const p = sc.ac.find((q) => q.kind === 'k');
+    if (p) drawPuck(c, p.x, p.y, p.a);
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], mine = me ? (me.f & 128 ? 1 : 0) : 0;
+    return { chips: [...K.teamChips(sc), K.timeChip(sc.s.x)], btn: K.dashBtn(me), tip: me ? `You're ${TEAM[mine].name}: knock the puck into the ${TEAM[1 - mine].name} goal at the ${mine ? 'bottom' : 'top'}` : '', teams: true };
+  },
+};
+
+const puckOf = (w) => w.ac.find((a) => a.kind === 'k');
+function drawPuck(c, x, y, a = 0) {
+  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x + 2, y + 4, PR + 1, PR - 2, 0, 0, 7); c.fill();
+  c.fillStyle = '#17181a'; C.circ(c, x, y, PR); c.fillStyle = '#3b3f46'; C.circ(c, x, y - 1, PR - 3);
+  c.fillStyle = '#f2cf6b'; C.circ(c, x + Math.cos(a) * 5, y - 1 + Math.sin(a) * 5, 2.2);
+}
+/** Pictures for the rules chart: puck, shot, goal. */
+function icon(c, kind = 'puck') {
+  c.scale(1.7, 1.7);
+  if (kind === 'puck') { c.scale(1.6, 1.6); drawPuck(c, 0, 0, 0.6); return; }
+  if (kind === 'goal') { c.fillStyle = TEAM[1].col; C.rr(c, -26, -18, 52, 9, 4); drawPuck(c, 0, -2, 0); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 22); c.lineTo(0, 12); c.stroke(); return; }
+  const p = { x: -14, y: 2, a: 0, col: '#9dbbe8' }; C.drawPerson(c, p, 0, { calm: true }); K.dashLines(c, p, 13, 'rgba(255,255,255,.7)'); drawPuck(c, 12, 2, 0);
+}
+
+
+return { drawPuck, icon, default: G };
+})();
+
+// ---- public/arena/sheep-shuffle.js
+const __m17 = (() => {
+const C = __m4;
+const K = __m6;
+// Sheep Shuffle: herding in a meadow, an original Arcade game. Sheep run away from anyone who
+// comes close. Get behind them and walk them into your team's pen. Tap Bark to send the sheep
+// near you running. The team with more sheep in its pen wins.
+
+const { CELL, R, TEAM } = K;
+const ROUND = 60, SHEEP = 7, SR = 11, SCARE = 92, TROT = 100, BARK = 165, BARK_V = 210, PEN_W = [2 * CELL, 5 * CELL], PEN_H = CELL * 1.15;
+
+const G = {
+  id: 'sheep-shuffle', name: 'Sheep Shuffle', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    const W = w.cols * CELL, H = w.rows * CELL;
+    K.teams(w, (team, k) => [[1, 5, 0, 6, 3][k % 5], team === 0 ? w.rows - 3 : 2]);
+    for (let k = 0; k < SHEEP; k++) w.ac.push({ id: `sheep${k}`, kind: 's', phys: 1, col: '#ffffff', x: W * (0.18 + 0.64 * C.rnd(w)), y: H * (0.4 + 0.2 * C.rnd(w)), a: C.rnd(w) * 6.28, vx: 0, vy: 0, alive: 1, pen: -1, gz: C.rnd(w) * 3 });
+    w.ex = { n: [0, 0] };
+    C.say(w, w.round === 1 ? 'Walk the sheep into your pen!' : 'More sheep!');
+  },
+
+  speed: (w, a) => K.run(w, a),
+  button: () => 'Bark',
+  action(w, a) {
+    if (!K.dash(a, 3)) return;
+    a.dash = 0.2;
+    C.fx(w, 'ring', a.x, a.y, '#ffffff');
+    for (const s of flock(w)) { const d = C.dist(s, a); if (d < BARK) { s.vx = ((s.x - a.x) / (d || 1)) * BARK_V; s.vy = ((s.y - a.y) / (d || 1)) * BARK_V; s.run = 0.8; } }
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    const W = w.cols * CELL, H = w.rows * CELL, px = W / 2, py = a.team === 0 ? H - PEN_H / 2 : PEN_H / 2;
+    const s = K.nearest(a, flock(w));
+    if (!s || K.dawdle(w, a, dt)) return [0, 0];
+    // Stand on the far side of the sheep from our pen, then walk at it.
+    const dx = s.x - px, dy = s.y - py, d = Math.hypot(dx, dy) || 1;
+    const bx = Math.max(R, Math.min(W - R, s.x + (dx / d) * 56)), by = Math.max(R, Math.min(H - R, s.y + (dy / d) * 56));
+    if (Math.hypot(bx - a.x, by - a.y) < 26) { if (a.cd <= 0 && a.bot !== 'easy' && d > CELL * 2) G.action(w, a); return K.toward(a, s.x, s.y, 30); }
+    const wrong = Math.hypot(a.x - px, a.y - py) < d && C.dist(a, s) < 80;
+    return wrong ? K.toward(a, s.x + (a.x < s.x ? -80 : 80), by) : K.toward(a, bx, by);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const H = w.rows * CELL, herders = w.ac.filter((a) => a.team != null);
+    let changed = false;
+    for (const s of flock(w)) {
+      s.run = Math.max(0, (s.run || 0) - dt);
+      let fx = 0, fy = 0;
+      for (const a of herders) { const d = C.dist(a, s); if (d < SCARE) { fx += ((s.x - a.x) / (d || 1)) * (1 - d / SCARE); fy += ((s.y - a.y) / (d || 1)) * (1 - d / SCARE); } }
+      const f = Math.hypot(fx, fy);
+      if (f > 0.02 && !s.run) { s.vx += ((fx / f) * TROT - s.vx) * Math.min(1, 6 * dt); s.vy += ((fy / f) * TROT - s.vy) * Math.min(1, 6 * dt); }
+      else if (!s.run) {
+        // Nobody near: graze, with a little wander now and then.
+        s.gz -= dt;
+        if (s.gz <= 0) { s.gz = 2 + C.rnd(w) * 3; const t = C.rnd(w) * 6.28; s.vx = Math.cos(t) * 22; s.vy = Math.sin(t) * 22; }
+      }
+      K.glide(w, s, dt, SR, s.run ? 1.2 : f > 0.02 ? 0 : 0.8, 0.5);
+      if (s.vx || s.vy) s.a = Math.atan2(s.vy, s.vx);
+      const t = s.x > PEN_W[0] && s.x < PEN_W[1] ? (s.y > H - PEN_H ? 0 : s.y < PEN_H ? 1 : -1) : -1;
+      if (t < 0) continue;
+      s.pen = t; s.vx = s.vy = 0;
+      const k = w.ex.n[t]++;
+      s.x = PEN_W[0] + 26 + (k % 5) * 32; s.y = (t === 0 ? H - PEN_H / 2 : PEN_H / 2) + (k > 4 ? 16 : -8); s.a = Math.PI / 2;
+      w.tw[t]++; changed = true;
+      const by = K.nearest(s, herders.filter((a) => a.team === t && C.dist(a, s) < CELL * 3.5));
+      if (by) C.addPoints(w, by.id, 1);
+      C.fx(w, 'score', s.x, s.y, TEAM[t].col); C.say(w, `A sheep for ${TEAM[t].name}!${by && C.isPerson(w, by) ? ` ${C.nameOf(w, by)} +1` : ''}`);
+    }
+    const n = w.ex.n, done = !flock(w).length;
+    if (done || w.clock >= ROUND) {
+      const t = n[0] > n[1] ? 0 : n[1] > n[0] ? 1 : -1;
+      if (t >= 0) for (const a of herders) if (a.team === t) C.addPoints(w, a.id, 2);
+      C.endRound(w, t < 0 ? `${done ? 'All in' : 'Time'}! A tie, ${n[0]} sheep each` : `${done ? 'All in' : 'Time'}! ${TEAM[t].name} penned ${n[t]} to ${n[1 - t]}. +2`);
+      changed = true;
+    }
+    return changed;
+  },
+
+  finish: K.teamFinish,
+  pack: (a) => (a.kind === 's' ? [(a.pen >= 0 ? 8 : 0) | (Math.hypot(a.vx, a.vy) > 30 ? 64 : 0), 0, 0] : K.pack(a)),
+  extra(w) { return { left: K.left(w, ROUND), tw: w.tw, n: w.ex.n }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · Blue ${w.tw[0]} – ${w.tw[1]} Gold`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL;
+    C.drawMaze(c, sc, '#d6ebc0', '#8a6f4d', 'rgba(122,163,90,.12)', () => {
+      [[H - PEN_H, 0], [0, 1]].forEach(([y, t]) => {
+        c.fillStyle = TEAM[t].ground; c.fillRect(PEN_W[0], y, PEN_W[1] - PEN_W[0], PEN_H);
+        c.strokeStyle = TEAM[t].col; c.lineWidth = 5; c.setLineDash([12, 7]); c.strokeRect(PEN_W[0], y, PEN_W[1] - PEN_W[0], PEN_H); c.setLineDash([]);
+      });
+    });
+    for (const p of sc.ac) if (p.kind === 's') drawSheep(c, p.x, p.y, p.a, p.f & 64 && !sc.calm ? sc.time : 0);
+    K.people(c, sc, { skip: (p) => p.kind === 's' });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], x = sc.s.x, mine = me ? (me.f & 128 ? 1 : 0) : 0;
+    const chips = [[TEAM[0].col, 'Blue', String(x.n[0]), mine === 0], [TEAM[1].col, 'Gold', String(x.n[1]), mine === 1], K.timeChip(x)];
+    return { chips, btn: K.dashBtn(me, 'Bark'), tip: me ? `Your pen is at the ${mine ? 'top' : 'bottom'}. Get behind a sheep and walk it in` : '', teams: true };
+  },
+};
+
+const flock = (w) => w.ac.filter((a) => a.kind === 's' && a.pen < 0);
+function drawSheep(c, x, y, a = 0, time = 0) {
+  const hop = time ? Math.abs(Math.sin(time * 12)) * 2 : 0;
+  c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(x + 1, y + 5, 12, 6, 0, 0, 7); c.fill();
+  c.save(); c.translate(x, y - hop);
+  c.fillStyle = '#ffffff'; for (let k = 0; k < 6; k++) { const t = (k / 6) * 6.283; C.circ(c, Math.cos(t) * 7, Math.sin(t) * 6, 6); } C.circ(c, 0, 0, 8);
+  const hx = Math.cos(a) * 10, hy = Math.sin(a) * 9;
+  c.fillStyle = '#3b3f46'; C.circ(c, hx, hy, 5);
+  c.fillStyle = '#fff'; C.circ(c, hx + Math.cos(a) * 2 - Math.sin(a) * 2, hy + Math.sin(a) * 2 + Math.cos(a) * 2, 1.3); C.circ(c, hx + Math.cos(a) * 2 + Math.sin(a) * 2, hy + Math.sin(a) * 2 - Math.cos(a) * 2, 1.3);
+  c.restore();
+}
+/** Pictures for the rules chart: sheep, herd, pen. */
+function icon(c, kind = 'sheep') {
+  c.scale(1.7, 1.7);
+  if (kind === 'sheep') { c.scale(1.7, 1.7); drawSheep(c, 0, 0, 0.4); return; }
+  if (kind === 'pen') { c.fillStyle = TEAM[0].ground; c.fillRect(-26, -16, 52, 32); c.strokeStyle = TEAM[0].col; c.lineWidth = 4; c.setLineDash([8, 5]); c.strokeRect(-26, -16, 52, 32); c.setLineDash([]); drawSheep(c, -8, 0, 1.57); drawSheep(c, 12, 2, 1.57); return; }
+  C.drawPerson(c, { x: -16, y: 2, a: 0, col: '#9dbbe8' }, 0, { calm: true }); drawSheep(c, 14, 2, 0);
+}
+
+
+return { drawSheep, icon, default: G };
+})();
+
+// ---- public/arena/hop-across.js
+const __m18 = (() => {
+const C = __m4;
+const K = __m6;
+// Hop Across: a crossing race, an original Arcade game. Stars wait at the top. Carts roll along
+// the lanes in between. Cross, grab a star and carry it home to the bottom. A cart bumps you back
+// home (and the star goes back), then you go again. Nobody is ever out.
+
+const { CELL, R } = K;
+const ROUND = 60, LANES = [2, 3, 4, 6, 7, 8], STARS = 3, CARRY = 0.92;
+const LANE_V = [62, -84, 54, -70, 96, -58], LANE_N = [2, 2, 2, 2, 1, 2];
+
+const G = {
+  id: 'hop-across', name: 'Hop Across', cols: 7, rows: 11, open: 1, kit: true, want: 3,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    const W = w.cols * CELL;
+    K.everyone(w, (i) => [[3, 1, 5, 2, 4, 0][i % 6], w.rows - 1], (p, i) => ({ star: 0, home: [[3, 1, 5, 2, 4, 0][i % 6], w.rows - 1] }));
+    LANES.forEach((row, li) => {
+      const v = LANE_V[li] * K.pace(w), n = LANE_N[li], len = 54 + ((li * 13) % 3) * 12;
+      for (let k = 0; k < n; k++) w.ac.push({ id: `cart${li}_${k}`, kind: 'c', phys: 1, col: ['#e8735f', '#f0a15b', '#86c9bb', '#bfb0e3'][(li + k) % 4], x: ((k + C.rnd(w) * 0.5) / n) * (W + 120) - 60, y: row * CELL + CELL / 2, a: v > 0 ? 0 : Math.PI, vx: v, vy: 0, alive: 1, len });
+    });
+    for (let k = 0; k < STARS; k++) K.dropAt(w, 'star', [1 + k * 2 + (k === 1 ? 0 : 0), 0]);
+    w.ex = {};
+    C.say(w, 'Cross the lanes, bring a star home!');
+  },
+
+  speed: (w, a) => K.run(w, a) * (a.star ? CARRY : 1),
+  unpack: (f) => ({ star: f & 8 ? 1 : 0 }),
+  action(w, a) { K.dash(a); },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    const H = w.rows * CELL, W = w.cols * CELL, v = G.speed(w, a);
+    let tx, ty;
+    if (a.star) { tx = a.x; ty = H - CELL * 0.5; } else { const s = K.nearest(a, w.it); if (!s) return [0, 0]; tx = s.x; ty = s.y; }
+    const dir = ty < a.y ? -1 : 1, side = Math.max(-1, Math.min(1, (tx - a.x) / 40));
+    // A cart can only touch you near the middle of its lane, so the lines between lanes are safe
+    // places to wait. Stand on a line, look at the next lane, and cross when the gap is big enough.
+    const mid = (row) => row * CELL + CELL / 2, DANGER = 17 + R - 5, span = W + 120;
+    const inside = LANES.find((row) => Math.abs(a.y - mid(row)) < DANGER + 1);
+    if (inside != null) return [0, dir];
+    const next = LANES.find((row) => (mid(row) - a.y) * dir > 0 && Math.abs(mid(row) - a.y) < CELL + 4);
+    if (next == null) return Math.abs(ty - a.y) < 8 ? K.toward(a, tx, ty) : [side, dir];
+    const gap = Math.abs(mid(next) - a.y), care = { easy: -7, medium: 3, hard: 9 }[a.bot] ?? 3;
+    const t0 = Math.max(0, (gap - DANGER - 3) / v), t1 = (gap + DANGER + 3) / v;
+    let clear = true;
+    for (const q of w.ac) {
+      if (q.kind !== 'c' || Math.floor(q.y / CELL) !== next) continue;
+      for (let t = t0; t <= t1 + 0.01; t += 0.08) {
+        const qx = ((((q.x + q.vx * t + 60) % span) + span) % span) - 60;
+        if (Math.abs(qx - a.x) < q.len / 2 + R + care) { clear = false; break; }
+      }
+      if (!clear) break;
+    }
+    if (clear && !K.dawdle(w, a, dt)) return [0, dir];
+    // Wait on the line (step up to it first), sliding toward the star while waiting.
+    return [side * 0.5, gap > DANGER + 6 ? dir * 0.6 : 0];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const W = w.cols * CELL, H = w.rows * CELL, people = w.ac.filter((a) => a.kind === 'p');
+    let changed = false;
+    for (const q of w.ac) {
+      if (q.kind !== 'c') continue;
+      q.x += q.vx * dt;
+      if (q.vx > 0 && q.x > W + 60) q.x = -60; else if (q.vx < 0 && q.x < -60) q.x = W + 60;
+      for (const a of people) {
+        if (a.imm > 0 || a.stun > 0 || Math.abs(a.x - q.x) > q.len / 2 + R - 5 || Math.abs(a.y - q.y) > 17 + R - 5) continue;
+        C.fx(w, 'tag', a.x, a.y, a.col); C.say(w, `Bonk! ${C.nameOf(w, a)} goes back home`);
+        if (a.star) { a.star = 0; K.dropAt(w, 'star', [freeTop(w), 0]); }
+        K.place(w, a, a.home, 1.2); K.daze(a, 0.6);
+      }
+    }
+    for (const a of people) {
+      if (a.frozen) continue;
+      if (!a.star) {
+        const s = w.it.find((it) => Math.hypot(it.x - a.x, it.y - a.y) < R + 12);
+        if (s) { w.it = w.it.filter((it) => it !== s); a.star = 1; C.fx(w, 'ring', a.x, a.y, '#f2cf6b'); }
+      } else if (a.y > H - CELL) {
+        a.star = 0; C.addPoints(w, a.id, 2); changed = true;
+        C.fx(w, 'score', a.x, a.y, '#f2cf6b'); C.say(w, `${C.nameOf(w, a)} brought a star home! +2`);
+        K.dropAt(w, 'star', [freeTop(w), 0]);
+      }
+    }
+    if (w.clock >= ROUND) { C.endRound(w, 'Time! The carts roll on'); changed = true; }
+    return changed;
+  },
+
+  pack: (a) => (a.kind === 'c' ? [a.vx > 0 ? 16 : 0, Math.round(a.len), 0] : K.pack(a, 0, a.star ? 8 : 0)),
+  extra(w) { return { left: K.left(w, ROUND) }; },
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL;
+    C.drawMaze(c, sc, '#dfeecd', '#7aa35a', 'rgba(0,0,0,0)', () => {
+      c.fillStyle = '#c9c4bb'; for (const r of LANES) c.fillRect(0, r * CELL + 4, W, CELL - 8);
+      c.fillStyle = 'rgba(255,255,255,.55)'; for (const r of LANES) for (let x = 14; x < W; x += 60) c.fillRect(x, r * CELL + CELL / 2 - 2, 28, 4);
+      c.fillStyle = 'rgba(242,207,107,.3)'; c.fillRect(0, 0, W, CELL);
+      c.fillStyle = 'rgba(157,187,232,.35)'; c.fillRect(0, H - CELL, W, CELL);
+    });
+    for (const it of sc.it) K.star(c, it.x, it.y + (sc.calm ? 0 : Math.sin(sc.time * 4 + it.n) * 2), 11);
+    for (const p of sc.ac) if (p.kind === 'c') drawCart(c, p.x, p.y, p.v || 60, p.col, p.f & 16 ? 1 : -1);
+    K.people(c, sc, { skip: (p) => p.kind === 'c', over: (p) => { if (p.f & 8) K.star(c, p.x, p.y - R - 8, 9); } });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me];
+    const tip = !me ? '' : me.f & 8 ? 'Take the star home to the bottom!' : 'Cross to the top for a star. Mind the carts';
+    return { chips: [K.timeChip(sc.s.x)], btn: K.dashBtn(me), tip };
+  },
+};
+
+/** A top-row cell with no star on it. */
+function freeTop(w) {
+  const taken = new Set(w.it.map((it) => Math.floor(it.x / CELL))), open = [1, 3, 5, 0, 2, 4, 6].filter((cx) => !taken.has(cx));
+  return open[Math.floor(C.rnd(w) * Math.min(3, open.length))] ?? 3;
+}
+function drawCart(c, x, y, len, col, dir = 1) {
+  c.fillStyle = 'rgba(0,0,0,.18)'; C.rr(c, x - len / 2 + 2, y - 13, len, 32, 8);
+  c.fillStyle = '#3b3f46'; for (const s of [-1, 1]) { C.rr(c, x + s * (len / 2 - 14) - 6, y - 21, 12, 8, 3); C.rr(c, x + s * (len / 2 - 14) - 6, y + 13, 12, 8, 3); }
+  c.fillStyle = C.shade(col, 0.7); C.rr(c, x - len / 2, y - 17, len, 34, 8);
+  c.fillStyle = col; C.rr(c, x - len / 2 + 3, y - 15, len - 6, 27, 6);
+  c.fillStyle = '#fbf8f2'; C.rr(c, x + dir * (len / 2 - 15) - 5, y - 11, 10, 19, 3);
+}
+/** Pictures for the rules chart: star, cart, home. */
+function icon(c, kind = 'star') {
+  c.scale(1.7, 1.7);
+  if (kind === 'star') { K.star(c, 0, 0, 20); return; }
+  if (kind === 'cart') { drawCart(c, 0, 0, 52, '#e8735f', 1); return; }
+  c.fillStyle = 'rgba(157,187,232,.5)'; C.rr(c, -28, -4, 56, 24, 6);
+  C.drawPerson(c, { x: 0, y: 4, a: Math.PI / 2, col: '#86c9bb' }, 0, { calm: true }); K.star(c, 0, -15, 9);
+}
+
+
+return { drawCart, icon, default: G };
+})();
+
+// ---- public/arena/puddle-karts.js
+const __m19 = (() => {
+const C = __m4;
+const K = __m6;
+// Puddle Karts: lap racing round a pond, an original Arcade game. Three laps. Puddles slow you
+// down, arrow pads speed you up, and Boost is one tap away. Everybody finishes: once the winner is
+// home the rest have 15 seconds, and every kart scores.
+
+const { CELL, R } = K;
+const ROUND = 80, LAPS = 3, KART = 150, AFTER = 15, PLACE = [5, 3, 2, 1, 1, 1, 1, 1], PUDDLE = 0.55, PAD = 1.5, PAD_T = 1.4, TAU = Math.PI * 2;
+const ISLAND = [2, 2, 4, 8]; // the pond in the middle: columns 2 to 4, rows 2 to 8
+
+const G = {
+  id: 'puddle-karts', name: 'Puddle Karts', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    // A ring road two tiles wide round the pond.
+    const m = w.maze, [c0, r0, c1, r1] = ISLAND;
+    for (let r = r0; r <= r1; r++) { m.V[r][c0] = 1; m.V[r][c1 + 1] = 1; }
+    for (let c = c0; c <= c1; c++) { m.H[r0][c] = 1; m.H[r1 + 1][c] = 1; }
+    const W = w.cols * CELL, H = w.rows * CELL;
+    K.everyone(w, () => [3, 9], () => ({ lap: 0, pr: 0, th: null, done: 0, boost: 0, wet: 0, padT: 0, pep: 0.95 + C.rnd(w) * 0.1, ln: C.rnd(w) }));
+    // The grid: two by two behind the line on the bottom straight, facing right.
+    w.ac.forEach((a, i) => { a.x = W / 2 - 24 - Math.floor(i / 2) * 38; a.y = H - CELL * (i % 2 ? 0.55 : 1.45); a.a = 0; });
+    for (const [x, y] of [[44, H * 0.25], [W - 44, H * 0.5], [44, H * 0.72]]) K.drop(w, 'puddle', x, y);
+    K.drop(w, 'pad', W - CELL, H * 0.62, {}); K.drop(w, 'pad', CELL, H * 0.4, {}); K.drop(w, 'pad', W * 0.36, CELL);
+    w.ex = { out: 0, first: 0 };
+    C.say(w, `${LAPS} laps. Go!`);
+  },
+
+  speed: (w, a) => KART * K.pace(w) * (a.dash > 0 || a.boost > 0 ? PAD : 1) * (a.wet ? PUDDLE : 1) * (a.bot ? ({ easy: 0.8, medium: 0.9, hard: 0.98 }[a.bot] ?? 0.9) * (a.pep || 1) : 1),
+  unpack: (f) => ({ boost: f & 8 ? 1 : 0, wet: f & 16 ? 1 : 0 }),
+  button: () => 'Boost',
+  action(w, a) { if (K.dash(a, 4)) a.dash = 0.9; },
+
+  bot(w, a, dt) {
+    if (a.frozen || a.done) return [0, 0];
+    // Round the ring the way laps count: along the bottom to the right, up the right side, back along the top, down the left.
+    const W = w.cols * CELL, H = w.rows * CELL, [c0, r0, c1, r1] = ISLAND, lane = CELL * (0.7 + 0.6 * (a.ln ?? 0.5));
+    const L = c0 * CELL, Rt = (c1 + 1) * CELL, T = r0 * CELL, B = (r1 + 1) * CELL;
+    const to = a.y > B && a.x < Rt ? [W - lane, H - lane] : a.x > Rt && a.y > T ? [W - lane, lane] : a.y < T && a.x > L ? [lane, lane] : [lane, H - lane];
+    if (a.cd <= 0 && !a.wet && !K.dawdle(w, a, dt) && Math.abs(to[0] - a.x) + Math.abs(to[1] - a.y) > CELL * 4) G.action(w, a);
+    return K.toward(a, ...to, 0);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const W = w.cols * CELL, H = w.rows * CELL, ex = w.ex;
+    let changed = false;
+    for (const a of w.ac) {
+      a.boost = Math.max(0, a.boost - dt); a.padT = Math.max(0, a.padT - dt);
+      a.wet = w.it.some((it) => it.k === 'puddle' && Math.hypot(it.x - a.x, (it.y - a.y) * 1.4) < 30) && !(a.boost > 0) ? 1 : 0;
+      if (!a.padT && w.it.some((it) => it.k === 'pad' && Math.hypot(it.x - a.x, it.y - a.y) < 26)) { a.boost = PAD_T; a.padT = 2.5; C.fx(w, 'ring', a.x, a.y, '#f2cf6b'); }
+      if (a.done) continue;
+      // Laps are counted by how far round the pond you have gone, so cutting back never counts.
+      const th = Math.atan2((a.y - H / 2) / H, (a.x - W / 2) / W);
+      if (a.th != null) a.pr -= C.angDiff(th - a.th);
+      a.th = th;
+      const lap = Math.floor(a.pr / TAU);
+      if (lap > a.lap) {
+        a.lap = lap; changed = true;
+        if (lap >= LAPS) {
+          a.done = 1; a.ice = 1; const place = ex.out++;
+          C.addPoints(w, a.id, PLACE[place] ?? 1);
+          if (!place) ex.first = w.clock;
+          C.fx(w, 'score', a.x, a.y, a.col); C.say(w, `${C.nameOf(w, a)} finishes ${['1st', '2nd', '3rd'][place] || `${place + 1}th`}! +${PLACE[place] ?? 1}`);
+        } else C.say(w, `${C.nameOf(w, a)}: lap ${lap + 1} of ${LAPS}`);
+      }
+    }
+    const allIn = ex.out >= w.ac.length;
+    if (allIn || (ex.out && w.clock - ex.first >= AFTER) || w.clock >= ROUND) {
+      for (const a of w.ac) if (!a.done) C.addPoints(w, a.id, 1);
+      C.endRound(w, allIn ? 'Everyone is home!' : ex.out ? 'Race over! +1 for every kart still out' : 'Time! +1 each');
+      changed = true;
+    }
+    return changed;
+  },
+
+  pack: (a) => K.pack(a, Math.min(LAPS, (a.lap || 0) + (a.done ? 0 : 1)), (a.boost > 0 || a.dash > 0 ? 8 : 0) | (a.wet ? 16 : 0) | (a.done ? 32 : 0)),
+  extra(w) { return { left: K.left(w, ROUND), go: w.ex.out ? Math.max(0, Math.ceil(AFTER - (w.clock - w.ex.first))) : -1 }; },
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, [c0, r0, c1, r1] = ISLAND;
+    C.drawMaze(c, sc, '#5c6470', '#e9e4d8', 'rgba(255,255,255,.03)', () => {
+      c.fillStyle = '#8fbf6a'; C.rr(c, c0 * CELL, r0 * CELL, (c1 - c0 + 1) * CELL, (r1 - r0 + 1) * CELL, 14);
+      c.fillStyle = '#7fb0d6'; c.beginPath(); c.ellipse(W / 2, H / 2, CELL * 1.05, CELL * 2.6, 0, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; C.rr(c, W / 2 - 30, H / 2 - 60, 26, 5, 2); C.rr(c, W / 2 + 4, H / 2 + 40, 30, 5, 2);
+      // The start line, checkered, across the bottom straight.
+      for (let k = 0; k < 8; k++) for (let j = 0; j < 2; j++) { c.fillStyle = (k + j) % 2 ? '#17181a' : '#fbf8f2'; c.fillRect(W / 2 - 8 + j * 8, (r1 + 1) * CELL + k * 15, 8, 15); }
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.setLineDash([14, 12]); c.strokeRect(CELL, CELL, W - 2 * CELL, H - 2 * CELL); c.setLineDash([]);
+    });
+    for (const it of sc.it) {
+      if (it.k === 'puddle') { c.fillStyle = '#7fb0d6'; c.beginPath(); c.ellipse(it.x, it.y, 30, 20, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(it.x - 8, it.y - 5, 9, 4, 0, 0, 7); c.fill(); }
+      else {
+        // An arrow pad: its chevrons point the way round (up the right side, left along the top, down the left side).
+        const ang = it.x > (c1 + 1) * CELL && it.y > r0 * CELL ? -Math.PI / 2 : it.y < r0 * CELL ? Math.PI : it.x < c0 * CELL ? Math.PI / 2 : 0;
+        c.fillStyle = '#f2cf6b'; C.circ(c, it.x, it.y, 20);
+        c.save(); c.translate(it.x, it.y); c.rotate(ang); c.fillStyle = '#c99a2e';
+        for (const d of [-7, 3]) { c.beginPath(); c.moveTo(d - 4, -9); c.lineTo(d + 6, 0); c.lineTo(d - 4, 9); c.fill(); }
+        c.restore();
+      }
+    }
+    for (const p of sc.ac) {
+      if (p.f & 16 && !sc.calm) { c.fillStyle = 'rgba(127,176,214,.8)'; for (const s of [-1, 1]) C.circ(c, p.x - Math.cos(p.a) * 16 - Math.sin(p.a) * 9 * s, p.y - Math.sin(p.a) * 16 + Math.cos(p.a) * 9 * s, 4); }
+      drawKart(c, p, p.f & 8 && !sc.calm ? sc.time : 0);
+      if (p.me) { c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(p.x, p.y, R + 9, 0, 7); c.stroke(); c.fillStyle = '#e255b4'; c.beginPath(); c.moveTo(p.x - 5, p.y - R - 18); c.lineTo(p.x + 5, p.y - R - 18); c.lineTo(p.x, p.y - R - 11); c.fill(); }
+    }
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], x = sc.s.x;
+    const chips = [['#f2cf6b', 'Lap', `${me?.v || 1}/${LAPS}`], x.go >= 0 ? ['#e255b4', 'Finish in', `${x.go}s`] : K.timeChip(x)];
+    const tip = !me ? '' : me.f & 32 ? 'Finished! Nice driving' : me.f & 16 ? 'Splash! Puddles slow you down' : 'Follow the road round the pond';
+    return { chips, btn: K.dashBtn(me, 'Boost'), tip };
+  },
+};
+
+function drawKart(c, p, time = 0) {
+  c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+  c.fillStyle = 'rgba(0,0,0,.2)'; C.rr(c, -15, -9, 32, 22, 6);
+  c.fillStyle = '#17181a'; for (const [x, y] of [[-13, -14], [7, -14], [-13, 8], [7, 8]]) C.rr(c, x, y, 9, 6, 2);
+  c.fillStyle = C.shade(p.col, 0.62); C.rr(c, -16, -11, 32, 22, 7); c.fillStyle = p.col; C.rr(c, -14, -9, 27, 18, 5);
+  c.fillStyle = '#fbf8f2'; C.circ(c, -1, 0, 6.5); c.fillStyle = '#17181a'; C.circ(c, 2, -2.2, 1.5); C.circ(c, 2, 2.2, 1.5);
+  if (time) { c.fillStyle = Math.floor(time * 20) % 2 ? '#f0a15b' : '#f2cf6b'; c.beginPath(); c.moveTo(-16, -5); c.lineTo(-28, 0); c.lineTo(-16, 5); c.fill(); }
+  c.restore();
+}
+/** Pictures for the rules chart: kart, puddle, pad. */
+function icon(c, kind = 'kart') {
+  c.scale(1.7, 1.7);
+  if (kind === 'puddle') { c.fillStyle = '#7fb0d6'; c.beginPath(); c.ellipse(0, 4, 28, 16, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-8, -1, 9, 4, 0, 0, 7); c.fill(); return; }
+  if (kind === 'pad') { c.fillStyle = '#f2cf6b'; C.circ(c, 0, 0, 20); c.fillStyle = '#c99a2e'; for (const d of [-7, 3]) { c.beginPath(); c.moveTo(d - 4, -9); c.lineTo(d + 6, 0); c.lineTo(d - 4, 9); c.fill(); } return; }
+  c.scale(1.4, 1.4); drawKart(c, { x: 0, y: 0, a: 0, col: '#e6b3c8' }, 0);
+}
+
+
+return { drawKart, icon, default: G };
+})();
+
+// ---- public/arena/slide-stones.js
+const __m20 = (() => {
+const C = __m4;
+const K = __m6;
+// Slide Stones: team stone sliding on ice, an original Arcade game. Stand in your end, face the
+// rings, tap Slide to start the power ring and tap again to let the stone go. Stones bump each
+// other. When the stones stop, the team nearest the middle scores one for every stone that beats
+// the other team's best.
+
+const { CELL, R, TEAM } = K;
+const ROUND = 50, SR = 11, HOUSE = 96, STONES = 3, VMIN = 90, VMAX = 400, DRAG = 0.75, SWEEP = 1.3, CD = 1.2, LINE = 3;
+
+/** How hard the stone leaves for a ring value 0 to 1. */
+const push = (pow) => VMIN + (VMAX - VMIN) * Math.max(0, Math.min(1, pow));
+const mid = (w) => [(w.cols * CELL) / 2, (w.rows * CELL) / 2];
+const stonesOf = (w) => w.ac.filter((a) => a.kind === 'o');
+
+const G = {
+  id: 'slide-stones', name: 'Slide Stones', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    // A rail across each end: sliders stay behind it, stones slide under it.
+    const m = w.maze;
+    for (let c = 0; c < w.cols; c++) { m.H[LINE][c] = 1; m.H[w.rows - LINE][c] = 1; }
+    K.teams(w, (team, k) => [[3, 1, 5, 2, 4][k % 5], team === 0 ? w.rows - 2 : 1], () => ({ left: STONES, ch: 0, pow: 0, up: 1 }));
+    w.ex = { still: 0, n: 0 };
+    C.say(w, w.round === 1 ? 'Slide your stones into the rings' : `End ${w.round}`);
+  },
+
+  speed: (w, a) => K.run(w, a, a.ch ? 50 : 104),
+  unpack: (f, v, n) => ({ ch: f & 8 ? 1 : 0, pow: n / 100 }),
+  button: (a) => (a.ch ? 'Let go' : 'Slide'),
+
+  action(w, a) {
+    if (a.frozen || a.kind === 'o' || !a.left) return;
+    if (!a.ch) { if (a.cd > 0) return; a.ch = 1; a.pow = 0; a.up = 1; return; }
+    // Let go: the stone leaves from just in front of you, the way you face.
+    const v = push(a.pow), H = w.rows * CELL, W = w.cols * CELL;
+    const x = Math.max(SR, Math.min(W - SR, a.x + Math.cos(a.a) * (R + SR + 2))), y = Math.max(SR, Math.min(H - SR, a.y + Math.sin(a.a) * (R + SR + 2)));
+    w.ac.push({ id: `st${++w.ex.n}`, kind: 'o', phys: 1, team: a.team, col: TEAM[a.team].col, by: a.id, x, y, a: 0, vx: Math.cos(a.a) * v, vy: Math.sin(a.a) * v, alive: 1 });
+    a.left--; a.ch = 0; a.pow = 0; a.cd = CD;
+    C.fx(w, 'ring', x, y, TEAM[a.team].col);
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen || !a.left) return K.toward(a, ...C.centre(...a.home), 6);
+    const [mx, my] = mid(w);
+    if (!a.spot) { const r = C.rnd(w); a.spot = [a.x + (r - 0.5) * 60, a.y]; const wob = { easy: 0.55, medium: 0.32, hard: 0.14 }[a.bot] ?? 0.32; a.err = (C.rnd(w) - 0.5) * wob; a.off = (C.rnd(w) - 0.5) * wob * 0.8; a.wait = 0.6 + C.rnd(w) * 2.5; }
+    if (!a.ch && Math.hypot(a.spot[0] - a.x, a.spot[1] - a.y) > 8) return K.toward(a, ...a.spot, 4);
+    a.wait -= dt;
+    if (a.wait > 0) return [0, 0];
+    // Face the middle (a little off for weaker bots), then let go when the ring is right for the distance.
+    const d = Math.hypot(mx - a.x, my - a.y) - R - SR, want = (d * DRAG + 3 - VMIN) / (VMAX - VMIN) + a.err;
+    a.a = Math.atan2(my - a.y, mx - a.x) + a.off;
+    if (!a.ch) { if (a.cd <= 0) G.action(w, a); return [0, 0]; }
+    if (Math.abs(a.pow - want) < 0.035 || (a.pow >= 0.98 && want > 1)) { G.action(w, a); a.spot = null; }
+    return [0, 0];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const W = w.cols * CELL, H = w.rows * CELL, st = stonesOf(w);
+    for (const a of w.ac) {
+      if (a.kind === 'o') continue;
+      // Nobody steps over their line, whatever their phone says.
+      const lim = a.team === 0 ? H - LINE * CELL + C.WALL_R : LINE * CELL - C.WALL_R;
+      if (a.team === 0 ? a.y < lim : a.y > lim) { a.y = lim; a.fix = (a.fix || 0) + 1; }
+      if (!a.ch) continue;
+      // The power ring sweeps up and back down until you let go.
+      a.pow += (a.up * dt) / SWEEP;
+      if (a.pow >= 1) { a.pow = 1; a.up = -1; } else if (a.pow <= 0) { a.pow = 0; a.up = 1; }
+    }
+    let moving = false;
+    for (const s of st) {
+      const n = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vy) * dt) / 5));
+      for (let j = 0; j < n; j++) {
+        s.x += (s.vx * dt) / n; s.y += (s.vy * dt) / n;
+        if (s.x < SR) { s.x = SR; s.vx = Math.abs(s.vx) * 0.6; } else if (s.x > W - SR) { s.x = W - SR; s.vx = -Math.abs(s.vx) * 0.6; }
+        if (s.y < SR) { s.y = SR; s.vy = Math.abs(s.vy) * 0.6; } else if (s.y > H - SR) { s.y = H - SR; s.vy = -Math.abs(s.vy) * 0.6; }
+      }
+      const k = Math.max(0, 1 - DRAG * dt); s.vx *= k; s.vy *= k;
+      if (Math.hypot(s.vx, s.vy) < 3) s.vx = s.vy = 0; else { moving = true; s.a += (Math.hypot(s.vx, s.vy) / 60) * dt; }
+    }
+    // Stones knock each other on, like marbles.
+    for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
+      const p = st[i], q = st[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+      if (d >= SR * 2 || !d) continue;
+      const nx = dx / d, ny = dy / d, over = SR * 2 - d, rel = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
+      p.x -= (nx * over) / 2; p.y -= (ny * over) / 2; q.x += (nx * over) / 2; q.y += (ny * over) / 2;
+      if (rel > 0) { p.vx -= rel * nx * 0.95; p.vy -= rel * ny * 0.95; q.vx += rel * nx * 0.95; q.vy += rel * ny * 0.95; if (rel > 40) C.fx(w, 'ring', (p.x + q.x) / 2, (p.y + q.y) / 2, '#ffffff'); }
+    }
+    const waiting = w.ac.some((a) => a.kind !== 'o' && (a.left > 0 || a.ch));
+    w.ex.still = moving || waiting ? 0 : w.ex.still + dt;
+    if (w.ex.still >= 0.8 || w.clock >= ROUND) { C.endRound(w, score(w)); return true; }
+    return false;
+  },
+
+  finish: K.teamFinish,
+  pack: (a) => (a.kind === 'o' ? [a.team ? 128 : 0, 0, 0] : [K.flags(a, a.ch ? 8 : 0), a.left || 0, Math.round((a.pow || 0) * 100)]),
+  extra(w) { return { left: K.left(w, ROUND), tw: w.tw }; },
+  line: (w) => `End ${w.round} of ${w.opts.rounds} · Blue ${w.tw[0]} – ${w.tw[1]} Gold`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL;
+    C.drawMaze(c, sc, '#eef5f9', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', () => {
+      K.teamGround(c, sc);
+      drawHouse(c, W / 2, H / 2, 1);
+      c.fillStyle = '#e8735f'; c.fillRect(0, LINE * CELL - 3, W, 6); c.fillRect(0, H - LINE * CELL - 3, W, 6);
+      c.fillStyle = 'rgba(126,164,216,.35)'; c.fillRect(W / 2 - 1, LINE * CELL, 2, H - 2 * LINE * CELL);
+    });
+    for (const p of sc.ac) if (p.kind === 'o') drawStone(c, p.x, p.y, p.col, p.a);
+    for (const p of sc.ac) {
+      if (p.kind === 'o' || !(p.v > 0)) continue;
+      // The stone you are holding, and the power ring while it fills.
+      const sx = p.x + Math.cos(p.a) * (R + SR + 2), sy = p.y + Math.sin(p.a) * (R + SR + 2);
+      c.globalAlpha = 0.85; drawStone(c, sx, sy, p.col, 0); c.globalAlpha = 1;
+      if (p.ch) {
+        c.strokeStyle = 'rgba(23,24,26,.18)'; c.lineWidth = 5; c.beginPath(); c.arc(p.x, p.y, R + 10, 0, 7); c.stroke();
+        K.ring(c, p.x, p.y, R + 10, p.pow, p.pow > 0.8 ? '#e8735f' : p.pow > 0.35 ? '#5fae7b' : '#e9b949', 5);
+        if (p.me) { const len = 40 + p.pow * 150; c.strokeStyle = 'rgba(23,24,26,.35)'; c.lineWidth = 3; c.setLineDash([6, 8]); c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(p.a) * len, sy + Math.sin(p.a) * len); c.stroke(); c.setLineDash([]); }
+      }
+    }
+    K.people(c, sc, { skip: (p) => p.kind === 'o' });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me];
+    const tip = !me ? '' : !me.v ? 'All your stones are out. Watch them land' : me.ch ? 'Tap Let go when the ring looks right' : 'Face the rings and tap Slide';
+    const btn = !me || !me.v ? { label: 'Slide', dim: 1 } : me.ch ? { label: 'Let go' } : me.w > 0 && !me.ch ? { label: 'Slide' } : { label: 'Slide' };
+    return { chips: [...K.teamChips(sc), ['#9dbbe8', 'Stones', `${me?.v || 0}`], K.timeChip(sc.s.x)], btn, tip, teams: true };
+  },
+};
+
+/** Count the end: the nearest team scores one for each stone in the rings that beats the other team's best. */
+function score(w) {
+  const [mx, my] = mid(w);
+  const d = [0, 1].map((t) => stonesOf(w).filter((s) => s.team === t).map((s) => ({ s, d: Math.hypot(s.x - mx, s.y - my) })).filter((o) => o.d <= HOUSE + SR).sort((p, q) => p.d - q.d));
+  if (!d[0].length && !d[1].length) return 'No stones in the rings';
+  const t = !d[1].length || (d[0].length && d[0][0].d < d[1][0].d) ? 0 : 1, best = d[1 - t][0]?.d ?? 1e9;
+  const good = d[t].filter((o) => o.d < best);
+  w.tw[t] += good.length;
+  for (const o of good) { C.addPoints(w, o.s.by, 2); C.fx(w, 'score', o.s.x, o.s.y, TEAM[t].col); }
+  return `${TEAM[t].name} scores ${good.length}!`;
+}
+
+function drawHouse(c, x, y, k = 1) {
+  for (const [r, col] of [[HOUSE, '#9dbbe8'], [HOUSE * 0.68, '#ffffff'], [HOUSE * 0.4, '#e8735f'], [HOUSE * 0.13, '#ffffff']]) { c.fillStyle = col; C.circ(c, x, y, r * k); }
+}
+function drawStone(c, x, y, col, a = 0) {
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 2, y + 3, SR + 1, SR - 1, 0, 0, 7); c.fill();
+  c.fillStyle = '#8b9199'; C.circ(c, x, y, SR); c.fillStyle = '#c9ced4'; C.circ(c, x, y, SR - 2);
+  c.fillStyle = col; C.circ(c, x, y, SR - 4.5);
+  c.strokeStyle = C.shade(col, 0.6); c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4); c.lineTo(x + Math.cos(a) * 4, y + Math.sin(a) * 4); c.stroke(); c.lineCap = 'butt';
+}
+/** Pictures for the rules chart: stone, rings, bump. */
+function icon(c, kind = 'stone') {
+  c.scale(1.7, 1.7);
+  if (kind === 'stone') { c.scale(1.8, 1.8); drawStone(c, 0, 0, TEAM[0].col, 0.5); return; }
+  if (kind === 'rings') { drawHouse(c, 0, 0, 0.28); drawStone(c, 4, -3, TEAM[1].col, 0); return; }
+  drawStone(c, -12, 4, TEAM[0].col, 0); drawStone(c, 11, -4, TEAM[1].col, 0); c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 8, -0.6, 0.9); c.stroke();
+}
+
+
+return { push, score, drawHouse, drawStone, icon, default: G };
+})();
+
+// ---- public/arena/statue-sprint.js
+const __m21 = (() => {
+const C = __m4;
+const K = __m6;
+// Statue Sprint: a stop-and-go race, an original Arcade game. Run for the top while the owl
+// sleeps. When it wakes, freeze: anyone it sees moving goes back to the start. Every time you
+// reach the top you score and start another run. Nobody is ever out.
+
+const { CELL, R } = K;
+const ROUND = 60, GRACE = 0.35, SLACK = 7, COLS = [3, 2, 4, 1, 5, 0, 6];
+const LIGHT = { g: ['#5fae7b', 'Go!'], y: ['#e9b949', 'Get ready'], r: ['#e8735f', 'Freeze!'] };
+
+const G = {
+  id: 'statue-sprint', name: 'Statue Sprint', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    K.everyone(w, (i) => [COLS[i % 7], w.rows - 1], (p, i) => ({ home: [COLS[i % 7], w.rows - 1], runs: 0, mark: null }));
+    w.ex = { light: 'g', t: 2.4 + C.rnd(w) * 1.6, seen: 0 };
+    C.say(w, 'Run while the owl sleeps!');
+  },
+
+  speed: (w, a) => K.run(w, a, 98),
+  action(w, a) { K.dash(a); },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    const ex = w.ex, drift = Math.max(-0.3, Math.min(0.3, (a.home[0] * CELL + CELL / 2 - a.x) / 40));
+    if (ex.light === 'g') { a.risk = null; if (a.bot === 'hard' && a.cd <= 0 && ex.t > 1) K.dash(a); return [drift, -1]; }
+    // Getting ready or frozen: careful bots stop early, careless ones sometimes take one step too many.
+    if (a.risk == null) a.risk = C.rnd(w) < ({ easy: 0.4, medium: 0.14, hard: 0.03 }[a.bot] ?? 0.14) ? 0.5 + C.rnd(w) * 0.5 : 0;
+    if (ex.light === 'y') return a.risk || a.bot === 'easy' ? [drift, -1] : [0, 0];
+    if (a.risk > 0) { a.risk = Math.max(0, a.risk - dt); return [0, -1]; }
+    return [0, 0];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const ex = w.ex, people = w.ac;
+    let changed = false;
+    ex.t -= dt;
+    if (ex.t <= 0) {
+      changed = true;
+      if (ex.light === 'g') { ex.light = 'y'; ex.t = 0.7; }
+      else if (ex.light === 'y') { ex.light = 'r'; ex.t = 1.6 + C.rnd(w) * 1.5; ex.seen = 0; C.say(w, 'Freeze!'); }
+      else { ex.light = 'g'; ex.t = 1.8 + C.rnd(w) * 2.2; C.say(w, 'Go!'); for (const a of people) a.ice = 0; }
+    }
+    if (ex.light === 'r') {
+      // A short moment to stop, then the owl remembers where everyone stands.
+      ex.seen += dt;
+      for (const a of people) {
+        if (ex.seen < GRACE || a.frozen) { a.mark = [a.x, a.y]; continue; }
+        if (!a.mark) a.mark = [a.x, a.y];
+        if (Math.hypot(a.x - a.mark[0], a.y - a.mark[1]) <= SLACK) continue;
+        C.fx(w, 'tag', a.x, a.y, a.col); C.say(w, `The owl saw ${C.nameOf(w, a)} move! Back to the start`);
+        // Sent back, you wait at the start for the next green.
+        K.place(w, a, a.home, 0.5); a.ice = 1; a.frozen = 1; a.risk = 0; a.mark = [a.x, a.y];
+      }
+    }
+    for (const a of people) {
+      if (a.frozen || a.y > CELL * 0.95) continue;
+      a.runs++; C.addPoints(w, a.id, 2); changed = true;
+      C.fx(w, 'score', a.x, a.y, '#f2cf6b'); C.say(w, `${C.nameOf(w, a)} made it! +2`);
+      K.place(w, a, a.home, 1); a.mark = [a.x, a.y];
+    }
+    if (w.clock >= ROUND) {
+      const best = Math.max(...people.map((a) => a.runs)), top = people.filter((a) => a.runs === best);
+      C.endRound(w, best ? `Time! ${top.map((a) => C.nameOf(w, a)).join(' and ')} made ${best} ${best === 1 ? 'run' : 'runs'}` : 'Time! The owl wins this one');
+      changed = true;
+    }
+    return changed;
+  },
+
+  pack: (a) => K.pack(a, a.runs || 0),
+  extra(w) { return { left: K.left(w, ROUND), light: w.ex.light }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · ${LIGHT[w.ex.light][1]}`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, light = sc.s.x.light || 'g';
+    C.drawMaze(c, sc, '#e3efd9', '#6f9a5b', 'rgba(0,0,0,.035)', () => {
+      c.fillStyle = 'rgba(242,207,107,.5)'; c.fillRect(0, 0, W, CELL);
+      c.fillStyle = 'rgba(157,187,232,.4)'; c.fillRect(0, H - CELL, W, CELL);
+      for (let k = 0; k < 14; k++) { c.fillStyle = k % 2 ? '#17181a' : '#fbf8f2'; c.fillRect(k * 30, CELL - 6, 30, 6); }
+    });
+    // The frame shows the light: green to run, yellow to get ready, red to freeze.
+    c.strokeStyle = LIGHT[light][0]; c.lineWidth = 8; c.strokeRect(4, 4, W - 8, H - 8);
+    drawOwl(c, W / 2, 26, light, sc.calm ? 0 : sc.time);
+    K.people(c, sc);
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], light = sc.s.x.light || 'g';
+    const tip = !me ? '' : me.f & 1 ? 'The owl saw you. Wait for green' : light === 'r' ? "Freeze! Don't move" : light === 'y' ? 'Get ready to stop' : 'Go! Run for the top';
+    return { chips: [[LIGHT[light][0], 'Owl', light === 'r' ? 'Awake' : light === 'y' ? 'Stirring' : 'Asleep'], ['#f2cf6b', 'Runs', String(me?.v || 0)], K.timeChip(sc.s.x)], btn: K.dashBtn(me), tip };
+  },
+};
+
+function drawOwl(c, x, y, light = 'g', time = 0) {
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 2, y + 16, 20, 6, 0, 0, 7); c.fill();
+  c.fillStyle = '#8a6a4a'; c.beginPath(); c.ellipse(x, y, 20, 22, 0, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(x - 17, y - 14); c.lineTo(x - 12, y - 27); c.lineTo(x - 5, y - 18); c.fill();
+  c.beginPath(); c.moveTo(x + 17, y - 14); c.lineTo(x + 12, y - 27); c.lineTo(x + 5, y - 18); c.fill();
+  c.fillStyle = '#d9c2a3'; c.beginPath(); c.ellipse(x, y + 6, 12, 12, 0, 0, 7); c.fill();
+  for (const s of [-1, 1]) {
+    c.fillStyle = '#fbf8f2'; C.circ(c, x + s * 8, y - 6, 7);
+    if (light === 'r') { c.fillStyle = '#e8735f'; C.circ(c, x + s * 8, y - 6, 4.5); c.fillStyle = '#17181a'; C.circ(c, x + s * 8, y - 5, 2.2); }
+    else if (light === 'y') { c.fillStyle = '#17181a'; C.circ(c, x + s * 8, y - 4, 2); c.fillStyle = '#8a6a4a'; c.fillRect(x + s * 8 - 7, y - 13, 14, 6); }
+    else { c.strokeStyle = '#17181a'; c.lineWidth = 2; c.beginPath(); c.arc(x + s * 8, y - 7, 4, 0.2, Math.PI - 0.2); c.stroke(); }
+  }
+  c.fillStyle = '#e9b949'; c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x + 3, y); c.lineTo(x, y + 6); c.fill();
+  if (light === 'g' && time) { c.fillStyle = 'rgba(23,24,26,.55)'; c.font = '700 12px system-ui, sans-serif'; c.fillText('z', x + 22 + Math.sin(time * 2) * 2, y - 16); c.fillText('z', x + 30, y - 26 + Math.sin(time * 2) * 2); }
+}
+/** Pictures for the rules chart: asleep, awake, the top. */
+function icon(c, kind = 'sleep') {
+  c.scale(1.7, 1.7);
+  if (kind === 'sleep') { drawOwl(c, 0, 2, 'g', 1); return; }
+  if (kind === 'awake') { drawOwl(c, 0, 2, 'r', 0); return; }
+  for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#17181a' : '#fbf8f2'; c.fillRect(-27 + k * 9, -16, 9, 6); }
+  C.drawPerson(c, { x: 0, y: 6, a: -Math.PI / 2, col: '#9dbbe8' }, 0, { calm: true }); K.star(c, 18, -2, 7);
+}
+
+
+return { drawOwl, icon, default: G };
+})();
+
+// ---- public/arena/glow-trails.js
+const __m22 = (() => {
+const C = __m4;
+const K = __m6;
+// Glow Trails: a light-trail maze game, an original Arcade game. Everyone leaves a glowing trail
+// that lasts a few seconds. Run into somebody else's trail and you get zapped: they score, you
+// are dizzy for a moment and then safe for a moment. Your own trail never hurts you.
+
+const { CELL, R } = K;
+const ROUND = 60, LIFE = 5, STEP = 0.1, TOUCH = R + 2;
+const STARTS = [[0, 10], [6, 0], [6, 10], [0, 0], [3, 10], [3, 0]];
+
+const G = {
+  id: 'glow-trails', name: 'Glow Trails', cols: 7, rows: 11, open: 0.8, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    K.everyone(w, (i) => STARTS[i % 6], () => ({ trail: [], tt: 0 }));
+    C.say(w, "Don't touch the other trails!");
+  },
+
+  speed: (w, a) => K.run(w, a, 108),
+  action(w, a) { K.dash(a); },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    // Hard bots cut in front of the nearest player; the rest roam. Everyone turns away from a trail ahead.
+    let v;
+    const prey = a.bot !== 'easy' ? K.nearest(a, w.ac.filter((q) => q !== a && !q.frozen && !(q.imm > 0))) : null;
+    if (prey && C.dist(a, prey) < CELL * 4) v = C.seek(w, a, prey.x + Math.cos(prey.a) * CELL * 1.5, prey.y + Math.sin(prey.a) * CELL * 1.5, dt);
+    else v = C.wander(w, a, dt);
+    // A trail ahead? Take the first clear way: straight on, either side, then back.
+    const look = { easy: 14, medium: 24, hard: 34 }[a.bot] ?? 24;
+    const bad = (dx, dy) => { const ax = a.x + dx * look, ay = a.y + dy * look; return C.hitWall(w.maze, ax, ay, 6) || w.ac.some((q) => q !== a && q.trail.some((p) => Math.hypot(p[0] - ax, p[1] - ay) < TOUCH + 8)); };
+    if (a.imm > 0 || (a.bot !== 'hard' && K.dawdle(w, a, dt)) || !(v[0] || v[1]) || !bad(v[0], v[1])) { a.dodge = null; return v; }
+    if (!a.dodge || bad(...a.dodge)) { a.dodge = [[-v[1], v[0]], [v[1], -v[0]], [-v[0], -v[1]]].find((d) => !bad(...d)) || [0, 0]; a.wt = null; a.path = null; }
+    return a.dodge;
+    return v;
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    for (const a of w.ac) {
+      a.trail = a.trail.filter((p) => w.time - p[2] < LIFE);
+      if (a.frozen || a.imm > 0) { a.trail = []; continue; }
+      a.tt -= dt;
+      const last = a.trail[a.trail.length - 1];
+      if (a.tt <= 0 && (!last || Math.hypot(last[0] - a.x, last[1] - a.y) > 5)) { a.trail.push([a.x, a.y, w.time]); a.tt = STEP; }
+    }
+    // Work out every zap first, so two players crossing at the same moment both get zapped.
+    const zaps = [];
+    for (const a of w.ac) {
+      if (a.frozen || a.imm > 0) continue;
+      // The newest bit of a trail is still under its owner, so bumping into a player is not a zap.
+      const by = w.ac.find((q) => q !== a && q.trail.some((p) => w.time - p[2] > 0.25 && Math.hypot(p[0] - a.x, p[1] - a.y) < TOUCH));
+      if (by) zaps.push([a, by]);
+    }
+    for (const [a, by] of zaps) {
+      C.addPoints(w, by.id, 1); changed = true;
+      C.fx(w, 'tag', a.x, a.y, by.col); C.say(w, `${C.nameOf(w, a)} hit ${C.nameOf(w, by)}'s trail! ${C.nameOf(w, by)} +1`);
+      K.daze(a, 1); a.imm = 3; a.trail = [];
+    }
+    if (w.clock >= ROUND) { C.endRound(w, 'Time! Lights out'); changed = true; }
+    return changed;
+  },
+
+  pack: (a) => K.pack(a),
+  extra(w) { return { left: K.left(w, ROUND) }; },
+
+  draw(c, sc) {
+    C.drawMaze(c, sc, '#1b1f33', '#5b6bbd', 'rgba(255,255,255,.025)');
+    // The trails are drawn from what this phone has seen: where each player has been in the last few seconds.
+    const key = `${sc.b.round}:${sc.b.maze?.ver}`;
+    if (mem.key !== key || sc.time < mem.at - 1) { mem.key = key; mem.tr = []; }
+    mem.at = sc.time;
+    sc.ac.forEach((p, i) => {
+      let t = mem.tr[i] || (mem.tr[i] = []);
+      if (p.f & 1 || p.f & 4) t = mem.tr[i] = [];
+      const last = t[t.length - 1];
+      if (!(p.f & 1 || p.f & 4) && (!last || Math.hypot(last[0] - p.x, last[1] - p.y) > 5)) { if (last && Math.hypot(last[0] - p.x, last[1] - p.y) > CELL * 1.5) t.length = 0; t.push([p.x, p.y, sc.time]); }
+      while (t.length && sc.time - t[0][2] > LIFE) t.shift();
+      c.lineCap = 'round';
+      for (let k = 1; k < t.length; k++) {
+        const age = (sc.time - t[k][2]) / LIFE;
+        c.strokeStyle = p.col; c.globalAlpha = Math.max(0.3, 0.95 - age * 0.7); c.lineWidth = 9 - age * 3;
+        c.beginPath(); c.moveTo(t[k - 1][0], t[k - 1][1]); c.lineTo(t[k][0], t[k][1]); c.stroke();
+      }
+      c.globalAlpha = 1; c.lineCap = 'butt';
+    });
+    K.people(c, sc);
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me];
+    const tip = !me ? '' : me.f & 1 ? 'Zapped! Back in a moment' : me.f & 4 ? 'Safe for a moment: no trail yet' : 'Cut in front of the others. Stay off their trails';
+    return { chips: [K.timeChip(sc.s.x)], btn: K.dashBtn(me), tip };
+  },
+};
+
+const mem = { key: '', at: 0, tr: [] };
+/** Pictures for the rules chart: your trail, a zap, the dash. */
+function icon(c, kind = 'trail') {
+  c.scale(1.7, 1.7);
+  const trail = (col, pts) => { c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.lineCap = 'butt'; };
+  if (kind === 'trail') { trail('#9dbbe8', [[-24, 12], [-6, 12], [-6, -4], [8, -4]]); C.drawPerson(c, { x: 12, y: -4, a: 0, col: '#9dbbe8' }, 0, { calm: true }); return; }
+  if (kind === 'zap') { trail('#f2cf6b', [[-24, -6], [24, -6]]); C.drawPerson(c, { x: 0, y: 4, a: -Math.PI / 2, col: '#86c9bb' }, 0, { calm: true }); K.stars(c, 0, -14, 0, true); return; }
+  const p = { x: 6, y: 0, a: 0, col: '#bfb0e3' }; trail('#bfb0e3', [[-26, 0], [-6, 0]]); C.drawPerson(c, p, 0, { calm: true }); K.dashLines(c, p, 13, 'rgba(255,255,255,.7)');
+}
+
+
+return { icon, default: G };
+})();
+
+// ---- public/arena/parcel-panic.js
+const __m23 = (() => {
+const C = __m4;
+const K = __m6;
+// Parcel Panic: a co-op delivery rush, an original Arcade game. Parcels pop up all over the
+// depot. Pick one up (one at a time) and carry it to the chute of the same color. Every parcel
+// is +1 for whoever sent it, and if the whole crew hits the target in time, everyone gets +2.
+
+const { CELL, R } = K;
+const ROUND = 70, TINT = ['#e8735f', '#7ea4d8', '#f2cf6b'], WORD = ['red', 'blue', 'yellow'];
+const CHUTES = [[0, 0], [6, 0], [3, 10]], STARTS = [[3, 5], [2, 5], [4, 5], [3, 4], [3, 6], [1, 5]];
+
+const G = {
+  id: 'parcel-panic', name: 'Parcel Panic', cols: 7, rows: 11, open: 0.6, kit: true, want: 3,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    K.everyone(w, (i) => STARTS[i % 6], () => ({ has: -1 }));
+    CHUTES.forEach((cell, k) => K.dropAt(w, `chute${k}`, cell));
+    w.ex = { done: 0, goal: 3 + w.ac.length * 5, t: 0 };
+    for (let k = 0; k < w.ac.length + 1; k++) spawn(w);
+    C.say(w, `Send ${w.ex.goal} parcels down the chutes!`);
+  },
+
+  speed: (w, a) => K.run(w, a) * (a.has >= 0 ? 0.93 : 1),
+  unpack: (f, v) => ({ has: v - 1 }),
+  action(w, a) { K.dash(a); },
+
+  bot(w, a, dt) {
+    if (a.frozen || K.dawdle(w, a, dt)) return [0, 0];
+    if (a.has >= 0) { const ch = w.it.find((it) => it.k === `chute${a.has}`); return C.seek(w, a, ch.x, ch.y, dt); }
+    // Go for the nearest parcel nobody closer is already going for.
+    const free = parcels(w).filter((p) => !w.ac.some((q) => q !== a && q.has < 0 && C.dist(q, p) < C.dist(a, p) - 20));
+    const p = K.nearest(a, free.length ? free : parcels(w));
+    return p ? C.seek(w, a, p.x, p.y, dt) : [0, 0];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const ex = w.ex;
+    let changed = false;
+    ex.t -= dt;
+    if (ex.t <= 0 && parcels(w).length < w.ac.length + 2) { spawn(w); ex.t = 1.1; }
+    for (const a of w.ac) {
+      if (a.frozen) continue;
+      if (a.has < 0) {
+        const p = parcels(w).find((it) => Math.hypot(it.x - a.x, it.y - a.y) < R + 12);
+        if (p) { w.it = w.it.filter((it) => it !== p); a.has = Number(p.k.slice(6)); C.fx(w, 'ring', a.x, a.y, TINT[a.has]); }
+        continue;
+      }
+      const ch = w.it.find((it) => it.k === `chute${a.has}`);
+      if (Math.hypot(ch.x - a.x, ch.y - a.y) > 30) continue;
+      C.addPoints(w, a.id, 1); ex.done++; changed = true;
+      C.fx(w, 'score', ch.x, ch.y, TINT[a.has]); C.say(w, `${C.nameOf(w, a)} sent a ${WORD[a.has]} parcel! ${ex.done} of ${ex.goal}`);
+      a.has = -1;
+      if (ex.done >= ex.goal) { for (const q of w.ac) C.addPoints(w, q.id, 2); C.endRound(w, `All ${ex.goal} parcels sent! +2 each`); return true; }
+    }
+    if (w.clock >= ROUND) { C.endRound(w, `Time! ${ex.done} of ${ex.goal} parcels sent`); changed = true; }
+    return changed;
+  },
+
+  pack: (a) => K.pack(a, a.has + 1),
+  extra(w) { return { left: K.left(w, ROUND), done: w.ex.done, goal: w.ex.goal }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · ${w.ex.done} of ${w.ex.goal} parcels`,
+
+  draw(c, sc) {
+    C.drawMaze(c, sc, '#ece6da', '#8c7b68', 'rgba(0,0,0,.04)');
+    for (const it of sc.it) if (it.k.startsWith('chute')) drawChute(c, it.x, it.y, TINT[Number(it.k.slice(5))]);
+    for (const it of sc.it) if (it.k.startsWith('parcel')) drawParcel(c, it.x, it.y + (sc.calm ? 0 : Math.sin(sc.time * 4 + it.n) * 1.5), TINT[Number(it.k.slice(6))]);
+    K.people(c, sc, { over: (p) => { if (p.has >= 0) drawParcel(c, p.x, p.y - R - 9, TINT[p.has], 0.8); } });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], x = sc.s.x;
+    const tip = !me ? '' : me.has >= 0 ? `Take it to the ${WORD[me.has]} chute` : 'Pick up a parcel';
+    return { chips: [['#86c9bb', 'Parcels', `${x.done}/${x.goal}`], K.timeChip(x)], btn: K.dashBtn(me), tip };
+  },
+};
+
+const parcels = (w) => w.it.filter((it) => it.k.startsWith('parcel'));
+function spawn(w) {
+  const used = new Set([...w.it.map((it) => C.ck(...C.cellOf(w.maze, it.x, it.y))), ...w.ac.map((a) => C.ck(...C.cellOf(w.maze, a.x, a.y)))]);
+  K.dropAt(w, `parcel${Math.floor(C.rnd(w) * 3)}`, C.takeCell(w, [3, 5], 0, 99, used));
+}
+function drawParcel(c, x, y, col, k = 1) {
+  c.save(); c.translate(x, y); c.scale(k, k);
+  c.fillStyle = 'rgba(0,0,0,.18)'; C.rr(c, -10, -6, 24, 20, 3);
+  c.fillStyle = '#c9a274'; C.rr(c, -12, -10, 24, 20, 3);
+  c.fillStyle = col; c.fillRect(-3, -10, 6, 20); c.fillRect(-12, -3, 24, 6);
+  c.restore();
+}
+function drawChute(c, x, y, col) {
+  c.fillStyle = C.shade(col, 0.6); C.rr(c, x - 24, y - 24, 48, 48, 10);
+  c.fillStyle = col; C.rr(c, x - 20, y - 20, 40, 40, 8);
+  c.fillStyle = '#17181a'; C.rr(c, x - 12, y - 12, 24, 24, 6);
+  c.fillStyle = 'rgba(255,255,255,.25)'; C.rr(c, x - 12, y - 12, 24, 6, 3);
+}
+/** Pictures for the rules chart: parcel, chute, the crew bonus. */
+function icon(c, kind = 'parcel') {
+  c.scale(1.7, 1.7);
+  if (kind === 'parcel') { drawParcel(c, 0, 2, TINT[0], 1.6); return; }
+  if (kind === 'chute') { drawChute(c, 0, 0, TINT[1]); drawParcel(c, 0, -20, TINT[1], 0.8); return; }
+  C.drawPerson(c, { x: -13, y: 4, a: 0, col: '#9dbbe8' }, 0, { calm: true }); C.drawPerson(c, { x: 13, y: 4, a: Math.PI, col: '#f2cf6b' }, 0, { calm: true }); K.star(c, 0, -14, 8);
+}
+
+
+return { drawParcel, drawChute, icon, default: G };
+})();
+
+// ---- public/arena/fort-friends.js
+const __m24 = (() => {
+const C = __m4;
+const K = __m6;
+// Fort Friends: co-op fort defense, an original Arcade game. Gremlins march from the edges to
+// the fort in the middle. Bop them by running into them, and tap Build to leave a turret that
+// zaps gremlins near it. Each gremlin that gets in costs a heart. Keep the fort standing for
+// the whole round and everyone gets a bonus.
+
+const { CELL, R } = K;
+const ROUND = 60, HEARTS = 5, FORT = [3, 5], REACH = CELL * 1.9, ZAP = 2, BUILD = 5, POOL = 26, PUFF = 0.9;
+const GATES = [[0, 0], [6, 0], [0, 10], [6, 10], [3, 0], [3, 10], [0, 5], [6, 5]];
+const STARTS = [[2, 5], [4, 5], [3, 4], [3, 6], [2, 4], [4, 6]];
+
+const G = {
+  id: 'fort-friends', name: 'Fort Friends', cols: 7, rows: 11, open: 0.65, kit: true, want: 3,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    K.everyone(w, (i) => STARTS[i % 6]);
+    w.ex = { hearts: HEARTS, t: 1.5, zap: [] };
+    C.say(w, 'Keep the gremlins out of the fort!');
+  },
+
+  speed: (w, a) => (a.kind === 'g' ? 66 * K.pace(w) * (1 + Math.max(0, w.clock) / 90) : K.run(w, a)),
+  button: () => 'Build',
+  action(w, a) {
+    if (a.kind !== 'p' || a.frozen || a.cd > 0) return;
+    a.cd = BUILD;
+    w.it = w.it.filter((it) => it.own !== a.id);
+    K.drop(w, 'turret', a.x, a.y, { own: a.id, t: 0.6 });
+    C.fx(w, 'ring', a.x, a.y, a.col);
+  },
+
+  bot(w, a, dt) {
+    const [fx, fy] = C.centre(...FORT);
+    if (a.kind === 'g') return C.seek(w, a, fx, fy, dt);
+    if (a.frozen) return [0, 0];
+    // Bop the gremlin nearest the fort that no closer friend is already after; build near the fort.
+    const gs = gremlins(w).sort((p, q) => Math.hypot(p.x - fx, p.y - fy) - Math.hypot(q.x - fx, q.y - fy));
+    const mine = gs.find((g) => !w.ac.some((q) => q !== a && q.kind === 'p' && C.dist(q, g) < C.dist(a, g) - 30)) || gs[0];
+    if (a.cd <= 0 && !w.it.some((it) => it.own === a.id) && Math.hypot(a.x - fx, a.y - fy) < CELL * 2.2 && Math.hypot(a.x - fx, a.y - fy) > CELL * 0.8) G.action(w, a);
+    if (!mine || K.dawdle(w, a, dt)) return C.seek(w, a, fx + (a.seat % 2 ? 60 : -60), fy + (a.seat % 3 ? 60 : -60), dt);
+    return C.seek(w, a, mine.x, mine.y, dt);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const ex = w.ex, [fx, fy] = C.centre(...FORT), people = w.ac.filter((a) => a.kind === 'p');
+    let changed = false;
+    // Gremlins come faster as the round goes on, and faster with a bigger crew.
+    ex.t -= dt;
+    if (ex.t <= 0) {
+      ex.t = Math.max(0.8, 2.3 - w.clock * 0.03) / (people.length * 0.5 * (1 + 0.17 * Math.max(0, people.length - 2)));
+      const gate = GATES[Math.floor(C.rnd(w) * GATES.length)], [x, y] = C.centre(...gate);
+      let g = w.ac.find((a) => a.kind === 'g' && !a.alive);
+      if (!g && w.ac.filter((a) => a.kind === 'g').length < POOL) { g = { id: `g${w.ac.length}`, kind: 'g', col: '#8fbf6a', a: 0, vx: 0, vy: 0, fix: 0 }; w.ac.push(g); }
+      if (g) Object.assign(g, { x, y, alive: 1, fix: (g.fix || 0) + 1, path: null, pt: 0 });
+    }
+    for (const a of people) a.puff = Math.max(0, (a.puff || 0) - dt);
+    const gone = (g) => { g.alive = 0; g.x = -40; g.y = -40; changed = true; };
+    for (const g of gremlins(w)) {
+      if (Math.hypot(g.x - fx, g.y - fy) < 22) {
+        ex.hearts--; C.fx(w, 'tag', fx, fy, '#e8735f'); C.say(w, `A gremlin got in! ${ex.hearts} ${ex.hearts === 1 ? 'heart' : 'hearts'} left`); gone(g);
+        if (ex.hearts <= 0) { C.endRound(w, 'The fort fell! Build it again'); return true; }
+        continue;
+      }
+      // A bop takes a breath: about a second before you can bop the next one.
+      const by = people.find((a) => !a.frozen && !(a.puff > 0) && C.dist(a, g) < R + 12);
+      if (by) { by.puff = PUFF; C.addPoints(w, by.id, 1); C.fx(w, 'score', g.x, g.y, '#8fbf6a'); gone(g); }
+    }
+    ex.zap = ex.zap.filter((z) => w.time - z[4] < 0.25);
+    for (const it of w.it) {
+      it.t -= dt;
+      if (it.t > 0) continue;
+      const g = K.nearest(it, gremlins(w).filter((q) => Math.hypot(q.x - it.x, q.y - it.y) < REACH && C.sees(w.maze, it.x, it.y, q.x, q.y)));
+      if (!g) continue;
+      it.t = ZAP; C.addPoints(w, it.own, 1); ex.zap.push([Math.round(it.x), Math.round(it.y), Math.round(g.x), Math.round(g.y), w.time]);
+      C.fx(w, 'score', g.x, g.y, '#f2cf6b'); gone(g);
+    }
+    if (w.clock >= ROUND) { for (const a of people) C.addPoints(w, a.id, 3); C.endRound(w, `The fort is safe with ${ex.hearts} ${ex.hearts === 1 ? 'heart' : 'hearts'}! +3 each`); changed = true; }
+    return changed;
+  },
+
+  pack: (a) => (a.kind === 'g' ? [64, 0, 0] : K.pack(a, 0, a.puff > 0 ? 8 : 0)),
+  extra(w) { return { left: K.left(w, ROUND), hearts: w.ex.hearts, zap: w.ex.zap.map((z) => z.slice(0, 4)) }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · ${w.ex.hearts} ${w.ex.hearts === 1 ? 'heart' : 'hearts'}`,
+
+  draw(c, sc) {
+    const [fx, fy] = C.centre(...FORT), x = sc.s.x;
+    C.drawMaze(c, sc, '#e6edd8', '#7a8f5c', 'rgba(0,0,0,.04)', () => {
+      c.fillStyle = 'rgba(232,115,95,.14)'; for (const g of GATES) { const [gx, gy] = C.centre(...g); C.circ(c, gx, gy, 20); }
+    });
+    for (const it of sc.it) { c.strokeStyle = 'rgba(242,207,107,.35)'; c.lineWidth = 2; c.setLineDash([5, 7]); c.beginPath(); c.arc(it.x, it.y, REACH, 0, 7); c.stroke(); c.setLineDash([]); drawTurret(c, it.x, it.y); }
+    drawFort(c, fx, fy, x.hearts ?? HEARTS);
+    for (const z of x.zap || []) { c.strokeStyle = '#f2cf6b'; c.lineWidth = 4; c.beginPath(); c.moveTo(z[0], z[1] - 8); c.lineTo((z[0] + z[2]) / 2 + 6, (z[1] + z[3]) / 2 - 6); c.lineTo(z[2], z[3]); c.stroke(); }
+    for (const p of sc.ac) if (p.kind === 'g' && p.alive) drawGremlin(c, p.x, p.y, p.a, sc.calm ? 0 : sc.time);
+    K.people(c, sc, { skip: (p) => p.kind === 'g' });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], x = sc.s.x;
+    return { chips: [['#e8735f', 'Fort', '♥'.repeat(Math.max(0, x.hearts)) || '0'], K.timeChip(x)], btn: K.dashBtn(me, 'Build'), tip: me ? 'Run into gremlins to bop them. Build a turret on their path' : '' };
+  },
+};
+
+const gremlins = (w) => w.ac.filter((a) => a.kind === 'g' && a.alive);
+function drawFort(c, x, y, hearts = HEARTS) {
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 2, y + 16, 24, 7, 0, 0, 7); c.fill();
+  c.fillStyle = '#b08968'; C.rr(c, x - 20, y - 12, 40, 28, 4);
+  c.fillStyle = '#c9a274'; for (const dx of [-20, -6, 8]) C.rr(c, x + dx, y - 20, 12, 12, 2);
+  c.fillStyle = '#6b4f38'; C.rr(c, x - 6, y + 2, 12, 14, 5);
+  c.fillStyle = '#e8735f'; c.beginPath(); c.moveTo(x, y - 20); c.lineTo(x, y - 36); c.lineTo(x + 12, y - 31); c.lineTo(x, y - 26); c.fill();
+  for (let k = 0; k < HEARTS; k++) { c.fillStyle = k < hearts ? '#e8735f' : 'rgba(23,24,26,.18)'; C.circ(c, x - 20 + k * 10, y + 26, 3.6); }
+}
+function drawTurret(c, x, y) {
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 2, y + 8, 12, 5, 0, 0, 7); c.fill();
+  c.fillStyle = '#6d7a8c'; C.rr(c, x - 9, y - 4, 18, 14, 4);
+  c.fillStyle = '#f2cf6b'; C.circ(c, x, y - 9, 6); c.fillStyle = '#fff7d6'; C.circ(c, x - 2, y - 11, 2);
+}
+function drawGremlin(c, x, y, a = 0, time = 0) {
+  const hop = time ? Math.abs(Math.sin(time * 9 + x)) * 2 : 0;
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 2, y + 6, 11, 5, 0, 0, 7); c.fill();
+  c.fillStyle = '#6fa052'; c.beginPath(); c.moveTo(x - 10, y - 4 - hop); c.lineTo(x - 15, y - 14 - hop); c.lineTo(x - 4, y - 9 - hop); c.fill();
+  c.beginPath(); c.moveTo(x + 10, y - 4 - hop); c.lineTo(x + 15, y - 14 - hop); c.lineTo(x + 4, y - 9 - hop); c.fill();
+  c.fillStyle = '#8fbf6a'; C.circ(c, x, y - hop, 11);
+  const ca = Math.cos(a) * 2, sa = Math.sin(a) * 2;
+  c.fillStyle = '#fff'; C.circ(c, x - 4 + ca, y - 2 - hop + sa, 3); C.circ(c, x + 4 + ca, y - 2 - hop + sa, 3);
+  c.fillStyle = '#17181a'; C.circ(c, x - 4 + ca * 1.5, y - 2 - hop + sa * 1.5, 1.5); C.circ(c, x + 4 + ca * 1.5, y - 2 - hop + sa * 1.5, 1.5);
+}
+/** Pictures for the rules chart: gremlin, turret, fort. */
+function icon(c, kind = 'gremlin') {
+  c.scale(1.7, 1.7);
+  if (kind === 'gremlin') { c.scale(1.6, 1.6); drawGremlin(c, 0, 2, Math.PI / 2); return; }
+  if (kind === 'turret') { c.scale(1.5, 1.5); drawTurret(c, -6, 4); c.strokeStyle = '#f2cf6b'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -6); c.lineTo(8, -2); c.lineTo(14, -10); c.stroke(); return; }
+  drawFort(c, 0, 0, 5);
+}
+
+
+return { drawFort, drawTurret, drawGremlin, icon, default: G };
+})();
+
+// ---- public/arena/shape-shifters.js
+const __m25 = (() => {
+const C = __m4;
+const K = __m6;
+// Shape Shifters: hide and seek in disguise, an original Arcade game. Hiders tap Shift to look
+// like a bush, a barrel or a crate, and score for every 10 seconds they stay hidden. The finder
+// taps Poke at anything that looks wrong: a hider is +2 (and they run off to hide again), a real
+// bush makes the finder dizzy. Everyone takes a turn as the finder. Nobody is ever out.
+
+const { CELL, R } = K;
+const ROUND = 60, HIDE = 5, PROPS = ['bush', 'barrel', 'crate'], POKE = 46, STAY = 10, REAL = 11;
+
+const G = {
+  id: 'shape-shifters', name: 'Shape Shifters', cols: 7, rows: 11, open: 0.6, kit: true, want: 4,
+  // finder 'computer': a computer finder and everybody hides (for one shared screen, where a finder would see everyone hide).
+  defaults: { finder: 'player' }, choices: { finder: ['player', 'computer'] },
+
+  setup(w) {
+    const used = new Set([C.ck(3, 5)]), solo = w.opts.finder === 'computer';
+    const it = solo ? null : w.people[(w.round - 1) % w.people.length].id;
+    K.everyone(w, (i) => (w.people[i].id === it ? [3, 5] : C.takeCell(w, [3, 5], 3, 9, used)), (p) => ({ it: p.id === it ? 1 : 0, prop: -1, hid: 0 }));
+    if (solo) w.ac.push(C.person(w, { id: 'finder', seat: 5, bot: 'medium' }, [3, 5], { name: 'Finder', it: 1, prop: -1, hid: 0, dash: 0, imm: 0, stun: 0, frozen: 0 }));
+    for (let k = 0; k < REAL; k++) K.dropAt(w, PROPS[k % 3], C.takeCell(w, [3, 5], 1, 99, used));
+    const f = finder(w);
+    f.ice = 1; f.frozen = 1;
+    w.ex = { found: 0, open: 0 };
+    C.say(w, solo ? 'Hide from the Finder!' : `${C.nameOf(w, f)} is the finder. Hide!`);
+  },
+
+  speed: (w, a) => (a.it ? K.run(w, a, 112) : a.prop >= 0 ? 62 * K.pace(w) : K.run(w, a, 104)),
+  unpack: (f, v) => ({ it: v === 9 ? 1 : 0, prop: v === 9 ? -1 : v - 1 }),
+  button: (a) => (a.it ? 'Poke' : 'Shift'),
+
+  action(w, a) {
+    if (a.frozen || a.cd > 0) return;
+    if (!a.it) { a.prop = (a.prop + 1) % 3; a.cd = 0.3; return; }
+    // Poke the nearest thing within reach: a hider is found, a real bush makes you dizzy.
+    a.cd = 1;
+    const things = [...w.ac.filter((q) => !q.it && !(q.imm > 0)), ...w.it].filter((q) => Math.hypot(q.x - a.x, q.y - a.y) < POKE);
+    const t = K.nearest(a, things);
+    C.fx(w, 'ring', a.x + Math.cos(a.a) * 14, a.y + Math.sin(a.a) * 14, '#ffffff');
+    if (!t) return;
+    if (t.kind === 'p') { found(w, a, t); return; }
+    K.daze(a, 1.3); C.fx(w, 'tag', t.x, t.y, '#8fbf6a'); C.say(w, `Just a ${t.k}! ${C.nameOf(w, a)} is dizzy`);
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    const f = finder(w);
+    if (a.it) {
+      // Chase anyone not in disguise; otherwise roam and poke some of the things passed on the way.
+      const plain = K.nearest(a, w.ac.filter((q) => !q.it && q.prop < 0 && !(q.imm > 0) && C.dist(a, q) < CELL * 3.5 && C.sees(w.maze, a.x, a.y, q.x, q.y)));
+      if (plain) return C.seek(w, a, plain.x, plain.y, dt);
+      a.chk = a.chk || new Set();
+      const near = [...w.ac.filter((q) => !q.it && !(q.imm > 0)), ...w.it].find((q) => Math.hypot(q.x - a.x, q.y - a.y) < POKE - 8 && !a.chk.has(q.n ? `i${q.n}` : q.id));
+      if (near && a.cd <= 0) {
+        const moving = near.kind === 'p' && near.moving;
+        a.chk.add(near.n ? `i${near.n}` : near.id);
+        if (moving || C.rnd(w) < ({ easy: 0.18, medium: 0.32, hard: 0.5 }[a.bot] ?? 0.32)) G.action(w, a);
+        if (a.chk.size > 9) a.chk.clear();
+      }
+      return C.wander(w, a, dt);
+    }
+    // Hiders: find a spot beside a real one, put on its look, and keep still. Move on if the finder is poking around.
+    if (!a.spot || a.imm > 2) { const p = w.it[Math.floor(C.rnd(w) * w.it.length)]; a.spot = [p.x + (C.rnd(w) < 0.5 ? -1 : 1) * 30, p.y, PROPS.indexOf(p.k)]; a.wait = 6 + C.rnd(w) * 14; }
+    const [sx, sy, kind] = a.spot, there = Math.hypot(sx - a.x, sy - a.y) < 34 || (C.cellOf(w.maze, a.x, a.y).join() === C.cellOf(w.maze, sx, sy).join());
+    if (!there) { if (a.prop >= 0 && C.dist(a, f) > CELL * 3) a.prop = -1; return C.seek(w, a, sx, sy, dt); }
+    if (a.prop !== kind) a.prop = kind < 0 ? 0 : kind;
+    a.wait -= dt;
+    if (a.wait <= 0 && C.dist(a, f) > CELL * 4) a.spot = null;
+    return [0, 0];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    const f = finder(w), ex = w.ex;
+    let changed = false;
+    if (!ex.open && w.clock >= HIDE) { ex.open = 1; f.ice = 0; f.frozen = 0; C.say(w, 'Ready or not!'); changed = true; }
+    for (const a of w.ac) {
+      if (a.it) continue;
+      // Out of disguise and touched by the finder: found.
+      if (ex.open && a.prop < 0 && !(a.imm > 0) && !f.frozen && C.dist(a, f) < R * 2) { found(w, f, a); changed = true; continue; }
+      if (!ex.open || a.imm > 0) continue;
+      a.hid += dt;
+      if (a.hid >= STAY) { a.hid -= STAY; C.addPoints(w, a.id, 1); changed = true; if (C.isPerson(w, a)) C.say(w, `${C.nameOf(w, a)} is still hidden! +1`); }
+    }
+    if (w.clock >= ROUND) { C.endRound(w, ex.found ? `Time! ${C.nameOf(w, f)} found ${ex.found}` : `Time! Nobody was found`); changed = true; }
+    return changed;
+  },
+
+  pack: (a) => K.pack(a, a.it ? 9 : a.prop + 1),
+  extra(w) { return { left: K.left(w, ROUND), hide: w.phase === 'play' ? Math.max(0, Math.ceil(HIDE - w.clock)) : HIDE }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · ${w.opts.finder === 'computer' ? 'Hide from the Finder' : `${C.nameOf(w, finder(w))} is the finder`}`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, me = sc.ac[sc.me], x = sc.s.x;
+    C.drawMaze(c, sc, '#e9efdc', '#7d9268', 'rgba(0,0,0,.04)');
+    for (const it of sc.it) drawProp(c, it.x, it.y, PROPS.indexOf(it.k));
+    for (const p of sc.ac) {
+      if (p.it || p.prop < 0) continue;
+      // A hider in disguise looks just like the real thing. It wobbles while it moves, and your own shows a ring.
+      const wob = p.f & 64 && !sc.calm ? Math.sin(sc.time * 16) * 0.12 : 0;
+      drawProp(c, p.x, p.y, p.prop, wob);
+      if (p.me) { c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(p.x, p.y, R + 6, 0, 7); c.stroke(); c.fillStyle = '#e255b4'; c.beginPath(); c.moveTo(p.x - 5, p.y - R - 15); c.lineTo(p.x + 5, p.y - R - 15); c.lineTo(p.x, p.y - R - 8); c.fill(); }
+      if (p.f & 1) K.stars(c, p.x, p.y - R - 6, sc.time, sc.calm);
+    }
+    K.people(c, sc, { skip: (p) => !p.it && p.prop >= 0, over: (p) => { if (p.it) drawLens(c, p.x + Math.cos(p.a) * 15, p.y + Math.sin(p.a) * 15); } });
+    C.drawFx(c, sc.parts);
+    // The finder's own screen stays covered while everyone hides.
+    if (me?.it && x.hide > 0 && sc.s.ph !== 'end') {
+      c.fillStyle = '#232a45'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#ecedee'; c.textAlign = 'center'; c.font = '600 22px system-ui, sans-serif'; c.fillText('No peeking!', W / 2, H / 2 - 30);
+      c.font = '300 72px system-ui, sans-serif'; c.fillText(String(x.hide), W / 2, H / 2 + 50); c.textAlign = 'start';
+    }
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], x = sc.s.x;
+    const tip = !me ? '' : me.it ? (x.hide > 0 ? 'Wait while they hide' : me.f & 1 ? 'That one was real! Dizzy' : 'Walk up to anything that looks wrong and tap Poke') : me.prop < 0 ? 'Tap Shift to put on a disguise' : me.f & 64 ? 'You wobble when you move. Hold still!' : `You look like a ${PROPS[me.prop]}. Hold still`;
+    return { chips: [K.timeChip(x)], btn: me?.it ? (me.w > 0 ? { label: 'Poke', dim: 1 } : { label: 'Poke' }) : { label: 'Shift' }, tip };
+  },
+};
+
+const finder = (w) => w.ac.find((a) => a.it);
+function found(w, f, a) {
+  C.addPoints(w, f.id, 2); w.ex.found++;
+  C.fx(w, 'score', a.x, a.y, a.col); C.say(w, `${C.nameOf(w, f)} found ${C.nameOf(w, a)}! +2`);
+  a.prop = -1; a.hid = 0; a.spot = null;
+  const far = C.cellsBetween(w, C.cellOf(w.maze, f.x, f.y), 6, 99);
+  K.place(w, a, far.length ? far[Math.floor(C.rnd(w) * far.length)] : [0, 0], 4);
+}
+function drawProp(c, x, y, kind, tilt = 0) {
+  c.save(); c.translate(x, y); c.rotate(tilt);
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(2, 9, 14, 5, 0, 0, 7); c.fill();
+  if (kind === 0) { c.fillStyle = '#5f8f4e'; C.circ(c, -6, 2, 9); C.circ(c, 6, 2, 9); C.circ(c, 0, -5, 10); c.fillStyle = '#7fb069'; C.circ(c, -3, -6, 4); C.circ(c, 6, 0, 3); }
+  else if (kind === 1) { c.fillStyle = '#9a6a43'; C.rr(c, -10, -13, 20, 26, 6); c.fillStyle = '#6d7a8c'; c.fillRect(-10, -8, 20, 3); c.fillRect(-10, 5, 20, 3); c.fillStyle = 'rgba(255,255,255,.18)'; C.rr(c, -7, -11, 4, 22, 2); }
+  else { c.fillStyle = '#c9a274'; C.rr(c, -12, -12, 24, 24, 3); c.strokeStyle = '#9a7a52'; c.lineWidth = 2.5; c.strokeRect(-9, -9, 18, 18); c.beginPath(); c.moveTo(-9, -9); c.lineTo(9, 9); c.stroke(); }
+  c.restore();
+}
+function drawLens(c, x, y) {
+  c.strokeStyle = '#3b3f46'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 6, 0, 7); c.stroke(); c.beginPath(); c.moveTo(x + 4, y + 4); c.lineTo(x + 10, y + 10); c.stroke();
+  c.fillStyle = 'rgba(157,187,232,.5)'; C.circ(c, x, y, 5);
+}
+/** Pictures for the rules chart: a disguise, the finder, a real bush. */
+function icon(c, kind = 'hide') {
+  c.scale(1.7, 1.7);
+  if (kind === 'hide') { drawProp(c, -14, 2, 1); drawProp(c, 12, 2, 0); c.fillStyle = '#fff'; C.circ(c, 9, 1, 2.6); C.circ(c, 16, 1, 2.6); c.fillStyle = '#17181a'; C.circ(c, 9.6, 1, 1.3); C.circ(c, 16.6, 1, 1.3); return; }
+  if (kind === 'poke') { C.drawPerson(c, { x: -12, y: 2, a: 0, col: '#f2cf6b' }, 0, { calm: true }); drawLens(c, 4, 2); drawProp(c, 20, 2, 2); return; }
+  drawProp(c, 0, 4, 0); K.stars(c, 0, -14, 0, true);
+}
+
+
+return { drawProp, icon, default: G };
+})();
+
 // ---- public/arena/action.js
 const __m2 = (() => {
 const crownKeeper = __m3.default;
@@ -1970,18 +3323,30 @@ const tailTuggers = __m12.default;
 const munchMeadow = __m13.default;
 const pelletPatrol = __m14.default;
 const snowballShowdown = __m15.default;
+const puckPals = __m16.default;
+const sheepShuffle = __m17.default;
+const hopAcross = __m18.default;
+const puddleKarts = __m19.default;
+const slideStones = __m20.default;
+const statueSprint = __m21.default;
+const glowTrails = __m22.default;
+const parcelPanic = __m23.default;
+const fortFriends = __m24.default;
+const shapeShifters = __m25.default;
 // The action games (December 2026): twenty original arcade games on the maze chase rules
 // (chase.js) and the shared kit (kit.js). One line per game here puts it on every phone, in the
 // rules pictures and in the scorekeeper build.
 
 const ACTION = [crownKeeper, hotSprout, paintParade, bumperBlobs, seedPoppers,
-  blobChase, tailTuggers, munchMeadow, pelletPatrol, snowballShowdown];
+  blobChase, tailTuggers, munchMeadow, pelletPatrol, snowballShowdown,
+  puckPals, sheepShuffle, hopAcross, puddleKarts, slideStones,
+  statueSprint, glowTrails, parcelPanic, fortFriends, shapeShifters];
 
 return { ACTION };
 })();
 
 // ---- public/arena/zombie-escape.js
-const __m16 = (() => {
+const __m26 = (() => {
 const C = __m4;
 // Zombie Escape: an original Arcade maze game. Night in a graveyard maze: find the key to open the
 // gate and get out. Find a blaster to defend yourself; a blasted zombie flops over and snores for a
@@ -2234,7 +3599,7 @@ return { drawZombie, icon, default: G };
 })();
 
 // ---- public/arena/gem-heist.js
-const __m17 = (() => {
+const __m27 = (() => {
 const C = __m4;
 // Gem Heist: an original Arcade maze game. Sneak past guard robots and their flashlights, grab gems
 // and carry them back to the van. Stepping into a flashlight sends you back to the van and drops
@@ -2424,7 +3789,7 @@ return { cone, icon, default: G };
 })();
 
 // ---- public/arena/yeti-tag.js
-const __m18 = (() => {
+const __m28 = (() => {
 const C = __m4;
 // Yeti Tag: freeze tag in a snowy maze, an original Arcade game. One player is the Yeti; a touch
 // freezes you into an ice block. Stand next to a frozen friend for a second to thaw them. The Yeti
@@ -2555,7 +3920,7 @@ return { drawYeti, icon, default: G };
 })();
 
 // ---- public/arena/flag-raid.js
-const __m19 = (() => {
+const __m29 = (() => {
 const C = __m4;
 // Flag Raid: capture the flag in a maze, an original Arcade game. Two teams, a flag at each end.
 // Sneak into the other half, grab their flag and carry it home. On their side a tag sends you back
@@ -2716,10 +4081,10 @@ const __m0 = (() => {
 const { floatStick, readPad, buzz } = __m1;
 const { ACTION } = __m2;
 const C = __m4;
-const zombie = __m16.default;
-const heist = __m17.default;
-const yeti = __m18.default;
-const flag = __m19.default;
+const zombie = __m26.default;
+const heist = __m27.default;
+const yeti = __m28.default;
+const flag = __m29.default;
 // The maze chase games (Zombie Escape, Gem Heist, Yeti Tag, Flag Raid) on one tablet or phone, for
 // the scorekeeper's "Play on this phone": 1 to 4 people round the same screen, each with their own
 // pad and action button (players 2 and 4 sit across, so their buttons are upside down for them).
@@ -2743,7 +4108,7 @@ function play(container, o) {
   const want = G.want || { 'zombie-escape': 2, 'gem-heist': 2, 'yeti-tag': 4, 'flag-raid': 4 }[G.id];
   const botCount = o.bots != null ? o.bots : Math.max(0, want - humans.length);
   const people = [...humans.map((n, i) => ({ id: `p${i}`, name: n })), ...Array.from({ length: botCount }, (_, i) => ({ id: `bot${i}`, name: BOT_NAMES[i] || 'Bot', bot: o.botLevel || 'easy' }))];
-  const w = C.create(G, people, { rounds: o.rounds, speed: o.speed, night: 'off' }, Math.floor(Math.random() * 1e9));
+  const w = C.create(G, people, { rounds: o.rounds, speed: o.speed, night: 'off', finder: 'computer' }, Math.floor(Math.random() * 1e9));
   w.clock = -1;
   container.textContent = '';
   const box = document.createElement('div');
