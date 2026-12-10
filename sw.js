@@ -17,7 +17,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-10-battle-faces-1";
+const APP_VERSION = "2026-12-10-battle-faces-wb";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
@@ -36,6 +36,7 @@ const APP_FILES = [
   "./maze-chase.js",
   "./solo-puzzles.js",
   "./mini-games.js",
+  "./fleet-fx.js",
   "./grid-games.js",
   "./bingo-caller.js",
   "./table-tools.js",
