@@ -224,7 +224,10 @@
 /* Who goes first: the mini game plays on a dark felt, the same look as House Rules' table. */
 .table-tool-first-pick {
     min-width: 0;
-    background: #10261b;
+    /* The phone's Table setting (index.html, table-looks.js); House Rules' dark green by default. */
+    background-color: var(--sk-felt, #10261b);
+    background-image: var(--sk-felt-img, none);
+    background-size: var(--sk-felt-size, auto);
     color: #fff;
     border-radius: 16px;
     min-height: 320px;
