@@ -75,7 +75,8 @@ function wallRects(m) {
 }
 /** Does a circle at (x, y) with radius rad touch a wall (or leave the arena)? */
 function hitWall(m, x, y, rad) {
-  if (x < rad || y < rad || x > m.cols * CELL - rad || y > m.rows * CELL - rad) return true;
+  // A room whose edges wrap round (m.wrap, open space) has no outside.
+  if (!m.wrap && (x < rad || y < rad || x > m.cols * CELL - rad || y > m.rows * CELL - rad)) return true;
   // Only the walls round the nearby cells can touch it (rad is always under half a cell).
   const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), r2 = rad * rad, hw = WALL / 2;
   const box = (a, b, w, h) => { const nx = x < a ? a : x > a + w ? a + w : x, ny = y < b ? b : y > b + h ? b + h : y; return (x - nx) ** 2 + (y - ny) ** 2 < r2; };
@@ -225,6 +226,57 @@ function guide(m, b, dx, dy, rad) {
   return [dx, dy];
 }
 
+// ------------------------------------------------------------------ vehicles and flight (December 2026)
+// A game picks one with `mover` (see chase.js); the phone moves your own actor with the same one, so a
+// tank feels like a tank before the server hears about it. o = { speed, rad, pace } plus what each takes.
+
+/** A tank: the body swings round toward your push and only rolls the way it faces. */
+function tank(m, b, ix, iy, dt, o) {
+  drive(m, b, ix, iy, dt, { speed: o.speed, turn: o.turn || 4.4, grip: o.grip || 9, rad: o.rad });
+}
+/** A kart: quick to turn, slow to grip, so it slides out of a corner. */
+function kart(m, b, ix, iy, dt, o) {
+  drive(m, b, ix, iy, dt, { speed: o.speed, turn: o.turn || 6.5, grip: o.grip || 2.6, rad: o.rad });
+}
+/**
+ * Flying: a push is thrust, and letting go glides. How long the glide lasts follows the Speed option
+ * (o.pace): on Gentle a ship stops almost at once, on Fast it drifts a long way. Walls bounce it softly;
+ * in a room that wraps (m.wrap) it comes back in on the other side.
+ */
+function fly(m, b, ix, iy, dt, o) {
+  const mag = Math.min(1, Math.hypot(ix, iy)), pace = o.pace || 1;
+  const answer = pace < 0.9 ? 8 : pace > 1.1 ? 2.4 : 3.4, drag = pace < 0.9 ? 6 : pace > 1.1 ? 0.6 : 1.1;
+  b.vx = b.vx || 0; b.vy = b.vy || 0;
+  if (mag > 0.15) {
+    const k = Math.min(1, answer * dt), pw = Math.min(1, mag * 1.6);
+    b.vx += ((ix / mag) * o.speed * pw - b.vx) * k; b.vy += ((iy / mag) * o.speed * pw - b.vy) * k;
+    const d = angDiff(Math.atan2(iy, ix) - b.a); b.a = angDiff(b.a + Math.sign(d) * Math.min(Math.abs(d), 11 * dt));
+  } else { const k = Math.max(0, 1 - drag * dt); b.vx *= k; b.vy *= k; if (Math.hypot(b.vx, b.vy) < 2) b.vx = b.vy = 0; }
+  const nx = b.x + b.vx * dt;
+  if (!hitWall(m, nx, b.y, o.rad)) b.x = nx; else b.vx *= -0.45;
+  const ny = b.y + b.vy * dt;
+  if (!hitWall(m, b.x, ny, o.rad)) b.y = ny; else b.vy *= -0.45;
+  wrap(m, b);
+}
+/** In a room that wraps, bring a thing that left one edge back in at the other. */
+function wrap(m, b) {
+  if (!m.wrap) return b;
+  const W = m.cols * CELL, H = m.rows * CELL;
+  if (b.x < 0 || b.x >= W) b.x = ((b.x % W) + W) % W;
+  if (b.y < 0 || b.y >= H) b.y = ((b.y % H) + H) % H;
+  return b;
+}
+/** The short way from a to b as [dx, dy] (through an edge in a room that wraps). */
+function gap(m, ax, ay, bx, by) {
+  let dx = bx - ax, dy = by - ay;
+  if (m.wrap) {
+    const W = m.cols * CELL, H = m.rows * CELL;
+    if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
+    if (dy > H / 2) dy -= H; else if (dy < -H / 2) dy += H;
+  }
+  return [dx, dy];
+}
+
 /** Move a bouncing shot along; returns how many walls it bounced off this step. */
 function flyShot(m, s, dt, rad) {
   let bounces = 0;
@@ -255,7 +307,7 @@ function traceShot(m, x, y, a, { rad = 3.5, maxB = 3, steps = 110, stepLen = 6 }
   return null;
 }
 
-return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, walk, guide, flyShot, traceShot };
+return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, walk, guide, tank, kart, fly, wrap, gap, flyShot, traceShot };
 })();
 
 // ---- public/arena/stick.js
@@ -352,8 +404,300 @@ function buzz(ms = 12) {
 return { floatStick, readPad, buzz };
 })();
 
-// ---- public/arena/maze-hunters.js
+// ---- public/arena/juice.js
 const __m3 = (() => {
+
+// The juice pack (December 2026): what a hit, a goal or a point looks and sounds like on a screen.
+// Before, every effect from the server was one growing ring and a few dots, in silence, with its own
+// copy of the table in House Rules and in the scorekeeper. Now both apps make one of these per game
+// screen and feed it the same effect events (chase.js fx(): kind, place, color, size, direction):
+//   - particles by kind: sparks, puffs, drops, confetti, stars, and the old ring and dots
+//   - a "+1" that floats up off whoever scored (chase.js addPoints sends it)
+//   - screen shake by size, a white flash on the spot, and squash and stretch for whoever stands there
+//   - a tiny freeze on this screen only when it happens to you (the server never pauses)
+//   - a sound for each kind (sound.js), played through whatever the app passes in as sfx
+// Reduce motion: no shake, no flash, no freeze, no squash, no flying bits. The ring stays as a still
+// circle and the "+1" stays as still text, so nothing is lost. Sound is not motion and still plays.
+// Nothing here changes a rule: it only draws and plays what the server already decided.
+
+// kind: [particles, particle type, shake (0 to 3), flash, freeze ms, sound]
+const T = (n, p, shake = 0, flash = 0, freeze = 0, snd = '') => ({ n, p, shake, flash, freeze, snd });
+const KINDS = {
+  // The first thirty games' kinds (they send these already)
+  ring: T(0, 'dot'),
+  thaw: T(6, 'drop', 0, 0, 0, 'bloop'),
+  splat: T(8, 'puff', 1, 0, 0, 'splat'),
+  splash: T(14, 'drop', 1, 0, 0, 'splash'),
+  pop: T(10, 'puff', 1, 0, 0, 'bloop'),
+  bloom: T(22, 'confetti', 2, 1, 70, 'bloop'),
+  zap: T(14, 'spark', 2, 1, 70, 'zap'),
+  eaten: T(18, 'puff', 2, 0, 60, 'bonk'),
+  rise: T(12, 'spark', 0, 0, 0, 'power'),
+  caught: T(14, 'puff', 2, 1, 70, 'bonk'),
+  bank: T(16, 'confetti', 0, 0, 0, 'ding'),
+  freeze: T(14, 'spark', 1, 1, 60, 'crack'),
+  score: T(20, 'confetti', 1, 0, 0, 'ding'),
+  tag: T(12, 'star', 2, 1, 70, 'bonk'),
+  // Round 2: shots and vehicles
+  pew: T(4, 'spark', 0, 0, 0, 'pew'),
+  toss: T(0, 'none', 0, 0, 0, 'toss'),
+  fizz: T(8, 'drop', 0, 0, 0, 'fizz'),
+  bounce: T(4, 'spark', 0, 0, 0, 'blip'),
+  thud: T(6, 'puff', 0, 0, 0, 'thud'),
+  bonk: T(12, 'star', 2, 1, 70, 'bonk'),
+  soak: T(22, 'drop', 2, 1, 80, 'splash'),
+  boing: T(8, 'spark', 1, 0, 0, 'boing'),
+  crack: T(12, 'chip', 1, 0, 0, 'crack'),
+  squeak: T(6, 'star', 0, 0, 0, 'squeak'),
+  power: T(14, 'spark', 0, 1, 0, 'power'),
+  revive: T(16, 'star', 0, 1, 0, 'revive'),
+  zip: T(5, 'puff', 0, 0, 0, 'zip'),
+  scoop: T(5, 'spark', 0, 0, 0, 'blip'),
+  goal: T(30, 'confetti', 3, 1, 90, 'cheer'),
+  horn: T(0, 'none', 0, 0, 0, 'horn'),
+  stomp: T(18, 'puff', 3, 0, 80, 'stomp'),
+  // Maze Hunters (its own screen draws its own bits; from here it takes the shake and the sound)
+  boom: T(18, 'spark', 3, 1, 80, 'thud'),
+  dent: T(4, 'spark', 1, 0, 0, 'blip'),
+  pick: T(10, 'spark', 0, 0, 0, 'power'),
+  shield: T(6, 'spark', 1, 0, 0, 'boing'),
+  shift: T(0, 'none', 2, 0, 0, 'horn'),
+};
+const DEFAULT = T(10, 'dot');
+const WHITE = '#ffffff';
+
+/**
+ * o: { sfx(name, { gap }), sounds: a game's own { kind: sound name or '' }, reduce(): is Reduce motion on,
+ *      shared: one screen for everybody (the scorekeeper), so nothing is "mine",
+ *      bits: false for a screen that draws its own particles (Maze Hunters) and wants only the shake, freeze and sound }.
+ */
+function makeJuice(o = {}) {
+  const sfx = o.sfx || (() => false), reduce = o.reduce || (() => false), own = o.sounds || {};
+  let parts = [], bumps = [], shakeAmp = 0, shakeAt = 0, shakeFor = 0.3, freezeTo = 0, lastFreeze = -1e9;
+  const play = (name, gap = 90) => { if (name) sfx(name, { gap }); };
+
+  /** One effect event. f = [n, kind, x, y, color, size, direction]; mine: it happened to (or right beside) this screen's own person. */
+  function burst(f, now, mine = false) {
+    const k = String(f[1]), x = f[2], y = f[3], col = f[4] || WHITE, size = f[5] || 0, dir = f[6], calm = reduce();
+    if (k[0] === '+' || k[0] === '-') {
+      // Points: a number that floats up (or just sits there, under Reduce motion). The sound is for your own.
+      parts.push({ t: 'text', text: k[0] === '-' ? `−${k.slice(1)}` : k, x, y, vy: calm ? 0 : -34, c: col, life: 0.9, max: 0.9, r: Math.abs(Number(k)) > 2 ? 17 : 14 });
+      if (mine || o.shared) play(Math.abs(Number(k)) >= 3 ? 'ding' : 'blip', 120);
+      return;
+    }
+    const K = KINDS[k] || DEFAULT, big = size || 1, snd = k in own ? own[k] : K.snd;
+    play(snd);
+    const bits = o.bits !== false;
+    if (bits && K.p !== 'none') parts.push({ t: 'ring', x, y, r: calm ? 12 + big * 3 : 4, grow: calm ? 0 : 150 + big * 20, c: col, life: 0.45, max: 0.45 });
+    if (calm) return;
+    const n = bits ? Math.round(K.n * (0.7 + big * 0.3)) : 0;
+    for (let j = 0; j < n; j++) parts.push(piece(K.p, x, y, col, j, dir, big));
+    if (bits && K.flash) parts.push({ t: 'flash', x, y, r: 16 + big * 6, c: WHITE, life: 0.1, max: 0.1 });
+    const shake = Math.max(K.shake, size >= 3 ? 3 : 0);
+    if (shake) {
+      // Someone else's bump far away barely moves your screen; your own, or a huge one, shakes it properly.
+      const amp = [0, 2.5, 5, 9][Math.min(3, shake)] * (mine ? 1 : o.shared ? 0.6 : shake >= 3 ? 0.7 : 0.3);
+      if (amp > shakeLeft(now)) { shakeAmp = amp; shakeAt = now; shakeFor = 0.22 + shake * 0.06; }
+      bumps.push({ x, y, at: now });
+      if (bumps.length > 12) bumps.shift();
+    }
+    if (K.freeze && (mine || (o.shared && shake >= 3)) && now - lastFreeze > 400) { lastFreeze = now; freezeTo = now + Math.min(90, K.freeze + (big - 1) * 10); }
+  }
+  const shakeLeft = (now) => { const u = (now - shakeAt) / 1000 / shakeFor; return u >= 1 || u < 0 ? 0 : shakeAmp * (1 - u); };
+
+  return {
+    burst,
+    get parts() { return parts; },
+    /** Move the flying bits on. */
+    tick(dt) {
+      for (const p of parts) {
+        p.life -= dt;
+        if (p.t === 'ring') p.r += (p.grow || 0) * dt;
+        else if (p.vx != null || p.vy != null) {
+          p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt;
+          if (p.g) p.vy += p.g * dt;
+          if (p.drag) { const k = Math.max(0, 1 - p.drag * dt); p.vx *= k; p.vy *= k; }
+          if (p.spin) p.rot = (p.rot || 0) + p.spin * dt;
+        }
+      }
+      parts = parts.filter((p) => p.life > 0);
+      if (parts.length > 400) parts.splice(0, parts.length - 400);
+    },
+    /** How far to nudge the whole picture right now: [dx, dy] in arena units. */
+    offset(now) {
+      const a = reduce() ? 0 : shakeLeft(now);
+      return a ? [Math.sin(now / 13) * a, Math.cos(now / 17) * a] : [0, 0];
+    },
+    /** Is this screen holding its picture still for a hit? (Your own stick and the server carry on.) */
+    frozen(now) { return !reduce() && now < freezeTo; },
+    /** Squash and stretch for something standing at (x, y): 0, or up to about 0.3 just after a bump there. */
+    squash(x, y, now) {
+      if (reduce()) return 0;
+      let q = 0;
+      for (const b of bumps) { const u = (now - b.at) / 260; if (u >= 0 && u < 1 && Math.hypot(b.x - x, b.y - y) < 30) q = Math.max(q, Math.sin(u * Math.PI) * 0.3 * (1 - u * 0.4)); }
+      return q;
+    },
+    /** The countdown's beeps: n is the number on screen (3, 2, 1), 0 for go. */
+    count(n) { play(n > 0 ? 'beep' : 'go', 300); },
+    /** A round just ended: a cheer, and confetti over a room W by H (not under Reduce motion). */
+    cheer(W, H) {
+      play('cheer', 1500);
+      if (reduce()) return;
+      for (let j = 0; j < 70; j++) parts.push({ t: 'confetti', x: Math.random() * W, y: -10 - Math.random() * H * 0.3, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 120, g: 60, c: CONFETTI[j % CONFETTI.length], life: 1.6 + Math.random() * 0.8, max: 2.4, r: 3 + Math.random() * 2.5, rot: Math.random() * 7, spin: (Math.random() - 0.5) * 12 });
+    },
+    /** A one-off sound from the screen itself (a button that charges, say). */
+    play,
+    clear() { parts = []; bumps = []; shakeAmp = 0; freezeTo = 0; },
+  };
+}
+const CONFETTI = ['#e8735f', '#f2cf6b', '#86c9bb', '#9dbbe8', '#e6b3c8', '#ffffff'];
+
+function piece(type, x, y, col, j, dir, big) {
+  // With a direction the bits fan out that way (a shot's sparks fly on, a splash goes up the bank).
+  const a = dir ? dir + (Math.random() - 0.5) * 1.6 : Math.random() * 7, v = (50 + Math.random() * 130) * (0.8 + big * 0.2);
+  const c = j % 3 ? col : WHITE, life = 0.4 + Math.random() * 0.4;
+  const p = { t: type, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, life, max: life, r: 2.5 + Math.random() * 3 };
+  if (type === 'spark') { p.drag = 3; p.r = 1.6 + Math.random() * 1.4; p.life = p.max = 0.22 + Math.random() * 0.25; p.vx *= 1.5; p.vy *= 1.5; }
+  else if (type === 'puff') { p.drag = 4; p.r = 4 + Math.random() * 5; p.c = j % 2 ? col : 'rgba(255,255,255,.85)'; }
+  else if (type === 'drop') { p.g = 260; p.vy -= 60; p.r = 2 + Math.random() * 2.5; }
+  else if (type === 'confetti') { p.g = 220; p.vy -= 90; p.c = j % 2 ? col : CONFETTI[j % CONFETTI.length]; p.rot = Math.random() * 7; p.spin = (Math.random() - 0.5) * 16; p.life = p.max = 0.6 + Math.random() * 0.5; }
+  else if (type === 'star') { p.drag = 2.5; p.c = j % 2 ? '#f2cf6b' : WHITE; p.r = 3 + Math.random() * 2.5; p.rot = Math.random() * 7; p.spin = 6; }
+  else if (type === 'chip') { p.g = 300; p.vy -= 80; p.rot = Math.random() * 7; p.spin = (Math.random() - 0.5) * 14; p.r = 3 + Math.random() * 3; p.c = col; }
+  return p;
+}
+
+/** Draw the flying bits (called from chase.js drawFx at the end of every game's draw). */
+function drawParts(c, parts) {
+  if (!parts) return;
+  for (const f of parts) {
+    const t = f.t || (f.ring ? 'ring' : 'dot');
+    c.globalAlpha = Math.max(0, Math.min(1, f.life * 2.5));
+    if (t === 'ring') { c.strokeStyle = f.c; c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.stroke(); }
+    else if (t === 'flash') { c.globalAlpha = Math.max(0, f.life / f.max) * 0.85; c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+    else if (t === 'text') {
+      c.globalAlpha = Math.max(0, Math.min(1, f.life * 3));
+      c.font = `800 ${f.r}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 3.5; c.strokeStyle = 'rgba(23,24,26,.85)'; c.lineJoin = 'round';
+      c.strokeText?.(f.text, f.x, f.y); c.fillStyle = f.c; c.fillText(f.text, f.x, f.y);
+    } else if (t === 'spark') {
+      c.strokeStyle = f.c; c.lineWidth = f.r; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x - f.vx * 0.035, f.y - f.vy * 0.035); c.stroke(); c.lineCap = 'butt';
+    } else if (t === 'puff') { c.globalAlpha *= 0.7; c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r * (1.6 - f.life / f.max * 0.8), 0, 7); c.fill(); }
+    else if (t === 'confetti' || t === 'chip') {
+      c.save(); c.translate(f.x, f.y); c.rotate(f.rot || 0); c.fillStyle = f.c;
+      if (t === 'chip') c.fillRect(-f.r, -f.r, f.r * 2, f.r * 2); else c.fillRect(-f.r, -f.r * 0.5, f.r * 2, f.r);
+      c.restore();
+    } else if (t === 'star') {
+      c.fillStyle = f.c; c.beginPath();
+      for (let k = 0; k < 10; k++) { const a = (f.rot || 0) + (k * Math.PI) / 5, q = k % 2 ? f.r * 0.45 : f.r; c.lineTo(f.x + Math.cos(a) * q, f.y + Math.sin(a) * q); }
+      c.fill();
+    } else if (t === 'drop') { c.fillStyle = f.c; c.beginPath(); c.ellipse(f.x, f.y, f.r * 0.8, f.r * 1.2, 0, 0, 7); c.fill(); }
+    else { c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+
+return { KINDS, makeJuice, drawParts };
+})();
+
+// ---- public/arena/sound.js
+const __m4 = (() => {
+
+// Sounds for the action games (December 2026): short synthesized ones, no audio files. House Rules plays
+// them through its own synth (public/fx.js adds these to its list, so the per-phone speaker switch and the
+// whole-house switch apply as for every other sound). The scorekeeper bundles this file with the arena
+// and plays them with player(), which asks the scorekeeper's own sound switch first.
+// A sound is (v, t) => ..., where v.tone(at, o) and v.noise(at, o) are the two voices fx.js has:
+//   tone  { f: Hz or [from, to], type, dur, vol, attack }      noise { dur, vol, freq, q, type }
+// Names here must not repeat a name in fx.js (tap, pop, coin, whoosh, boom ...).
+
+const ACTION_SOUNDS = {
+  // Firing and throwing
+  pew: (v, t) => { v.tone(t, { f: [920, 300], type: 'square', dur: 0.09, vol: 0.05 }); v.tone(t, { f: [1400, 500], type: 'sine', dur: 0.07, vol: 0.06 }); },
+  bloop: (v, t) => v.tone(t, { f: [300, 620], type: 'sine', dur: 0.09, vol: 0.14 }),
+  toss: (v, t) => { v.noise(t, { dur: 0.14, vol: 0.12, freq: 1500, q: 0.7 }); v.tone(t, { f: [260, 520], type: 'sine', dur: 0.14, vol: 0.07 }); },
+  fizz: (v, t) => { v.noise(t, { dur: 0.22, vol: 0.16, freq: 5200, q: 0.8 }); v.noise(t + 0.03, { dur: 0.12, vol: 0.1, freq: 3000, q: 1.2 }); },
+  // Hits
+  bonk: (v, t) => { v.tone(t, { f: [300, 140], type: 'triangle', dur: 0.12, vol: 0.3 }); v.noise(t, { dur: 0.04, vol: 0.2, freq: 900, q: 0.7 }); },
+  boing: (v, t) => { v.tone(t, { f: [180, 420], type: 'sine', dur: 0.1, vol: 0.2 }); v.tone(t + 0.09, { f: [420, 260], type: 'sine', dur: 0.14, vol: 0.14 }); },
+  thud: (v, t) => { v.tone(t, { f: [150, 70], type: 'sine', dur: 0.12, vol: 0.32 }); v.noise(t, { dur: 0.05, vol: 0.14, freq: 500, q: 0.6, type: 'lowpass' }); },
+  blip: (v, t) => v.tone(t, { f: 1250, type: 'triangle', dur: 0.04, vol: 0.07 }),
+  zap: (v, t) => { v.tone(t, { f: [1600, 200], type: 'sawtooth', dur: 0.16, vol: 0.06 }); v.noise(t, { dur: 0.1, vol: 0.1, freq: 4200, q: 1.5 }); },
+  splash: (v, t) => { v.noise(t, { dur: 0.26, vol: 0.26, freq: 1400, q: 0.5 }); v.noise(t + 0.04, { dur: 0.3, vol: 0.12, freq: 4200, q: 0.7 }); v.tone(t, { f: [240, 90], type: 'sine', dur: 0.16, vol: 0.14 }); },
+  splat: (v, t) => { v.noise(t, { dur: 0.12, vol: 0.26, freq: 700, q: 0.6, type: 'lowpass' }); v.tone(t, { f: [200, 90], type: 'sine', dur: 0.1, vol: 0.16 }); },
+  crack: (v, t) => { v.noise(t, { dur: 0.05, vol: 0.3, freq: 2400, q: 1.2 }); v.noise(t + 0.05, { dur: 0.09, vol: 0.18, freq: 1100, q: 0.8 }); },
+  squeak: (v, t) => { v.tone(t, { f: [900, 1500], type: 'sine', dur: 0.07, vol: 0.1 }); v.tone(t + 0.07, { f: [1500, 1100], type: 'sine', dur: 0.08, vol: 0.08 }); },
+  // Moving
+  zip: (v, t) => { v.noise(t, { dur: 0.16, vol: 0.12, freq: 2200, q: 0.8 }); v.tone(t, { f: [400, 1000], type: 'sine', dur: 0.14, vol: 0.05 }); },
+  // Good things
+  ding: (v, t) => { v.tone(t, { f: 1175, type: 'triangle', dur: 0.1, vol: 0.14 }); v.tone(t + 0.07, { f: 1568, type: 'triangle', dur: 0.22, vol: 0.13 }); },
+  power: (v, t) => { [523, 659, 784, 1047, 1319].forEach((f, k) => v.tone(t + k * 0.05, { f, type: 'square', dur: 0.09, vol: 0.04 })); v.tone(t + 0.25, { f: 1568, type: 'sine', dur: 0.25, vol: 0.08 }); },
+  revive: (v, t) => { v.tone(t, { f: [392, 784], type: 'sine', dur: 0.18, vol: 0.16 }); v.tone(t + 0.16, { f: 1047, type: 'triangle', dur: 0.3, vol: 0.14 }); },
+  // The round's own moments
+  beep: (v, t) => v.tone(t, { f: 660, type: 'sine', dur: 0.12, vol: 0.16 }),
+  go: (v, t) => { v.tone(t, { f: 990, type: 'sine', dur: 0.32, vol: 0.18 }); v.tone(t, { f: 1980, type: 'sine', dur: 0.2, vol: 0.04 }); },
+  horn: (v, t) => { v.tone(t, { f: 233, type: 'sawtooth', dur: 0.5, vol: 0.07, attack: 0.04 }); v.tone(t, { f: 349, type: 'sawtooth', dur: 0.5, vol: 0.06, attack: 0.04 }); },
+  stomp: (v, t) => { v.tone(t, { f: [110, 40], type: 'sine', dur: 0.4, vol: 0.5 }); v.noise(t, { dur: 0.2, vol: 0.28, freq: 300, q: 0.5, type: 'lowpass' }); },
+  cheer: (v, t) => { [523, 659, 784, 1047].forEach((f, k) => v.tone(t + k * 0.09, { f, type: 'triangle', dur: k === 3 ? 0.5 : 0.14, vol: 0.2 })); v.noise(t + 0.27, { dur: 0.4, vol: 0.05, freq: 6500, q: 0.6, type: 'highpass' }); },
+};
+
+/** The two voices on an audio context (the same recipe as fx.js). */
+function voices(c, master, noiseBuf) {
+  return {
+    tone(at, { f, type = 'sine', dur = 0.12, vol = 0.5, attack = 0.005 }) {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; const [f0, f1] = Array.isArray(f) ? f : [f, f];
+      o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.02);
+    },
+    noise(at, { dur = 0.06, vol = 0.4, freq = 2500, q = 1, type = 'bandpass' }) {
+      const s = c.createBufferSource(); s.buffer = noiseBuf; const fl = c.createBiquadFilter(), g = c.createGain();
+      fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      s.connect(fl); fl.connect(g); g.connect(master); s.start(at, Math.random() * 0.3); s.stop(at + dur + 0.02);
+    },
+  };
+}
+
+/**
+ * A small player for an app that does not have House Rules' fx.js (the scorekeeper). on() is asked before
+ * every sound, so the app's own switch decides. Returns sfx(name, { gap }) like fx.js; every call is
+ * logged to window.__sfx (the last 50) so checks can see what played.
+ */
+function player(on = () => true) {
+  let actx = null, v = null;
+  const lastAt = {};
+  const ctx = () => {
+    if (actx) return actx;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    actx = new AC();
+    const master = actx.createGain(); master.gain.value = 0.32; master.connect(actx.destination);
+    const n = actx.sampleRate * 0.5, buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    v = voices(actx, master, buf);
+    return actx;
+  };
+  return function sfx(name, { gap = 70 } = {}) {
+    const now = performance.now();
+    if (!ACTION_SOUNDS[name] || now - (lastAt[name] || 0) < gap) return false;
+    lastAt[name] = now;
+    const ok = on() && !document.hidden;
+    const log = (window.__sfx = window.__sfx || []); log.push({ name, at: Math.round(now), played: ok }); if (log.length > 50) log.shift();
+    if (!ok) return false;
+    const c = ctx();
+    if (!c) return false;
+    if (c.state !== 'running') { c.resume?.().catch(() => {}); if (c.state !== 'running') return false; }
+    try { ACTION_SOUNDS[name](v, c.currentTime + 0.01); } catch { return false; }
+    return true;
+  };
+}
+
+return { ACTION_SOUNDS, voices, player };
+})();
+
+// ---- public/arena/maze-hunters.js
+const __m5 = (() => {
 const { CELL, makeMaze, wallRects, hitWall, cellOf, centre, findPath, drive, flyShot, traceShot, rnd, angDiff, r1 } = __m1;
 // Maze Hunters: an original Arcade game. Little tanks in one shared maze; shells bounce off the
 // walls; last tank rolling takes the round. Modes: Battle (everyone for themselves), Teams, and
@@ -806,13 +1150,18 @@ return { R, SHELL_R, SPEEDS, TEAM_ROUNDS, HUNT_LEVELS, LEVELS, SEAT_COLOURS, TEA
 const __m0 = (() => {
 const { drive, CELL } = __m1;
 const { floatStick, readPad, buzz } = __m2;
-const MH = __m3;
+const { makeJuice } = __m3;
+const { player } = __m4;
+const MH = __m5;
 // Maze Hunters on one tablet or phone, for the scorekeeper's "Play on this phone": 1 to 4 people
 // round the same screen, each with their own drive pad and Fire button (players 2 and 4 sit
 // across, so their buttons are upside down for them). Same world and rules as House Rules.
 // Built into the scorekeeper's maze-hunters.js by scripts/scorekeeper-arena/build.mjs.
 // window.MazeHunters.play(container, { names, mode, target, speed, bots, onDone(result) })
 //   result: { points: [per person], hits, lasts, winners: [indexes], round, level }
+
+// Sound: the action games' own synth (public/arena/sound.js), asking the scorekeeper's speaker switch (fx.js) every time.
+const sfx = player(() => !window.FX || !window.FX.soundOn || window.FX.soundOn());
 
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEYS = [
@@ -886,7 +1235,8 @@ function play(container, o) {
     return d > 1 ? [x / d, y / d] : [x, y];
   }
 
-  let last = 0, lastFx = 0, parts = [], done = false, raf = 0;
+  let last = 0, lastFx = 0, parts = [], done = false, raf = 0, lastShot = 0, lastPh = null, lastCount = 0;
+  const juice = makeJuice({ sfx, reduce, shared: true, bits: false }); // sound and shake; this screen draws its own bits
   const trails = new Map();
   function frame(now) {
     raf = 0;
@@ -895,7 +1245,11 @@ function play(container, o) {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
     if (w.phase === 'play') humans.forEach((_, i) => { const t = w.tanks[i]; if (t.alive) { const [ix, iy] = inputFor(i); drive(w.maze, t, ix, iy, dt, MH.driveOpts(w, t)); } });
     MH.step(w, dt);
-    for (const f of w.fx) if (f.n > lastFx) { lastFx = f.n; burst(f); }
+    for (const f of w.fx) if (f.n > lastFx) { lastFx = f.n; burst(f); juice.burst([f.n, f.k, f.x, f.y, f.c], now); }
+    for (const sh of w.shots) if (sh.n > lastShot) { lastShot = sh.n; juice.play('pew', 60); }
+    if (w.phase === 'count') { const n = w.clock < 0 ? 0 : Math.max(1, Math.ceil(3 - w.clock)); if (n !== lastCount) { lastCount = n; if (n) juice.count(n); } }
+    else { lastCount = 0; if (w.phase === 'play' && lastPh === 'count') juice.count(0); if (w.phase === 'end' && lastPh === 'play') juice.play('cheer', 1500); }
+    lastPh = w.phase;
     paint(now, dt);
     hud();
     if (w.over && !done) { done = true; setTimeout(finish, 600); }
@@ -913,6 +1267,8 @@ function play(container, o) {
     const W = w.cols * CELL, H = w.rows * CELL, s = Math.min(b.width / W, b.height / H);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(d * s, 0, 0, d * s, d * (b.width - W * s) / 2, d * (b.height - H * s) / 2);
+    const [jx, jy] = juice.offset(now);
+    if (jx || jy) ctx.translate(jx, jy);
     const calm = reduce();
     const shots = w.shots.map((x) => {
       const q = { x: x.x, y: x.y, life: x.life };
