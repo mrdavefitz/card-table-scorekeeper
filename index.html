@@ -2100,6 +2100,7 @@ GAME_MODES.letters = {
   defaultSign: "plus",
   explain: function (setup) {
     const word = cleanLettersWord(setup.lettersWord);
+    if (livesOf(setup) > 0) return "Everyone starts with " + livesWord(word.length) + ". Each round, tap who lost; they lose a life. Lose your last life and you're out. The last player still in wins.";
     return "Each round, tap who lost; they take the next letter of " + word + ". Spell all " + word.length +
       " letters and you're out. The last player still in wins.";
   }
@@ -2132,11 +2133,24 @@ function isTapOnlyEntryStyle(entryStyle) { return entryStyle === "winners" || en
 function hasScorerPicker(entryStyle) { return entryStyle === "oneScorer" || entryStyle === "outGetsZero"; }
 const TYPED_ENTRY_STYLES = ["numbers", "oneScorer", "outGetsZero", "winners"];
 
-/** The Letters word in capitals, letters only: "spoon" → "SPOON". Falls back to SPOON. */
+/** The Letters word in capitals, letters only: "spoon" → "SPOON". Falls back to SPOON. A word of hearts (♥♥♥) is kept: it counts lives. */
 function cleanLettersWord(typedWord) {
+  const heartsOnly = String(typedWord || "").trim();
+  if (/^\u2665{1,10}$/.test(heartsOnly)) return heartsOnly;
   const lettersOnly = String(typedWord || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 10);
   return lettersOnly.length > 0 ? lettersOnly : "SPOON";
 }
+
+/**
+ * Lives games (Screw Your Neighbor, Ninety-Nine, as House Rules): a Letters game whose word is hearts. Each loss takes
+ * a life instead of giving a letter; the scoring underneath is the same. Returns the lives each player starts with, or 0.
+ */
+function livesOf(rules) {
+  if (!rules || rules.modeKey !== "letters") return 0;
+  const word = cleanLettersWord(rules.lettersWord);
+  return /^\u2665+$/.test(word) ? word.length : 0;
+}
+function livesWord(count) { return count + (count === 1 ? " life" : " lives"); }
 
 /** Money per chip as typed under Adjust ("0.25", "$1", "" for none) → a number, 0 when not set. */
 function parseMoneyPerChip(typedValue) {
@@ -2170,7 +2184,8 @@ const RULE_FIELD_DEFINITIONS = {
     title             shown in the list and used as the game's name
     aliases           other names the search also matches
     settings          values copied into the setup (modeKey plus that style's numbers)
-    roundLabelStyle   optional: "five-crowns" (shows the wild card), "holes", "mexican-train", "quiddler" (shows the hand size)
+    roundLabelStyle   optional: "five-crowns" (shows the wild card), "three-thirteen" (hand size and wild card), "holes",
+                      "mexican-train", "quiddler" (shows the hand size)
     roundsPerPlayers  optional: number of rounds = this ÷ players (Wizard)
     wordCheck         optional: "words" shows a Check a word button while playing; "scrabble" also shows Scrabble letter points
     entryStyle        optional: "winners" — each round you tap who won instead of typing numbers
@@ -2185,7 +2200,8 @@ const RULE_FIELD_DEFINITIONS = {
                       (tells apart two choices with the same numbers: Casino's whole-deck and half-deck hands)
     stopsAtTarget     optional, with "target": no total goes past the target (Cribbage: you peg out in the game hole)
     playsOnWhenTied   optional, with "rounds": the game goes on while the lead is tied after the last round (Casino's
-                      one-hand game, as House Rules)
+                      one-hand game, as House Rules); "always" does the same at a target score (Scopa: tied at 11
+                      plays another hand)
   Rules checked against published rules (pagat.com, Wikipedia, officialgamerules.org, Mattel instructions).
 */
 const GAME_LIBRARY = {
@@ -2330,9 +2346,10 @@ const GAME_LIBRARY = {
     /* House Rules round 19: a 50-point short game. */
     gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points (shorter)" }, { value: 100, label: "100 points" }] },
     note: "Play to 50 for a shorter game." },
-  golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf"],
+  golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf", "four card golf", "4 card golf", "4-card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
-    note: "Switch +/− to − for a negative hole." },
+    /* Dec 10: House Rules added four-card Golf as an option. It is scored the same way here, hole by hole, with its own card values. */
+    note: "Switch +/− to − for a negative hole. Playing four-card Golf? Aces 1, 2 to 10 their number, jacks and queens 10, kings 0; pairs don't cancel and a 2 counts 2." },
   fairway: { title: "Fairway", aliases: ["fairway golf", "8 card golf", "eight card golf", "play nine with cards"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
     /* House Rules round 26: 3 holes for a quick game, the default in Simple mode (9 holes ran about 20 minutes). */
@@ -2343,11 +2360,11 @@ const GAME_LIBRARY = {
     note: "Two decks and four jokers. Switch +/− to − for a negative round. Ended the round without the lowest score? Double their points." },
   handAndFoot: {
     title: "Hand and Foot",
-    aliases: ["hand & foot", "hand n foot"],
+    aliases: ["hand & foot", "hand n foot", "hand knee and foot", "hand, knee and foot", "hand knee foot", "knee"],
     settings: { modeKey: "rounds", roundLimit: 4, winningRule: "highest" },
     /* House Rules round 26: one hand for a quick game, the default in Simple mode (4 hands ran about 22 minutes, 2 about 12). */
     gameEnds: { label: "Game length", choices: [{ value: 4, label: "4 hands" }, { value: 2, label: "2 hands (shorter)" }, { value: 1, label: "One hand (quick)" }], simple: 1 },
-    note: "Add teams as players. Switch +/− to − for a negative hand. Play one hand for a quick game. If your family plays to 5,000 points instead of 4 hands, change the scoring to a target score."
+    note: "Add teams as players. Switch +/− to − for a negative hand. Play one hand for a quick game. If your family plays to 5,000 points instead of 4 hands, change the scoring to a target score. Hand, Knee and Foot (4 players, 6 decks) is scored here the same way, with its own book values: see How to play."
   },
   hearts: { title: "Hearts", aliases: ["black lady"],
     settings: { modeKey: "limit", limitScore: 100 },
@@ -3241,6 +3258,66 @@ const GAME_LIBRARY = {
     summary: "Play on this phone \u00b7 most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
+  splashCannons: {
+    title: "Splash Cannons",
+    aliases: ["a water balloon fight","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "splashCannons",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
+  },
+  cometScuffle: {
+    title: "Comet Scuffle",
+    aliases: ["bumper boats in space","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "cometScuffle",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  rubberBallRuckus: {
+    title: "Rubber Ball Ruckus",
+    aliases: ["a soft-ball game in the school gym","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "rubberBallRuckus",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
+  },
+  fizzFight: {
+    title: "Fizz Fight",
+    aliases: ["a water fight with fizzy drinks","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "fizzFight",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  treadTurf: {
+    title: "Tread Turf",
+    aliases: ["king of the hill, with three hills","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "treadTurf",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
+  },
+  corkCarnival: {
+    title: "Cork Carnival",
+    aliases: ["a shooting gallery at the fair","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "corkCarnival",
+    summary: "Play on this phone \u00b7 most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
   /* ACTION-GAMES:END */
   klondike: {
     title: "Klondike",
@@ -3494,6 +3571,276 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 7 },
     summary: "Teams · each trick past six is 1 · first to 7",
     note: "Add teams as players. Each hand, enter the tricks the winning team took minus 6 (9 tricks is 3) and 0 for the other team. For English short whist, change the target to 5 under Adjust rules or name."
+  },
+  /* Dec 10 sync: the card games House Rules added that day, all played with regular cards. Rules words are House
+     Rules' server/games/guides-extra.json, plus what is different at a real table. */
+  screwYourNeighbor: {
+    title: "Screw Your Neighbor",
+    aliases: ["ranter-go-round", "ranter go round", "chase the ace", "cuckoo", "screw your neighbor card game"],
+    settings: { modeKey: "letters", lettersWord: "♥♥♥" },
+    gameEnds: {
+      label: "Lives",
+      choices: [
+        { value: "♥♥♥", label: "3 lives" },
+        { value: "♥♥♥♥", label: "4 lives" },
+        { value: "♥♥", label: "2 lives (quick)" }
+      ]
+    },
+    playerRange: [3, 6],
+    summary: "Lowest card loses a life · last one in wins",
+    note: "Each round is one deal: tap Lost? next to the player with the lowest card (everyone tied for lowest loses a life). The app counts the lives, so no coins are needed. Lose your last life and you're out; the last player still in wins."
+  },
+  ninetyNine: {
+    title: "Ninety-Nine",
+    aliases: ["99", "ninety nine", "99 card game", "never over 99"],
+    settings: { modeKey: "letters", lettersWord: "♥♥♥" },
+    gameEnds: {
+      label: "Lives",
+      choices: [
+        { value: "♥♥♥", label: "3 lives" },
+        { value: "♥♥♥♥♥", label: "5 lives (long game)" },
+        { value: "♥", label: "1 life (one hand)" }
+      ]
+    },
+    playerRange: [2, 6],
+    summary: "Never go over 99 · stuck loses a life · last one in wins",
+    note: "Each round is one hand: tap Lost? next to the player who could not play without taking the total over 99. The app counts the lives, so no coins are needed. Lose your last life and you're out; the last player still in wins."
+  },
+  goBoom: {
+    title: "Go Boom",
+    aliases: ["boom", "go boom card game", "rockaway"],
+    settings: { modeKey: "target", targetScore: 50 },
+    gameEnds: {
+      label: "Play to",
+      choices: [
+        { value: 50, label: "50 points" },
+        { value: 100, label: "100 points" },
+        { value: "one", label: "One hand (quick)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" } }
+      ]
+    },
+    playerRange: [2, 6],
+    summary: "Go out first and score the others' cards · first to 50",
+    note: "Tap who went Boom, then type the cards everyone else still holds: aces 1, kings, queens and jacks 10, the rest their number. Play one hand for a quick game."
+  },
+  myShipSails: {
+    title: "My Ship Sails",
+    aliases: ["my ship", "ship sails", "my ship sails card game"],
+    settings: { modeKey: "target", targetScore: 2 },
+    entryStyle: "winners",
+    scoreUnit: { one: "ship", many: "ships" },
+    gameEnds: {
+      label: "Play to",
+      choices: [
+        { value: 2, label: "2 ships" },
+        { value: 3, label: "3 ships" },
+        { value: 5, label: "5 ships" },
+        { value: 1, label: "One ship (quick)" }
+      ]
+    },
+    playerRange: [4, 6],
+    summary: "7 of one suit sails a ship · first to 2 ships",
+    note: "Each round is one hand: tap Won? next to the player who showed 7 cards of one suit first. First to 2 ships wins."
+  },
+  knockoutWhist: {
+    title: "Knockout Whist",
+    aliases: ["trumps", "knock out whist", "knockout", "diminishing whist"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    entryStyle: "winners",
+    scoreUnit: { one: "win", many: "wins" },
+    playerRange: [2, 6],
+    summary: "Take a trick or you're out · 1 per game won",
+    note: "Each round is one whole game of up to seven hands: tap Won? next to whoever won the last trick of the last hand, or was the last player in. Enter nothing between hands. Play as many games as you like, then tap End game. Playing without the dog's life? Anyone with no tricks is out right away."
+  },
+  nines: {
+    title: "Nines",
+    aliases: ["nine card golf", "9 card golf", "crazy nines", "nines golf"],
+    settings: { modeKey: "rounds", roundLimit: 2, winningRule: "lowest" },
+    roundLabelStyle: "holes",
+    gameEnds: {
+      label: "Length",
+      choices: [
+        { value: 9, label: "9 holes" },
+        { value: 5, label: "5 holes" },
+        { value: 3, label: "3 holes (shorter)" },
+        { value: 2, label: "2 holes (quick)" }
+      ],
+      simple: 2
+    },
+    playerRange: [2, 6],
+    note: "Two decks, no jokers. Switch +/− to − for a negative hole. The same lengths as House Rules: 2 holes is the quick game, 9 the long one."
+  },
+  fourOfAKindRace: {
+    title: "Four of a Kind Race",
+    aliases: ["atlantis", "lemon", "four of a kind", "4 of a kind race"],
+    settings: { modeKey: "target", targetScore: 1 },
+    entryStyle: "winners",
+    scoreUnit: { one: "round", many: "rounds" },
+    gameEnds: { label: "Match", choices: [{ value: 1, label: "One round" }, { value: 2, label: "Best of 3" }] },
+    playerRange: [2, 4],
+    summary: "First with every pile four of a kind · one round",
+    note: "Each round is one race: tap Won? next to whoever turned all their piles face up first. Pick Best of 3 to play to 2 rounds."
+  },
+  briscola: {
+    title: "Briscola",
+    aliases: ["brisca", "briscola card game", "italian trumps"],
+    settings: { modeKey: "target", targetScore: 2 },
+    entryStyle: "winners",
+    scoreUnit: { one: "deal", many: "deals" },
+    gameEnds: {
+      label: "Play",
+      choices: [
+        { value: 1, label: "One deal (quick)" },
+        { value: 2, label: "Best of 3 deals" },
+        { value: 3, label: "Best of 5 deals" }
+      ],
+      simple: 1
+    },
+    playerRange: [2, 4],
+    summary: "More than 60 points wins the deal · best of 3",
+    note: "Each round is one deal: count the cards each side won (ace 11, three 10, king 4, queen 3, jack 2) and tap Won? next to whoever has more than 60. With 4 players, add teams as players. 60 each is a draw: save nothing and deal again."
+  },
+  scopa: {
+    title: "Scopa",
+    aliases: ["scopa card game", "italian sweep", "sweep", "escoba"],
+    settings: { modeKey: "target", targetScore: 11 },
+    gameEnds: {
+      label: "Play to",
+      choices: [
+        { value: 11, label: "11 points" },
+        { value: 7, label: "7 points (shorter)" },
+        { value: "one", label: "One hand (quick)", settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" } }
+      ],
+      simple: "one"
+    },
+    playsOnWhenTied: "always",
+    playerRange: [2, 4],
+    summary: "Take cards, sweep the table · first to 11",
+    note: "Each round is one hand, the whole deck. After the last card, type each side's points: 1 per scopa, 1 for most cards, 1 for most diamonds, 1 for the 7♦, 1 for the best sevens. A tie for any of them scores nothing. With 4 players, add teams as players. Tied at the top at the end? Play another hand."
+  },
+  palace: {
+    title: "Palace",
+    aliases: ["karma", "shed", "castle", "ten two slide", "palace card game"],
+    settings: { modeKey: "free", winningRule: "lowest", startingScore: 0 },
+    scoreUnit: { one: "loss", many: "losses" },
+    playerRange: [2, 5],
+    summary: "Last one holding cards loses · fewest losses wins",
+    note: "Palace has a loser instead of a winner. Each round is one whole game: type 1 for the last player holding cards and leave everyone else empty. Play as many games as you like, then tap End game; the fewest losses wins."
+  },
+  threeThirteen: {
+    title: "Three Thirteen",
+    aliases: ["3 13", "3-13", "three-thirteen", "three thirteen rummy", "eleven round rummy"],
+    settings: { modeKey: "rounds", roundLimit: 11, winningRule: "lowest" },
+    roundLabelStyle: "three-thirteen",
+    gameEnds: {
+      label: "Rounds",
+      choices: [
+        { value: 11, label: "All 11 rounds (3 to 13 cards)" },
+        { value: 6, label: "6 rounds (3 to 8 cards)" },
+        { value: 4, label: "4 rounds (3 to 6 cards) (quick)" }
+      ],
+      simple: 4
+    },
+    playerRange: [2, 6],
+    note: "Each round shows how many cards to deal and its wild card: 3s in round 1 up to kings in round 11. Type the cards each player could not put in a set or run; 0 for anyone with every card grouped."
+  },
+  michigan: {
+    title: "Michigan",
+    aliases: ["newmarket", "boodle", "stops", "chicago", "michigan rummy", "pot cards"],
+    settings: { modeKey: "rounds", roundLimit: 1, winningRule: "highest" },
+    scoreUnit: { one: "counter", many: "counters" },
+    playerRange: [3, 6],
+    summary: "Win the pot cards · biggest stack at the end wins",
+    note: "Play with counters on the table: 50 each, with the pots on the four pot cards. When everyone has dealt once (or twice), type the counters each player has left. The biggest stack wins; counters still on the pot cards go to no one."
+  },
+  callBreak: {
+    title: "Call Break",
+    aliases: ["callbreak", "call bridge", "lakdi", "lakadi", "spades call"],
+    settings: { modeKey: "rounds", roundLimit: 5, winningRule: "highest" },
+    gameEnds: {
+      label: "Game length",
+      choices: [
+        { value: 3, label: "3 deals (quick)" },
+        { value: 5, label: "5 deals" },
+        { value: 10, label: "10 deals" }
+      ],
+      simple: 3
+    },
+    playerRange: [4, 4],
+    summary: "Call your tricks · make it or lose it · 5 deals",
+    note: "Each round is one deal. Made your call, or one more: type your call (a call of 8 or more that you make scores 13). Took fewer, or two or more extra: switch +/− to − and type your call."
+  },
+  /* Dec 10 sync: House Rules' eight new solitaires, scored in person the way Klondike is (a tally). */
+  pyramid: {
+    title: "Pyramid",
+    aliases: ["pyramid solitaire", "pairs of 13", "thirteens"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "card", many: "cards" },
+    playerRange: [1, 8],
+    summary: "Solo or race · most cards cleared",
+    note: "Everyone plays their own deck at the same time. When someone finishes, or time is up, type how many pyramid cards each player cleared (28 is all of them). First to finish: add 10."
+  },
+  tripeaks: {
+    title: "TriPeaks",
+    aliases: ["tri peaks", "three peaks", "tri towers", "tripeaks solitaire"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "card", many: "cards" },
+    playerRange: [1, 8],
+    summary: "Solo or race · most cards cleared",
+    note: "Everyone plays their own deck at the same time. When someone finishes, or time is up, type how many peak cards each player cleared (28 is all of them). First to finish: add 10."
+  },
+  golfSolitaire: {
+    title: "Golf Solitaire",
+    aliases: ["golf patience", "one foundation", "golf solitaire card game"],
+    settings: { modeKey: "free", winningRule: "lowest", startingScore: 0 },
+    scoreUnit: { one: "card left", many: "cards left" },
+    playerRange: [1, 8],
+    summary: "Solo or race · fewest cards left",
+    note: "Everyone plays their own deck at the same time. When someone clears every column, or everyone is stuck, type how many cards each player has left in the columns. The fewest wins; 0 is a clear table."
+  },
+  clock: {
+    title: "Clock",
+    aliases: ["clock solitaire", "clock patience", "travelers", "four of a kind solitaire"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "card", many: "cards" },
+    playerRange: [1, 8],
+    summary: "Solo or race · most cards turned",
+    note: "Everyone plays their own deck at the same time. When someone finishes, or time is up, type how many cards each player turned face up (52 is all of them). First to finish: add 10."
+  },
+  acesUp: {
+    title: "Aces Up",
+    aliases: ["aces up solitaire", "idiot's delight", "firing squad", "aces high"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "card", many: "cards" },
+    playerRange: [1, 8],
+    summary: "Solo or race · most cards cleared",
+    note: "Everyone plays their own deck at the same time. When someone finishes, or time is up, type how many cards each player cleared (48 is all of them). First to finish: add 10."
+  },
+  yukon: {
+    title: "Yukon",
+    aliases: ["yukon solitaire", "yukon patience"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "card", many: "cards" },
+    playerRange: [1, 8],
+    summary: "Solo or race · most cards home",
+    note: "Everyone plays their own deck at the same time. When someone finishes, or time is up, type how many cards each player got home (52 is all of them). First to finish: add 10."
+  },
+  fortyThieves: {
+    title: "Forty Thieves",
+    aliases: ["40 thieves", "forty thieves solitaire", "napoleon at st helena", "big forty"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "card", many: "cards" },
+    playerRange: [1, 8],
+    summary: "Solo or race · most cards home",
+    note: "Everyone plays their own two decks at the same time. When someone finishes, or time is up, type how many cards each player got home (104 is all of them). First to finish: add 10."
+  },
+  accordion: {
+    title: "Accordion",
+    aliases: ["accordion solitaire", "accordion patience", "methuselah", "tower of babel"],
+    settings: { modeKey: "free", winningRule: "lowest", startingScore: 0 },
+    scoreUnit: { one: "pile left", many: "piles left" },
+    playerRange: [1, 8],
+    summary: "Solo or race · fewest piles left",
+    note: "Everyone plays their own deck at the same time. When everyone is stuck, type how many piles each player has left. The fewest wins; 1 pile is a perfect game."
   }
 };
 
@@ -3519,7 +3866,8 @@ const GAME_CATEGORIES = [
       "kingsCorner", "liverpoolRummy", "nertz", "ohHell", "pinochle", "pitch", "rummy500", "shanghaiRummy", "spades", "swoop", "thirtyOne",
       "tonk", "trash", "yaniv",
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
-      "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat"] },
+      "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat",
+      "screwYourNeighbor", "ninetyNine", "goBoom", "myShipSails", "knockoutWhist", "nines", "fourOfAKindRace", "briscola", "scopa", "palace", "threeThirteen", "michigan", "callBreak"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "elimino", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
@@ -3531,13 +3879,13 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide", "mainStreet", "bumpHome", "milestones", "cakeMystery", "frontier", "lineup"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe", "wordWheel"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "splashCannons", "cometScuffle", "rubberBallRuckus", "fizzFight", "treadTurf", "corkCarnival", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe", "wordWheel"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
-    gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
+    gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "splashCannons", "cometScuffle", "rubberBallRuckus", "fizzFight", "treadTurf", "corkCarnival", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
     gameKeys: ["bingo", "closestGuess", "familyTrivia", "tumbleTower", "ringRush"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
-    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid", "wordWheel"] },
+    gameKeys: ["chipStack", "cometDodge", "echo", "familyTrivia", "freecell", "hangman", "hiveHunt", "klondike", "letterLock", "mazeHunters", "numberPlace", "patternHunt", "popUpAliens", "rockSplitter", "saucerShootout", "slidePuzzle", "spider", "starBricks", "wordGrid", "wordWheel", "pyramid", "tripeaks", "golfSolitaire", "clock", "acesUp", "yukon", "fortyThieves", "accordion"] },
   { key: "darts-lawn", label: "Darts and lawn games", description: "Throwing games",
     gameKeys: ["cornhole", "darts301", "darts501"] }
 ];
@@ -3640,6 +3988,12 @@ const GAME_ROUND_ENTRY = {
   parcelPanic: { pattern: "everyone", roundHint: "Type each player's points. Send a parcel +1; Crew hits the target +2 each.", emptyMeansZero: true },
   fortFriends: { pattern: "everyone", roundHint: "Type each player's points. Bop or zap a gremlin +1; Fort safe at the end +3 each.", emptyMeansZero: true },
   shapeShifters: { pattern: "everyone", roundHint: "Type each player's points. Hidden for 10 seconds +1; Find a hider +2.", emptyMeansZero: true },
+  splashCannons: { pattern: "everyone", roundHint: "Type each player's points. Soak +1; Two with one balloon +3; Your team wins the round +2.", emptyMeansZero: true },
+  cometScuffle: { pattern: "everyone", roundHint: "Type each player's points. Pop a ship +1; Each bit of stardust you hold at the end +1.", emptyMeansZero: true },
+  rubberBallRuckus: { pattern: "everyone", roundHint: "Type each player's points. Tag +1; Off a wall +2; Catch +2; Your team wins the round +2.", emptyMeansZero: true },
+  fizzFight: { pattern: "everyone", roundHint: "Type each player's points. Soak +1; Each cap you hold at the end +1.", emptyMeansZero: true },
+  treadTurf: { pattern: "everyone", roundHint: "Type each player's points. Turn a pad +1; Shove a tank off a pad +1; Your team wins the round +2.", emptyMeansZero: true },
+  corkCarnival: { pattern: "everyone", roundHint: "Type each player's points. Duck +1; Star +2; Gold duck +3; Skunk −1; Three in a row +1.", emptyMeansZero: true },
   /* ACTION-GAMES:END */
   klondike: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   freecell: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
@@ -3678,7 +4032,7 @@ const GAME_ROUND_ENTRY = {
   flip7: { pattern: "everyone", roundHint: "Type each player's cards: number total (×2 if held), plus modifiers, plus 15 for Flip 7. Bust: 0." },
   ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." },
   goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). A book is all 4 of one card, like four 7s. The books add up to 13." },
-  golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −." },
+  golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −. Four-card Golf: 2s count 2 and pairs don't cancel." },
   fairway: { pattern: "everyone", roundHint: "Everyone types their hole total: jokers −5, K 0, A 1, J 11, Q 12, matched columns 0, two or more matched columns of one number −5 each more. Below 0? Switch +/− to −." },
   summit: { pattern: "everyone", roundHint: "Everyone types the cards left on their table: jokers −2, K 0, A 1, J 11, Q 12. Ended it without the lowest score? Double it. Below 0? Switch +/− to −." },
   handAndFoot: { pattern: "teams", roundHint: "Each team types its hand total: cards laid down plus bonuses, minus cards left. Below 0? Switch +/− to −." },
@@ -3742,7 +4096,28 @@ const GAME_ROUND_ENTRY = {
   whist: { pattern: "oneScorer", pickerQuestion: "Which team won the hand?", roundHint: "Tap the team that took 7 or more tricks, then type its tricks minus 6 (9 tricks is 3)." },
   wizard: { pattern: "everyone", roundHint: "Exact bid: type 20 plus 10 per trick won. Missed: switch +/− to − and type 10 per trick off." },
   yahtzee: { pattern: "everyone", roundHint: "Type the score each player wrote this turn (0 for a scratch). Top section hit 63? Add 35." },
-  yaniv: { pattern: "everyone", roundHint: "Type each player's hand points. Caller lowest: 0. Beaten (Assaf): caller types 30 plus their hand." }
+  yaniv: { pattern: "everyone", roundHint: "Type each player's hand points. Caller lowest: 0. Beaten (Assaf): caller types 30 plus their hand." },
+  screwYourNeighbor: { pattern: "losers", roundHint: "Tap who showed the lowest card. Tied for lowest? Tap each of them. If everyone still in would lose their last life together, save nothing and deal again." },
+  ninetyNine: { pattern: "losers", roundHint: "Tap who could not play without going over 99. They lose a life, and everyone still in gets 3 new cards." },
+  goBoom: { pattern: "oneScorer", pickerQuestion: "Who went Boom?", roundHint: "Tap who went Boom, then type the cards everyone else still holds: aces 1, K Q J 10 each, others their number." },
+  myShipSails: { pattern: "winners", roundHint: "Tap who showed 7 cards of one suit first. Two in the same pass? The one with the highest card wins." },
+  knockoutWhist: { pattern: "winners", roundHint: "Tap who won the game: the last trick of the last hand, or the last player in. Enter nothing between hands." },
+  nines: { pattern: "everyone", roundHint: "Everyone types their hole total: K 0, A 1, 2s −2, J/Q 10, three alike in a column 0. Below 0? Switch +/− to −." },
+  fourOfAKindRace: { pattern: "winners", roundHint: "Tap who turned all their piles face up first." },
+  briscola: { pattern: "winners", roundHint: "Count the cards each side won: ace 11, three 10, king 4, queen 3, jack 2. Tap who has more than 60. 60 each? A draw: save nothing and deal again." },
+  scopa: { pattern: "everyone", roundHint: "Type each side's points this hand (0 if none): 1 per scopa, most cards 1, most diamonds 1, the 7♦ 1, best sevens 1. A tie scores nothing." },
+  palace: { pattern: "everyone", roundHint: "Type 1 for the last player holding cards. Leave everyone else empty.", emptyMeansZero: true },
+  threeThirteen: { pattern: "everyone", roundHint: "Everyone types the cards not in a set or run: aces 1, 2 to 9 their number, 10 J Q K 10 each. Every card grouped? Type 0." },
+  michigan: { pattern: "everyone", roundHint: "After the last deal, type the counters each player has left (everyone started with 50). Counters still on the pot cards go to no one." },
+  callBreak: { pattern: "everyone", roundHint: "Made your call, or one more: type your call (8 or more made: 13). Took fewer, or two or more extra: switch +/− to − and type your call." },
+  pyramid: { pattern: "everyone", roundHint: "Type how many pyramid cards each player cleared (28 is all of them). First to finish: add 10.", emptyMeansZero: true },
+  tripeaks: { pattern: "everyone", roundHint: "Type how many peak cards each player cleared (28 is all of them). First to finish: add 10.", emptyMeansZero: true },
+  golfSolitaire: { pattern: "everyone", roundHint: "Type how many cards each player has left in the columns (0 is a clear table). Fewest wins.", emptyMeansZero: true },
+  clock: { pattern: "everyone", roundHint: "Type how many cards each player turned face up (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
+  acesUp: { pattern: "everyone", roundHint: "Type how many cards each player cleared (48 is all of them). First to finish: add 10.", emptyMeansZero: true },
+  yukon: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
+  fortyThieves: { pattern: "everyone", roundHint: "Type how many cards each player got home (104 is all of them). First to finish: add 10.", emptyMeansZero: true },
+  accordion: { pattern: "everyone", roundHint: "Type how many piles each player has left (1 is a perfect game). Fewest wins.", emptyMeansZero: true }
 };
 
 /** The entry style a library game starts with: its own entryStyle, or the pattern in GAME_ROUND_ENTRY. */
@@ -4422,6 +4797,11 @@ const GAME_RULES = {
       "Swap it for any one of your six cards, face up or face down. Your old card goes face up on the discard pile.",
       "Drew from the draw pile and don't want it? Throw it on the discard pile instead. A card you take from the discard pile has to be kept."
     ],
+    details: [
+      "Four-card Golf is an option. Each player gets four face-down cards in a square and may look at the two nearest to them, once.",
+      "In the four-card game a card you swap in stays face down, so only you know it. Instead of taking a card you may knock: everyone else gets one more turn, then all cards are turned up.",
+      "Four-card scoring: aces 1, 2 to 10 their number, jacks and queens 10, kings 0. Pairs don't cancel and a 2 counts 2."
+    ],
     scoring: [
       "Kings 0, aces 1, 2s minus 2, jacks and queens 10, every other card its number.",
       "Two cards of the same rank in one column (one above the other) cancel out and score 0. Even two 2s score 0, so a single 2 is better than a pair.",
@@ -4526,7 +4906,12 @@ const GAME_RULES = {
       "Red 3s are never melded: lay one beside your melds right away and draw a replacement. Black 3s can't be melded either; throwing one blocks the next player from the pile.",
       "When your hand is used up, pick up your foot and keep playing. If you melded all but one card, discard it and pick up your foot next turn.",
       "Going out ends the hand: your team needs at least one clean and one dirty book (many families ask for two of each). Ask your partner first.",
-      "If the stock runs out when someone needs to draw, the hand ends with no going-out bonus."
+      "If the stock runs out when someone needs to draw, the hand ends with no going-out bonus.",
+      "Hand, Knee and Foot (4 players, 6 decks): you get a hand of 15, a knee of 13 and a foot of 11. Your knee comes up after your team's first book. Your foot comes up when your hand and knee are gone.",
+      "In Hand, Knee and Foot a meld holds 1 wild card, or 2 once it has 6 cards. 5s and 7s take no wild cards. 2s and jokers can make a meld of their own. Your team keeps one meld of a rank at a time.",
+      "There you take the whole discard pile with two cards that match its top card, and you don't discard after taking it.",
+      "To go out there your team needs five books: 5s, 7s, wild cards, one more clean book and a dirty book. Books score 7s 5,000, 5s 3,000, wild cards 2,500, clean 500 and dirty 300. Going out scores 200.",
+      "Left in your piles at the end there, a red 3 costs 500 and a black 3 costs 100. Seven red 3s laid down score 300 more."
     ],
     scoring: [
       "Card points: jokers 50, aces and 2s 20, 8 to king 10, 4 to 7 5, black 3s 5.",
@@ -6194,6 +6579,84 @@ const GAME_RULES = {
     tips: ["Hide next to a real one of the same kind.","Finder: count the bushes. One too many?"],
     end: "After the last round the most points wins."
   },
+  splashCannons: {
+    players: "1 to 4 players round this screen (computer players even the teams); 2 to 8 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A water balloon fight",
+    goal: "Soak the other team more times than they soak you.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed. Teams go by seat: every other player."],
+    start: "Blue starts on the bottom bank, Gold on the top bank. After a 3-second countdown the round lasts 75 seconds.",
+    play: ["Slide your thumb the way you want to go: your tank turns that way and rolls.","Point your tank at the other bank, hold the button to wind up, and let go to lob.","See a ring on the grass near you? A balloon is coming. Drive out of it."],
+    details: ["The longer you hold, the farther the balloon flies. The ring shows the spot while you hold.","A quick tap lobs at the nearest tank on the other bank, right where it is now.","You drive slowly while you wind up.","A soaked tank is dizzy for a second and a half, then safe for a moment.","The wind pushes a balloon sideways while it is in the air. The ring moves with it."],
+    scoring: ["+1 for every tank you soak.","+3 for soaking two tanks with one balloon.","+2 each when your team wins the round."],
+    tips: ["Keep moving. A balloon takes a second to land.","Aim a little ahead of a tank that is driving.","Look at the flag before a long lob."],
+    end: "After the last round the team that won more rounds wins."
+  },
+  cometScuffle: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Bumper boats in space",
+    goal: "Pop the other ships and hold the most stardust when time is up.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts in a ring with 5 bits of stardust. After a 3-second countdown the round lasts 75 seconds.",
+    play: ["Slide your thumb the way you want to fly. Let go and your ship glides on.","Tap Pop to fire a star the way you are pointing.","Fly over stardust to scoop it up."],
+    details: ["A star that is nearly on target bends a little toward the ship.","A popped ship spins for a moment, then is safe for two seconds.","The edges join up: fly off the top and you come in at the bottom.","Switch on Auto and your ship fires by itself.","The number under each ship is the stardust it holds."],
+    scoring: ["+1 for every ship you pop.","+1 for every bit of stardust you hold when the round ends."],
+    tips: ["Go for the ship with the biggest number.","When a comet comes, follow right behind it.","Just been popped? Scoop your own stardust back while you are safe."],
+    end: "After the last round the player with the most points wins."
+  },
+  rubberBallRuckus: {
+    players: "1 to 4 players round this screen (computer players even the teams); 2 to 8 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A soft-ball game in the school gym",
+    goal: "Tag the other team with a ball more than they tag you.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed. Teams go by seat: every other player."],
+    start: "Blue starts at the bottom, Gold at the top, with five balls on the floor. After a 3-second countdown the round lasts 75 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Walk over a ball to pick it up. Press Throw to throw it the way you face.","With empty hands, press Catch just before a ball reaches you."],
+    details: ["The button changes: Throw when you hold a ball, Catch when you do not.","A throw that is nearly on target bends a little toward the player.","A catch lasts less than half a second, and you wait a moment before the next one.","A dizzy player drops their ball, and is safe for a moment after.","A ball stays on the side where it stops. One that nobody picks up for 8 seconds rolls across to the other side."],
+    scoring: ["+1 for a tag.","+2 for a tag off a wall.","+2 for a catch.","+2 each when your team wins the round."],
+    tips: ["Keep moving sideways. A ball flies straight.","Throw at a side wall so it bounces across: that is worth double.","No ball near you? Face the thrower and get ready to catch."],
+    end: "After the last round the team that won more rounds wins."
+  },
+  fizzFight: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A water fight with fizzy drinks",
+    goal: "Soak the others and hold the most bottle caps when time is up.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts near an edge with 3 caps. Eight crates stand about the patio. After a 3-second countdown the round lasts 75 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Tap Squirt for a quick squirt the way you face.","Hold the button to shake, then let go for a big fizz.","Walk over a cap or a power-up to grab it."],
+    details: ["The longer you shake, the farther the big fizz flies. You walk slowly while you shake.","A soaked player slips for a second, then is safe for a moment.","A player with no caps left still slips, but has nothing to drop.","Triple fizz: three squirts at once for 8 seconds.","Bubble shield: the next squirt that hits you does nothing.","Roller skates: you move faster for 8 seconds."],
+    scoring: ["+1 for every player you soak.","+1 for every cap you hold when the round ends."],
+    tips: ["Hide behind a crate while you shake.","A big fizz shoves. Use it on someone who is about to grab a cap.","Just slipped? Grab your own cap back while you are safe."],
+    end: "After the last round the player with the most points wins."
+  },
+  treadTurf: {
+    players: "1 to 4 players round this screen (computer players even the teams); 2 to 8 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "King of the hill, with three hills",
+    goal: "Hold the pads longer than the other team.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed. Teams go by seat: every other player."],
+    start: "Blue starts at the bottom, Gold at the top. Two pads glow on the floor, or three with four or more players. After a 3-second countdown the round lasts 90 seconds.",
+    play: ["Slide your thumb the way you want to go: your tank turns that way and rolls.","Drive onto a pad and stay there. A ring fills round it while you take it.","Tap Fire to shoot the way your tank points."],
+    details: ["Both teams on one pad: nothing happens until one team is alone on it.","Two team mates on a pad take it a little faster.","A shot bounces off a wall once.","A shot that is nearly on target bends a little toward the tank.","A shoved tank is stalled for a second, then safe for a moment.","When the pads move they start again as nobody's. They blink for a few seconds first."],
+    scoring: ["+1 for turning a pad to your color.","+1 for shoving a tank off a pad.","+2 each when your team wins the round.","The pads' points count for the team and decide the round."],
+    tips: ["A pad keeps paying after you leave it. Take one, then go for the next.","Shove a tank off a pad just before its ring is full.","Watch for the blink and be first to the new pads."],
+    end: "After the last round the team that won more rounds wins."
+  },
+  corkCarnival: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A shooting gallery at the fair",
+    goal: "Pop more tin targets than anyone else.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone lines up along the counter, and the places turn round each round. After a 3-second countdown the round lasts 60 seconds.",
+    play: ["Slide your thumb left or right to move along the counter.","Tap Pop. Your cork flies straight up.","It pops the first target it meets."],
+    details: ["The top shelf is the quickest and has the best prizes. The bottom shelf is slow and mostly ducks.","A cork takes a moment to get there: fire a little before the target is over you.","A cork that hits nothing is a miss, and your count of hits in a row starts again. So does popping a skunk.","A skunk never takes you below zero.","Switch on Auto and your pop-gun fires by itself.","The pips under you show your hits in a row."],
+    scoring: ["+1 for a duck, +2 for a star, +3 for a gold duck.","−1 for a skunk.","+1 for three hits in a row.","Everything counts double in the last 10 seconds."],
+    tips: ["A skunk on a low shelf can block your shot at a star above it. Wait for a gap.","Stand still and let the targets come to you.","Save your best aim for the last 10 seconds."],
+    end: "After the last round the player with the most points wins."
+  },
   /* ACTION-GAMES:END */
   klondike: {
     players: "1 player, or race up to 8 on the same deal.",
@@ -7460,6 +7923,662 @@ const GAME_RULES = {
       "Watch which trumps have gone."
     ],
     end: "The first team to 7 points wins. Many play a rubber: first to win two games. For English short whist, change the target to 5 under Adjust rules or name."
+  },
+  /* Dec 10 sync: the card games House Rules added that day, all played with regular cards. Rules words are House
+     Rules' server/games/guides-extra.json, plus what is different at a real table. */
+  screwYourNeighbor: {
+    like: "Ranter-Go-Round and Chase the Ace",
+    players: "3 to 6 players.",
+    needs: "One regular deck of 52 cards. This app counts the lives, or use 3 coins or counters each.",
+    goal: "Don't be the one holding the lowest card. The last player with a life left wins.",
+    setup: ["Everyone starts with 3 lives.", "Deal one card each, face down. Look at your own card."],
+    start: "The player to the dealer's left goes first. The dealer goes last. The deal moves left each round.",
+    play: [
+      "On your turn, keep your card, or swap it with the player on your left.",
+      "They have to swap, unless they hold a king. Then they show the king and you keep your card.",
+      "The dealer goes last and can swap with the top card of the deck.",
+      "Then everyone shows their card. The lowest card loses a life."
+    ],
+    details: [
+      "Kings are highest, then queens, jacks, 10 down to 2. Aces are lowest. Suits don't matter.",
+      "If the dealer turns up a king from the deck, the dealer keeps their own card.",
+      "If two or more players tie for the lowest card, each of them loses a life.",
+      "If everyone left would lose their last life together, nobody loses a life and the cards are dealt again."
+    ],
+    scoring: [
+      "There are no points: you only lose lives.",
+      "Each round, tap Lost? next to the lowest card, then tap Next round. They lose one life."
+    ],
+    tips: [
+      "Keep a 7 or higher. Swap an ace, 2 or 3 every time.",
+      "If the player before you took your card and gave you a higher one, keep it: they now hold the lower card.",
+      "If they gave you a lower one, pass it on."
+    ],
+    end: "Lose your last life and you're out. The last player left wins."
+  },
+  ninetyNine: {
+    players: "2 to 6 players.",
+    needs: "One regular deck of 52 cards (two decks with more than 4 players). This app counts the lives, or use 3 coins or counters each.",
+    goal: "Never be the one who has to take the total over 99. The last player with a life left wins.",
+    setup: [
+      "Everyone starts with 3 lives.",
+      "Deal 3 cards each. Put the rest face down as the draw pile.",
+      "The total starts at 0."
+    ],
+    start: "The player to the dealer's left goes first. Play passes to the left.",
+    play: [
+      "Play one card face up and add it to the total. Say the new total out loud.",
+      "Draw a new card, so you always hold 3.",
+      "The total can never go over 99. If none of your cards can be played, you lose a life and the hand ends."
+    ],
+    details: [
+      "A king makes the total 99, whatever it was.",
+      "A 10 adds 10 or takes away 10. You choose.",
+      "A 9 adds nothing.",
+      "A 4 adds nothing and turns the order of play around, so the player before you goes next.",
+      "An ace adds 1 or 11. You choose.",
+      "Jacks and queens add 10. Cards from 2 to 8 (but not 4) add their number.",
+      "If the draw pile runs out, shuffle the played cards to make a new one. The total stays the same.",
+      "After a hand, everyone still in gets 3 new cards and the total starts at 0 again. The deal moves left."
+    ],
+    scoring: [
+      "There are no points: you only lose lives.",
+      "Each hand, tap Lost? next to the player who was stuck, then tap Next round. They lose one life."
+    ],
+    tips: [
+      "Play your big cards early, while there is room. They are the first to get stuck.",
+      "Save kings, 4s, 9s and 10s for when the total is high.",
+      "Making the total exactly 99 puts the next player in trouble."
+    ],
+    end: "Lose your last life and you're out. The last player left wins."
+  },
+  goBoom: {
+    players: "2 to 6 players.",
+    needs: "One regular deck of 52 cards.",
+    goal: "Be the first to get rid of all your cards.",
+    setup: ["Deal 7 cards each.", "Put the rest face down in the middle as the draw pile."],
+    start: "The player to the dealer's left leads the first card. Play passes to the left.",
+    play: [
+      "The leader plays any card.",
+      "Everyone else, in turn, plays a card of the same suit or the same number as that first card.",
+      "If you can't, draw from the pile until you can. If the pile is empty, you sit this trick out.",
+      "The highest card of the suit that was led wins the trick. The winner leads the next card."
+    ],
+    details: [
+      "Aces are high, then kings, queens, jacks, 10 down to 2.",
+      "A card of the same number in another suit follows, but it can't win the trick.",
+      "The hand ends the moment someone plays their last card."
+    ],
+    scoring: [
+      "The player who went out scores the cards everyone else still holds.",
+      "Aces count 1. Kings, queens and jacks count 10. Other cards count their number.",
+      "Play one hand, or keep adding up hands until someone reaches 50 or 100 points.",
+      "In the app, tap who went out, then type the total of everyone else's cards."
+    ],
+    tips: [
+      "Lead a suit another player just had to draw on. They hold none of it.",
+      "Win the trick when you can, so you choose the next card.",
+      "In a long game, get rid of kings, queens and jacks early: they cost 10 each."
+    ],
+    end: "The first player out of cards goes Boom and wins the hand. In a points game, the first to the target wins."
+  },
+  myShipSails: {
+    players: "4 to 6 players.",
+    needs: "One regular deck of 52 cards.",
+    goal: "Be the first to hold 7 cards of the same suit.",
+    setup: ["Deal 7 cards each.", "Put the rest of the deck away. Those cards are not used."],
+    start: "There are no turns. Everyone plays at the same time.",
+    play: [
+      "Pick one card you don't want and put it face down.",
+      "When everyone has put a card down, take the card from the player on your right.",
+      "Keep going: one card out, one card in.",
+      "When all 7 of your cards are the same suit, call \"My ship sails!\" and show them."
+    ],
+    details: [
+      "It doesn't matter which suit you collect. You can change your mind at any time.",
+      "If two players get 7 of a suit in the same pass, the one with the highest card wins. Aces are high.",
+      "Some cards of each suit are put away with the rest of the deck, so a suit can be hard to finish."
+    ],
+    scoring: [
+      "Each hand won is one ship. The first to 2 ships wins. For a longer game, play to 3 or 5.",
+      "Tap Won? next to that player, then tap Next round."
+    ],
+    tips: [
+      "Keep the suit you have the most of.",
+      "Pass a card from the suit you have the fewest of.",
+      "If your suit stops growing for a long time, someone else is collecting it too. Try another suit."
+    ],
+    end: "The first player with 7 cards of one suit wins the hand. The first to 2 ships wins the game."
+  },
+  knockoutWhist: {
+    like: "Trumps",
+    players: "2 to 6 players.",
+    needs: "One regular deck of 52 cards.",
+    goal: "Win at least one trick every hand, so you are never knocked out. Win the last trick of the last hand to win the game.",
+    setup: [
+      "There are up to seven hands. Deal 7 cards each for the first hand, 6 for the next, and so on down to 1.",
+      "First hand: turn up the next card of the deck. Its suit is trump.",
+      "Later hands: whoever took the most tricks in the hand before looks at their cards and picks trump. If it was a tie, the tied players cut cards for it."
+    ],
+    start: "The player to the dealer's left leads the first trick. The deal moves left each hand.",
+    play: [
+      "The leader plays any card. Everyone else plays one card in turn.",
+      "Follow suit if you can. If you can't, play any card: a trump, or a card to throw away.",
+      "The highest trump wins the trick. If nobody played a trump, the highest card of the suit led wins. The winner leads the next trick.",
+      "At the end of the hand, anyone who took no tricks is knocked out."
+    ],
+    details: [
+      "Aces are high, then kings, queens, jacks, 10 down to 2.",
+      "Dog's life: the first player in the game to take no tricks is not knocked out yet. Next hand they get just one card.",
+      "On a dog's life, when it's your turn you can play your card, or knock on the table to keep it for a later trick. You can't keep it past the last trick.",
+      "Win a trick on a dog's life and you are back in with a full hand next time. The player on your left leads next. Lose it and you're out.",
+      "If two or more players take no tricks in that same first hand, each of them gets a dog's life. After that there are no more.",
+      "A knocked-out player gets no more cards."
+    ],
+    scoring: [
+      "There are no points. Count the tricks each hand to see who picks trump and who is knocked out.",
+      "Each round in this app is one game. Tap Won? next to the winner, then tap Next round."
+    ],
+    tips: [
+      "Pick the suit you hold the most of as trump.",
+      "Lead a card nothing can beat, like an ace or the top trump.",
+      "Once you have a trick you are safe for that hand. More tricks let you pick trump."
+    ],
+    end: "Whoever wins the single trick in the one-card hand wins the game. If everyone else is knocked out before then, the last player in wins."
+  },
+  nines: {
+    like: "Nine-card Golf and Crazy Nines",
+    players: "2 to 6 players.",
+    needs: "Two regular decks shuffled together (104 cards, no jokers).",
+    goal: "Finish with the lowest score. Like real golf, low is good. Each hole is one deal, and the game is 2, 3, 5 or 9 holes.",
+    setup: [
+      "Deal nine cards face down to each player. Without looking, lay them in three rows of three.",
+      "Put the rest face down as the draw pile.",
+      "Turn its top card face up next to it to start the discard pile."
+    ],
+    start: "Before anyone plays, each player turns any three of their own cards face up. The player to the dealer's left goes first.",
+    play: [
+      "Take one card: the top of the draw pile (a surprise) or the top of the discard pile (you can see it).",
+      "Swap it for any one of your nine cards, face up or face down. The new card goes face up and your old card goes on the discard pile.",
+      "Drew from the draw pile and don't want it? Throw it on the discard pile and your turn is over. A card from the discard pile has to be kept."
+    ],
+    details: [
+      "You never look at a face-down card. It turns up only when you swap it out.",
+      "When someone has all nine cards face up, everyone else gets one last turn. Then every card is turned up and the hole is scored.",
+      "If the draw pile runs out, shuffle the discards (all but the top one) to make a new one."
+    ],
+    scoring: [
+      "Kings 0, aces 1, 2s minus 2, 3 to 10 their number, jacks and queens 10.",
+      "Three cards of the same number in one column score 0 together.",
+      "Add up what is left. That is your score for the hole.",
+      "Switch +/− to − for a negative hole."
+    ],
+    tips: [
+      "Two alike in a column? Watch for a third: the whole column drops to 0.",
+      "Swap out jacks, queens and 10s first. They cost the most.",
+      "Don't turn up your last card unless your score is low. It ends the hole."
+    ],
+    end: "After the last hole, the player with the lowest total wins."
+  },
+  fourOfAKindRace: {
+    like: "Atlantis and Lemon",
+    players: "2 to 4 players.",
+    needs: "One regular deck of 52 cards. With three players, leave four cards of one number in the box.",
+    goal: "Be the first to make every one of your piles four of a kind, like four 7s or four kings.",
+    setup: [
+      "Put four cards face up in the middle.",
+      "Deal the rest into face-down piles of four cards.",
+      "Two players get six piles each. Three get four each. Four get three each."
+    ],
+    start: "There are no turns. When everyone says Go, everybody plays at the same time.",
+    play: [
+      "Pick up one of your piles and look at it. You hold one pile at a time.",
+      "Swap a card from your hand with a card in the middle. Put yours down first, then pick the other one up.",
+      "Swap as often as you like. Put your pile down and pick up another whenever you want.",
+      "When a pile is four of a kind, turn it face up. It is done."
+    ],
+    details: [
+      "You never hold more than four cards.",
+      "If two players reach for the same middle card, the first one there gets it.",
+      "Piles you have put down stay face down, so try to remember what is in them."
+    ],
+    scoring: [
+      "There are no points. The first player with every pile face up wins the round.",
+      "Play one round, or the best of three.",
+      "Tap Won? next to that player, then tap Next round."
+    ],
+    tips: [
+      "Keep the cards you have the most of in a pile and swap out the rest.",
+      "A card you can't use may be just what another one of your piles needs. Put it in the middle, pick that pile up, and grab it back.",
+      "Watch what the others throw into the middle. They won't collect that number."
+    ],
+    end: "The first player to turn all their piles face up shouts \"Done!\" and wins."
+  },
+  briscola: {
+    players: "2 to 4 players. Four play as partners across the table.",
+    needs: "One regular deck with the 8s, 9s and 10s taken out (40 cards).",
+    goal: "Win tricks that hold point cards. More than 60 of the 120 points wins the deal.",
+    setup: [
+      "A 40-card deck: a standard deck with the 8s, 9s and 10s taken out. With 3 players one 2 comes out too.",
+      "Everyone gets 3 cards. The next card is turned up: its suit is trump. It sits under the deck and is the last card drawn."
+    ],
+    start: "The player after the dealer leads the first trick.",
+    play: [
+      "Play one card. You never have to follow suit: any card is fine.",
+      "The highest trump wins the trick. With no trump in it, the highest card of the suit that was led wins.",
+      "Then everyone draws one card, the winner first. The winner leads the next trick."
+    ],
+    details: [
+      "Cards rank ace (high), 3, king, queen, jack, 7, 6, 5, 4, 2. Yes, the 3 is the second best card.",
+      "When the deck runs out, keep playing until every card is gone."
+    ],
+    scoring: [
+      "Ace 11, three 10, king 4, queen 3, jack 2. The other cards are worth nothing.",
+      "There are 120 points in the deck. More than 60 wins the deal. With 60 each the deal is a draw.",
+      "In a longer game, the first to win 2 deals (best of 3) or 3 deals (best of 5) wins.",
+      "Each round in this app is one deal. Tap Won? next to the winner, then tap Next round. With 4 players, add teams as players."
+    ],
+    tips: [
+      "Lead cards worth nothing. Save aces and 3s for tricks you are sure to win.",
+      "A small trump is a cheap way to take a trick with points in it."
+    ],
+    end: "The most points wins the deal. In a longer game, the most deals wins."
+  },
+  scopa: {
+    players: "2 to 4 players. Four play as partners across the table.",
+    needs: "One regular deck with the 8s, 9s and 10s taken out (40 cards).",
+    goal: "Take cards from the table to win points. Clear the whole table and that is a scopa.",
+    setup: [
+      "A 40-card deck: a standard deck with the 8s, 9s and 10s taken out.",
+      "Everyone gets 3 cards and 4 go face up on the table. When all hands are empty, everyone gets 3 more, until the deck is used up."
+    ],
+    start: "The player after the dealer goes first.",
+    play: [
+      "Play one card. It takes a table card of the same number.",
+      "No card of the same number? Then it takes table cards that add up to it: a 7 takes a 3 and a 4.",
+      "If your card can take something, it must. If it can't, it stays on the table."
+    ],
+    details: [
+      "Cards count: ace 1, 2 to 7 their number, jack 8, queen 9, king 10.",
+      "Take the last cards off the table and that is a scopa. The very last card of the hand never makes a scopa.",
+      "At the end of the hand, whoever took last also gets the cards still on the table."
+    ],
+    scoring: [
+      "Each scopa: 1 point.",
+      "Most cards: 1 point. Most diamonds: 1 point. The 7♦: 1 point. A tie scores nothing.",
+      "Best sevens: 1 point. Add up your best card in each suit: a 7 counts 21, a 6 is 18, an ace 16, a 5 is 15, a 4 is 14, a 3 is 13, a 2 is 12 and a jack, queen or king 10. You need a card of every suit.",
+      "In the app, everyone types their points for the hand. With 4 players, add teams as players."
+    ],
+    tips: [
+      "Grab sevens and diamonds when you can, the 7♦ most of all.",
+      "Try to leave the table adding up to more than 10: then no single card can sweep it."
+    ],
+    end: "The first to 11 points at the end of a hand wins. If two get there together, the higher score wins. Tied? Play another hand."
+  },
+  palace: {
+    players: "2 to 5 players.",
+    needs: "One regular deck of 52 cards.",
+    goal: "Get rid of all your cards: your hand first, then your face-up cards, then your face-down cards. Don't be the last one holding cards.",
+    setup: [
+      "Everyone gets 3 face-down cards (no peeking), 3 face-up cards on top of them, and 3 cards in hand. The rest is the draw pile.",
+      "Before play, choose which 3 of your 6 cards sit face up. They are for later, so pick good ones."
+    ],
+    start: "Whoever was dealt the lowest card goes first.",
+    play: [
+      "Play a card, or several of the same rank, equal to or higher than the top of the pile.",
+      "Then draw back up to 3 cards while the draw pile lasts.",
+      "Can't play, or don't want to? Pick up the whole pile. The next player starts a new one."
+    ],
+    details: [
+      "Cards rank 3 (low) up to king, then ace.",
+      "A 2 goes on anything, and anything goes on a 2.",
+      "A 10 goes on anything and burns the pile: those cards are out of the game, and you go again.",
+      "Four cards of the same rank on top of the pile burn it too. Whoever played the fourth goes again.",
+      "When the draw pile and your hand are empty, play your face-up cards. If none can be played, take one of them into your hand along with the pile.",
+      "Last come your face-down cards. Flip one without looking. If it can't be played, you pick it up with the pile."
+    ],
+    scoring: [
+      "There are no points. Everyone who runs out of cards is safe; the last player holding cards loses.",
+      "Each round in this app is one game. Type 1 for the loser and leave everyone else empty, then tap Next round."
+    ],
+    tips: [
+      "Put 10s, 2s and high cards face up: they are the ones that will still fit at the end.",
+      "Play your lowest cards first and save 2s and 10s for when you are stuck."
+    ],
+    end: "Run out of every card and you are safe. The last player still holding cards loses."
+  },
+  threeThirteen: {
+    players: "2 to 6 players.",
+    needs: "One regular deck for 2 players, two decks for 3 or more. No jokers.",
+    goal: "Get all your cards into sets and runs. Cards left over count against you, and the lowest total wins.",
+    setup: [
+      "One deck for 2 players, two decks for 3 or more. No jokers.",
+      "There are 11 rounds. Round 1 deals 3 cards each, round 2 deals 4, and so on up to 13 cards.",
+      "One card is turned up to start the discard pile. The rest is the stock."
+    ],
+    start: "The player after the dealer goes first.",
+    play: [
+      "Draw one card: the top of the stock or the top of the discard pile.",
+      "Throw one card away onto the discard pile.",
+      "When every card but one is in a group, throw that last card away: you go out. Everyone else gets one more turn."
+    ],
+    details: [
+      "A set is 3 or more cards of the same rank. A run is 3 or more cards in a row in one suit.",
+      "Aces are low: A-2-3 is a run, Q-K-A is not.",
+      "The wild card is the number of cards dealt: 3s in round 1, 4s in round 2, then up to 10s. Jacks are wild with 11 cards, queens with 12 and kings with 13.",
+      "A wild card can stand for any card, and a group can hold any number of them.",
+      "You keep your cards to the end: nobody adds cards to another player's groups."
+    ],
+    scoring: [
+      "After the last turns, cards not in a group count against you.",
+      "Ace 1. 2 to 9 their number. 10, jack, queen and king 10 each.",
+      "In the app, everyone types their leftover points; type 0 for anyone with every card in a group. The round header shows the wild card."
+    ],
+    tips: ["Always keep wild cards.", "Throw away high cards that go with nothing: a lone king costs 10."],
+    end: "After the last round, the lowest total wins."
+  },
+  michigan: {
+    players: "3 to 6 players.",
+    needs: "One regular deck of 52 cards, the A♥, K♣, Q♦ and J♠ from a second deck as the pot cards, and 50 counters each (buttons, beans or game chips).",
+    goal: "End with the biggest stack of points. Win points from the four pot cards and by running out of cards first.",
+    setup: [
+      "Everyone starts with 50 points. At a real table, use counters.",
+      "Four pot cards sit on the table: A♥, K♣, Q♦ and J♠. Before each hand the dealer puts 2 points on each one and everyone else puts 1 on each.",
+      "All the cards are dealt: one hand each and one spare hand. The spare hand stays face down. Nobody uses it."
+    ],
+    start: "The player left of the dealer starts.",
+    play: [
+      "To start a run, pick a suit and play the lowest card you hold in it.",
+      "Whoever holds the next higher card of that suit plays it. Then the next, and so on. 2 is low, the ace is high.",
+      "The run stops at the ace, or when nobody holds the next card. Whoever played last starts a new run."
+    ],
+    details: [
+      "A run stops when the next card is in the spare hand or was already played.",
+      "A new run can be any suit, even the same one. It must start with your lowest card of that suit.",
+      "Play A♥, K♣, Q♦ or J♠ and you win the points on that pot card.",
+      "Points nobody wins stay on the pot card for the next hand, so pots can grow."
+    ],
+    scoring: [
+      "The first player out of cards wins the hand. Everyone else pays them 1 point for each card still in their hand.",
+      "If you run out of points you pay what you have and keep playing.",
+      "In the app, type each player's counters once, after the last deal."
+    ],
+    tips: [
+      "Start a suit where you hold cards in a row: you play them all before anyone else can.",
+      "Holding a pot card? Start that suit so the run can climb to it.",
+      "Remember the cards that caused a stop. The card just under one of them stops too, and you go again."
+    ],
+    end: "Everyone deals once (or twice). Then the biggest stack wins. Points left on the pot cards go to no one."
+  },
+  callBreak: {
+    players: "4 players, everyone for themselves.",
+    needs: "One regular deck of 52 cards. Paper or this app to write down the calls.",
+    goal: "Say how many tricks you will take, then take that many or one more. Highest total wins.",
+    setup: ["Everyone gets 13 cards.", "Spades are always trump: a spade beats any card of another suit."],
+    start: "The player next to the dealer calls first and leads the first trick.",
+    play: [
+      "Everyone calls a number of tricks. The lowest call is 2.",
+      "One player leads a card. Everyone else plays one card, and must follow suit if they can.",
+      "No card of that suit? You must play a spade, and it must beat any spade already played. If you can't, play any card.",
+      "The highest spade wins the trick. With no spade, the highest card of the suit led wins. The winner leads next."
+    ],
+    details: [
+      "A trick is one card from each player.",
+      "Cards rank ace (high), king, queen, jack, 10 down to 2.",
+      "When you follow suit you may play high or low. You don't have to beat the cards already played.",
+      "Any card may be led, spades too.",
+      "If you hold only spades lower than one already played, you may play one of them or a card of another suit."
+    ],
+    scoring: [
+      "Take exactly your call, or one more: you score your call. Call 4 and take 4 or 5 to score 4.",
+      "A call of 8 or more that you make scores 13.",
+      "Take fewer than your call, or two or more extra: you lose your call. Call 4 and take 3 or 6 to lose 4.",
+      "In the app, everyone types their points for the deal. Switch +/− to − for a call you missed."
+    ],
+    tips: [
+      "Count your aces, kings and high spades. Call a little low: one extra trick still counts.",
+      "Once you have your tricks, play small cards so you don't take two too many.",
+      "A suit with only one card is useful: when it is gone, your spades can trump that suit."
+    ],
+    end: "Play 5 deals (or 3, or 10). The highest total wins."
+  },
+  /* Dec 10 sync: House Rules' eight new solitaires, scored in person the way Klondike is (a tally). */
+  pyramid: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each, or House Rules on everyone's phones.",
+    goal: "Clear the pyramid by taking away pairs of cards that add up to 13.",
+    setup: [
+      "Deal 28 cards face up in a pyramid: one card on top, seven in the bottom row. Each row lies on the row above it.",
+      "The other 24 cards are the draw pile, with its top card face up."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "Take away two open cards that add up to 13. In House Rules, tap them both.",
+      "A king is 13 by itself: it goes alone.",
+      "No pair? Move the top card of the draw pile aside to see the next one."
+    ],
+    details: [
+      "Ace is 1, jack is 11, queen is 12, king is 13. So: ace and queen, 2 and jack, 3 and 10, 4 and 9, 5 and 8, 6 and 7.",
+      "A pyramid card is open when no card lies on it.",
+      "The top card of the draw pile and the top card of the pile beside it are open too, and they can pair with each other.",
+      "Easy: you win when the 28 pyramid cards are gone, and you get three turns through the draw pile.",
+      "Classic: you win when all 52 cards are gone, with one turn through the draw pile. About 1 game in 50 comes out."
+    ],
+    scoring: [
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the pyramid cards you cleared; the first to finish adds 10."
+    ],
+    tips: [
+      "Pair two pyramid cards when you can: that opens the most new cards.",
+      "Before you pair a pyramid card with the draw pile, look for a card it is sitting on that needs the same partner."
+    ],
+    end: "Done when the pyramid is clear (Classic: every card), when no pair is left, or when the clock runs out."
+  },
+  tripeaks: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each, or House Rules on everyone's phones.",
+    goal: "Clear all three peaks by playing cards one higher or one lower than the card on your pile.",
+    setup: [
+      "Deal three peaks: rows of 3, 6 and 9 cards face down, and a row of 10 face up across the bottom.",
+      "Turn one card face up to start your pile. The other 23 cards are the draw pile."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "Play an open card that is one higher or one lower than the top card of your pile. It becomes the new top card. In House Rules, tap it.",
+      "Keep going as long as a card fits.",
+      "No card fits? Turn over the next card of the draw pile for a new top card."
+    ],
+    details: [
+      "Suits do not matter.",
+      "King and ace are next to each other: a king goes on an ace and an ace on a king.",
+      "A card is open when no card lies on it. A face-down card turns over when it is uncovered.",
+      "You go through the draw pile once. When it is empty and nothing fits, the game is over."
+    ],
+    scoring: [
+      "The first card you play in a row scores 1, the next 2, the next 3, and so on.",
+      "Taking a card from the draw pile costs 5 and starts the count again at 1.",
+      "Clearing the top of a peak: 15 for the first, 15 for the second, 30 for the third.",
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the peak cards you cleared; the first to finish adds 10."
+    ],
+    tips: [
+      "Look for the longest run before you tap: 7, 8, 9, 8, 7 beats a single card.",
+      "Uncover face-down cards first when two cards fit."
+    ],
+    end: "Done when all three peaks are clear, when the draw pile is empty and nothing fits, or when the clock runs out."
+  },
+  golfSolitaire: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each, or House Rules on everyone's phones.",
+    goal: "Clear all seven columns. Every card left counts one against you, so fewer is better, as in golf.",
+    setup: [
+      "Deal seven columns of five cards, all face up.",
+      "Turn one card face up to start your pile. The other 16 cards are the draw pile."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "Play the last card of a column when it is one higher or one lower than the top card of your pile. In House Rules, tap it.",
+      "Keep going as long as a card fits.",
+      "No card fits? Turn over the next card of the draw pile for a new top card."
+    ],
+    details: [
+      "Suits do not matter.",
+      "Classic: nothing goes on a king, and a king does not go on an ace. A king can go on a queen.",
+      "King and ace touch (an easier way to play): a king goes on an ace and an ace on a king.",
+      "You go through the draw pile once.",
+      "This is a one-player game. It is not the Golf card game where you swap cards for a low score."
+    ],
+    scoring: [
+      "One for every card left in the columns. None left is a win.",
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the cards left in your columns; the fewest wins."
+    ],
+    tips: [
+      "Plan a run before you start it: going up and back down clears the most cards.",
+      "Get the kings out with a queen while you can, and save a queen for each king."
+    ],
+    end: "Done when the columns are clear, when the draw pile is empty and nothing fits, or when the clock runs out."
+  },
+  clock: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each, or House Rules on everyone's phones.",
+    goal: "Turn over every card before the fourth king shows up.",
+    setup: [
+      "Deal twelve piles of four cards face down in a circle, like the numbers on a clock, and one more pile of four in the middle.",
+      "Turn over the top card of the middle pile."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "Look at the turned-up card. It belongs at the pile for its number: an ace at 1, a 2 at 2, up to a 10 at 10. In House Rules, tap that pile.",
+      "Slide the card under that pile, face up. Then turn over the top card of that pile.",
+      "Kings go in the middle, and then the next card comes from the middle pile."
+    ],
+    details: [
+      "A jack goes at 11 and a queen at 12.",
+      "When the fourth king is turned, there is no pile left to take a card from, and the game is over.",
+      "There are no choices to make: it is all luck. About 1 game in 13 comes out."
+    ],
+    scoring: [
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the cards you turned face up; the first to finish adds 10."
+    ],
+    tips: [
+      "Say the number out loud and find it on the clock: it is good practice for telling time.",
+      "Watch the kings: three out with lots of cards still face down means a close finish."
+    ],
+    end: "Done when every card is face up, when the fourth king shows first, or when the clock runs out."
+  },
+  acesUp: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each, or House Rules on everyone's phones.",
+    goal: "Throw out every card but the four aces.",
+    setup: ["Deal four cards face up in a row: these start four piles.", "The other 48 cards are the draw pile."],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "When two top cards share a suit, throw out the lower one. Aces are the highest. In House Rules, tap it.",
+      "When a pile is empty, move the top card of another pile there.",
+      "Nothing more to clear? Deal one new card onto every pile."
+    ],
+    details: [
+      "Only the top card of each pile counts.",
+      "Any top card may move into an empty pile, not only an ace.",
+      "You can deal four more whenever you like.",
+      "About 1 game in 35 comes out, even with good play."
+    ],
+    scoring: [
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the cards you cleared; the first to finish adds 10."
+    ],
+    tips: [
+      "Move an ace into an empty pile when you can: nothing can beat it there.",
+      "Before you deal, use an empty pile to dig out a card that lets another one go."
+    ],
+    end: "Done when only the four aces are left, when the draw pile is empty and nothing more can go, or when the clock runs out."
+  },
+  yukon: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each, or House Rules on everyone's phones.",
+    goal: "Get all 52 cards onto four home piles, one per suit, from ace up to king.",
+    setup: [
+      "Deal seven columns of 1, 6, 7, 8, 9, 10 and 11 cards. The last five cards of each column are face up (the first column is one face-up card).",
+      "Every card is on the table: there is no draw pile."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "Move any face-up card, with every card on top of it, onto a card one higher of the other color (a red 6 on a black 7). In House Rules, tap the card.",
+      "The last card of a column goes home when it is next for its suit.",
+      "When a face-down card is uncovered, turn it over."
+    ],
+    details: [
+      "The cards that ride along on top do not have to be in order.",
+      "Only a king (with the cards on it) goes in an empty column."
+    ],
+    scoring: [
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the cards you got home; the first to finish adds 10."
+    ],
+    tips: [
+      "Turn over the face-down cards first: go for the columns with the most of them.",
+      "Get the aces out early. A buried ace blocks its whole suit."
+    ],
+    end: "Done when all 52 cards are home, when no move can help any more, or when the clock runs out."
+  },
+  fortyThieves: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "Two decks each, or House Rules on everyone's phones.",
+    goal: "Get all 104 cards onto eight home piles, two per suit, from ace up to king.",
+    setup: [
+      "Use two decks. Deal ten columns of four cards, all face up: these are the forty thieves.",
+      "The other 64 cards are the draw pile."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "Move a card home, or onto a card one higher of the same suit (the 6 of hearts on the 7 of hearts). In House Rules, tap the card.",
+      "Only one card moves at a time: the last card of a column or the top of the turned-up pile.",
+      "Turn over one card from the draw pile."
+    ],
+    details: [
+      "Any card can go in an empty column.",
+      "You go through the draw pile only once.",
+      "This one is hard: most deals do not come out."
+    ],
+    scoring: [
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own two decks and plays at once. Score the cards you got home; the first to finish adds 10."
+    ],
+    tips: [
+      "Empty columns are gold: use them to dig for aces and low cards.",
+      "Do not rush through the draw pile. Every card you turn covers the one before it."
+    ],
+    end: "Done when all 104 cards are home, when the draw pile is empty and no card can go home, or when the clock runs out."
+  },
+  accordion: {
+    players: "1 player, or race up to 8 on the same deal.",
+    needs: "A deck of cards each and a long table, or House Rules on everyone's phones.",
+    goal: "Squeeze the whole line of cards into one pile.",
+    setup: [
+      "Deal all 52 cards face up in one long line. On a table, or on the screen, the line can wrap, like words on a page."
+    ],
+    start: "With real cards, everyone starts at the same moment. In House Rules, press Start and the clock runs after 3, 2, 1. Pick No clock to take your time.",
+    play: [
+      "A card may move onto the card just before it, or onto the card three places before it, when the two share a suit or a number.",
+      "In House Rules, tap a card to move it. When it could go both ways, tap the card you want it to land on.",
+      "The pile under a card moves with it, and the line closes up."
+    ],
+    details: [
+      "Only the top card of a pile counts for matching.",
+      "You never have to make a move: sometimes waiting sets up a better one.",
+      "When no card matches its neighbor one or three places back, the game is over."
+    ],
+    scoring: [
+      "Race: everyone gets the same deal at the same moment. Finishing beats not finishing; the fastest finish wins. If nobody finishes, whoever got furthest wins.",
+      "With real cards: everyone deals their own deck and plays at once. Score the piles you have left; the fewest wins."
+    ],
+    tips: [
+      "Look at the far end of the line before you move near the start: early moves change every count of three.",
+      "A handful of piles left is a good game. One pile is rare."
+    ],
+    end: "Done when one pile is left, when no move is left, or when the clock runs out."
   }
 };
 
@@ -20305,6 +21424,248 @@ const GAME_EXAMPLES = {
       ],
       "result": "You 34 · Ann 3 · Bo 17"
     }
+  ],
+  screwYourNeighbor: [
+    {
+      title: "Lowest card loses a life",
+      hands: [
+        { who: "Ann", total: "Safe", groups: [{ faces: ["K♠"], label: "Her king blocked a swap" }] },
+        { who: "Ben", total: "Safe", groups: [{ faces: ["9♦"], label: "Kept it" }] },
+        { who: "Cy", total: "Lowest", groups: [{ faces: ["4♣"], label: "The lowest card showing", counts: true }] }
+      ],
+      math: ["Cy's 4 is the lowest card", "Cy had 3 lives: now 2"],
+      result: "Tap Lost? next to Cy · Ann and Ben nothing"
+    }
+  ],
+  ninetyNine: [
+    {
+      title: "Stuck at 99",
+      hands: [
+        { who: "Ann", total: "Total 99", groups: [{ faces: ["K♠"], label: "Her king made the total 99" }] },
+        { who: "Ben", total: "Can't play", groups: [{ faces: ["7♥", "Q♣", "2♦"], label: "Every card goes over 99", counts: true }] }
+      ],
+      math: ["Ben holds no king, 4, 9 or 10", "Ben had 3 lives: now 2"],
+      result: "Tap Lost? next to Ben"
+    }
+  ],
+  goBoom: [
+    {
+      title: "Ann goes Boom",
+      hands: [
+        { who: "Ann", total: "Out of cards", groups: [{ faces: ["6♥"], label: "Her last card" }] },
+        { who: "Ben", total: "18", groups: [{ faces: ["K♦", "7♠", "A♣"], label: "Left in hand", counts: true, sum: "10 + 7 + 1 = 18" }] },
+        { who: "Cy", total: "10", groups: [{ faces: ["5♥", "5♣"], label: "Left in hand", counts: true, sum: "5 + 5 = 10" }] }
+      ],
+      math: ["18 + 10 = 28"],
+      result: "Tap Ann, type 28 · Ben and Cy 0"
+    }
+  ],
+  myShipSails: [
+    {
+      title: "Seven hearts: the ship sails",
+      hands: [
+        {
+          who: "Ann",
+          total: "My ship sails!",
+          groups: [{ faces: ["3♥", "4♥", "8♥", "10♥", "J♥", "K♥", "A♥"], label: "7 cards of one suit", counts: true }]
+        },
+        {
+          who: "Ben",
+          total: "One short",
+          groups: [
+            { faces: ["2♠", "6♠", "7♠", "9♠", "Q♠", "K♠"], label: "6 spades" },
+            { faces: ["5♦"], label: "Still to pass" }
+          ]
+        }
+      ],
+      math: ["Ann showed 7 of a suit first"],
+      result: "Tap Won? next to Ann · everyone else nothing"
+    }
+  ],
+  knockoutWhist: [
+    {
+      title: "Three-card hand: no trick, no next hand",
+      hands: [
+        { who: "Ann", total: "Picks trump next", groups: [{ faces: ["", ""], label: "2 tricks" }] },
+        { who: "Ben", total: "Safe", groups: [{ faces: [""], label: "1 trick" }] },
+        { who: "Cy", total: "Knocked out", groups: [{ faces: [], label: "No tricks", counts: true }] }
+      ],
+      math: ["Cy took no tricks, so Cy gets no more cards", "Ann and Ben play on with 2 cards each"],
+      result: "Nothing to enter yet · tap Won? next to the winner when the game ends"
+    }
+  ],
+  nines: [
+    {
+      title: "One hole: three columns",
+      hands: [
+        {
+          who: "You",
+          total: "23",
+          groups: [
+            { faces: ["7♠", "7♥", "7♦"], label: "Column 1: three alike", sum: "0" },
+            { faces: ["K♥", "2♣", "A♦"], label: "Column 2", counts: true, sum: "0 − 2 + 1 = −1" },
+            { faces: ["J♠", "5♥", "9♣"], label: "Column 3", counts: true, sum: "10 + 5 + 9 = 24" }
+          ]
+        }
+      ],
+      math: ["0 − 1 + 24 = 23"],
+      result: "Type 23 for this hole"
+    }
+  ],
+  fourOfAKindRace: [
+    {
+      title: "Every pile is four of a kind",
+      hands: [
+        {
+          who: "Ann",
+          total: "Done!",
+          groups: [
+            { faces: ["7♠", "7♥", "7♦", "7♣"], label: "Pile 1" },
+            { faces: ["Q♠", "Q♥", "Q♦", "Q♣"], label: "Pile 2" },
+            { faces: ["2♠", "2♥", "2♦", "2♣"], label: "Pile 3", counts: true }
+          ]
+        },
+        { who: "Ben", total: "One pile to go", groups: [{ faces: ["K♠", "K♥", "K♦", "9♣"], label: "Still needs the K♣" }] }
+      ],
+      math: ["Ann turned her last pile face up first"],
+      result: "Tap Won? next to Ann · everyone else nothing"
+    }
+  ],
+  briscola: [
+    {
+      title: "Counting the cards you won",
+      hands: [
+        {
+          who: "Ann",
+          total: "62",
+          groups: [
+            { faces: ["A♠", "A♥", "A♦"], label: "Aces", counts: true, sum: "33" },
+            { faces: ["3♦", "3♣"], label: "Threes", counts: true, sum: "20" },
+            { faces: ["K♠", "Q♥", "J♦"], label: "King, queen, jack", counts: true, sum: "4 + 3 + 2 = 9" }
+          ]
+        },
+        {
+          who: "Ben",
+          total: "58",
+          groups: [
+            { faces: ["A♣", "3♠", "3♥"], label: "Ace and threes", counts: true, sum: "31" },
+            { faces: ["K♥", "K♦", "K♣", "Q♠", "Q♦", "Q♣", "J♠", "J♥", "J♣"], label: "Kings, queens, jacks", counts: true, sum: "12 + 9 + 6 = 27" }
+          ]
+        }
+      ],
+      math: ["Ann: 33 + 20 + 9 = 62", "Ben: 31 + 27 = 58", "62 is more than 60"],
+      result: "Tap Won? next to Ann"
+    }
+  ],
+  scopa: [
+    {
+      title: "Adding up one hand",
+      hands: [
+        {
+          who: "Ann",
+          total: "4",
+          groups: [
+            { faces: ["7♠", "7♥", "6♦", "A♣"], label: "Best card in each suit", counts: true, sum: "21 + 21 + 18 + 16 = 76" }
+          ]
+        },
+        {
+          who: "Ben",
+          total: "2",
+          groups: [
+            { faces: ["7♦", "7♣", "5♠", "4♥"], label: "Best card in each suit", counts: true, sum: "21 + 21 + 15 + 14 = 71" }
+          ]
+        }
+      ],
+      math: [
+        "Scopas: Ann 2, Ben 1",
+        "Most cards: Ann 22 to 18, so Ann 1",
+        "Most diamonds: 5 each, so nobody",
+        "The 7♦: Ben 1",
+        "Best sevens: 76 beats 71, so Ann 1"
+      ],
+      result: "Ann 4 · Ben 2"
+    }
+  ],
+  palace: [
+    {
+      title: "Last one holding cards",
+      hands: [
+        { who: "Ann", total: "Safe", groups: [{ faces: [], label: "Out of cards first" }] },
+        { who: "Ben", total: "Safe", groups: [{ faces: [], label: "Flipped his last face-down card and it fit" }] },
+        { who: "Cy", total: "Loses", groups: [{ faces: ["6♦", "9♠", "J♥"], label: "Still holding cards", counts: true }] }
+      ],
+      math: ["Everyone but Cy ran out of cards"],
+      result: "Type 1 for Cy · leave Ann and Ben empty"
+    }
+  ],
+  threeThirteen: [
+    {
+      title: "Round 4: six cards, 6s wild",
+      hands: [
+        {
+          who: "Ann goes out",
+          total: "0",
+          groups: [
+            { faces: ["9♠", "9♥", "9♦"], label: "Set" },
+            { faces: ["4♣", "5♣", "6♥"], label: "Run: the 6 is wild" }
+          ]
+        },
+        {
+          who: "Ben",
+          total: "14",
+          groups: [
+            { faces: ["J♠", "J♥", "J♦"], label: "Set" },
+            { faces: ["K♣", "3♦", "A♥"], label: "Not in a group", counts: true, sum: "10 + 3 + 1 = 14" }
+          ]
+        },
+        {
+          who: "Cy",
+          total: "18",
+          groups: [
+            { faces: ["2♦", "3♦", "4♦", "5♦"], label: "Run" },
+            { faces: ["Q♥", "8♣"], label: "Not in a group", counts: true, sum: "10 + 8 = 18" }
+          ]
+        }
+      ],
+      math: ["Only cards outside a set or run count"],
+      result: "Ann 0 · Ben 14 · Cy 18"
+    }
+  ],
+  michigan: [
+    {
+      title: "Ann wins a pot and goes out",
+      hands: [
+        {
+          who: "Ann",
+          total: "+16",
+          groups: [
+            { faces: ["Q♦"], label: "Played the Q♦: wins its pot of 8", counts: true },
+            { faces: [], label: "Out of cards first" }
+          ]
+        },
+        { who: "Ben", total: "Pays 3", groups: [{ faces: ["", "", ""], label: "3 cards left" }] },
+        { who: "Cy", total: "Pays 5", groups: [{ faces: ["", "", "", "", ""], label: "5 cards left" }] }
+      ],
+      math: ["Ann takes 8 + 3 + 5 = 16 counters this hand", "The other three pots stay for the next hand"],
+      result: "Nothing to type yet · count the stacks after the last deal"
+    }
+  ],
+  callBreak: [
+    {
+      title: "One deal: 13 tricks",
+      hands: [
+        {
+          who: "Ann, called 3",
+          total: "Made it",
+          groups: [{ faces: ["", "", "", ""], label: "4 tricks: one extra still counts", counts: true, sum: "+3" }]
+        },
+        { who: "Ben, called 4", total: "Missed", groups: [{ faces: ["", "", ""], label: "3 tricks: one short", counts: true, sum: "−4" }] },
+        { who: "Cy, called 2", total: "Made it", groups: [{ faces: ["", ""], label: "2 tricks", counts: true, sum: "+2" }] },
+        { who: "Dee, called 2", total: "Missed", groups: [{ faces: ["", "", "", ""], label: "4 tricks: two too many", counts: true, sum: "−2" }] }
+      ],
+      math: ["4 + 3 + 2 + 4 = 13 tricks"],
+      result: "Ann 3 · Ben −4 · Cy 2 · Dee −2"
+    }
   ]
 };
 
@@ -20736,7 +22097,8 @@ const GAME_EXPLAINERS = {
       { faces: ["J♠", "Q♦"], points: "10" },
       { faces: ["K♥"], points: "0" },
       { faces: ["7♠", "7♥"], points: "Pair in a column: 0" },
-      { faces: ["K♠", "2♦", "A♣"], points: "0 − 2 + 1 = −1" }
+      { faces: ["K♠", "2♦", "A♣"], points: "0 − 2 + 1 = −1" },
+      { faces: ["2♦", "2♣"], points: "Four-card Golf: 2 + 2 = 4" }
     ]
   },
   fairway: {
@@ -20817,7 +22179,10 @@ const GAME_EXPLAINERS = {
       { faces: ["A♥", "2♣"], points: "Aces and 2s: 20" },
       { faces: ["8♦", "…", "K♠"], points: "8 to K: 10" },
       { faces: ["4♣", "…", "7♥", "3♠"], points: "4 to 7, black 3: 5" },
-      { faces: ["Q♠", "5♥"], points: "Left in hand or foot: −15" }
+      { faces: ["Q♠", "5♥"], points: "Left in hand or foot: −15" },
+      { faces: ["7♥", "7♠", "7♦", "…", "7♣"], points: "Hand, Knee and Foot: book of 7s 5,000" },
+      { faces: ["5♥", "5♠", "5♦", "…", "5♣"], points: "Hand, Knee and Foot: book of 5s 3,000" },
+      { faces: ["2♣", "2♦", { face: "JK", ink: "red" }, "…", "2♠"], points: "Hand, Knee and Foot: wild book 2,500" }
     ]
   },
   hearts: {
@@ -23414,6 +24779,441 @@ const GAME_EXPLAINERS = {
       { faces: ["A♦", "K♦", "Q♦", "J♦"], points: "English: +4" },
       { faces: ["A♦", "K♦", "Q♦"], points: "English: 3 of 4, +2" }
     ]
+  },
+  /* Dec 10 sync: the card games House Rules added that day, all played with regular cards. Rules words are House
+     Rules' server/games/guides-extra.json, plus what is different at a real table. */
+  screwYourNeighbor: {
+    setup: [
+      { tokens: 3, tone: "red", label: "3 lives each" },
+      { hand: 1, label: "1 card each, face down" },
+      { stack: 40, label: "The rest of the deck, beside the dealer" }
+    ],
+    turn: [
+      "Look at your card",
+      "Keep it, or swap with the player on your left",
+      "A king blocks the swap",
+      "Dealer may swap with the deck",
+      "Everyone shows: lowest loses a life"
+    ],
+    special: [
+      { face: "K♠", label: "King: the highest card, and it blocks a swap" },
+      { face: "A♥", label: "Ace: the lowest card" }
+    ],
+    values: [
+      { faces: ["A♥"], points: "Lowest: lose a life" },
+      { faces: ["4♣", "4♦"], points: "Tied for lowest: both lose a life" },
+      { label: "Lost your last life", points: "Out" },
+      { label: "Last player in", points: "Wins" }
+    ]
+  },
+  ninetyNine: {
+    setup: [
+      { tokens: 3, tone: "red", label: "3 lives each" },
+      { hand: 3, label: "3 cards each" },
+      { stack: 40, label: "Draw pile" },
+      { note: "The total starts at 0" }
+    ],
+    turn: ["Play a card and say the new total", "Draw back up to 3", "Can't stay at 99 or under? Lose a life"],
+    special: [
+      { face: "K♠", label: "King: makes the total 99, whatever it was" },
+      { face: "10♥", label: "10: add 10 or take away 10" },
+      { face: "9♣", label: "9: adds nothing" },
+      { face: "4♦", label: "4: adds nothing and turns the order of play around" },
+      { face: "A♠", label: "Ace: add 1 or 11" }
+    ],
+    values: [
+      { points: "Makes the total 99", faces: ["K♠"] },
+      { points: "Add 10 or take away 10", faces: ["10♥"] },
+      { points: "Adds 0", faces: ["9♣"] },
+      { points: "Adds 0 and turns the order around", faces: ["4♦"] },
+      { points: "Add 1 or 11", faces: ["A♠"] },
+      { points: "Add 10", faces: ["Q♥", "J♣"] },
+      { points: "Add their number", faces: ["2♠", "…", "8♦"] },
+      { label: "Can't play without going over 99", points: "Lose a life" }
+    ]
+  },
+  goBoom: {
+    setup: [{ hand: 7, label: "7 cards each" }, { stack: 30, label: "Draw pile" }],
+    turn: [
+      "Leader plays any card",
+      "Match its suit or its number",
+      "Can't? Draw until you can",
+      "Highest card of the suit led wins and leads",
+      "First out of cards goes Boom"
+    ],
+    special: [
+      { face: "7♦", label: "A 7 of another suit follows a 7, but it can't win the trick" },
+      { face: "A♠", label: "Aces are high in play, but count only 1 in the score" }
+    ],
+    values: [
+      { faces: ["A♣"], points: "1" },
+      { faces: ["K♠", "Q♥", "J♦"], points: "10 each" },
+      { faces: ["2♥", "…", "10♣"], points: "Their number" },
+      { label: "Went Boom", points: "Scores everyone else's cards" }
+    ]
+  },
+  myShipSails: {
+    setup: [{ hand: 7, label: "7 cards each" }, { stack: 24, label: "The rest of the deck is put away" }],
+    turn: [
+      "Everyone puts one card face down",
+      "Take the card from your right",
+      "Keep going: one out, one in",
+      "7 of one suit: “My ship sails!”"
+    ],
+    special: [{ face: "A♠", label: "Two ships in the same pass? The highest card wins. Aces are high" }],
+    values: [
+      { faces: ["2♥", "5♥", "7♥", "9♥", "J♥", "Q♥", "A♥"], points: "1 ship" },
+      { faces: ["2♥", "5♥", "7♥", "9♥", "J♥", "Q♥", "4♠"], points: "✕ Not yet" },
+      { label: "First to 2 ships", points: "Wins" }
+    ]
+  },
+  knockoutWhist: {
+    setup: [
+      { hand: "7→1", label: "7 cards each in hand 1, one fewer each hand" },
+      { stack: 1, up: true, faces: ["9♥"], label: "First hand: the next card shows trump" }
+    ],
+    turn: [
+      "Leader plays any card",
+      "Follow suit if you can",
+      "Highest trump wins, or the highest card of the suit led",
+      "No tricks this hand? Knocked out",
+      "Most tricks picks the next trump"
+    ],
+    special: [
+      { face: "9♥", label: "Example trump card: hearts beat every other suit this hand" },
+      { face: "2♥", label: "Even the 2 of trump beats an ace of another suit" },
+      { face: "5♣", label: "Dog's life: the first player with no tricks gets one card and one last chance" }
+    ],
+    values: [
+      { faces: ["", ""], points: "Took a trick: safe" },
+      { label: "No tricks", points: "Knocked out" },
+      { label: "Won the last trick of the last hand", points: "1 win" }
+    ]
+  },
+  nines: {
+    setup: [
+      { grid: [3, 3], up: 3, faces: ["K♥", "7♣", "4♦"], label: "9 cards face down, turn any 3 up" },
+      { stack: 60, label: "Draw pile" },
+      { stack: 1, up: true, label: "Discard pile" }
+    ],
+    turn: [
+      "Take a card from the draw pile or the discard pile",
+      "Swap it for one of yours, or throw it away",
+      "All nine up: everyone else gets one more turn"
+    ],
+    special: [
+      { face: "2♣", label: "Every 2 is minus 2" },
+      { face: "K♥", label: "Every king is zero" },
+      { face: "7♠", label: "Three of the same number in one column score 0 together" }
+    ],
+    values: [
+      { faces: ["A♦"], points: "1" },
+      { faces: ["2♠"], points: "−2" },
+      { faces: ["3♥", "…", "10♣"], points: "Their number" },
+      { faces: ["J♠", "Q♦"], points: "10" },
+      { faces: ["K♥"], points: "0" },
+      { faces: ["7♠", "7♥", "7♦"], points: "Three alike in a column: 0" }
+    ]
+  },
+  fourOfAKindRace: {
+    setup: [
+      { row: 4, up: true, faces: ["7♣", "K♦", "3♠", "9♥"], label: "4 cards face up in the middle" },
+      { stack: 4, label: "Face-down piles of 4: six piles each for 2 players, four for 3, three for 4" }
+    ],
+    turn: [
+      "No turns: everybody plays at once",
+      "Pick up one pile",
+      "Swap a card with the middle",
+      "Four of a kind? Turn the pile face up",
+      "Every pile face up: “Done!”"
+    ],
+    special: [{ face: "7♣", label: "Put your card down first, then pick the other one up" }],
+    values: [
+      { faces: ["7♠", "7♥", "7♦", "7♣"], points: "Four of a kind: pile done" },
+      { faces: ["K♠", "K♥", "K♦", "9♣"], points: "✕ Not yet" },
+      { label: "Every pile face up first", points: "1 round" }
+    ]
+  },
+  briscola: {
+    setup: [
+      { note: "Take out the 8s, 9s and 10s: 40 cards" },
+      { hand: 3, label: "3 cards each" },
+      { stack: 1, up: true, faces: ["5♦"], label: "Turned-up card: its suit is trump. It sits under the deck" },
+      { stack: 30, label: "Deck" }
+    ],
+    turn: [
+      "Play any card: no need to follow suit",
+      "Highest trump wins, or the highest card of the suit led",
+      "Everyone draws one, winner first",
+      "Winner leads"
+    ],
+    special: [
+      { face: "A♠", label: "Ace: the best card, worth 11" },
+      { face: "3♥", label: "The 3 is the second best card, worth 10" },
+      { face: "5♦", label: "Example trump card: diamonds beat every other suit" }
+    ],
+    values: [
+      { faces: ["A♠"], points: "11" },
+      { faces: ["3♥"], points: "10" },
+      { faces: ["K♣"], points: "4" },
+      { faces: ["Q♦"], points: "3" },
+      { faces: ["J♠"], points: "2" },
+      { faces: ["7♥", "6♣", "5♦", "4♠", "2♥"], points: "0" },
+      { label: "More than 60 of the 120", points: "Wins the deal" }
+    ]
+  },
+  scopa: {
+    setup: [
+      { note: "Take out the 8s, 9s and 10s: 40 cards" },
+      { hand: 3, label: "3 cards each" },
+      { row: 4, up: true, faces: ["3♣", "4♥", "7♠", "K♦"], label: "4 cards face up on the table" }
+    ],
+    turn: [
+      "Play one card",
+      "It takes a table card of the same number",
+      "or table cards that add up to it",
+      "Can't take? It stays on the table",
+      "Cleared the table? Scopa!"
+    ],
+    special: [
+      { face: "7♦", label: "The 7 of diamonds is worth a point by itself" },
+      { face: "J♣", label: "A jack counts 8, a queen 9, a king 10" }
+    ],
+    values: [
+      { label: "Each scopa", points: "1" },
+      { label: "Most cards", points: "1" },
+      { label: "Most diamonds", points: "1" },
+      { faces: ["7♦"], points: "1" },
+      { faces: ["7♠", "7♥", "7♦", "6♣"], points: "Best sevens: 1" },
+      { label: "A tie for any of them", points: "0" }
+    ]
+  },
+  palace: {
+    setup: [
+      { row: 3, label: "3 cards face down: no peeking" },
+      { row: 3, up: true, faces: ["10♠", "2♥", "A♣"], label: "3 face up on top of them" },
+      { hand: 3, label: "3 in your hand" },
+      { stack: 25, label: "Draw pile" }
+    ],
+    turn: [
+      "Play equal or higher, or several of one rank",
+      "Draw back up to 3",
+      "Can't play? Pick up the pile",
+      "Hand gone: play your face-up cards, then your face-down ones"
+    ],
+    special: [
+      { face: "2♥", label: "A 2 goes on anything, and anything goes on a 2" },
+      { face: "10♠", label: "A 10 goes on anything and burns the pile. Go again" },
+      { face: "9♣", label: "Four of a rank on top burn the pile too" }
+    ],
+    values: [
+      { label: "Out of every card", points: "Safe" },
+      { label: "Last one holding cards", points: "Loses: 1" },
+      { label: "Fewest losses", points: "Wins" }
+    ]
+  },
+  threeThirteen: {
+    setup: [
+      { hand: "3→13", label: "3 cards in round 1, one more each round, up to 13" },
+      { stack: 1, up: true, label: "Discard pile" },
+      { stack: 30, label: "Stock" }
+    ],
+    turn: [
+      "Draw from the stock or the discard pile",
+      "Throw one card away",
+      "Every card but one in a group? Go out",
+      "Everyone else gets one more turn"
+    ],
+    special: [
+      { face: "3♦", label: "Round 1: 3s are wild. The wild card is the number of cards dealt" },
+      { face: "K♠", label: "Kings are wild in the last round (13 cards)" },
+      { face: "A♥", label: "Aces are low: A-2-3 is a run, Q-K-A is not" }
+    ],
+    values: [
+      { faces: ["8♠", "8♥", "8♦"], points: "Set: 0" },
+      { faces: ["4♣", "5♣", "6♣"], points: "Run: 0" },
+      { faces: ["A♦"], points: "1" },
+      { faces: ["2♥", "…", "9♣"], points: "Their number" },
+      { faces: ["10♠", "J♥", "Q♦", "K♣"], points: "10 each" }
+    ]
+  },
+  michigan: {
+    setup: [
+      { row: 4, up: true, faces: ["A♥", "K♣", "Q♦", "J♠"], label: "4 pot cards from a second deck" },
+      { tokens: 5, tone: "red", label: "50 counters each. Each hand: the dealer puts 2 on every pot card, everyone else 1" },
+      { hand: "all", label: "Deal every card: one hand each and one spare hand" }
+    ],
+    turn: [
+      "Start a suit with your lowest card of it",
+      "Whoever holds the next card plays it",
+      "It stops at the ace or a missing card",
+      "Whoever played last starts a new run",
+      "First out of cards wins the hand"
+    ],
+    special: [
+      { face: "A♥", label: "Play the same card as a pot card and take everything on it" },
+      { face: "7♣", label: "A run stops when the next card is in the spare hand or was already played" }
+    ],
+    values: [
+      { faces: ["A♥", "K♣", "Q♦", "J♠"], points: "Play it: win its pot" },
+      { label: "First out of cards", points: "1 from each player per card they hold" },
+      { label: "Pot nobody won", points: "Stays for the next hand" },
+      { label: "Biggest stack at the end", points: "Wins" }
+    ]
+  },
+  callBreak: {
+    setup: [{ hand: 13, label: "13 cards each" }, { note: "Spades are always trump" }],
+    turn: [
+      "Everyone calls their tricks: 2 or more",
+      "Follow suit if you can",
+      "No card of that suit? Play a spade that wins, if you can",
+      "Highest spade wins, or the highest card of the suit led"
+    ],
+    special: [
+      { face: "A♠", label: "Spades are always trump: a spade beats any card of another suit" },
+      { face: "2♠", label: "Even the 2 of spades beats an ace of another suit" }
+    ],
+    values: [
+      { label: "Called 4, took 4 or 5", points: "+4" },
+      { label: "Called 4, took 3", points: "−4" },
+      { label: "Called 4, took 6", points: "−4" },
+      { label: "Called 8 or more and made it", points: "+13" }
+    ]
+  },
+  /* Dec 10 sync: House Rules' eight new solitaires, scored in person the way Klondike is (a tally). */
+  pyramid: {
+    setup: [
+      { row: 7, up: true, faces: ["4♠", "9♥", "K♦", "6♣", "7♥", "Q♠", "A♦"], label: "28 cards in a pyramid: 1 on top, 7 in the bottom row" },
+      { stack: 24, up: true, faces: ["5♣"], label: "Draw pile, top card face up" }
+    ],
+    turn: ["Take two open cards that add up to 13", "A king goes by itself", "No pair? Turn the next draw card"],
+    values: [
+      { faces: ["6♣", "7♥"], points: "6 + 7 = 13" },
+      { faces: ["A♦", "Q♠"], points: "1 + 12 = 13" },
+      { faces: ["K♦"], points: "13 by itself" },
+      { label: "With real cards", points: "1 per card cleared · first to finish +10" }
+    ]
+  },
+  tripeaks: {
+    setup: [
+      {
+        row: 10,
+        up: true,
+        faces: ["7♠", "Q♥", "3♦", "9♣", "8♥", "A♠", "5♦", "J♣", "2♥", "K♠"],
+        label: "Three peaks of face-down cards over a row of 10 face up"
+      },
+      { stack: 23, label: "Draw pile" },
+      { stack: 1, up: true, faces: ["8♦"], label: "Your pile" }
+    ],
+    turn: [
+      "Play an open card one higher or one lower than your pile",
+      "Keep going while a card fits",
+      "Stuck? Turn a draw card"
+    ],
+    values: [
+      { faces: ["7♠", "8♦", "9♣"], points: "Up or down by one, any suit" },
+      { faces: ["K♠", "A♠"], points: "King and ace touch" },
+      { label: "With real cards", points: "1 per card cleared · first to finish +10" }
+    ]
+  },
+  golfSolitaire: {
+    setup: [
+      { row: 7, up: true, faces: ["5♥", "9♠", "K♦", "2♣", "7♥", "J♠", "4♦"], label: "7 columns of 5 cards, all face up" },
+      { stack: 16, label: "Draw pile" },
+      { stack: 1, up: true, faces: ["6♣"], label: "Your pile" }
+    ],
+    turn: [
+      "Play the last card of a column, one higher or one lower than your pile",
+      "Keep going while a card fits",
+      "Stuck? Turn a draw card"
+    ],
+    values: [
+      { faces: ["5♥", "6♣", "7♥"], points: "Up or down by one, any suit" },
+      { faces: ["K♦"], points: "Nothing goes on a king" },
+      { label: "With real cards", points: "1 per card left · fewest wins" }
+    ]
+  },
+  clock: {
+    setup: [
+      { row: 6, label: "12 piles of 4 face down in a circle, like the numbers on a clock" },
+      { stack: 4, up: true, faces: ["9♦"], label: "One more pile of 4 in the middle: turn over its top card" }
+    ],
+    turn: [
+      "Slide the card under the pile for its number",
+      "Turn over that pile's top card",
+      "Kings go in the middle"
+    ],
+    values: [
+      { faces: ["A♠"], points: "1 o'clock" },
+      { faces: ["J♥", "Q♣"], points: "11 and 12 o'clock" },
+      { faces: ["K♦"], points: "The middle" },
+      { label: "With real cards", points: "1 per card turned · first to finish +10" }
+    ]
+  },
+  acesUp: {
+    setup: [
+      { row: 4, up: true, faces: ["9♠", "A♥", "4♠", "J♦"], label: "4 cards face up start 4 piles" },
+      { stack: 48, label: "Draw pile" }
+    ],
+    turn: [
+      "Two top cards share a suit? Throw out the lower one",
+      "Move a top card into an empty pile",
+      "Nothing to clear? Deal 4 more"
+    ],
+    values: [
+      { faces: ["4♠", "9♠"], points: "Same suit: the 4 goes" },
+      { faces: ["A♥"], points: "Aces are highest" },
+      { label: "With real cards", points: "1 per card cleared · first to finish +10" }
+    ]
+  },
+  yukon: {
+    setup: [
+      {
+        row: 7,
+        up: true,
+        faces: ["K♠", "5♥", "8♦", "10♠", "5♣", "7♥", "3♥"],
+        label: "7 columns of 1, 6, 7, 8, 9, 10 and 11 cards; the last 5 of each are face up"
+      },
+      { note: "No draw pile. 4 home piles above, one per suit" }
+    ],
+    turn: [
+      "Move any face-up card with all the cards on it",
+      "onto a card one higher, other color",
+      "or send the last card home"
+    ],
+    values: [
+      { faces: ["A♥", "2♥", "3♥"], points: "Home piles go up from the ace, one suit each" },
+      { faces: ["8♠", "7♥"], points: "Red on black, one lower" },
+      { label: "With real cards", points: "1 per card home · first to finish +10" }
+    ]
+  },
+  fortyThieves: {
+    setup: [
+      { row: 10, up: true, faces: ["9♠", "3♥", "8♦", "10♠", "4♣", "7♥", "K♠", "Q♦", "7♣", "A♥"], label: "Two decks: 10 columns of 4, all face up" },
+      { stack: 64, label: "Draw pile" },
+      { note: "8 home piles above, two per suit" }
+    ],
+    turn: ["Move one card home", "or onto a card one higher of the same suit", "or turn one draw card"],
+    values: [
+      { faces: ["A♣", "2♣", "3♣"], points: "Home piles go up from the ace, one suit each" },
+      { faces: ["7♥", "6♥"], points: "Same suit, one lower" },
+      { label: "With real cards", points: "1 per card home · first to finish +10" }
+    ]
+  },
+  accordion: {
+    setup: [
+      { row: 8, up: true, faces: ["7♠", "2♦", "K♥", "7♥", "9♦", "4♦", "J♣", "9♣"], label: "All 52 cards face up in one long line" }
+    ],
+    turn: [
+      "Move a card onto the one just before it",
+      "or onto the one three before it",
+      "when they share a suit or a number"
+    ],
+    values: [
+      { faces: ["7♠", "7♥"], points: "Same number: OK" },
+      { faces: ["9♦", "4♦"], points: "Same suit: OK" },
+      { label: "With real cards", points: "1 per pile left · fewest wins" }
+    ]
   }
 };
 
@@ -23778,6 +25578,8 @@ function buildRulesFromSetup(setup) {
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
   rules.roundLabelStyle = libraryGame && libraryGame.roundLabelStyle ? libraryGame.roundLabelStyle : null;
   if (setup.modeKey === "rounds" && libraryGame && libraryGame.playsOnWhenTied) rules.playsOnWhenTied = true;
+  /* Scopa (House Rules, Dec 10): a tied lead at the target plays another hand too. */
+  if (setup.modeKey === "target" && libraryGame && libraryGame.playsOnWhenTied === "always") rules.playsOnWhenTied = true;
   /* Rummy's quick game (House Rules round 27): 50 points or 3 hands, whichever comes first. */
   if (setup.modeKey === "limit" && Number(setup.roundCap) > 0) rules.roundCap = Number(setup.roundCap);
   return rules;
@@ -23878,6 +25680,7 @@ function startRematch() {
  * A library game can set scoreUnit: { one: "token", many: "tokens" } or { prefix: "$" }.
  */
 function describeScoreWithUnit(game, scoreValue) {
+  if (livesOf(game.rules) > 0) return livesWord(Math.max(0, livesOf(game.rules) - scoreValue)) + " left";
   if (game.rules.modeKey === "letters") return scoreValue > 0 ? cleanLettersWord(game.rules.lettersWord).slice(0, scoreValue) : "no letters";
   if (game.rules.modeKey === "chips") return formatScore(scoreValue) + " chips";
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
@@ -24010,7 +25813,7 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
   };
   if (rules.modeKey === "target") {
     const playersAtTarget = namesWhere(function (score) { return score >= rules.targetScore; });
-    if (playersAtTarget.length > 0) {
+    if (playersAtTarget.length > 0 && !(rules.playsOnWhenTied && leadIsTied(game, scoresByPlayer))) {
       return { roundNumber: finishedRoundNumber, reason: joinNames(playersAtTarget) + " reached " +
         (getEntryStyle(rules) === "winners" ? describeScoreWithUnit(game, rules.targetScore) : formatScore(rules.targetScore)) + " in round " + finishedRoundNumber + "." };
     }
@@ -24027,7 +25830,7 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
       /* Casino's one-hand game (House Rules round 26): a tied lead plays another hand. */
       if (rules.playsOnWhenTied && leadIsTied(game, scoresByPlayer)) return null;
       return { roundNumber: finishedRoundNumber, reason: finishedRoundNumber > rules.roundLimit ? "Round " + finishedRoundNumber + " broke the tie."
-        : rules.roundLimit === 1 ? "The only round is done." : "All " + rules.roundLimit + " rounds are done." };
+        : rules.roundLimit === 1 ? "The only " + getRoundWord(game) + " is done." : "All " + rules.roundLimit + " " + getRoundWord(game) + "s are done." };
     }
   } else if (rules.modeKey === "phases") {
     const finishedPlayers = game.players.filter(function (player) {
@@ -24043,6 +25846,7 @@ function checkFinishAfterRound(game, scoresByPlayer, finishedRoundNumber, phases
     if (game.players.length > 1 && playersStillIn.length <= 1) {
       return { roundNumber: finishedRoundNumber, reason: playersStillIn.length === 1
         ? playersStillIn[0] + " is the last one still in after round " + finishedRoundNumber + "."
+        : livesOf(rules) > 0 ? "Everyone left lost their last life in round " + finishedRoundNumber + ", so it's a tie."
         : "Everyone left spelled " + cleanLettersWord(rules.lettersWord) + " in round " + finishedRoundNumber + ", so it's a tie." };
     }
   } else if (rules.modeKey === "countdown") {
@@ -24370,6 +26174,8 @@ function formatScore(numberValue) {
 function formatGameScore(game, numberValue) {
   if (game.rules.modeKey === "letters") {
     const word = cleanLettersWord(game.rules.lettersWord);
+    /* Lives: the hearts still left first, then an empty heart for each one lost ("♥♥♡"). */
+    if (livesOf(game.rules) > 0) return word.split("").map(function (unusedHeart, index) { return index < word.length - numberValue ? "\u2665" : "\u2661"; }).join("");
     return word.split("").map(function (letter, index) { return index < numberValue ? letter : "_"; }).join("\u00A0");
   }
   return formatScore(numberValue);
@@ -25204,6 +27010,7 @@ function describeModeForStatus(rules) {
   if (rules.modeKey === "rounds") return rules.roundLimit + (rules.roundLimit === 1 ? " round, " : " rounds, ") + rules.winningRule + " wins";
   if (rules.modeKey === "countdown") return "Count down from " + rules.startingScore;
   if (rules.modeKey === "chips") return "Buy-in " + formatScore(rules.startingScore) + " chips";
+  if (livesOf(rules) > 0) return livesWord(livesOf(rules)) + " each, last one in wins";
   if (rules.modeKey === "letters") return "Spell " + cleanLettersWord(rules.lettersWord) + " and you're out";
   if (getEntryStyle(rules) === "winners") return "Tap who wins each round";
   return "Free play, " + rules.winningRule + " leads";
@@ -25223,6 +27030,10 @@ function describeRoundNumber(game, roundNumber) {
   }
   if (rules.roundLabelStyle === "five-crowns" && roundNumber <= 11) {
     return "Round " + roundNumber + " of " + rules.roundLimit + " · " + describeFiveCrownsWildCard(roundNumber);
+  }
+  /* Three Thirteen: round 1 deals 3 cards with 3s wild, up to 13 cards with kings wild (the same ladder as Five Crowns). */
+  if (rules.roundLabelStyle === "three-thirteen" && roundNumber <= 11) {
+    return "Round " + roundNumber + " of " + rules.roundLimit + " · " + (roundNumber + 2) + " cards · " + describeFiveCrownsWildCard(roundNumber);
   }
   if (rules.modeKey === "rounds" && roundNumber <= rules.roundLimit) {
     return "Round " + roundNumber + " of " + rules.roundLimit;
@@ -25254,6 +27065,8 @@ function finalScoreLine(game, view) {
       (unit.prefix ? describeScoreWithUnit(game, runnerUp.score) : formatScore(runnerUp.score)) + (lowWins ? " (low wins)" : "");
   }
   if (lowWins) return winners[0].player.name + " won " + formatScore(winners[0].score) + " to " + formatScore(runnerUp.score) + " (low wins)";
+  /* A score below zero (Call Break, a bad Hand and Foot hand): "won 3–−2" read like a typo, so it says "won 3 to −2". */
+  if (winners[0].score < 0 || runnerUp.score < 0) return winners[0].player.name + " won " + formatScore(winners[0].score) + " to " + formatScore(runnerUp.score);
   return winners[0].player.name + " won " + formatScore(winners[0].score) + "–" + formatScore(runnerUp.score);
 }
 
@@ -25263,6 +27076,7 @@ function describeLeaderForStatus(game, view, usePastTense) {
   const leaderNames = joinNames(leaders.map(function (rankedEntry) { return rankedEntry.player.name; }));
   const leaderValue = game.rules.modeKey === "phases"
     ? (leaders[0].phasesCompleted >= phaseCountOf(game.rules) ? "finished" : "Phase " + (leaders[0].phasesCompleted + 1))
+    : livesOf(game.rules) > 0 ? formatGameScore(game, leaders[0].score)
     : game.rules.modeKey === "letters" ? (leaders[0].score > 0 ? formatGameScore(game, leaders[0].score) : "no letters")
     : game.rules.modeKey === "chips" ? formatSignedNumber(leaders[0].score)
     : game.rules.modeKey === "target" ? formatScore(leaders[0].score) + " of " + formatScore(game.rules.targetScore)
@@ -25337,7 +27151,7 @@ function renderResultBanner(game, view) {
   const winners = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer).filter(function (rankedEntry) { return rankedEntry.rank === 1; });
   const winnerNames = winners.map(function (rankedEntry) { return rankedEntry.player.name; });
   document.getElementById("result-title").textContent = winnerNames.length > 1
-    ? "Tie at " + formatGameScore(game, winners[0].score) + ": " + joinNames(winnerNames)
+    ? (livesOf(game.rules) > 0 ? "Tie: " : "Tie at " + formatGameScore(game, winners[0].score) + ": ") + joinNames(winnerNames)
     : game.rules.modeKey === "letters" ? winnerNames[0] + " wins"
     : game.rules.modeKey === "chips" ? winnerNames[0] + " is up " + formatScore(winners[0].score) + " chips" +
         (game.rules.moneyPerChip > 0 ? " (" + formatMoney(winners[0].score * game.rules.moneyPerChip) + ")" : "")
@@ -25365,6 +27179,7 @@ function describeLeaderboardDetail(game, score, isLeader, leaderScore, phasesCom
   }
   if (rules.modeKey === "letters") {
     const lettersLeft = cleanLettersWord(rules.lettersWord).length - score;
+    if (livesOf(rules) > 0) return lettersLeft > 0 ? livesWord(lettersLeft) + " left" : "Out";
     return lettersLeft > 0 ? lettersLeft + (lettersLeft === 1 ? " more loss and out" : " more losses and out") : "Out";
   }
   /* Lowest wins: "Behind by 3 (low wins)", as House Rules' side panel (round 16). */
@@ -25393,6 +27208,7 @@ function describeGoalLine(game, view) {
   if (rules.modeKey === "countdown") return "First to count down from " + formatScore(rules.startingScore) + " to exactly 0 wins";
   if (rules.modeKey === "phases") return "Finish all " + phaseCountOf(rules) + " phases first · fewest points breaks ties";
   if (rules.modeKey === "chips") return "Each hand adds up to 0 · End game to settle up";
+  if (livesOf(rules) > 0) return livesWord(livesOf(rules)) + " each · lose them all and you're out · last one in wins";
   if (rules.modeKey === "letters") return "Spell " + cleanLettersWord(rules.lettersWord) + " and you're out · last one in wins";
   return "No finish line · " + (isWins ? "most wins" : (rules.winningRule === "lowest" ? "lowest" : "highest") + " total") + " leads · End game when you're done";
 }
@@ -25567,8 +27383,12 @@ function renderEntryHintText() {
     const nobodyPicked = !game.players.some(function (player) { return getActiveDraft()[player.identifier].picked; });
     const isWarning = entryFormState.showMissing && nobodyPicked;
     hintElement.textContent = entryStyle === "winners"
-      ? (isWarning ? "Tap who won this round first." : (entryHintForDraws(game) || "Tap who won this round (tap more than one for a team or a tie), then save."))
-      : (isWarning ? "Tap who lost this round first." : "Tap who lost this round. They take the next letter of " + cleanLettersWord(game.rules.lettersWord) + ".");
+      ? (isWarning ? "Tap who won this round first." : (entryHintForDraws(game) || roundEntryInfo.roundHint || "Tap who won this round (tap more than one for a team or a tie), then save."))
+      : (isWarning ? "Tap who lost this round first."
+        /* A game's own words come first (Briscola's count to 60, a tie for the lowest card), as on every typed score card.
+           Letters games keep the line that names the word in play. */
+        : livesOf(game.rules) > 0 ? (roundEntryInfo.roundHint || "Tap who lost this round (more than one if they tied). Each loses a life.")
+        : "Tap who lost this round. They take the next letter of " + cleanLettersWord(game.rules.lettersWord) + ".");
     hintElement.classList.toggle("is-warning", isWarning);
     return;
   }
@@ -25667,7 +27487,7 @@ function renderEntryCard(game, view) {
       const isOut = playersOut.includes(player.identifier) && !pickDraft[player.identifier].picked;
       const isPicked = Boolean(pickDraft[player.identifier].picked);
       const standing = entryStyle === "losers"
-        ? (isOut ? "Out" : "Letters: " + formatGameScore(game, scoresGoingIn[player.identifier]))
+        ? (isOut ? "Out" : (livesOf(game.rules) > 0 ? "Lives: " : "Letters: ") + formatGameScore(game, scoresGoingIn[player.identifier]))
         : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + " so far";
       const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
       return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
@@ -26252,6 +28072,10 @@ function finishVisualHtml(finish) {
   }
   if (mode === "letters") {
     const word = cleanLettersWord(finish.lettersWord);
+    if (livesOf({ modeKey: "letters", lettersWord: word }) > 0) {
+      return '<div class="ex-row">' + word.split("").map(function () { return miniTileHtml({ face: "\u2665", tone: "red" }); }).join("") + "</div>" +
+        '<p class="ex-finish-line">Lose a round → lose a life · <b>' + livesWord(word.length) + "</b> each · lose them all and you're out · <b>last one in</b> wins</p>";
+    }
     return '<div class="ex-row">' + word.split("").map(function (letter) { return miniTileHtml({ face: letter, tone: "orange" }); }).join("") + "</div>" +
       '<p class="ex-finish-line">Lose a round → take a letter · spell <b>' + word + "</b> and you're out · <b>last one in</b> wins</p>";
   }
@@ -26305,11 +28129,12 @@ function tableGoal(text, libraryKey, finishInfo) {
 function buildGuideSteps(libraryKey, finishInfo) {
   const libraryGame = GAME_LIBRARY[libraryKey];
   const guide = GAME_RULES[libraryKey];
-  const explainer = GAME_EXPLAINERS[libraryKey];
+  /* A game with written rules but no pictures yet still shows every word of its rules, without the pictures. */
+  const explainer = GAME_EXPLAINERS[libraryKey] || { setup: [], turn: [], values: [] };
   const paragraph = function (text) { return "<p>" + escapeHtml(text) + "</p>"; };
   const bulletList = function (items) { return items.length ? "<ul>" + items.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ul>" : ""; };
 
-  if (!guide || !explainer) {
+  if (!guide) {
     return [
       { title: "Custom game", visualHtml: "", textHtml: paragraph(CUSTOM_STYLE_RULES[finishInfo.modeKey] || "") },
       { title: "Winning", visualHtml: finishVisualHtml(finishInfo), textHtml: "" }
@@ -26324,17 +28149,17 @@ function buildGuideSteps(libraryKey, finishInfo) {
     title: "The game",
     visualHtml: '<div class="ex-hero"><span class="game-badge ex-badge' + (badgeText.length >= 4 ? " is-long" : "") + '">' + escapeHtml(badgeText) + "</span>" +
       '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(tableGoal(guide.goal, libraryKey, finishInfo)) + "</div></div></div>",
-    textHtml: (guide.like ? paragraph("Plays like " + guide.like + ".") : "") + paragraph(guide.players) + paragraph(guide.needs)
+    textHtml: (guide.like ? paragraph("Plays like " + guide.like + (/[.!?]$/.test(guide.like) ? "" : ".")) : "") + paragraph(guide.players) + paragraph(guide.needs)
   });
   steps.push({
     title: "Set up",
-    visualHtml: '<div class="ex-stage">' + explainer.setup.map(setupItemHtml).join("") + "</div>",
+    visualHtml: explainer.setup.length ? '<div class="ex-stage">' + explainer.setup.map(setupItemHtml).join("") + "</div>" : "",
     /* Plain-language guides keep dealing in `setup` and what happens before the first turn in `start`. */
     textHtml: guide.setup ? bulletList(guide.setup) + (guide.start ? paragraph(guide.start) : "") : paragraph(guide.play[0])
   });
   steps.push({
     title: "How a round goes",
-    visualHtml: turnFlowHtml(explainer.turn),
+    visualHtml: explainer.turn.length ? turnFlowHtml(explainer.turn) : "",
     /* Plain guides list a turn as a few short numbered steps; older guides keep the full wording one tap away. */
     textHtml: guide.setup
       ? '<ol class="guide-turn-steps">' + guide.play.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ol>" +
@@ -26356,11 +28181,14 @@ function buildGuideSteps(libraryKey, finishInfo) {
   if (Array.isArray(workedExamples) && workedExamples.length > 0) {
     steps.push({ title: "Scoring a real hand", visualHtml: workedExamplesHtml(workedExamples), textHtml: "" });
   }
-  steps.push({
-    title: "Scoring",
-    visualHtml: valuesHtml(explainer.values),
-    textHtml: bulletList(guide.scoring)
-  });
+  /* A few games have no scoring to explain (Bingo, Cheat): no empty Scoring step for them. */
+  if (explainer.values.length > 0 || (guide.scoring || []).length > 0) {
+    steps.push({
+      title: "Scoring",
+      visualHtml: explainer.values.length ? valuesHtml(explainer.values) : "",
+      textHtml: bulletList(guide.scoring || [])
+    });
+  }
   if (Array.isArray(guide.tips) && guide.tips.length > 0) {
     steps.push({ title: "Tips", visualHtml: "", textHtml: bulletList(guide.tips) });
   }
@@ -27273,7 +29101,7 @@ function showFinishScreen(game, view) {
       (others.length ? '<div class="finish-others"><p class="finish-nice">Nice try!</p>' + others.map(function (entry) {
         return '<div class="finish-row"><span class="finish-place tabular">' + placeText(entry, ranked) + '</span><i class="color-dot" style="background:' + entry.player.color + '"></i>' +
           '<b>' + escapeHtml(entry.player.name) + "</b>" +
-          '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + " · " + wonText(entry.player.identifier) + "</span></div>";
+          '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + (isTallyOnlyGame(game) || game.rounds.length < 2 ? "" : " · " + wonText(entry.player.identifier)) + "</span></div>";
       }).join("") + "</div>" : "") +
       '<div class="finish-actions">' +
         '<button type="button" class="primary" data-finish="rematch">↻ Rematch</button>' +
@@ -28276,13 +30104,23 @@ function describeNow() {
 }
 
 /** "pts", "chips" or "" for the hero number's unit. */
+/** True when a round is only a tap or a 1 (a win, a loss): "biggest round" and "won N rounds" would only repeat the total. */
+function isTallyOnlyGame(game) {
+  if (game.rules.modeKey === "letters" || getEntryStyle(game.rules) === "winners") return true;
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  return Boolean(libraryGame && libraryGame.scoreUnit && libraryGame.scoreUnit.many === "losses");
+}
+
 function heroUnitFor(game) {
   const modeKey = game.rules.modeKey;
   if (modeKey === "chips") return "chips";
   if (modeKey === "phases" || modeKey === "letters") return "";
   if (isDrawSplitGame(game)) return "pts";
-  if (getEntryStyle(game.rules) === "winners") return game.rules.targetScore === 1 ? "win" : "wins";
-  return "pts";
+  /* A game counted in its own thing says so here too (ships, deals, cards home), the same word as its result line. */
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  const unit = libraryGame && libraryGame.scoreUnit && libraryGame.scoreUnit.many && libraryGame.scoreUnit.one !== "point" ? libraryGame.scoreUnit : null;
+  if (getEntryStyle(game.rules) === "winners") return unit ? (game.rules.targetScore === 1 ? unit.one : unit.many) : (game.rules.targetScore === 1 ? "win" : "wins");
+  return unit ? unit.many : "pts";
 }
 
 /**
@@ -28309,6 +30147,7 @@ function playSummaryHtml(game, view, forHome) {
   let bigNumber;
   if (modeKey === "phases") bigNumber = leader.phasesCompleted >= phaseCountOf(game.rules) ? "Done" : "Phase " + (leader.phasesCompleted + 1);
   else if (modeKey === "chips") bigNumber = formatSignedNumber(leader.score);
+  else if (livesOf(game.rules) > 0) bigNumber = formatGameScore(game, leader.score);   // the leader's lives, as hearts
   else bigNumber = formatScore(leader.score);
   let gapText = "";
   /* A game the lowest score wins says so (House Rules round 16, Grandma: "The most, by 1" while she was losing). */
@@ -28337,7 +30176,7 @@ function playSummaryHtml(game, view, forHome) {
     });
   });
   const rows = [[capitalize(roundWord) + "s saved", String(savedCount) + " · " + game.players.length + (game.players.length === 1 ? " player" : " players")]];
-  if (biggest && biggest.points > 0) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.points) + " · R" + biggest.roundNumber]);
+  if (biggest && biggest.points > 0 && !isTallyOnlyGame(game)) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.points) + " · R" + biggest.roundNumber]);
   if (forHome) rows.push(["Last saved", describeWhenPlayed(game.updatedAt || Date.now())]);
   return '<div class="k">' + kicker + "</div>" +
     '<div class="hn">' + escapeHtml(bigNumber) + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
