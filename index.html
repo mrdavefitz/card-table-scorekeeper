@@ -1692,6 +1692,11 @@
         <button type="button" data-sound-choice="on">🔊 On</button>
         <button type="button" data-sound-choice="off">🔇 Off</button>
       </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="intros"><span class="section-label">Game intros</span>
+      <div class="setting-row"><div class="segmented intros-switch" role="group" aria-label="A two-second get-ready intro when a game starts">
+        <button type="button" data-intros-choice="on">🎬 On</button>
+        <button type="button" data-intros-choice="off">Off</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="intros" hidden>Reset</button></div></div>
       <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
       <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
         <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
@@ -1861,6 +1866,11 @@
             <button type="button" data-sound-choice="on">🔊 On</button>
             <button type="button" data-sound-choice="off">🔇 Off</button>
           </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="intros"><span class="section-label">Game intros</span>
+          <div class="setting-row"><div class="segmented intros-switch" role="group" aria-label="A two-second get-ready intro when a game starts">
+            <button type="button" data-intros-choice="on">🎬 On</button>
+            <button type="button" data-intros-choice="off">Off</button>
+          </div><button type="button" class="reset-setting" data-reset-setting="intros" hidden>Reset</button></div></div>
           <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
       <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
         <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
@@ -1975,8 +1985,10 @@
 <script src="maze-chase.js"></script>
 <script src="solo-puzzles.js"></script>
 <script src="mini-games.js"></script>
+<script src="fleet-fx.js"></script>
 <script src="grid-games.js"></script>
 <script src="first-pick.js"></script>
+<script src="hype.js"></script>
 <script src="one-primary.js"></script>
 <script src="season.js"></script>
 <script src="bingo-caller.js"></script>
@@ -3490,7 +3502,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "win", many: "wins" },
     playerRange: [2, 2],
     summary: "Two players · most wins",
-    note: "Secret Face needs two hidden boards, so play it in House Rules on two phones, or with a face-guessing board game at the table. Tap Won? next to the winner of each game, then Next round."
+    note: "Secret Face needs two hidden boards, so play it in House Rules on two phones (pick the characters, like Townsfolk or Monster Mash, and each of you picks a secret one), or with a face-guessing board game at the table. Tap Won? next to the winner of each game, then Next round."
   },
   blackjack: {
     title: "Blackjack (21)",
@@ -4082,7 +4094,7 @@ const GAME_ROUND_ENTRY = {
   chipStack: { pattern: "everyone", roundHint: "Type each player's Chip Stack score.", emptyMeansZero: true },
   wordWheel: { pattern: "everyone", roundHint: "Type each player's Word Wheel points: 100 plus seconds left for a finish, otherwise 1 per percent of words found.", emptyMeansZero: true },
   letterLock: { pattern: "everyone", roundHint: "Type each player's points for this word: 6 for one try, 5 for two, down to 1 for six. Missed: 0.", emptyMeansZero: true },
-  secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret person first." },
+  secretFace: { pattern: "winners", roundHint: "Tap who guessed the other player's secret character first." },
   familyTrivia: { pattern: "everyone", roundHint: "Type each player's points for this question: 1 if right, +2 (fastest +1) for the fastest right answer.", emptyMeansZero: true },
   closestGuess: { pattern: "everyone", roundHint: "Type each player's points: within 10% of the answer 3, within 25% 2, within half 1, and 1 more for the closest guess (ties all get it).", emptyMeansZero: true },
   colorFlood: { pattern: "winners", roundHint: "Tap who had the biggest area." },
@@ -6855,13 +6867,13 @@ const GAME_RULES = {
     like: "Guess Who?",
     players: "2 players.",
     needs: "Two phones with House Rules, or a face-guessing board game.",
-    goal: "Find out who the other player's secret person is before they find yours.",
-    setup: ["You each get a secret person from the same 24 faces. Keep yours hidden."],
-    start: "The app picks who goes first. Your own secret person shows at the bottom of your screen.",
-    play: ["Tap Ask a question and pick one, like \"Do they wear glasses?\"", "The app answers yes or no for the other player, and turns down the faces that don't fit.", "Or tap a face twice to guess it. Guess right and you win."],
-    details: ["A wrong guess ends your turn, or loses the game if the room set it that way.", "Questions you've asked stay in the list, marked asked."],
-    tips: ["Ask questions that split the faces about in half, like hair color or glasses.", "Only guess when one or two faces are left."],
-    end: "The first player to guess the other's secret person wins."
+    goal: "Find out who the other player's secret character is before they find yours.",
+    setup: ["Pick the characters: Townsfolk, Monster Mash, Space Crew, Pet Pals or Castle Quest. 24 faces each, every one different.", "You each pick a secret character from the board, or tap Surprise me. If the room set Random, the app deals them."],
+    start: "The app picks who goes first. Your secret sits at the top of the board: tap it to see it big.",
+    play: ["Tap Ask, pick a tab (Hair, Eyes, Skin, Face, Wearing…) and tap one chip, like Glasses. That asks \"Do they wear glasses?\"", "The answer lands as a big YES or NO, and the faces that don't fit flip down.", "Tap any face to flip it down or back up yourself, any time.", "When you know, tap Guess, then the face, then Guess! to check."],
+    details: ["Turning faces down: Auto flips them for you. By hand leaves it to you, with a Flip the ones that don't fit button after each answer.", "Playing a person, Type it lets you ask any yes-or-no question. They tap Yes or No, and you flip the faces yourself.", "A wrong guess ends your turn, or loses the game if the room set it that way.", "Chips you've asked show their answer, so nothing gets asked twice."],
+    tips: ["Ask about something about half the faces still up have, like a hair color or a hat.", "Only guess when one or two faces are left."],
+    end: "The first player to guess the other's secret character wins. Then both secrets flip over."
   },
   backgammon: {
     players: "2 players.",
@@ -25725,7 +25737,7 @@ function buildRulesFromSetup(setup) {
  * Begins a game with the given name, rules and players and shows the play screen.
  * The keyboard is NOT opened automatically, so the leaderboard stays visible.
  */
-function beginGame(gameName, rules, players, gameColor, libraryKey) {
+function beginGame(gameName, rules, players, gameColor, libraryKey, isRematch) {
   /* The game on screen is kept in Your games, never replaced. */
   setActiveGameAside();
   appState.game = { name: gameName, color: gameColor, libraryKey: libraryKey || null, rules: rules, players: players, rounds: [], setAsideFinishRound: null };
@@ -25737,7 +25749,7 @@ function beginGame(gameName, rules, players, gameColor, libraryKey) {
   closeEditing();
   renderEverything();
   window.scrollTo(0, 0);
-  showVersusSplash(appState.game);
+  showVersusSplash(appState.game, isRematch);
 }
 
 /**
@@ -25745,7 +25757,8 @@ function beginGame(gameName, rules, players, gameColor, libraryKey) {
  * and everyone at the table. One shared phone, so nobody is "You". Skipped under Reduce motion and
  * for one player; taps go straight through it. The deal sound plays either way.
  */
-function showVersusSplash(game) {
+function showVersusSplash(game, isRematch) {
+  if (game && window.Hype && introsOn()) { showGameIntro(game, isRematch); return; }
   playSound("deal", { delay: 80 });
   if (!game || game.players.length < 2 || (window.FX && window.FX.reduceMotion())) return;
   const oldSplash = document.querySelector(".vs-splash");
@@ -25778,6 +25791,32 @@ function showVersusSplash(game) {
   }, 1250);
 }
 
+/* The scorekeeper's game kinds, as House Rules' categories, for the intro's theme (hype.js). */
+const HYPE_CATEGORY_BY_KIND = { "playing-cards": "cards", "boxed-cards": "cards", word: "words", tiles: "tiles", dice: "dice", board: "board", phone: "arcade", arcade: "arcade", party: "party", solo: "solo", "darts-lawn": "board" };
+/**
+ * Start of a game (Dave, Dec 10: "a higher level of excitement"): the same themed intro as House Rules (hype.js):
+ * the game's picture and name slam in, everyone flies in for a VS, a themed tagline and count, about 2 s, tap to skip.
+ * One shared phone, so nobody is "You". A rematch gets the short version, one player "Beat your best",
+ * Reduce motion a still 0.8 s title card. Settings › Game intros turns it off on this device.
+ */
+function showGameIntro(game, isRematch) {
+  if (window.Hype.current) window.Hype.current.stop();
+  const hrId = game.libraryKey && window.GameArt ? window.GameArt.hrIdFor(game.libraryKey) : null;
+  const kind = game.libraryKey ? GAME_CATEGORIES.find(function (category) { return category.key !== "solo" && category.key !== "phone" && category.gameKeys.includes(game.libraryKey); }) : null;
+  const intro = window.Hype.show({
+    gameId: hrId || game.libraryKey || "",
+    category: kind ? HYPE_CATEGORY_BY_KIND[kind.key] : "cards",
+    name: game.name || "",
+    art: hrId ? window.GameArt.gameArt(hrId, 112) : "",
+    players: game.players.map(function (player) { return { name: player.name, color: player.color }; }),
+    mode: game.players.length < 2 ? "solo" : isRematch ? "short" : "full",
+    reduce: Boolean(window.FX && window.FX.reduceMotion()),
+    sfx: function (name, options) { playSound(name, options); },
+    onDone: function () { playSound("deal", { delay: 40 }); }
+  });
+  if (window.__hypeFreeze) intro.freeze(window.__hypeFreeze); /* screenshots: hold the scene at that moment */
+}
+
 /** Starts a game from the setup screen as it stands now. */
 function startGameFromSetup() {
   const rules = buildRulesFromSetup(appState.setup);
@@ -25808,7 +25847,8 @@ function startRematch() {
     JSON.parse(JSON.stringify(finishedGame.rules)),
     finishedGame.players.map(function (player) { return { identifier: player.identifier, name: player.name, color: player.color }; }),
     finishedGame.color,
-    finishedGame.libraryKey
+    finishedGame.libraryKey,
+    true
   );
   if (tally && appState.game && appState.game !== finishedGame) {
     appState.game.series = { n: tally.n + 1, wins: tally.wins };
@@ -30005,6 +30045,23 @@ function applySoundChoice() {
   });
   markChangedSettings();
 }
+/* Game intros (hype.js, shared with House Rules): on by default; this device can turn them off. */
+function introsOn() { try { return localStorage.getItem("cts.intros") !== "off"; } catch (error) { return true; } }
+function applyIntrosChoice() {
+  const on = introsOn();
+  document.querySelectorAll("[data-intros-choice]").forEach(function (introsButton) {
+    introsButton.setAttribute("aria-pressed", String((introsButton.dataset.introsChoice === "on") === on));
+  });
+  markChangedSettings();
+}
+document.querySelectorAll(".intros-switch").forEach(function (introsSwitch) {
+  introsSwitch.addEventListener("click", function (clickEvent) {
+    const introsButton = clickEvent.target.closest("[data-intros-choice]");
+    if (!introsButton) return;
+    try { localStorage.setItem("cts.intros", introsButton.dataset.introsChoice === "on" ? "on" : "off"); } catch (error) { /* private mode */ }
+    applyIntrosChoice();
+  });
+});
 document.querySelectorAll(".sound-switch").forEach(function (soundSwitch) {
   soundSwitch.addEventListener("click", function (clickEvent) {
     const soundButton = clickEvent.target.closest("[data-sound-choice]");
@@ -30115,6 +30172,7 @@ const DISPLAY_SETTING_DEFAULTS = {
   simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
   sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } },
   ease: { isChanged: function () { const ease = loadEase(); return ease.text !== "n" || ease.contrast === true || ease.read === true; }, reset: function () { saveEase({ text: "n", contrast: false, read: false }); applyEaseChoice(); } },
+  intros: { isChanged: function () { return !introsOn(); }, reset: function () { try { localStorage.removeItem("cts.intros"); } catch (error) { /* private mode */ } applyIntrosChoice(); } },
   ratings: { isChanged: function () { return loadRatings().on === false; }, reset: function () { const ratings = loadRatings(); ratings.on = true; saveRatings(ratings); applyRatingsChoice(); } }
 };
 function markChangedSettings() {
@@ -30756,6 +30814,7 @@ applyThemeChoice();
 applySimpleChoice();
 applySoundChoice();
 applyEaseChoice();
+applyIntrosChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();
