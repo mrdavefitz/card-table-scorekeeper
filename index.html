@@ -1317,6 +1317,22 @@
   .setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .setting.is-changed > .section-label { color: var(--amber); }
   .reset-setting { min-height: 44px; min-width: 64px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--amber); color: var(--amber); }
+  /* Easier to play (House Rules PR 387, public/ease.js there), kept on this device: bigger text scales every font
+     size by --ts (Normal 1, Big 1.15, Bigger 1.3), high contrast darkens the second text and the lines and gives
+     buttons and cards an edge, read to me shows a 🗣️ speaker on each rules step that reads it out loud. */
+  .ease-rows { align-items: flex-start; }
+  .ease-rows .segmented { flex-wrap: wrap; }
+  .ease-rows .segmented button { min-height: 44px; }
+  .saybtn { display: none; }
+  :root.ease-read .saybtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; min-height: 44px; margin: -6px 0 -6px auto; padding: 0; border: 0; border-radius: 50%; background: var(--surface-muted); color: var(--text-primary); font-size: 20px; line-height: 1; }
+  :root.ease-read .saybtn.is-speaking { background: var(--attn); color: #FFFFFF; }
+  :root.ease-read .guide-step h3, :root.ease-read .teach-title-row { display: flex; align-items: center; gap: 8px; }
+  .teach-title-row { display: block; }
+  @media (max-width: 599px) { html[data-ease-text="l"] .season-switch, html[data-ease-text="xl"] .season-switch { grid-template-columns: minmax(0, 1fr); } }
+  :root.ease-contrast { --text-secondary: #34363a; --divider: #55585e; --surface-muted: #dcdcd5; }
+  @media (prefers-color-scheme: dark) { :root.ease-contrast:not([data-theme="light"]) { --text-secondary: #d4d6da; --divider: #8a8d93; --surface-muted: #33353a; } }
+  :root.ease-contrast[data-theme="dark"] { --text-secondary: #d4d6da; --divider: #8a8d93; --surface-muted: #33353a; }
+  :where(:root.ease-contrast) :where(.card, .segmented button, .game-row, .stepper button) { outline: 1px solid var(--divider); outline-offset: -1px; }
   /* A game's end choices on the chosen game (House Rules round 16: Kings Corner to 10). */
   .game-ends { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
   .game-ends .segmented { flex-wrap: wrap; }
@@ -1623,6 +1639,15 @@
         <button type="button" data-simple-choice="off">Off</button>
         <button type="button" data-simple-choice="on">Bigger buttons</button>
       </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="ease"><span class="section-label">Easier to play</span>
+      <div class="setting-row ease-rows"><div class="segmented text-size-switch" role="group" aria-label="Text size">
+        <button type="button" data-text-size="n">Aa Normal</button>
+        <button type="button" data-text-size="l">Big</button>
+        <button type="button" data-text-size="xl">Bigger</button>
+      </div><div class="segmented ease-toggles" role="group" aria-label="Easier to see and hear">
+        <button type="button" data-ease-toggle="contrast" aria-pressed="false">High contrast</button>
+        <button type="button" data-ease-toggle="read" aria-pressed="false">🗣️ Read to me</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="ease" hidden>Reset</button></div></div>
       <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
       <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
         <button type="button" data-sound-choice="on">🔊 On</button>
@@ -1783,6 +1808,15 @@
             <button type="button" data-simple-choice="off">Off</button>
             <button type="button" data-simple-choice="on">Bigger buttons</button>
           </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="ease"><span class="section-label">Easier to play</span>
+          <div class="setting-row ease-rows"><div class="segmented text-size-switch" role="group" aria-label="Text size">
+            <button type="button" data-text-size="n">Aa Normal</button>
+            <button type="button" data-text-size="l">Big</button>
+            <button type="button" data-text-size="xl">Bigger</button>
+          </div><div class="segmented ease-toggles" role="group" aria-label="Easier to see and hear">
+            <button type="button" data-ease-toggle="contrast" aria-pressed="false">High contrast</button>
+            <button type="button" data-ease-toggle="read" aria-pressed="false">🗣️ Read to me</button>
+          </div><button type="button" class="reset-setting" data-reset-setting="ease" hidden>Reset</button></div></div>
           <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
           <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
             <button type="button" data-sound-choice="on">🔊 On</button>
@@ -26491,7 +26525,7 @@ function buildGuideHtml(steps, place) {
   return '<div class="guide">' +
     '<button type="button" class="primary teach-button" data-teach="' + place + '">Teach the table · step by step</button>' +
     steps.map(function (step, index) {
-      return '<section class="card guide-step"><h3><span class="guide-step-number">' + (index + 1) + "</span>" + escapeHtml(step.title) + "</h3>" +
+      return '<section class="card guide-step"><h3><span class="guide-step-number">' + (index + 1) + "</span>" + escapeHtml(step.title) + SAY_BUTTON + "</h3>" +
         (step.visualHtml ? '<div class="guide-visual">' + step.visualHtml + "</div>" : "") +
         (step.textHtml ? '<div class="guide-text">' + step.textHtml + "</div>" : "") + "</section>";
     }).join("") +
@@ -26504,10 +26538,11 @@ let teachSteps = [];
 let teachIndex = 0;
 
 function renderTeachStep() {
+  stopSpeaking();
   const step = teachSteps[teachIndex];
   document.getElementById("teach-progress").textContent = "Step " + (teachIndex + 1) + " of " + teachSteps.length;
   document.getElementById("teach-body").innerHTML =
-    '<h2 class="teach-title">' + escapeHtml(step.title) + "</h2>" +
+    '<div class="teach-title-row"><h2 class="teach-title">' + escapeHtml(step.title) + "</h2>" + SAY_BUTTON + "</div>" +
     (step.visualHtml ? '<div class="guide-visual teach-visual">' + step.visualHtml + "</div>" : "") +
     (step.textHtml ? '<div class="guide-text teach-text">' + step.textHtml + "</div>" : "");
   document.getElementById("teach-body").scrollTop = 0;
@@ -28023,6 +28058,98 @@ document.querySelectorAll(".sound-switch").forEach(function (soundSwitch) {
   });
 });
 
+/* ---------- Easier to play (House Rules PR 387, public/ease.js there), saved on this device ----------
+   Bigger text (Normal, Big ×1.15, Bigger ×1.3), high contrast, and read to me: a 🗣️ speaker on every rules step
+   (the guide and Teach the table) reads that step out loud; a second tap stops it. House Rules keeps these with the
+   person; the scorekeeper has no accounts, so they live in this phone's localStorage, like Sound. */
+const EASE_STORAGE_KEY = "scorekeeper.ease.v1";
+const EASE_TEXT_SIZES = { n: 1, l: 1.15, xl: 1.3 };
+const CAN_SPEAK = "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+const SAY_BUTTON = '<button type="button" class="saybtn" data-say-step aria-label="Read it to me">🗣️</button>';
+function loadEase() {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(EASE_STORAGE_KEY) || "null"); } catch (readError) { stored = null; }
+  const ease = Object.assign({ text: "n", contrast: false, read: false }, stored || {});
+  if (!EASE_TEXT_SIZES[ease.text]) ease.text = "n";
+  return ease;
+}
+function saveEase(ease) {
+  try { localStorage.setItem(EASE_STORAGE_KEY, JSON.stringify(ease)); } catch (storageError) { /* full: not kept */ }
+}
+/* Every font size in the app's own styles is rewritten once to "calc(size * var(--ts, 1))", so the layout keeps its
+   sizes and only the words grow (the same way as House Rules). */
+let easeSheetsScaled = false;
+function scaleEaseSheets() {
+  if (easeSheetsScaled) return;
+  easeSheetsScaled = true;
+  const walk = function (rules) {
+    Array.prototype.forEach.call(rules || [], function (rule) {
+      if (rule.style) {
+        const size = rule.style.getPropertyValue("font-size").trim();
+        if (/^\d*\.?\d+(px|rem)$/.test(size)) rule.style.setProperty("font-size", "calc(" + size + " * var(--ts, 1))", rule.style.getPropertyPriority("font-size"));
+      }
+      if (rule.cssRules) walk(rule.cssRules);
+    });
+  };
+  Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+    let rules = null;
+    try { rules = sheet.cssRules; } catch (crossOrigin) { rules = null; }
+    if (rules) walk(rules);
+  });
+}
+function stopSpeaking() {
+  if (CAN_SPEAK) { try { window.speechSynthesis.cancel(); } catch (speechError) { /* nothing to stop */ } }
+  document.querySelectorAll(".saybtn.is-speaking").forEach(function (button) { button.classList.remove("is-speaking"); });
+}
+function applyEaseChoice() {
+  const ease = loadEase();
+  const size = EASE_TEXT_SIZES[ease.text] || 1;
+  /* Only px and rem sizes are scaled: an em size already follows its scaled parent. */
+  if (size !== 1) scaleEaseSheets();
+  document.documentElement.style.setProperty("--ts", String(size));
+  document.documentElement.dataset.easeText = ease.text;
+  document.documentElement.classList.toggle("ease-contrast", ease.contrast === true);
+  document.documentElement.classList.toggle("ease-read", ease.read === true && CAN_SPEAK);
+  if (!ease.read) stopSpeaking();
+  document.querySelectorAll("[data-text-size]").forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.textSize === ease.text)); });
+  document.querySelectorAll("[data-ease-toggle]").forEach(function (button) {
+    button.setAttribute("aria-pressed", String(ease[button.dataset.easeToggle] === true));
+    if (button.dataset.easeToggle === "read") button.hidden = !CAN_SPEAK;
+  });
+  markChangedSettings();
+}
+document.addEventListener("click", function (clickEvent) {
+  const sizeButton = clickEvent.target.closest("button[data-text-size]");
+  const toggleButton = clickEvent.target.closest("button[data-ease-toggle]");
+  if (sizeButton || toggleButton) {
+    const ease = loadEase();
+    if (sizeButton) ease.text = sizeButton.dataset.textSize;
+    else ease[toggleButton.dataset.easeToggle] = !ease[toggleButton.dataset.easeToggle];
+    saveEase(ease);
+    applyEaseChoice();
+    return;
+  }
+  const sayButton = clickEvent.target.closest("[data-say-step]");
+  if (!sayButton || !CAN_SPEAK) return;
+  const speaking = sayButton.classList.contains("is-speaking");
+  stopSpeaking();
+  if (speaking) return;
+  const step = sayButton.closest(".guide-step, .teach-body, #teach-body");
+  if (!step) return;
+  const parts = [];
+  step.querySelectorAll("h2, h3, .ex-hero-goal, .guide-text p, .guide-text li, .guide-text summary, .ex-finish-line").forEach(function (part) {
+    const text = part.textContent.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, "").trim();
+    if (text) parts.push(/[.!?:]$/.test(text) ? text : text + ".");
+  });
+  const words = parts.join(" ").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").replace(/^\d+\s*/, "").trim();
+  if (!words) return;
+  const utterance = new SpeechSynthesisUtterance(words);
+  utterance.rate = 0.9; utterance.pitch = 1.05; utterance.lang = "en-US";
+  utterance.onend = function () { sayButton.classList.remove("is-speaking"); };
+  sayButton.classList.add("is-speaking");
+  window.speechSynthesis.speak(utterance);
+});
+
 /* Display settings changed from their default show amber with a Reset (as House Rules' settings).
    Defaults: Auto, Gold, Simple mode off, Sound on. */
 const DISPLAY_SETTING_DEFAULTS = {
@@ -28031,6 +28158,7 @@ const DISPLAY_SETTING_DEFAULTS = {
   season: { isChanged: function () { return Boolean(appState.seasonChoice) && appState.seasonChoice !== "classic"; }, reset: function () { appState.seasonChoice = "classic"; saveState(); applySeasonChoice(); } },
   simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
   sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } },
+  ease: { isChanged: function () { const ease = loadEase(); return ease.text !== "n" || ease.contrast === true || ease.read === true; }, reset: function () { saveEase({ text: "n", contrast: false, read: false }); applyEaseChoice(); } },
   ratings: { isChanged: function () { return loadRatings().on === false; }, reset: function () { const ratings = loadRatings(); ratings.on = true; saveRatings(ratings); applyRatingsChoice(); } }
 };
 function markChangedSettings() {
@@ -28659,6 +28787,7 @@ try {
 applyThemeChoice();
 applySimpleChoice();
 applySoundChoice();
+applyEaseChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();
