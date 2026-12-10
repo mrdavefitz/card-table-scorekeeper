@@ -29042,7 +29042,9 @@ function animatePlayChanges(game, view) {
             /* Float from the row's empty box (or tick), so the "+N" never covers the name. */
             const row = element.closest(".entry-row, .pick-row");
             const anchor = (row && row.querySelector("input, .locked-zero, .pick-mark")) || element;
-            window.FX.floater(anchor, (delta > 0 ? "+" : "−") + formatScore(Math.abs(delta)), delta < 0 ? "minus" : "");
+            /* A lives game counts lives lost, so a new one floats as "−1 ♥", never as "+1". */
+            if (livesOf(game.rules) > 0 && delta > 0) window.FX.floater(anchor, "−" + formatScore(delta) + " ♥", "minus");
+            else window.FX.floater(anchor, (delta > 0 ? "+" : "−") + formatScore(Math.abs(delta)), delta < 0 ? "minus" : "");
           }
         });
       });
@@ -30232,12 +30234,13 @@ function playSummaryHtml(game, view, forHome) {
   game.rounds.forEach(function (round, roundIndex) {
     if (round.isRebuy) return;
     game.players.forEach(function (player) {
-      const points = Math.abs(view.appliedPointsByRound[roundIndex][player.identifier] || 0);
-      if (!biggest || points > biggest.points) biggest = { points: points, name: player.name, roundNumber: roundIndex + 1 };
+      /* The biggest swing either way; a minus round keeps its sign ("Ben −4"), it used to show as "Ben 4". */
+      const signed = view.appliedPointsByRound[roundIndex][player.identifier] || 0, points = Math.abs(signed);
+      if (!biggest || points > biggest.points) biggest = { points: points, signed: signed, name: player.name, roundNumber: roundIndex + 1 };
     });
   });
   const rows = [[capitalize(roundWord) + "s saved", String(savedCount) + " · " + game.players.length + (game.players.length === 1 ? " player" : " players")]];
-  if (biggest && biggest.points > 0 && !isTallyOnlyGame(game)) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.points) + " · R" + biggest.roundNumber]);
+  if (biggest && biggest.points > 0 && !isTallyOnlyGame(game)) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.signed) + " · R" + biggest.roundNumber]);
   if (forHome) rows.push(["Last saved", describeWhenPlayed(game.updatedAt || Date.now())]);
   return '<div class="k">' + kicker + "</div>" +
     '<div class="hn">' + escapeHtml(bigNumber) + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
