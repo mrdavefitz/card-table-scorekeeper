@@ -1628,6 +1628,11 @@
         <button type="button" data-sound-choice="on">🔊 On</button>
         <button type="button" data-sound-choice="off">🔇 Off</button>
       </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="intros"><span class="section-label">Game intros</span>
+      <div class="setting-row"><div class="segmented intros-switch" role="group" aria-label="A two-second get-ready intro when a game starts">
+        <button type="button" data-intros-choice="on">🎬 On</button>
+        <button type="button" data-intros-choice="off">Off</button>
+      </div><button type="button" class="reset-setting" data-reset-setting="intros" hidden>Reset</button></div></div>
       <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
       <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
         <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
@@ -1788,6 +1793,11 @@
             <button type="button" data-sound-choice="on">🔊 On</button>
             <button type="button" data-sound-choice="off">🔇 Off</button>
           </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
+          <div class="setting" data-setting="intros"><span class="section-label">Game intros</span>
+          <div class="setting-row"><div class="segmented intros-switch" role="group" aria-label="A two-second get-ready intro when a game starts">
+            <button type="button" data-intros-choice="on">🎬 On</button>
+            <button type="button" data-intros-choice="off">Off</button>
+          </div><button type="button" class="reset-setting" data-reset-setting="intros" hidden>Reset</button></div></div>
           <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
       <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
         <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
@@ -1904,6 +1914,7 @@
 <script src="mini-games.js"></script>
 <script src="grid-games.js"></script>
 <script src="first-pick.js"></script>
+<script src="hype.js"></script>
 <script src="one-primary.js"></script>
 <script src="season.js"></script>
 <script src="bingo-caller.js"></script>
@@ -23787,7 +23798,7 @@ function buildRulesFromSetup(setup) {
  * Begins a game with the given name, rules and players and shows the play screen.
  * The keyboard is NOT opened automatically, so the leaderboard stays visible.
  */
-function beginGame(gameName, rules, players, gameColor, libraryKey) {
+function beginGame(gameName, rules, players, gameColor, libraryKey, isRematch) {
   /* The game on screen is kept in Your games, never replaced. */
   setActiveGameAside();
   appState.game = { name: gameName, color: gameColor, libraryKey: libraryKey || null, rules: rules, players: players, rounds: [], setAsideFinishRound: null };
@@ -23799,7 +23810,7 @@ function beginGame(gameName, rules, players, gameColor, libraryKey) {
   closeEditing();
   renderEverything();
   window.scrollTo(0, 0);
-  showVersusSplash(appState.game);
+  showVersusSplash(appState.game, isRematch);
 }
 
 /**
@@ -23807,7 +23818,8 @@ function beginGame(gameName, rules, players, gameColor, libraryKey) {
  * and everyone at the table. One shared phone, so nobody is "You". Skipped under Reduce motion and
  * for one player; taps go straight through it. The deal sound plays either way.
  */
-function showVersusSplash(game) {
+function showVersusSplash(game, isRematch) {
+  if (game && window.Hype && introsOn()) { showGameIntro(game, isRematch); return; }
   playSound("deal", { delay: 80 });
   if (!game || game.players.length < 2 || (window.FX && window.FX.reduceMotion())) return;
   const oldSplash = document.querySelector(".vs-splash");
@@ -23840,6 +23852,32 @@ function showVersusSplash(game) {
   }, 1250);
 }
 
+/* The scorekeeper's game kinds, as House Rules' categories, for the intro's theme (hype.js). */
+const HYPE_CATEGORY_BY_KIND = { "playing-cards": "cards", "boxed-cards": "cards", word: "words", tiles: "tiles", dice: "dice", board: "board", phone: "arcade", arcade: "arcade", party: "party", solo: "solo", "darts-lawn": "board" };
+/**
+ * Start of a game (Dave, Dec 10: "a higher level of excitement"): the same themed intro as House Rules (hype.js):
+ * the game's picture and name slam in, everyone flies in for a VS, a themed tagline and count, about 2 s, tap to skip.
+ * One shared phone, so nobody is "You". A rematch gets the short version, one player "Beat your best",
+ * Reduce motion a still 0.8 s title card. Settings › Game intros turns it off on this device.
+ */
+function showGameIntro(game, isRematch) {
+  if (window.Hype.current) window.Hype.current.stop();
+  const hrId = game.libraryKey && window.GameArt ? window.GameArt.hrIdFor(game.libraryKey) : null;
+  const kind = game.libraryKey ? GAME_CATEGORIES.find(function (category) { return category.key !== "solo" && category.key !== "phone" && category.gameKeys.includes(game.libraryKey); }) : null;
+  const intro = window.Hype.show({
+    gameId: hrId || game.libraryKey || "",
+    category: kind ? HYPE_CATEGORY_BY_KIND[kind.key] : "cards",
+    name: game.name || "",
+    art: hrId ? window.GameArt.gameArt(hrId, 112) : "",
+    players: game.players.map(function (player) { return { name: player.name, color: player.color }; }),
+    mode: game.players.length < 2 ? "solo" : isRematch ? "short" : "full",
+    reduce: Boolean(window.FX && window.FX.reduceMotion()),
+    sfx: function (name, options) { playSound(name, options); },
+    onDone: function () { playSound("deal", { delay: 40 }); }
+  });
+  if (window.__hypeFreeze) intro.freeze(window.__hypeFreeze); /* screenshots: hold the scene at that moment */
+}
+
 /** Starts a game from the setup screen as it stands now. */
 function startGameFromSetup() {
   const rules = buildRulesFromSetup(appState.setup);
@@ -23866,7 +23904,8 @@ function startRematch() {
     JSON.parse(JSON.stringify(finishedGame.rules)),
     finishedGame.players.map(function (player) { return { identifier: player.identifier, name: player.name, color: player.color }; }),
     finishedGame.color,
-    finishedGame.libraryKey
+    finishedGame.libraryKey,
+    true
   );
 }
 
@@ -27904,6 +27943,23 @@ function applySoundChoice() {
   });
   markChangedSettings();
 }
+/* Game intros (hype.js, shared with House Rules): on by default; this device can turn them off. */
+function introsOn() { try { return localStorage.getItem("cts.intros") !== "off"; } catch (error) { return true; } }
+function applyIntrosChoice() {
+  const on = introsOn();
+  document.querySelectorAll("[data-intros-choice]").forEach(function (introsButton) {
+    introsButton.setAttribute("aria-pressed", String((introsButton.dataset.introsChoice === "on") === on));
+  });
+  markChangedSettings();
+}
+document.querySelectorAll(".intros-switch").forEach(function (introsSwitch) {
+  introsSwitch.addEventListener("click", function (clickEvent) {
+    const introsButton = clickEvent.target.closest("[data-intros-choice]");
+    if (!introsButton) return;
+    try { localStorage.setItem("cts.intros", introsButton.dataset.introsChoice === "on" ? "on" : "off"); } catch (error) { /* private mode */ }
+    applyIntrosChoice();
+  });
+});
 document.querySelectorAll(".sound-switch").forEach(function (soundSwitch) {
   soundSwitch.addEventListener("click", function (clickEvent) {
     const soundButton = clickEvent.target.closest("[data-sound-choice]");
@@ -27921,6 +27977,7 @@ const DISPLAY_SETTING_DEFAULTS = {
   season: { isChanged: function () { return Boolean(appState.seasonChoice) && appState.seasonChoice !== "classic"; }, reset: function () { appState.seasonChoice = "classic"; saveState(); applySeasonChoice(); } },
   simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
   sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } },
+  intros: { isChanged: function () { return !introsOn(); }, reset: function () { try { localStorage.removeItem("cts.intros"); } catch (error) { /* private mode */ } applyIntrosChoice(); } },
   ratings: { isChanged: function () { return loadRatings().on === false; }, reset: function () { const ratings = loadRatings(); ratings.on = true; saveRatings(ratings); applyRatingsChoice(); } }
 };
 function markChangedSettings() {
@@ -28546,6 +28603,7 @@ try {
 applyThemeChoice();
 applySimpleChoice();
 applySoundChoice();
+applyIntrosChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();

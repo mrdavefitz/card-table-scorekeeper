@@ -17,7 +17,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-09-pads-fit-1";
+const APP_VERSION = "2026-12-10-hype-intro-1";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
@@ -40,6 +40,7 @@ const APP_FILES = [
   "./bingo-caller.js",
   "./table-tools.js",
   "./first-pick.js",
+  "./hype.js",
   "./one-primary.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
