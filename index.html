@@ -2432,7 +2432,8 @@ const GAME_LIBRARY = {
        15 minutes and 100 at about 30, so each choice names its length. PR 399 (round 4): the target first, then the time,
        as House Rules' "to 40 points · about 8 min" (the chip's "Play to" heading gives the "to"). */
     gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points · about 15 min" }, { value: 100, label: "100 points · about 30 min" }] },
-    note: "Play to 50 for a shorter game." },
+    /* Dec 10 sync, part 2: House Rules added Oklahoma Gin as a knock option. Scored the same way here. */
+    note: "Play to 50 for a shorter game. Playing Oklahoma? The first face-up card sets the knock limit (a face card 10, an ace 1) and a spade doubles the hand: type the doubled points." },
   golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf", "four card golf", "4 card golf", "4-card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
     /* Dec 10: House Rules added four-card Golf as an option. It is scored the same way here, hole by hole, with its own card values. */
@@ -3153,7 +3154,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "crownKeeper",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   hotSprout: {
@@ -3163,7 +3164,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "hotSprout",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   paintParade: {
@@ -3173,7 +3174,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "paintParade",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   bumperBlobs: {
@@ -3183,7 +3184,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "bumperBlobs",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   seedPoppers: {
@@ -3193,7 +3194,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "seedPoppers",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   blobChase: {
@@ -3203,7 +3204,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "blobChase",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   tailTuggers: {
@@ -3213,7 +3214,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "tailTuggers",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   munchMeadow: {
@@ -3223,7 +3224,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "munchMeadow",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   pelletPatrol: {
@@ -3233,7 +3234,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "pelletPatrol",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   snowballShowdown: {
@@ -3243,7 +3244,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "snowballShowdown",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   puckPals: {
@@ -3253,7 +3254,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "puckPals",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   sheepShuffle: {
@@ -3263,7 +3264,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "sheepShuffle",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   hopAcross: {
@@ -3273,7 +3274,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "hopAcross",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   puddleKarts: {
@@ -3283,7 +3284,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "puddleKarts",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   slideStones: {
@@ -3293,7 +3294,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "slideStones",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   statueSprint: {
@@ -3303,7 +3304,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "statueSprint",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   glowTrails: {
@@ -3313,7 +3314,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "glowTrails",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   parcelPanic: {
@@ -3323,7 +3324,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "parcelPanic",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   fortFriends: {
@@ -3333,7 +3334,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "fortFriends",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   shapeShifters: {
@@ -3343,7 +3344,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "shapeShifters",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   splashCannons: {
@@ -3353,7 +3354,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "splashCannons",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   cometScuffle: {
@@ -3363,7 +3364,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "cometScuffle",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   rubberBallRuckus: {
@@ -3373,7 +3374,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "rubberBallRuckus",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   fizzFight: {
@@ -3383,7 +3384,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "fizzFight",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   treadTurf: {
@@ -3393,7 +3394,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "treadTurf",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
   },
   corkCarnival: {
@@ -3403,7 +3404,147 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [1, 4],
     miniGame: "corkCarnival",
-    summary: "Play on this phone \u00b7 most points",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  castleClobber: {
+    title: "Castle Clobber",
+    aliases: ["a catapult battle between two block castles","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "castleClobber",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
+  },
+  custardKarts: {
+    title: "Custard Karts",
+    aliases: ["a kart battle with pies","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "custardKarts",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  tugBlasters: {
+    title: "Tug Blasters",
+    aliases: ["tug of war with bubble blasters","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "tugBlasters",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players even the teams."
+  },
+  cookieConvoy: {
+    title: "Cookie Convoy",
+    aliases: ["guarding a delivery truck","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "cookieConvoy",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  crystalScoopers: {
+    title: "Crystal Scoopers",
+    aliases: ["mining space rocks and racing home with the loot","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "crystalScoopers",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  beamBuddies: {
+    title: "Beam Buddies",
+    aliases: ["a space rescue with a tow rope","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "beamBuddies",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  dustBunnyBlitz: {
+    title: "Dust Bunny Blitz",
+    aliases: ["holding off a swarm and growing stronger as you go","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "dustBunnyBlitz",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  sleepwalkerSiege: {
+    title: "Sleepwalker Siege",
+    aliases: ["guarding the campfire together","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "sleepwalkerSiege",
+    summary: "Play on this phone · work together",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  congaRescue: {
+    title: "Conga Rescue",
+    aliases: ["follow the leader, with a bus to catch","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "congaRescue",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  cureCrew: {
+    title: "Cure Crew",
+    aliases: ["cheering up the whole town, together","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "cureCrew",
+    summary: "Play on this phone · most points",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  lanternLine: {
+    title: "Lantern Line",
+    aliases: ["lighting the garden path together","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "lanternLine",
+    summary: "Play on this phone · work together",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  tickleTitan: {
+    title: "Tickle Titan",
+    aliases: ["tickling a sleepy giant's toes, together","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "tickleTitan",
+    summary: "Play on this phone · work together",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  clankerKing: {
+    title: "Clanker King",
+    aliases: ["a big boss fight in little tanks, together","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "clankerKing",
+    summary: "Play on this phone · work together",
+    note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
+  },
+  theBigBlorp: {
+    title: "The Big Blorp",
+    aliases: ["giving a huge grumpy jelly a bath, together","action","arcade"],
+    settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
+    scoreUnit: { one: "point", many: "points" },
+    playerRange: [1, 4],
+    miniGame: "theBigBlorp",
+    summary: "Play on this phone · work together",
     note: "Tap Play on this phone: up to 4 people sit round the screen with their own pads; computer players fill the rest."
   },
   /* ACTION-GAMES:END */
@@ -3859,6 +4000,26 @@ const GAME_LIBRARY = {
     summary: "Call your tricks · make it or lose it · 5 deals",
     note: "Each round is one deal. Made your call, or one more: type your call (a call of 8 or more that you make scores 13). Took fewer, or two or more extra: switch +/− to − and type your call."
   },
+  /* Dec 10 sync, part 2: House Rules' Tien Len (Vietnamese "Thirteen"). One hand is a game there by default (first out
+     wins); options play to 3 or 5 hands won. Scored here the same way: 1 per hand won, first to the target. */
+  tienLen: {
+    title: "Tien Len",
+    aliases: ["tien len", "tiến lên", "thirteen", "killer", "vietnamese thirteen"],
+    settings: { modeKey: "target", targetScore: 1 },
+    entryStyle: "winners",
+    scoreUnit: { one: "hand", many: "hands" },
+    gameEnds: {
+      label: "Play to",
+      choices: [
+        { value: 1, label: "One hand (quick)" },
+        { value: 3, label: "3 hands won" },
+        { value: 5, label: "5 hands won" }
+      ]
+    },
+    playerRange: [2, 4],
+    summary: "First out wins the hand · 1 per hand won",
+    note: "Each round is one hand: tap Won? next to the first player out of cards. One hand is a whole game; for a longer one, play to 3 or 5 hands won. Same rules as House Rules' Tien Len."
+  },
   /* Dec 10 sync: House Rules' eight new solitaires, scored in person the way Klondike is (a tally). */
   pyramid: {
     title: "Pyramid",
@@ -3957,7 +4118,7 @@ const GAME_CATEGORIES = [
       "tonk", "trash", "yaniv",
       "poker", "blackjack", "war", "speed", "californiaSpeed", "spit", "slapjack", "egyptianRatscrew", "oldMaid", "spoons",
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat",
-      "screwYourNeighbor", "ninetyNine", "goBoom", "myShipSails", "knockoutWhist", "nines", "fourOfAKindRace", "briscola", "scopa", "palace", "threeThirteen", "michigan", "callBreak"] },
+      "screwYourNeighbor", "ninetyNine", "goBoom", "myShipSails", "knockoutWhist", "nines", "fourOfAKindRace", "briscola", "scopa", "palace", "threeThirteen", "michigan", "callBreak", "tienLen"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
     gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "elimino", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
@@ -3969,9 +4130,9 @@ const GAME_CATEGORIES = [
   { key: "board", label: "Board games", description: "Games with a board",
     gameKeys: ["azul", "backgammon", "carcassonne", "catan", "chess", "colorFlood", "fourWinds", "hiddenFleet", "homeStretch", "linkUp", "mancala", "pegJump", "splendor", "spread", "starHop", "ticketToRide", "mainStreet", "bumpHome", "milestones", "cakeMystery", "frontier", "lineup"] },
   { key: "phone", label: "Play on this phone", description: "Pass the phone and play; results are saved",
-    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "splashCannons", "cometScuffle", "rubberBallRuckus", "fizzFight", "treadTurf", "corkCarnival", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe", "wordWheel"] },
+    gameKeys: ["bingo", "chipStack", "cometDodge", "connectFour", "dotsAndBoxes", "fourWinds", "hangman", "hiddenFleet", "hiveHunt", "letterLock", "linkUp", "mancala", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "castleClobber", "custardKarts", "tugBlasters", "cookieConvoy", "crystalScoopers", "beamBuddies", "dustBunnyBlitz", "sleepwalkerSiege", "congaRescue", "cureCrew", "lanternLine", "tickleTitan", "clankerKing", "theBigBlorp", "splashCannons", "cometScuffle", "rubberBallRuckus", "fizzFight", "treadTurf", "corkCarnival", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "numberPlace", "popUpAliens", "rockPaperScissors", "rockSplitter", "saucerShootout", "slidePuzzle", "spread", "starBricks", "ticTacToe", "wordWheel"] },
   { key: "arcade", label: "Arcade", description: "Original tap games, the same as House Rules",
-    gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "splashCannons", "cometScuffle", "rubberBallRuckus", "fizzFight", "treadTurf", "corkCarnival", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
+    gameKeys: ["cometDodge", "echo", "mazeHunters", "zombieEscape", "gemHeist", "yetiTag", "flagRaid", "castleClobber", "custardKarts", "tugBlasters", "cookieConvoy", "crystalScoopers", "beamBuddies", "dustBunnyBlitz", "sleepwalkerSiege", "congaRescue", "cureCrew", "lanternLine", "tickleTitan", "clankerKing", "theBigBlorp", "splashCannons", "cometScuffle", "rubberBallRuckus", "fizzFight", "treadTurf", "corkCarnival", "puckPals", "sheepShuffle", "hopAcross", "puddleKarts", "slideStones", "statueSprint", "glowTrails", "parcelPanic", "fortFriends", "shapeShifters", "crownKeeper", "hotSprout", "paintParade", "bumperBlobs", "seedPoppers", "blobChase", "tailTuggers", "munchMeadow", "pelletPatrol", "snowballShowdown", "popUpAliens", "rockSplitter", "saucerShootout", "starBricks"] },
   { key: "party", label: "Party", description: "Quiz and guessing games for the whole family",
     gameKeys: ["bingo", "closestGuess", "familyTrivia", "tumbleTower", "ringRush"] },
   { key: "solo", label: "Solo", description: "Play alone or race each other, the same as House Rules",
@@ -4084,6 +4245,20 @@ const GAME_ROUND_ENTRY = {
   fizzFight: { pattern: "everyone", roundHint: "Type each player's points. Soak +1; Each cap you hold at the end +1.", emptyMeansZero: true },
   treadTurf: { pattern: "everyone", roundHint: "Type each player's points. Turn a pad +1; Shove a tank off a pad +1; Your team wins the round +2.", emptyMeansZero: true },
   corkCarnival: { pattern: "everyone", roundHint: "Type each player's points. Duck +1; Star +2; Gold duck +3; Skunk −1; Three in a row +1.", emptyMeansZero: true },
+  castleClobber: { pattern: "everyone", roundHint: "Type each player's points. Pop a block +1; Fix a gap +1; Knock the flag +3; Your team wins the round +2.", emptyMeansZero: true },
+  custardKarts: { pattern: "everyone", roundHint: "Type each player's points. Splat a kart +1; Three splats in a row +1.", emptyMeansZero: true },
+  tugBlasters: { pattern: "everyone", roundHint: "Type each player's points. Over their line +2 for the last hitter; Every 10 hits +1; Your team wins the round +2.", emptyMeansZero: true },
+  cookieConvoy: { pattern: "everyone", roundHint: "Type each player's points. Pop a raccoon +1; Every cookie delivered +1 for everyone.", emptyMeansZero: true },
+  crystalScoopers: { pattern: "everyone", roundHint: "Type each player's points. Each crystal banked +1; The gold crystal +3.", emptyMeansZero: true },
+  beamBuddies: { pattern: "everyone", roundHint: "Type each player's points. Astronaut home +2; Two at once +1 more; Every 12 home: +1 for everyone.", emptyMeansZero: true },
+  dustBunnyBlitz: { pattern: "everyone", roundHint: "Type each player's points. Bunny +1; Pop a friend's bubble +1; Big Fluff +5 for everyone.", emptyMeansZero: true },
+  sleepwalkerSiege: { pattern: "everyone", roundHint: "Type each player's points. A sleepwalker napping +1; Wake a friend +1; Marshmallows left: +1 to +3 each.", emptyMeansZero: true },
+  congaRescue: { pattern: "everyone", roundHint: "Type each player's points. Each camper on the bus +1; A line of 3 or more +1 extra; Together: everyone on the bus +3 each.", emptyMeansZero: true },
+  cureCrew: { pattern: "everyone", roundHint: "Type each player's points. Each spray that lands +1; The whole town cured in time: +3 each.", emptyMeansZero: true },
+  lanternLine: { pattern: "everyone", roundHint: "Type each player's points. Light a lantern +1; Brighter +1; Pumpkins left: +1 to +3 each.", emptyMeansZero: true },
+  tickleTitan: { pattern: "everyone", roundHint: "Type each player's points. A tickle +1; Pop a friend's bubble +1; He falls asleep: +3 each.", emptyMeansZero: true },
+  clankerKing: { pattern: "everyone", roundHint: "Type each player's points. A key hit +1; Pop a friend's bubble +1; Wound down: +3 each.", emptyMeansZero: true },
+  theBigBlorp: { pattern: "everyone", roundHint: "Type each player's points. A wash on a glowing spot +1; Pop a friend's bubble +1; All clean: +3 each.", emptyMeansZero: true },
   /* ACTION-GAMES:END */
   klondike: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
   freecell: { pattern: "everyone", roundHint: "Type how many cards each player got home (52 is all of them). First to finish: add 10.", emptyMeansZero: true },
@@ -4200,6 +4375,7 @@ const GAME_ROUND_ENTRY = {
   threeThirteen: { pattern: "everyone", roundHint: "Everyone types the cards not in a set or run: aces 1, 2 to 9 their number, 10 J Q K 10 each. Every card grouped? Type 0." },
   michigan: { pattern: "everyone", roundHint: "After the last deal, type the counters each player has left (everyone started with 50). Counters still on the pot cards go to no one." },
   callBreak: { pattern: "everyone", roundHint: "Made your call, or one more: type your call (8 or more made: 13). Took fewer, or two or more extra: switch +/− to − and type your call." },
+  tienLen: { pattern: "winners", roundHint: "Tap who went out first. They win the hand." },
   pyramid: { pattern: "everyone", roundHint: "Type how many pyramid cards each player cleared (28 is all of them). First to finish: add 10.", emptyMeansZero: true },
   tripeaks: { pattern: "everyone", roundHint: "Type how many peak cards each player cleared (28 is all of them). First to finish: add 10.", emptyMeansZero: true },
   golfSolitaire: { pattern: "everyone", roundHint: "Type how many cards each player has left in the columns (0 is a clear table). Fewest wins.", emptyMeansZero: true },
@@ -4855,7 +5031,8 @@ const GAME_RULES = {
       "A meld is 3 or 4 cards of the same rank, or 3 or more in a row in one suit. Aces are low: A-2-3 works, Q-K-A doesn't. Each card can only be in one meld.",
       "Gin means knocking with no deadwood at all.",
       "After a knock, the other player lays out their melds and can add (lay off) deadwood onto the knocker's melds, like the 8♠ onto 5♠ 6♠ 7♠. No laying off after gin. The knocker never lays off.",
-      "If only 2 cards are left in the stock and the player who just drew throws one away without knocking, the hand is a draw. Same dealer deals again."
+      "If only 2 cards are left in the stock and the player who just drew throws one away without knocking, the hand is a draw. Same dealer deals again.",
+      "Oklahoma Gin is an option. The first face-up card of each hand sets the knock number (a 7 means 7 or less, a face card 10, an ace 1). If it is a spade, the hand counts double."
     ],
     scoring: [
       "Card values: aces 1, jacks, queens and kings 10, others their number. Only deadwood counts.",
@@ -6747,6 +6924,188 @@ const GAME_RULES = {
     tips: ["A skunk on a low shelf can block your shot at a star above it. Wait for a gap.","Stand still and let the targets come to you.","Save your best aim for the last 10 seconds."],
     end: "After the last round the player with the most points wins."
   },
+  castleClobber: {
+    players: "1 to 4 players round this screen (computer players even the teams); 2 to 8 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A catapult battle between two block castles",
+    goal: "Knock the other team's flag more often than they knock yours.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed. Teams go by seat: every other player."],
+    start: "Blue's castle is at the bottom and Gold's at the top, with a pumpkin patch between them that nobody crosses. After a 3-second countdown the round lasts 100 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","On the catapult line (the row nearest the pumpkin patch) your button says Fling. Tap it, or hold it for a big pumpkin.","A pumpkin flies straight ahead, so where you stand picks the column.","Away from the line your button is Dash. Walk into your block pile, then into a gap in your wall."],
+    details: ["A pumpkin pops the front block of the column it lands on. A big one pops two.","A column with no blocks left is a hole. A pumpkin flung at a hole knocks the flag.","When a flag is knocked, that castle gets a whole fresh wall, so the other team is never far behind.","You carry one block at a time. A block fixes the gap in the column you walk into.","A catapult takes 2 seconds to load again. You walk slowly while you wind up.","A ring shows where your pumpkin will land.","Flag points tied when time runs out: the team with more blocks standing wins the round."],
+    scoring: ["+1 for every block you pop.","+1 for every gap you fix.","+3 for knocking the flag, and 3 for your team.","+2 each when your team wins the round."],
+    tips: ["Pick one column and keep at it until it is a hole.","See a ring on your wall? Fix that column first.","One player flinging and one fixing is a good team."],
+    end: "After the last round the team that won more rounds wins."
+  },
+  custardKarts: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A kart battle with pies",
+    goal: "Splat the other karts more often than anyone else.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts on a ring round the middle, and the ring turns a different way each round. Pie boxes sit about the cloth. After a 3-second countdown the round lasts 90 seconds.",
+    play: ["Slide your thumb the way you want to go: your kart turns that way and rolls, with a little slide.","Drive through a pie box. The picture over your kart shows what you got.","Tap the button to use it."],
+    details: ["You hold one item at a time. Use it, then go for another box.","A pie that is nearly on target bends a little toward the kart.","Your own jelly never splats you. A jelly melts away after 14 seconds.","A bubble lasts 8 seconds or until it stops a splat.","The orange arrows on the cloth are boost pads: drive over one for a short burst of speed.","A taken box comes back after 6 seconds. In the last 15 seconds it takes only 3.","A splat ends your count of splats in a row."],
+    scoring: ["+1 for every kart you splat.","+1 more for three splats in a row with no splat on you."],
+    tips: ["Being chased? Drop a jelly.","Save a bubble for when a kart with a pie is behind you.","Everyone can see what you hold. Watch what the others hold too."],
+    end: "After the last round the player with the most points wins."
+  },
+  tugBlasters: {
+    players: "1 to 4 players round this screen (computer players even the teams); 2 to 8 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Tug of war with bubble blasters",
+    goal: "Roll the ball over the other team's line more often than they roll it over yours.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed. Teams go by seat: every other player."],
+    start: "Blue's line is at the bottom and Gold's at the top. The ball starts in the middle of the rail, and the rail bends a new way each round. After a 3-second countdown the round lasts 90 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Tap Blast to fire a bubble the way you face. Hold your thumb on it, or switch on Auto, to keep firing.","Get behind the ball, on your own team's side of it, and blast it away from you."],
+    details: ["A bubble aimed roughly at the ball goes at the ball.","The ball only rolls along the rail. A bubble from the side hardly moves it, and one from the wrong end rolls it toward your own line.","Bubbles pass through your own team mates and pop on the other team.","Anyone may walk anywhere, so you can stand right in front of their blasters.","After a point the ball rests in the middle for a moment and blinks.","Twice a round double bubbles land on the middle line: walk over them to fire two at a time for 8 seconds."],
+    scoring: ["+2 for the last hit before the ball rolls over their line, and 1 for your team.","+1 for every 10 bubbles you land on the ball.","+2 each when your team wins the round."],
+    tips: ["When the rail bends, move so the ball is rolling straight away from you.","Losing ground? Stand between their best blaster and the ball.","The ball being on their side at the end can win a level round."],
+    end: "After the last round the team that won more rounds wins."
+  },
+  cookieConvoy: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Guarding a delivery truck",
+    goal: "Get as many of the 12 cookies to the bakery as you can.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "The truck starts at the bottom of the road with the tanks round it, and the road is a new one each round. After a 3-second countdown the truck is ready to roll.",
+    play: ["Slide your thumb the way you want to go: your tank turns that way and rolls.","Keep at least one tank inside the dashed ring round the truck, or it stops.","Tap Cork to fire the way your tank points. Hold your thumb on it, or switch on Auto, to keep firing."],
+    details: ["A cork bounces off the walls twice.","A cork that is nearly on target bends a little toward the raccoon.","The ring turns red and blinks when the truck has stopped.","More raccoons come as the truck gets nearer the bakery, and more with a bigger crew.","The number over the truck is the cookies left.","Three stars for 11 cookies or more, two for 9, one for 6.","A drive with somebody always beside the truck takes about 90 seconds."],
+    scoring: ["+1 for every raccoon you pop.","+1 for everyone for every cookie delivered.","If the bakery shuts first, half the cookies count."],
+    tips: ["One tank stays with the truck, the others go and meet the raccoons.","A raccoon carrying a cookie is slow to turn. Pop it and the cookie is back.","Raccoons come from the left and right edges."],
+    end: "After the last round the player with the most points wins. Everyone shares the cookies, so it is the raccoons that decide it."
+  },
+  crystalScoopers: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Mining space rocks and racing home with the loot",
+    goal: "Bank more crystals in your pod than anyone else.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts on their own pod at the edge of the field, and the pods turn round a place each round. Big rocks float in the middle. After a 3-second countdown the round lasts 90 seconds.",
+    play: ["Push your thumb the way you want to fly. Let go and you glide.","Tap Zap to shoot the way you point. Hold your thumb on it, or switch on Auto, to keep firing.","Scoop the crystals, then fly over your own pod: the one in your color with the pink arrow."],
+    details: ["A zap that is nearly on target bends a little toward the rock.","Zaps go straight through other ships. Nobody is shot.","The crystals you carry ride behind your ship, so everyone can see who is loaded.","After a bump you are safe from rocks for a moment.","The gold comet takes three zaps. Its crystal takes one place in your hold and is dropped in a bump like the rest.","New rocks drift in from the edges all round.","Crystals still in your hold when time runs out score nothing."],
+    scoring: ["+1 for every crystal you bank in your pod.","+3 for banking the gold crystal."],
+    tips: ["Bank often. A full hold is a lot to lose.","Someone else bumped a rock? Their crystals are yours to scoop.","Keep an eye on the clock and be home before it runs out."],
+    end: "After the last round the player with the most points wins."
+  },
+  beamBuddies: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A space rescue with a tow rope",
+    goal: "Bring home more astronauts than anyone else, and get 12 home together for a bonus.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts the same distance from the station in the middle. Twelve astronauts float all over the field and a few rocks drift about. After a 3-second countdown the round lasts 90 seconds.",
+    play: ["Push your thumb the way you want to fly. Let go and you glide.","Hold Beam when an astronaut is inside your ring. Keep holding and fly to the station.","Or switch on Auto and the beam stays on by itself: just fly."],
+    details: ["Nobody is ever hit. Rocks do nothing to ships. They only knock a towed astronaut off the beam.","You fly a little slower for each astronaut on your beam.","An astronaut who just floated off blinks for a moment and cannot be caught until it stops.","Let go just before the station and they glide in by themselves. That still counts for you.","You cannot take an astronaut off somebody else's beam.","Home counts toward the next 12. It starts again after each bonus."],
+    scoring: ["+2 for every astronaut you bring to the station.","+1 more when you bring two at once.","+1 for everyone each time 12 more are home."],
+    tips: ["Swing wide round the rocks: your astronaut trails behind you.","A second astronaut on the way home is worth the small detour.","Watch for one that floated off near the station."],
+    end: "After the last round the player with the most points wins."
+  },
+  dustBunnyBlitz: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Holding off a swarm and growing stronger as you go",
+    goal: "Sweep up as many dust bunnies as you can together, and Big Fluff too.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts on the rug in the middle of the attic with 3 hearts. After a 3-second countdown the bunnies start hopping in from the edges. The round lasts 2 minutes.",
+    play: ["Push your thumb the way you want to go. Your robot puffs at the nearest bunny by itself.","Tap Whirl when bunnies crowd you. It is ready again after 4 seconds. Auto does it for you.","Scoop sparkles to fill the meter. Then the bunnies freeze and three cards appear: drive onto the one you want."],
+    details: ["The powers: Fast (puff more often), Big (bigger puffs that go through a bunny), Twin (one more puff), Magnet (sparkles fly to you), Heart (one more heart, and all of them back), Sock (a sock circles you and bops bunnies).","No pick after 6 seconds gives you the first card. The clock keeps running while you pick.","There are three kinds of bunny: plain ones, quick blue ones, and big dark ones that take 3 puffs.","A swarm comes every 11 seconds. The attic fills up while the crew is doing well, and never after a rough spell.","In a bubble you can still steer, slowly. It pops by itself after 5 seconds (3 when you play alone). You come back with 3 hearts.","Big Fluff shows a red ring where it will land. Anyone inside when it lands loses a heart.","Powers last for the round."],
+    scoring: ["+1 for every bunny your robot sweeps up.","+1 for popping a friend's bubble.","+5 for everyone if Big Fluff is swept up.","The crew earns up to 3 stars for the bunnies swept in a round."],
+    tips: ["Keep moving in a big circle and let the bunnies trail behind you.","Save Whirl for when you are boxed in.","Float your bubble toward a friend."],
+    end: "After the last round the player with the most points is the top sweeper."
+  },
+  sleepwalkerSiege: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Guarding the campfire together",
+    goal: "Keep the sleepwalkers away from the marshmallows for five waves.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts by the campfire with 3 hearts. After a 3-second countdown the first wave walks in. A round is about two minutes.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Tap Pillow to throw a pillow the way you face.","Stand by a log pile and tap Build to put up a barricade.","Touch a sleepwalking friend to wake them."],
+    details: ["A throw that is nearly on target bends a little toward the sleepwalker.","A Pajama Sprinter is quick and naps after 1 pillow. A Pumpkin Head needs 2, from the side or from behind.","A sleepwalker that reaches the fire eats one marshmallow and lies down, happy.","Out of hearts, you sleepwalk slowly. A friend's touch wakes you, or you wake by yourself after 5 seconds.","There are 5 seconds to catch your breath between waves. A wave that goes well makes the next one a little bigger.","Chewed logs grow back after 8 seconds. Switch on Auto and you throw by yourself."],
+    scoring: ["+1 for every sleepwalker you put down for a nap.","+1 for waking a friend.","Everyone who helped gets +3 with 8 or more marshmallows left, +2 with 5 or more, +1 with any."],
+    tips: ["Stand between the fire and the nearest sleepwalker.","Build the barricades during the breather.","See a red ring? Step out of it before the yawn ends."],
+    end: "After the last round, a crew that saved its marshmallows in at least half the rounds wins together. If not, the best helper wins."
+  },
+  congaRescue: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Follow the leader, with a bus to catch",
+    goal: "Get more campers on the bus than anyone else. Or pick Together and fill the bus as one crew.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed.","Goal: Most campers wins, or Together."],
+    start: "Everyone starts at the edge of the campground and the bus waits in the middle. A few campers wave from their hiding places. After a 3-second countdown the round lasts 90 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Walk into a waving camper. They join the end of your line.","Walk onto the bus stop and your whole line gets on.","Tap Light to shine your flashlight the way you face."],
+    details: ["Your line steps exactly where you stepped.","You walk a little slower for every camper behind you.","Sleepwalkers go for the longest line they can reach.","A sleepwalker shows a red ring while it yawns. Move the end of your line out of the ring and it gets nobody.","New campers go missing a few seconds after others get on the bus.","Together: the crew has to get 20 campers on the bus with two players, and 4 more for each extra player."],
+    scoring: ["+1 for each camper you get on the bus.","+1 extra when 3 or 4 get on at once.","Together: +3 for everyone who helped when the last camper is on."],
+    tips: ["Two campers now is safer than four later.","Save your light for when a sleepwalker is right behind your line.","A sleepwalker never takes a camper from the bus stop side of you: keep yourself between them."],
+    end: "After the last round the player with the most points wins. In Together, a crew that filled the bus in at least half the rounds wins together."
+  },
+  cureCrew: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Cheering up the whole town, together",
+    goal: "Score the most sprays, and cure all four streets together before time is up.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts at the edge of town and the first street of grumps stomps in. After a 3-second countdown the round lasts 75 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Tap Spray to puff a short cone of bubbles the way you face.","Spray a grump twice to cure them.","Spray the Grump Cloud to blow it away from the square."],
+    details: ["One spray can reach up to 3 grumps at once, and each one is a point.","Two players can spray the same grump. Both score.","When a street is cured, the next one comes in.","A grump shows a red ring while it stamps. Step out of the ring and nothing happens.","The Grump Cloud floats to the square and sends a dancer back out grumpy every few seconds.","A bigger crew gets a bigger town."],
+    scoring: ["+1 for every spray that lands on a grump.","+3 for everyone who helped when the whole town is dancing before time is up."],
+    tips: ["Spray where grumps stand close together.","Share the work: go for a grump nobody else is spraying.","Blow the cloud away before it gets to the square."],
+    end: "After the last round the player with the most points wins."
+  },
+  lanternLine: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Lighting the garden path together",
+    goal: "Keep the sleepwalkers away from the pumpkin patch for four waves.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "Everyone starts by a lantern post with 3 candy, enough to light it. After a 3-second countdown the first wave walks in. A round is about two minutes.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Stand by a lantern post and tap Light. It costs 3 candy.","Walk over candy to pick it up.","Stand by a lit lantern and tap Brighter. It costs 3 candy."],
+    details: ["Away from a post the button is Dash, a quick burst of speed.","A lantern can be made brighter 3 times. Each time its glow gets wider and stronger.","A lantern shines on one sleepwalker at a time: the one furthest down the path.","Two lanterns on the same sleepwalker work twice as fast.","A sleepwalker that takes a pumpkin drops its candy too.","A Pajama Sprinter is quick. A Big Yawn takes a long time to get sleepy and drops 2 candy.","A candy falls out of the trees every few seconds.","There are 5 seconds between waves. A wave that goes well makes the next one a little bigger.","The path changes every round. There are 4 paths.","A bigger crew gets more sleepwalkers, and tougher ones."],
+    scoring: ["+1 each time you light a lantern or make one brighter.","Everyone who helped gets +3 with 8 or more pumpkins left, +2 with 5 or more, +1 with any."],
+    tips: ["Light a lantern where the path bends: its glow covers more path.","Two lanterns that share a stretch of path work well together.","No candy? Follow the sleepwalkers and pick up what the nappers drop."],
+    end: "After the last round, a crew that saved its pumpkins in at least half the rounds wins together. If not, the best helper wins."
+  },
+  tickleTitan: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Tickling a sleepy giant's toes, together",
+    goal: "Fill the Giggle meter three times before time runs out.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "The giant's two feet are in the room and his nose peeks in at the top. Everyone starts at the bottom with 3 hearts. After a 3-second countdown the round lasts up to 110 seconds.",
+    play: ["Put your thumb anywhere on your own strip and slide the way you want to go.","Next to a foot the button says Tickle. Tap it, or switch on Auto.","Step off red paint before it fills up.","Touch a friend in a bubble to pop it."],
+    details: ["A circle of red paint: a foot will stomp there. The foot in the air cannot be tickled.","A stripe across the room: his hand will sweep along it. It costs a heart and pushes you.","A wedge from his nose: a sneeze. It blows you down the room but costs no heart.","In the last laugh he dances: both feet stomp at once.","He aims at where people are standing, most of all at whoever is tickling.","Away from a foot the button is Dash, a quick burst of speed.","In a bubble you can still float about slowly. It pops by itself after 5 seconds.","A slow laugh makes the next meter smaller. A bigger crew gets a bigger meter."],
+    scoring: ["+1 for every tickle.","+1 for popping a friend's bubble.","+3 for everyone who helped when he falls asleep."],
+    tips: ["Tickle, watch the floor, step away, come back.","The paint fills slower on Gentle speed.","Pop bubbles quickly: more hands, more tickles."],
+    end: "After the last round, a crew that put him to sleep in at least half the rounds wins together. If not, the best tickler wins."
+  },
+  clankerKing: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "A big boss fight in little tanks, together",
+    goal: "Wind the robot crab down three times before time runs out.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "The Clanker King stands in the workshop and everyone starts at the bottom with 3 hearts. After a 3-second countdown the round lasts up to 2 minutes.",
+    play: ["Slide your thumb in the stick area to drive. Your tank swings round, then rolls the way it faces.","Tap Fire to shoot the way you face, or switch on Auto.","Drive off red paint before it fills up.","Drive into a friend's bubble to pop it."],
+    details: ["A shot bounces off walls twice. A shot that hits the armor clangs and is gone.","A shot that is nearly on the key bends onto it.","While it winds up a move it stands still and cannot turn: the best time to shoot.","A circle of paint: a claw slam. A stripe: gears roll across the room. A lane from its front: it charges to the far wall.","Touch its body and you bounce off.","Each wind-down makes it angrier: first the claw, then gears too, then the charge and two gears that cross.","In a bubble you can still float about slowly. It pops by itself after 5 seconds.","A slow wind-down makes the next one shorter. A bigger crew has more notches to wind."],
+    scoring: ["+1 for every shot that reaches the key.","+1 for popping a friend's bubble.","+3 for everyone who helped when it is wound down."],
+    tips: ["Spread out: it can only face one of you.","Too far to get behind it? Aim at a wall and let the shot bounce.","When the floor turns red, move first and shoot after."],
+    end: "After the last round, a crew that wound it down in at least half the rounds wins together. If not, the best shot wins."
+  },
+  theBigBlorp: {
+    players: "1 to 4 players round this screen (computer players fill in); 2 to 6 in House Rules.",
+    needs: "This phone or a tablet laid flat, or House Rules on everyone's phones.",
+    like: "Giving a huge grumpy jelly a bath, together",
+    goal: "Wash off all six jam spots before time runs out.",
+    setup: ["Pick 1, 3 or 5 rounds and a speed."],
+    start: "The Big Blorp floats in the middle and everyone starts at the bottom with 3 hearts. After a 3-second countdown the round lasts up to 2 minutes.",
+    play: ["Slide your thumb in the stick area to fly that way. Let go and you glide to a stop.","Tap Wash to shoot a bubble the way you face, or switch on Auto.","Fly off purple paint before it fills up.","Fly into a friend's bubble to pop it."],
+    details: ["A bubble that is nearly on a glowing spot bends onto it.","A bubble that lands anywhere else on the jelly just pops.","When a spot is washed off, the other glowing one is left. When both are gone the next two glow.","A wedge of paint: a tentacle will sweep it, right to the wall. Circles: big bubbles will pop there.","With two spots to go it takes a big gulp: a ring of paint round it, and every ship is pulled in while it fills. Fly away.","Touch the jelly and you bounce off.","In a bubble you can still float about slowly. It pops by itself after 5 seconds.","A slow pair of spots makes the next pair a little easier. A bigger crew has more jam to wash."],
+    scoring: ["+1 for every wash on a glowing spot.","+1 for popping a friend's bubble.","+3 for everyone who helped when it is all clean."],
+    tips: ["Split up: one ship for each glowing spot.","Stay a little way off. Close in, the paint is hard to get out of.","The paint fills slower on Gentle speed."],
+    end: "After the last round, a crew that washed it clean in at least half the rounds wins together. If not, the best washer wins."
+  },
   /* ACTION-GAMES:END */
   klondike: {
     players: "1 player, or race up to 8 on the same deal.",
@@ -8432,6 +8791,19 @@ const GAME_RULES = {
     ],
     end: "Play 5 deals (or 3, or 10). The highest total wins."
   },
+  tienLen: {
+    like: "President",
+    players: "2 to 4 players. Best with 4.",
+    needs: "One regular deck of 52 cards.",
+    goal: "Get rid of all your cards. The first player out wins the hand. Don't be the last one holding cards.",
+    setup: ["Deal 13 cards each. With 2 or 3 players the spare cards stay out of the game.", "Cards rank 3 (lowest), 4, 5 and so on up to king, ace, then 2 (highest).", "When two cards have the same number, hearts beat diamonds, diamonds beat clubs, and clubs beat spades. So the 2♥ is the best card and the 3♠ is the worst."],
+    start: "In the first hand, whoever holds the lowest card (the 3♠ with four players) goes first and must use that card. After that, the winner of the last hand goes first and may play anything. Play passes to the left.",
+    play: ["The leader plays one card, or a set: a pair, three of a kind, four of a kind, a run of 3 or more cards in a row (like 5-6-7), or 3 or more pairs in a row (like 4-4-5-5-6-6).", "Each player in turn beats it with the same kind of set and the same number of cards, only higher. Or passes.", "Once you pass, you sit out until the pile is cleared.", "When everyone else has passed, the last player to play clears the pile and leads anything."],
+    details: ["To see which set is higher, compare the highest card in each. A higher number wins. If the numbers match, the higher suit wins.", "A run can mix suits. Runs stop at the ace: a 2 can't be part of a run (a house option lets a 2 sit on top, like K-A-2).", "2s can only be beaten by a higher 2, or by a bomb.", "Bombs: four of a kind, or 3 pairs in a row, beats a single 2. Four pairs in a row beat a pair of 2s. Five pairs in a row beat three 2s.", "You may play a bomb on 2s even if you passed earlier. A bomb can only be beaten by a higher bomb of the same kind.", "If the player who cleared the pile has no cards left, the next player with cards leads."],
+    scoring: ["The first player out of cards wins the hand. The others play on until only one player has cards. That player loses the hand and deals the next one.", "Play one hand, or play until someone has won 3 or 5 hands.", "A house option ends the hand the moment the first player goes out.", "In the app: tap Won? next to the first player out. One hand is a whole game, or play to 3 or 5 hands won."],
+    tips: ["When you lead, get rid of your low cards and your long runs first.", "Save your 2s to win a pile when you need the lead.", "Don't break up four of a kind or pairs in a row if someone still holds 2s: a bomb wins the lead.", "When someone has one card left, lead pairs or runs, or your highest single."],
+    end: "First out wins the hand. In a longer game, the first player to win 3 or 5 hands wins."
+  },
   /* Dec 10 sync: House Rules' eight new solitaires, scored in person the way Klondike is (a tally). */
   pyramid: {
     players: "1 player, or race up to 8 on the same deal.",
@@ -8723,6 +9095,7 @@ const HAND_HOLD = {
   myShipSails: "The suit you have most of first: that is the one to collect. Pass from the other end.",
   knockoutWhist: HOLD_TRICK,
   callBreak: "Sort each suit from weakest to strongest, red and black suits taking turns, with your spades (trumps) on the right.",
+  tienLen: "Low to high in Tien Len order (3 lowest, 2 highest), with pairs and runs side by side.",
   briscola: "Weakest to strongest (2, 4, 5, 6, 7, J, Q, K, 3, A), with trumps on the right.",
   scopa: "Low to high (ace 1, jack 8, queen 9, king 10), so adding up captures is easy.",
   palace: "Low to high, 3 up to ace, with pairs side by side. Your 2s and 10s (special) at the end.",
@@ -25226,6 +25599,21 @@ const GAME_EXPLAINERS = {
       { label: "Called 4, took 3", points: "−4" },
       { label: "Called 4, took 6", points: "−4" },
       { label: "Called 8 or more and made it", points: "+13" }
+    ]
+  },
+  tienLen: {
+    setup: [{ hand: 13, label: "13 cards each (spares stay out with 2 or 3 players)" }, { stack: 1, up: true, faces: ["3♠"], label: "First hand: the 3♠ starts" }],
+    turn: ["Beat the last play: same shape, same number of cards, higher", "Or pass and sit out until the pile clears", "Everyone else passed? Clear it and lead", "First out wins the hand"],
+    special: [
+      { face: "2♥", label: "2 of hearts: the highest card" },
+      { face: "3♠", label: "3 of spades: the lowest card" },
+      { face: "♥", label: "Same number? Hearts beat diamonds, diamonds beat clubs, clubs beat spades" },
+      { face: "7♠", label: "Bomb: four of a kind, or 3 pairs in a row, beats a single 2" }
+    ],
+    values: [
+      { faces: ["5♣", "6♦", "7♠"], points: "Run: 3 or more in a row" },
+      { faces: ["4♠", "4♥", "5♣", "5♦", "6♠", "6♥"], points: "3 pairs in a row: a bomb" },
+      { label: "First out", points: "Wins the hand" }
     ]
   },
   /* Dec 10 sync: House Rules' eight new solitaires, scored in person the way Klondike is (a tally). */

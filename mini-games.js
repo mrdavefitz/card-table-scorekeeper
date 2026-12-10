@@ -2474,12 +2474,26 @@
     parcelPanic: { id: "parcel-panic", title: "Parcel Panic", button: "Dash", unit: 'points', tip: "Carry parcels to the chute of the same color.", rounds: [1,3,5], team: false },
     fortFriends: { id: "fort-friends", title: "Fort Friends", button: "Build", unit: 'points', tip: "Keep the gremlins out of the fort.", rounds: [1,3,5], team: false },
     shapeShifters: { id: "shape-shifters", title: "Shape Shifters", button: "Shift", unit: 'points', tip: "Hiders: Shift and hold still. Finder: Poke what looks wrong.", rounds: [1,3,5], team: false },
-    splashCannons: { id: "splash-cannons", title: "Splash Cannons", button: "Lob", unit: 'points', tip: "Soak the tanks on the other bank.", rounds: [1,3,5], hold: true, team: true },
-    cometScuffle: { id: "comet-scuffle", title: "Comet Scuffle", button: "Pop", unit: 'points', tip: "Pop ships and scoop their stardust.", rounds: [1,3,5], auto: true, team: false },
+    splashCannons: { id: "splash-cannons", title: "Splash Cannons", button: "Lob", unit: 'points', tip: "Soak the tanks on the other bank.", rounds: [1,3,5], team: true },
+    cometScuffle: { id: "comet-scuffle", title: "Comet Scuffle", button: "Pop", unit: 'points', tip: "Pop ships and scoop their stardust.", rounds: [1,3,5], team: false },
     rubberBallRuckus: { id: "rubber-ball-ruckus", title: "Rubber Ball Ruckus", button: "Catch", unit: 'points', tip: "Throw, duck and catch.", rounds: [1,3,5], team: true },
-    fizzFight: { id: "fizz-fight", title: "Fizz Fight", button: "Squirt", unit: 'points', tip: "Soak your friends and grab their caps.", rounds: [1,3,5], hold: true, team: false },
+    fizzFight: { id: "fizz-fight", title: "Fizz Fight", button: "Squirt", unit: 'points', tip: "Soak your friends and grab their caps.", rounds: [1,3,5], team: false },
     treadTurf: { id: "tread-turf", title: "Tread Turf", button: "Fire", unit: 'points', tip: "Park on a pad to make it yours.", rounds: [1,3,5], team: true },
-    corkCarnival: { id: "cork-carnival", title: "Cork Carnival", button: "Pop", unit: 'points', tip: "Pop the tin ducks. Mind the skunks.", rounds: [1,3,5], auto: true, team: false },
+    corkCarnival: { id: "cork-carnival", title: "Cork Carnival", button: "Pop", unit: 'points', tip: "Pop the tin ducks. Mind the skunks.", rounds: [1,3,5], team: false },
+    castleClobber: { id: "castle-clobber", title: "Castle Clobber", button: "Dash", unit: 'points', tip: "Fling pumpkins at their wall, or patch up yours.", rounds: [1,3,5], team: true },
+    custardKarts: { id: "custard-karts", title: "Custard Karts", button: "No item", unit: 'points', tip: "Grab a pie box and splat a friend.", rounds: [1,3,5], team: false },
+    tugBlasters: { id: "tug-blasters", title: "Tug Blasters", button: "Blast", unit: 'points', tip: "Blast the ball over their line.", rounds: [1,3,5], team: true },
+    cookieConvoy: { id: "cookie-convoy", title: "Cookie Convoy", button: "Cork", unit: 'points', tip: "Stay near the truck and keep the raccoons off.", rounds: [1,3,5], team: false },
+    crystalScoopers: { id: "crystal-scoopers", title: "Crystal Scoopers", button: "Zap", unit: 'points', tip: "Crack rocks and fly the crystals home.", rounds: [1,3,5], team: false },
+    beamBuddies: { id: "beam-buddies", title: "Beam Buddies", button: "Beam", unit: 'points', tip: "Tow the astronauts home to the station.", rounds: [1,3,5], team: false },
+    dustBunnyBlitz: { id: "dust-bunny-blitz", title: "Dust Bunny Blitz", button: "Whirl", unit: 'points', tip: "Sweep up the dust bunnies together.", rounds: [1,3,5], team: false },
+    sleepwalkerSiege: { id: "sleepwalker-siege", title: "Sleepwalker Siege", button: "Pillow", unit: 'points', tip: "Bop the sleepwalkers with pillows. Guard the marshmallows.", rounds: [1,3,5], team: false, crew: true },
+    congaRescue: { id: "conga-rescue", title: "Conga Rescue", button: "Light", unit: 'points', tip: "Lead the lost campers to the bus.", rounds: [1,3,5], team: false },
+    cureCrew: { id: "cure-crew", title: "Cure Crew", button: "Spray", unit: 'points', tip: "Spray the grumps with bubbles.", rounds: [1,3,5], team: false },
+    lanternLine: { id: "lantern-line", title: "Lantern Line", button: "Dash", unit: 'points', tip: "Light the lanterns. Guard the pumpkins.", rounds: [1,3,5], team: false, crew: true },
+    tickleTitan: { id: "tickle-titan", title: "Tickle Titan", button: "Dash", unit: 'points', tip: "Tickle the giant's toes. Keep off the red paint.", rounds: [1,3,5], team: false, crew: true },
+    clankerKing: { id: "clanker-king", title: "Clanker King", button: "Fire", unit: 'points', tip: "Shoot the key on its back. Keep off the red paint.", rounds: [1,3,5], team: false, crew: true },
+    theBigBlorp: { id: "the-big-blorp", title: "The Big Blorp", button: "Wash", unit: 'points', tip: "Wash the glowing spots. Keep off the purple paint.", rounds: [1,3,5], team: false, crew: true },
   });
   /* ACTION-GAMES:END */
   function startMazeChase(key) {
@@ -2493,7 +2507,7 @@
       const flag = key === 'flagRaid', yeti = key === 'yetiTag';
       session.showSetupChoice({
         title: flag ? 'Win at' : 'How many rounds?',
-        text: flag ? 'The first team to bring this many flags home wins.' : (yeti ? 'The Yeti moves to the next player every round.' : 'Most ' + info.unit + ' after the last round wins.'),
+        text: flag ? 'The first team to bring this many flags home wins.' : (yeti ? 'The Yeti moves to the next player every round.' : info.crew ? 'Work together: win at least half the rounds and you all win.' : 'Most ' + info.unit + ' after the last round wins.'),
         settingName: key + 'Rounds',
         choices: flag ? [{ label: '1 capture', value: 1 }, { label: '3 captures', value: 3 }, { label: '5 captures', value: 5 }]
           : yeti ? [{ label: '3 rounds', value: 3 }, { label: '5 rounds', value: 5 }, { label: '8 rounds', value: 8 }]
@@ -2540,10 +2554,14 @@
         const detail = (key === 'flagRaid' || info.team) && result.teams ? 'Blue ' + result.teams[0] + ' – ' + result.teams[1] + ' Gold.' : rounds + (rounds === 1 ? ' round.' : ' rounds.');
         /* A team game: several winners with an uneven team score are one team that won together, not a tie. */
         const teamWon = (key === 'flagRaid' || info.team) && result.teams && result.teams[0] !== result.teams[1];
+        /* A co-op game (the same rule as House Rules' crewFinish): a crew that won at least half its rounds wins together. */
+        const crew = result.crew;
+        const crewWon = !!crew && crew[0] > 0 && crew[0] * 2 >= crew[1] && winners.length > 0;
+        const crewDetail = crew ? 'The crew won ' + crew[0] + ' of ' + crew[1] + (crew[1] === 1 ? ' round' : ' rounds') + (crew[2] ? ' with ' + crew[2] + (crew[2] === 1 ? ' star.' : ' stars.') : '.') : '';
         session.showFinishedResult({
-          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? (teamWon ? ' win' : ' tie') : ' wins') : 'A computer player won',
-          detail: detail,
-          summary: winners.length ? winners.join(' & ') + ' won ' + info.title + ' with ' + best + ' ' + info.unit : info.title + ': a computer player won',
+          headline: crew ? (crewWon ? 'You all win!' : 'So close!') : winners.length ? winners.join(' & ') + (winners.length > 1 ? (teamWon ? ' win' : ' tie') : ' wins') : 'A computer player won',
+          detail: crew ? crewDetail : detail,
+          summary: crew ? info.title + ': ' + crewDetail : winners.length ? winners.join(' & ') + ' won ' + info.title + ' with ' + best + ' ' + info.unit : info.title + ': a computer player won',
           pointsByPosition: result.points.slice()
         });
       }
@@ -3384,6 +3402,104 @@
       playerRange: [1, 4],
       description: "The pop-gun stall at the fair. Pop the tin ducks before your friends do. Up to 4 people round one screen; computer players fill in.",
       start: startMazeChase("corkCarnival")
+    },
+    {
+      key: "castleClobber",
+      title: "Castle Clobber",
+      playerRange: [1, 4],
+      description: "Fling pumpkins at their block castle and patch up your own. Knock their flag for 3. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("castleClobber")
+    },
+    {
+      key: "custardKarts",
+      title: "Custard Karts",
+      playerRange: [1, 4],
+      description: "Drive through a pie box, then splat a friend with custard. Most splats wins. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("custardKarts")
+    },
+    {
+      key: "tugBlasters",
+      title: "Tug Blasters",
+      playerRange: [1, 4],
+      description: "Blast the giant beach ball along its rail and over the other team's line. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("tugBlasters")
+    },
+    {
+      key: "cookieConvoy",
+      title: "Cookie Convoy",
+      playerRange: [1, 4],
+      description: "Guard the cookie truck on its way to the bakery. Raccoons in carts want the cookies. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("cookieConvoy")
+    },
+    {
+      key: "crystalScoopers",
+      title: "Crystal Scoopers",
+      playerRange: [1, 4],
+      description: "Crack the space rocks, scoop the crystals and fly them home to your pod. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("crystalScoopers")
+    },
+    {
+      key: "beamBuddies",
+      title: "Beam Buddies",
+      playerRange: [1, 4],
+      description: "Lost astronauts are floating in space. Tow them home to the station with your beam. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("beamBuddies")
+    },
+    {
+      key: "dustBunnyBlitz",
+      title: "Dust Bunny Blitz",
+      playerRange: [1, 4],
+      description: "You are little vacuum robots. Dust bunnies hop in from all sides. Puff them away and pick new powers. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("dustBunnyBlitz")
+    },
+    {
+      key: "sleepwalkerSiege",
+      title: "Sleepwalker Siege",
+      playerRange: [1, 4],
+      description: "Sleepwalkers want the marshmallows. Bop them with pillows so they lie down and nap. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("sleepwalkerSiege")
+    },
+    {
+      key: "congaRescue",
+      title: "Conga Rescue",
+      playerRange: [1, 4],
+      description: "Find the lost campers and lead them to the bus in a conga line. Mind the sleepwalkers. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("congaRescue")
+    },
+    {
+      key: "cureCrew",
+      title: "Cure Crew",
+      playerRange: [1, 4],
+      description: "The town drank grumpy juice. Spray the grumps with bubbles to cheer them up again. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("cureCrew")
+    },
+    {
+      key: "lanternLine",
+      title: "Lantern Line",
+      playerRange: [1, 4],
+      description: "Sleepwalkers follow the path to the pumpkin patch. Light lanterns to send them to sleep. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("lanternLine")
+    },
+    {
+      key: "tickleTitan",
+      title: "Tickle Titan",
+      playerRange: [1, 4],
+      description: "Tickle the sleepy giant's toes until he laughs himself to sleep. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("tickleTitan")
+    },
+    {
+      key: "clankerKing",
+      title: "Clanker King",
+      playerRange: [1, 4],
+      description: "A giant wind-up robot crab is stomping about. Shoot the key on its back to wind it down. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("clankerKing")
+    },
+    {
+      key: "theBigBlorp",
+      title: "The Big Blorp",
+      playerRange: [1, 4],
+      description: "A giant jelly rolled in the jam and now it is sticky and grumpy. Fly round it and wash the spots off. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("theBigBlorp")
     },
     /* ACTION-GAMES:END */
     {

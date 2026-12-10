@@ -53,3 +53,14 @@ The rule for this batch: if a family can play it at a real table with things the
 2. Michigan is scored once, at the end, from the counters on the table. A per-hand entry (pot cards won, cards left) would let the app hold the counters, but needs a new entry pattern. Wanted?
 3. Knockout Whist and Palace have no finish line (a tally until End game). A "best of" choice would be easy to add if the family plays matches.
 4. The solitaires are a tally only. All eight engines are already inside `solo-puzzles.js`; adding them to Play on this phone, as Number Place is, is a small step if wanted (Klondike, FreeCell and Spider are tally only too).
+
+## Dec 10 sync, part 2 (wrap-up)
+
+**14 action games** in Play on this phone and Arcade, by the usual two steps (`build.mjs`, then `action-entries.mjs`): Castle Clobber, Custard Karts, Tug Blasters, Cookie Convoy, Crystal Scoopers, Beam Buddies, Dust Bunny Blitz, Sleepwalker Siege, Conga Rescue, Cure Crew, Lantern Line, Tickle Titan, Clanker King, The Big Blorp. The bundle runs House Rules' own files, so enemies, bosses, hearts and House Rules' team chips (one score per side) come with the rebuild.
+- **Co-op results.** `entry.js` now passes the crew record (`crew: [rounds won, rounds played, stars]`) to `onDone`. A co-op game reads "You all win!" when the crew won at least half its rounds (House Rules' `crewFinish` rule) and "So close!" otherwise, with "The crew won 2 of 3 rounds with 5 stars." Never a tie or one winner.
+
+**Tien Len** (`tienLen`): 2 to 4 players, scored like House Rules: tap Won? for the first player out; one hand is a game, or play to 3 or 5 hands won. Rules use House Rules' guide words; it has a Hold your cards line, a picture guide and a tile.
+
+**Oklahoma Gin** stays inside `ginRummy`, the way four-card Golf is inside `golf`: its note and rules say the first face-up card sets the knock limit and a spade doubles the hand (type the doubled points).
+
+**House Rules only**: the other nine Dec 10 card games (Grumpy Goose, Picnic Pass, Sixth Sheep, Rain Check, Dozy Dragons, Pillow Peek, Tidy Ten, Golden Acorn, Pedal Rally) use House Rules' own decks, which a family does not own. New animations (now on by default in House Rules) animate its own card table, which the scorekeeper does not have.
