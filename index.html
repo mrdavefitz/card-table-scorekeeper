@@ -653,6 +653,12 @@
   /* Chosen game card takes on the game's color. */
   #game-card.has-game { background: color-mix(in srgb, var(--game-color) 18%, var(--surface)); }
   .chosen-top { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; }
+  /* A 320 px phone: a long name ("Screw Your Neighbor", "Three Thirteen") was broken letter by letter beside the
+     button, so Change game goes on its own line under the name. */
+  @media (max-width: 359px) {
+    .chosen-top { grid-template-columns: 56px minmax(0, 1fr); }
+    .chosen-top #change-game-button { grid-column: 1 / -1; justify-self: start; }
+  }
   .chosen-top .game-badge { width: 56px; height: 56px; border-radius: 14px; font-size: 1.1rem; }
   /* Game pictures (game-art.js, shared with House Rules) fill the badge. */
   .game-badge.has-art { background: none; padding: 0; overflow: hidden; }
