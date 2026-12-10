@@ -233,11 +233,23 @@
     klaxon: function (c, t) { for (let k = 0; k < 3; k++) { tone(c, t + k * 0.34, { f: [300, 540], type: 'sawtooth', dur: 0.28, vol: 0.09, attack: 0.02, lp: 1500 }); tone(c, t + k * 0.34, { f: [302, 545], type: 'square', dur: 0.28, vol: 0.03, attack: 0.02, lp: 1200 }); } },
     alert: function (c, t) { tone(c, t, { f: 988, type: 'square', dur: 0.09, vol: 0.05, lp: 2500 }); tone(c, t + 0.12, { f: 740, type: 'square', dur: 0.11, vol: 0.05, lp: 2500 }); },
     horn: function (c, t) { [[392, 0, 0.14], [523, 0.15, 0.14], [659, 0.3, 0.14], [784, 0.45, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.1, attack: 0.02, lp: 1800 }); tone(c, t + n[1], { f: n[0] / 2, type: 'triangle', dur: n[2], vol: 0.08, attack: 0.02 }); }); },
-    defeat: function (c, t) { [[392, 0, 0.26], [349, 0.26, 0.26], [294, 0.52, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.08, attack: 0.03, lp: 900 }); }); tone(c, t + 0.52, { f: 147, type: 'triangle', dur: 0.6, vol: 0.08 }); }
+    defeat: function (c, t) { [[392, 0, 0.26], [349, 0.26, 0.26], [294, 0.52, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.08, attack: 0.03, lp: 900 }); }); tone(c, t + 0.52, { f: 147, type: 'triangle', dur: 0.6, vol: 0.08 }); },
+    // Game intros (hype.js): each kind of game has its own short sting, then a tick per count and a "Go!" hit.
+    // The same as House Rules' public/fx.js.
+    hypeBattle: function (c, t) { [0, 1, 2].forEach(function (k) { tone(c, t + k * 0.42, { f: [440, 660], type: 'sawtooth', dur: 0.2, vol: 0.06 }); tone(c, t + k * 0.42 + 0.2, { f: [660, 440], type: 'sawtooth', dur: 0.2, vol: 0.06 }); }); tone(c, t, { f: [110, 55], type: 'sine', dur: 0.45, vol: 0.4 }); },
+    hypeCards: function (c, t) { for (let k = 0; k < 12; k++) noise(c, t + 0.05 + k * 0.03, { dur: 0.028, vol: 0.16 + k * 0.008, freq: 2400 + k * 160, q: 1 }); tone(c, t + 0.45, { f: 784, type: 'triangle', dur: 0.16, vol: 0.14 }); tone(c, t + 0.55, { f: 1175, type: 'triangle', dur: 0.3, vol: 0.14 }); },
+    hypeDice: function (c, t) { for (let k = 0; k < 9; k++) noise(c, t + 0.1 + k * 0.05 + (k % 3) * 0.01, { dur: 0.035, vol: 0.26, freq: 1500 + ((k * 397) % 1600), q: 2 }); noise(c, t + 0.6, { dur: 0.08, vol: 0.35, freq: 700, q: 0.7 }); tone(c, t + 0.6, { f: [160, 90], type: 'sine', dur: 0.12, vol: 0.2 }); },
+    hypeWords: function (c, t) { for (let k = 0; k < 8; k++) tone(c, t + 0.2 + k * 0.045, { f: 900 + ((k * 263) % 900), type: 'square', dur: 0.03, vol: 0.035 }); [0, 4, 7, 12].forEach(function (s, k) { tone(c, t + 0.6 + k * 0.05, { f: 659.25 * Math.pow(2, s / 12), type: 'triangle', dur: k === 3 ? 0.35 : 0.1, vol: 0.14 }); }); },
+    hypeRace: function (c, t) { tone(c, t, { f: [70, 210], type: 'sawtooth', dur: 0.55, vol: 0.07, attack: 0.08 }); tone(c, t + 0.5, { f: [120, 260], type: 'sawtooth', dur: 0.4, vol: 0.06, attack: 0.05 }); },
+    hypeParty: function (c, t) { for (let k = 0; k < 12; k++) noise(c, t + k * 0.055, { dur: 0.045, vol: 0.07 + k * 0.014, freq: 1600, q: 0.8 }); noise(c, t + 0.68, { dur: 0.5, vol: 0.12, freq: 6500, q: 0.5, type: 'highpass' }); tone(c, t + 0.68, { f: [130, 70], type: 'sine', dur: 0.3, vol: 0.35 }); },
+    hypeSolo: function (c, t) { [523, 659, 784, 1047, 1319].forEach(function (f, k) { tone(c, t + 0.1 + k * 0.07, { f: f, type: 'sine', dur: 0.3, vol: 0.09 }); }); noise(c, t + 0.1, { dur: 0.45, vol: 0.04, freq: 7000, q: 0.6, type: 'highpass' }); },
+    hypeTick: function (c, t) { tone(c, t, { f: 660, type: 'square', dur: 0.09, vol: 0.06 }); },
+    hypeGo: function (c, t) { tone(c, t, { f: 1320, type: 'square', dur: 0.22, vol: 0.06 }); [523, 659, 784].forEach(function (f) { tone(c, t + 0.02, { f: f, type: 'triangle', dur: 0.4, vol: 0.12 }); }); }
   };
   /**
    * Play a sound by name: tap, flip, deal, land, chip, dice, turn, win, lose, boom, error, coin, pop, nope, whoosh,
    * and Hidden Fleet's lock, sonar, whistle, splash, blast, sink, klaxon, alert, horn, defeat.
+   * plus the game-intro stings hypeBattle, hypeCards, hypeDice, hypeWords, hypeRace, hypeParty, hypeSolo, hypeTick, hypeGo.
    * gap: the least time (ms) between two of the same sound (default 70). delay: ms to wait.
    */
   function sfx(name, opts) {
