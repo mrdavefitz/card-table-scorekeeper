@@ -191,7 +191,9 @@
     osc.type = o.type || 'sine'; const f0 = Array.isArray(o.f) ? o.f[0] : o.f; const f1 = Array.isArray(o.f) ? o.f[1] : o.f;
     osc.frequency.setValueAtTime(f0, at); if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, at + dur);
     g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    osc.connect(g); g.connect(master); osc.start(at); osc.stop(at + dur + 0.02);
+    // o.lp: a low-pass filter (Hz) for a softer, brassier buzz (Hidden Fleet's klaxon and horns).
+    if (o.lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); fl.connect(g); } else osc.connect(g);
+    g.connect(master); osc.start(at); osc.stop(at + dur + 0.02);
   }
   // A burst of filtered noise (card snaps, dice, shuffles).
   function noise(c, at, o) {
@@ -214,10 +216,28 @@
     boom: function (c, t) { tone(c, t, { f: [140, 50], type: 'sine', dur: 0.4, vol: 0.55 }); noise(c, t, { dur: 0.18, vol: 0.3, freq: 400, q: 0.5, type: 'lowpass' }); },
     error: function (c, t) { tone(c, t, { f: 196, type: 'square', dur: 0.12, vol: 0.07 }); tone(c, t + 0.13, { f: 175, type: 'square', dur: 0.14, vol: 0.07 }); },
     coin: function (c, t) { tone(c, t, { f: 988, type: 'square', dur: 0.08, vol: 0.06 }); tone(c, t + 0.07, { f: 1319, type: 'square', dur: 0.22, vol: 0.06 }); [2093, 2637, 3136].forEach(function (f, k) { tone(c, t + 0.12 + k * 0.06, { f: f, type: 'sine', dur: 0.15, vol: 0.06 }); }); },
-    pop: function (c, t) { tone(c, t, { f: [500, 900], type: 'sine', dur: 0.08, vol: 0.14 }); }
+    pop: function (c, t) { tone(c, t, { f: [500, 900], type: 'sine', dur: 0.08, vol: 0.14 }); },
+    nope: function (c, t) { tone(c, t, { f: [330, 260], type: 'sine', dur: 0.1, vol: 0.16 }); tone(c, t + 0.09, { f: [260, 220], type: 'sine', dur: 0.12, vol: 0.12 }); },
+    whoosh: function (c, t) { noise(c, t, { dur: 0.32, vol: 0.22, freq: 1200, q: 0.6 }); tone(c, t + 0.05, { f: [300, 900], type: 'sine', dur: 0.25, vol: 0.06 }); tone(c, t + 0.3, { f: 1319, type: 'triangle', dur: 0.25, vol: 0.12 }); },
+    // Hidden Fleet (Dec 10): copied from House Rules' public/fx.js, each under 1.2 s (fleet-fx.js plays them).
+    lock: function (c, t) { tone(c, t, { f: 1760, type: 'square', dur: 0.04, vol: 0.04 }); tone(c, t + 0.06, { f: 2349, type: 'square', dur: 0.06, vol: 0.04 }); },
+    sonar: function (c, t) { tone(c, t, { f: 1318, type: 'sine', dur: 0.7, vol: 0.12, attack: 0.004 }); tone(c, t + 0.32, { f: 1318, type: 'sine', dur: 0.5, vol: 0.035 }); },
+    whistle: function (c, t) { tone(c, t, { f: [1700, 560], type: 'sine', dur: 0.5, vol: 0.08, attack: 0.06 }); tone(c, t, { f: [1720, 570], type: 'sine', dur: 0.5, vol: 0.03, attack: 0.06 }); },
+    splash: function (c, t) { noise(c, t, { dur: 0.38, vol: 0.45, freq: 1100, q: 0.5 }); tone(c, t, { f: [320, 110], type: 'sine', dur: 0.12, vol: 0.14 }); noise(c, t + 0.06, { dur: 0.3, vol: 0.12, freq: 5200, q: 0.6, type: 'highpass' }); },
+    blast: function (c, t) { noise(c, t, { dur: 0.1, vol: 0.4, freq: 2400, q: 0.7 }); tone(c, t, { f: [130, 36], type: 'sine', dur: 0.75, vol: 0.62 }); noise(c, t, { dur: 0.7, vol: 0.55, freq: 520, q: 0.4, type: 'lowpass' }); },
+    sink: function (c, t) {
+      tone(c, t, { f: [95, 28], type: 'sine', dur: 1, vol: 0.65 }); noise(c, t, { dur: 0.9, vol: 0.5, freq: 300, q: 0.4, type: 'lowpass' });
+      tone(c, t + 0.25, { f: [190, 105], type: 'sawtooth', dur: 0.5, vol: 0.05, lp: 700 });
+      for (let k = 0; k < 6; k++) tone(c, t + 0.55 + k * 0.09, { f: [260 + k * 50, 620 + k * 70], type: 'sine', dur: 0.05, vol: 0.07 });
+    },
+    klaxon: function (c, t) { for (let k = 0; k < 3; k++) { tone(c, t + k * 0.34, { f: [300, 540], type: 'sawtooth', dur: 0.28, vol: 0.09, attack: 0.02, lp: 1500 }); tone(c, t + k * 0.34, { f: [302, 545], type: 'square', dur: 0.28, vol: 0.03, attack: 0.02, lp: 1200 }); } },
+    alert: function (c, t) { tone(c, t, { f: 988, type: 'square', dur: 0.09, vol: 0.05, lp: 2500 }); tone(c, t + 0.12, { f: 740, type: 'square', dur: 0.11, vol: 0.05, lp: 2500 }); },
+    horn: function (c, t) { [[392, 0, 0.14], [523, 0.15, 0.14], [659, 0.3, 0.14], [784, 0.45, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.1, attack: 0.02, lp: 1800 }); tone(c, t + n[1], { f: n[0] / 2, type: 'triangle', dur: n[2], vol: 0.08, attack: 0.02 }); }); },
+    defeat: function (c, t) { [[392, 0, 0.26], [349, 0.26, 0.26], [294, 0.52, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.08, attack: 0.03, lp: 900 }); }); tone(c, t + 0.52, { f: 147, type: 'triangle', dur: 0.6, vol: 0.08 }); }
   };
   /**
-   * Play a sound by name: tap, flip, deal, land, chip, dice, turn, win, lose, boom, error, coin, pop.
+   * Play a sound by name: tap, flip, deal, land, chip, dice, turn, win, lose, boom, error, coin, pop, nope, whoosh,
+   * and Hidden Fleet's lock, sonar, whistle, splash, blast, sink, klaxon, alert, horn, defeat.
    * gap: the least time (ms) between two of the same sound (default 70). delay: ms to wait.
    */
   function sfx(name, opts) {

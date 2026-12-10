@@ -28,6 +28,7 @@ The app follows the family dashboard standard, shared with House Rules (see `doc
 | --- | --- |
 | `index.html` | The whole app: styles, screens and scoring logic, with comments throughout |
 | `fx.js` | Game feel shared with House Rules (`public/fx.js` there): scores count up with a floating +N, the winner screen's confetti, the gold stroke through a winning line (motion off under Reduce motion), and the same short Web Audio sounds (`sfx`) and event stamps (`callout`: "Three 5s!", "Gin!", "Bust!"). Sound is on and soft by default, starts on the first tap, is muted while the app is hidden, stays on under Reduce motion, and can be switched off per device under Display › Sound |
+| `fleet-fx.js` | Hidden Fleet's battle effects, the same file as House Rules' `public/fleet-fx.js` (copy it word for word): the sonar sweep while you hide your boats (drag them into place), "Battle stations!", shells that arc in with a whistle, splashes, fireballs and sinking boats, the ending. Its sounds are in `fx.js`; still under Reduce motion |
 | `sw.js` | Offline support. Raise `APP_VERSION` when releasing changes |
 | `manifest.webmanifest` | Name, icons and colors used when the app is installed |
 | `fonts/` | Inter (300 to 800) and Space Grotesk (SIL Open Font License) |

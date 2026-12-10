@@ -212,16 +212,14 @@
 .grid-game-sea .gg-boat .gg-deck { fill: #8fa3b6; }
 .grid-game-sea .gg-boat.gg-sel path { fill: #ffe08a; }
 .grid-game-sea .gg-boat.gg-wreck path { fill: #0b2340; opacity: .6; stroke: #ffffff55; }
-.grid-game-sea .gg-miss { fill: #ffffffb8; }
-.grid-game-sea .gg-hit { fill: #e8735f; stroke: #fff8; stroke-width: .6; }
-.grid-game-sea .gg-flame { fill: #ffb347; transform-box: fill-box; transform-origin: 50% 100%; animation: gg-flick .5s infinite alternate; }
-@keyframes gg-flick { from { transform: scaleY(.8) skewX(-6deg); } to { transform: scaleY(1.15) skewX(6deg); } }
-.grid-game-sea .gg-ring { fill: none; stroke: #fff; stroke-width: .7; animation: gg-ring .6s cubic-bezier(.23,1,.32,1) forwards; }
-@keyframes gg-ring { from { r: 0; opacity: 1; } to { r: 5.5; opacity: 0; } }
-.grid-game-sea .gg-boom { fill: #ffcf5a; transform-box: fill-box; transform-origin: center; animation: gg-boom .45s cubic-bezier(.23,1,.32,1) forwards; }
-@keyframes gg-boom { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.6) rotate(25deg); opacity: 0; } }
-.grid-game-sea .gg-sinking { transform-box: fill-box; transform-origin: center; animation: gg-sink 1.6s cubic-bezier(.4,0,.6,1) forwards; }
-@keyframes gg-sink { 30% { transform: rotate(-7deg); opacity: 1; } 100% { transform: translateY(6px) rotate(-14deg); opacity: 0; } }
+.grid-game-sea .gg-boat.gg-pend { opacity: 0; }
+.grid-game-sea.deploy { background: radial-gradient(circle at 50% 50%, #155083 0%, #0d2f52 70%, #0a2540 100%); box-shadow: inset 0 0 0 1px #7dffb044; touch-action: none; }
+.grid-game-sea.deploy .gg-tile { fill: #7dffb012; }
+.grid-game-fleet-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.grid-game-fleet-bar .grid-game-fleet-label { margin: 0; font-size: 15px; }
+.grid-game-fleet-turn { min-height: 44px; min-width: 96px; width: auto; flex: none; padding: 0 16px; }
+.grid-game-fleet-bar .grid-game-fleet-label { white-space: nowrap; }
+.grid-game-fleet-turn:disabled { opacity: .45; }
 .grid-game-cover { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
 @media (prefers-reduced-motion: reduce) { .grid-game-board *, .grid-game-squares *, .grid-game-sea * { animation: none !important; } }
 `;
@@ -637,8 +635,19 @@
     render();
   }
 
-  /* ---------- Hidden Fleet: pass the phone, never peek ---------- */
+  /* ---------- Hidden Fleet: pass the phone, never peek ----------
+     The battle feel (Dec 10, as in House Rules) comes from fleet-fx.js, the same file as House Rules'
+     public/fleet-fx.js: a sonar sweep while you hide your boats (drag them, or tap one and then a square),
+     "Battle stations!", a shell that arcs in with a whistle, splashes, fireballs, boats that break and sink, and
+     the ending. When the phone comes back to you, the other player's last shot lands on your fleet first. */
   const FLEETS = { 10: [['Flagship', 5], ['Tanker', 4], ['Submarine', 3], ['Ferry', 3], ['Tug', 2]], 8: [['Tanker', 4], ['Submarine', 3], ['Ferry', 3], ['Tug', 2]] };
+  const FFX = function () { return window.FleetFX || null; };
+  let fleetDeploy = null; // the boats being placed right now (for dragging), or null
+  (function () {
+    const F = FFX(); if (!F) return;
+    F.config({ sfx: function (name, o) { if (window.FX && window.FX.sfx) window.FX.sfx(name, o); }, reduce: reduceMotion });
+    F.drag({ selector: '.grid-game-sea.deploy', info: function () { return fleetDeploy; } });
+  })();
   function cellsOfShip(s, n) { const out = []; for (let k = 0; k < s.len; k++) out.push(s.v ? s.at + k * n : s.at + k); return out; }
   function shipFits(s, n, taken) { const r = Math.floor(s.at / n), c = s.at % n; if (s.at < 0 || r >= n || (s.v ? r + s.len > n : c + s.len > n)) return false; return cellsOfShip(s, n).every(function (x) { return !taken[x]; }); }
   function randomFleet(n) {
@@ -659,19 +668,26 @@
       ? 'M' + (x + W / 2) + ',' + y + ' Q' + (x + W) + ',' + (y + 5) + ' ' + (x + W) + ',' + (y + 9) + ' L' + (x + W) + ',' + (y + H - 2) + ' Q' + (x + W) + ',' + (y + H) + ' ' + (x + W - 2) + ',' + (y + H) + ' L' + (x + 2) + ',' + (y + H) + ' Q' + x + ',' + (y + H) + ' ' + x + ',' + (y + H - 2) + ' L' + x + ',' + (y + 9) + ' Q' + x + ',' + (y + 5) + ' ' + (x + W / 2) + ',' + y + 'Z'
       : 'M' + (x + W) + ',' + (y + H / 2) + ' Q' + (x + W - 5) + ',' + (y + H) + ' ' + (x + W - 9) + ',' + (y + H) + ' L' + (x + 2) + ',' + (y + H) + ' Q' + x + ',' + (y + H) + ' ' + x + ',' + (y + H - 2) + ' L' + x + ',' + (y + 2) + ' Q' + x + ',' + y + ' ' + (x + 2) + ',' + y + ' L' + (x + W - 9) + ',' + y + ' Q' + (x + W - 5) + ',' + y + ' ' + (x + W) + ',' + (y + H / 2) + 'Z';
   }
+  /* opts: label, ships, sel, shots, skip, onTap, small, deploy (sonar), armed, aim, pend (a square whose marker waits
+     for its shell), pendShip (a boat that sinks when it lands), reveal (boats shown at the end). */
   function seaSVG(n, opts) {
-    const area = svg('svg', { class: 'grid-game-sea' + (opts.small ? ' grid-game-small' : ''), viewBox: '0 0 ' + n * 10 + ' ' + n * 10, role: 'img', 'aria-label': opts.label });
+    const F = FFX();
+    const area = svg('svg', { class: 'grid-game-sea' + (opts.small ? ' grid-game-small' : '') + (opts.deploy ? ' deploy ffx-deploy' : '') + (opts.armed ? ' ffx-armed' : ''), viewBox: '0 0 ' + n * 10 + ' ' + n * 10, role: 'img', 'aria-label': opts.label });
     for (let k = 0; k < n * n; k++) area.appendChild(svg('rect', { class: 'gg-tile', x: (k % n) * 10 + 0.5, y: Math.floor(k / n) * 10 + 0.5, width: 9, height: 9, rx: 1.6 }));
+    if (opts.deploy && F) area.insertAdjacentHTML('beforeend', F.sonar(n, 'sk'));
     (opts.ships || []).forEach(function (s, i) {
-      const g = svg('g', { class: 'gg-boat' + (s.wreck ? ' gg-wreck' : '') + (opts.sel === i ? ' gg-sel' : '') });
+      const pend = opts.pendShip === s.name;
+      const cells = cellsOfShip(s, n);
+      const g = svg('g', { class: 'boat gg-boat' + (s.wreck && !pend ? ' gg-wreck' : '') + (pend && s.hide ? ' gg-pend' : '') + (opts.sel === i ? ' gg-sel' : ''), 'data-boat': s.name, 'data-x': (cells[0] % n) * 10, 'data-y': Math.floor(cells[0] / n) * 10, 'data-v': s.v ? 1 : 0 });
+      if (opts.deploy && F) g.style.setProperty('--d', F.blipDelay(cells, n));
       g.appendChild(svg('path', { d: boatPath(s, n) }));
       area.appendChild(g);
     });
-    Object.keys(opts.shots || {}).forEach(function (k) {
-      const x = (k % n) * 10 + 5, y = Math.floor(k / n) * 10 + 5;
-      if (opts.shots[k] === 'miss') area.appendChild(svg('circle', { class: 'gg-miss', cx: x, cy: y, r: 1.5 }));
-      else { area.appendChild(svg('circle', { class: 'gg-hit', cx: x, cy: y, r: 2.6 })); area.appendChild(svg('path', { class: 'gg-flame', d: 'M' + (x - 1.4) + ',' + (y - 1) + ' Q' + x + ',' + (y - 6.5) + ' ' + (x + 1.4) + ',' + (y - 1) + 'Z' })); }
+    (opts.reveal || []).forEach(function (s) {
+      const g = svg('g', { class: 'boat gg-boat ffx-revealed' }); g.appendChild(svg('path', { d: boatPath(s, n) })); area.appendChild(g);
     });
+    if (F) Object.keys(opts.shots || {}).forEach(function (k) { area.insertAdjacentHTML('beforeend', F.peg(k, n, opts.shots[k], String(opts.pend) === k ? 'pend' : '')); });
+    if (opts.aim && F) area.insertAdjacentHTML('beforeend', F.aim(n));
     if (opts.onTap) for (let k = 0; k < n * n; k++) {
       if (opts.skip && opts.skip[k]) continue;
       const t = svg('rect', { class: 'gg-tap', x: (k % n) * 10, y: Math.floor(k / n) * 10, width: 10, height: 10 });
@@ -690,87 +706,136 @@
     });
   }
   function playFleet(session, n) {
+    const F = FFX();
     const fleets = [randomFleet(n), randomFleet(n)];
     const shots = [{}, {}];
+    const last = [null, null]; // the last shot each side fired: { k, result, sunk }
+    const streak = [0, 0];
     const first = session.startingPosition();
-    const state = { current: first, over: false };
     function sunk(s, sh) { return cellsOfShip(s, n).every(function (x) { return sh[x] === 'hit'; }); }
     function afloat(side) { return fleets[side].filter(function (s) { return !sunk(s, shots[1 - side]); }).length; }
-    function cover(position, title, text, next) {
+    function cover(position, title, text, next, label) {
+      fleetDeploy = null;
       injectStyle();
       session.buildEmptyScreen({ hasBoard: false });
       const card = el('section', { className: 'mini-game-setup-card grid-game-cover' });
       const b = session.createTurnBanner(session.players[position], title);
       card.appendChild(b);
       card.appendChild(el('p', { className: 'mini-game-setup-text', text: text }));
-      card.appendChild(button('I’m ' + session.players[position].name + ': show me', next, { isPrimary: true }));
+      card.appendChild(button(label || ('I’m ' + session.players[position].name + ': show me'), next, { isPrimary: true }));
       session.sidePanelElement.appendChild(card);
     }
     function place(position) {
       cover(position, 'Hand the phone to ' + session.players[position].name, 'Everyone else, look away while ' + session.players[position].name + ' hides their boats.', function () { placing(position, null); });
     }
     function placing(position, sel) {
-      const ui = screen(session, sel === null ? 'Tap a boat to pick it up. Tap it again to turn it, or tap a square to move it.' : 'Tap a square to move it there, or the boat again to turn it.');
-      ui.setTurn(position, session.players[position].name + ': hide your boats');
+      const ui = screen(session, sel === null ? 'Drag a boat to move it, or tap a boat and then a square. Tap Turn to turn it.' : 'Tap a square to move it there, or tap Turn (or the boat again) to turn it.');
+      ui.setTurn(position, '⚓ ' + session.players[position].name + ': deploy your fleet');
       const wrap = el('div', { className: 'grid-game-fleet' });
-      wrap.appendChild(seaSVG(n, { label: 'Your fleet', ships: fleets[position], sel: sel, onTap: function (k) {
+      const bar = el('div', { className: 'grid-game-fleet-bar' });
+      bar.appendChild(el('p', { className: 'grid-game-fleet-label', text: '⚓ Deploy your fleet' }));
+      const turnBtn = button('⟳ Turn', function () { if (sel !== null) tryMove(position, sel, { v: !fleets[position][sel].v }); }, { extraClassName: 'grid-game-fleet-turn' });
+      turnBtn.disabled = sel === null;
+      bar.appendChild(turnBtn);
+      wrap.appendChild(bar);
+      const sea = seaSVG(n, { label: 'Your fleet', ships: fleets[position], sel: sel, deploy: true, onTap: function (k) {
         const hit = fleets[position].findIndex(function (s) { return cellsOfShip(s, n).indexOf(k) >= 0; });
         if (sel !== null && hit === sel) return tryMove(position, sel, { v: !fleets[position][sel].v });
-        if (hit >= 0) return placing(position, hit);
+        if (hit >= 0) { if (window.FX && window.FX.sfx) window.FX.sfx('sonar', { gap: 300 }); return placing(position, hit); }
         if (sel !== null) return tryMove(position, sel, { at: k });
-      } }));
+      } });
+      wrap.appendChild(sea);
       session.boardAreaElement.appendChild(wrap);
+      if (F) F.slide(sea, 'sk-fleet-' + position);
+      fleetDeploy = { n: n, key: 'sk-fleet-' + position, ships: fleets[position].map(function (s) { return { name: s.name, len: s.len, v: s.v, cells: cellsOfShip(s, n) }; }), drop: function (i, at) { tryMove(position, i, { at: at }); } };
       const group = el('div', { className: 'mini-game-button-group' });
       group.appendChild(button('Shuffle', function () { fleets[position] = randomFleet(n); placing(position, null); }));
-      group.appendChild(button('Ready', function () { if (position === first) place(1 - first); else turn(first); }, { isPrimary: true }));
+      group.appendChild(button('Ready for battle', function () {
+        if (position === first) { place(1 - first); return; }
+        fleetDeploy = null;
+        // Both fleets are hidden: battle stations, then the phone goes to whoever fires first.
+        if (F) F.stations({ sub: session.players[first].name + ' fires first' }).then(function () { turn(first); }); else turn(first);
+      }, { isPrimary: true }));
       session.sidePanelElement.appendChild(group);
       function tryMove(p, i, change) {
         const moved = Object.assign({}, fleets[p][i], change);
         const taken = {}; fleets[p].forEach(function (s, j) { if (j !== i) cellsOfShip(s, n).forEach(function (x) { taken[x] = true; }); });
-        if (shipFits(moved, n, taken)) { fleets[p][i] = moved; placing(p, i); } else { ui.message.textContent = change.v !== undefined ? 'No room to turn it there. Move it first.' : 'It doesn’t fit there. Try another square.'; }
+        if (shipFits(moved, n, taken)) { fleets[p][i] = moved; placing(p, i); } else { ui.message.textContent = change.v !== undefined ? 'No room to turn it there. Move it first.' : 'It doesn’t fit there. Try another square.'; if (window.FX && window.FX.sfx) window.FX.sfx('nope'); }
       }
     }
     function turn(position) {
       cover(position, session.players[position].name + '’s turn', 'Hand the phone to ' + session.players[position].name + '. ' + (afloat(1 - position) === 1 ? '1 of their boats is' : afloat(1 - position) + ' of their boats are') + ' still afloat.', function () { firing(position); });
     }
+    function wrecksOf(side, by, hidePend) {
+      return fleets[side].filter(function (s) { return sunk(s, shots[by]) && s !== hidePend; }).map(function (s) { return Object.assign({ wreck: true }, s); });
+    }
     function firing(position) {
       const other = 1 - position;
       const ui = screen(session, 'Tap a square in Their waters to fire.');
-      ui.setTurn(position, session.players[position].name + ': fire!');
+      ui.setTurn(position, '🎯 ' + session.players[position].name + ': fire!');
       const wrap = el('div', { className: 'grid-game-fleet' });
-      wrap.appendChild(el('p', { className: 'grid-game-fleet-label', text: 'Their waters · ' + afloat(other) + ' afloat' }));
+      wrap.appendChild(el('p', { className: 'grid-game-fleet-label', text: '🎯 Their waters · ' + afloat(other) + ' afloat' }));
       let fired = false;
-      const theirs = seaSVG(n, { label: 'Their waters', shots: shots[position], skip: shots[position], ships: fleets[other].filter(function (s) { return sunk(s, shots[position]); }).map(function (s) { return Object.assign({ wreck: true }, s); }), onTap: function (k) {
+      const theirsOpts = function (pend, went) {
+        return { label: 'Their waters', shots: shots[position], skip: shots[position], pend: pend, armed: !fired, ships: wrecksOf(other, position, went) };
+      };
+      const incoming = last[other];
+      const mineOpts = function (pend) {
+        return { label: 'Your fleet', small: true, shots: shots[other], pend: pend, pendShip: pend != null && incoming && incoming.sunk ? incoming.sunk.name : null, ships: fleets[position].map(function (s) { return Object.assign({ wreck: sunk(s, shots[other]) }, s); }) };
+      };
+      let theirs = null;
+      const onTap = function (k) {
         if (fired || shots[position][k]) return;
         fired = true;
+        if (F) F.lock(function () { return theirs; }, k, n);
         const target = fleets[other].find(function (s) { return cellsOfShip(s, n).indexOf(k) >= 0; });
         shots[position][k] = target ? 'hit' : 'miss';
         const went = target && sunk(target, shots[position]) ? target : null;
-        // Redraw with the new peg, then play the splash or the burst on top.
-        const fresh = seaSVG(n, { label: 'Their waters', shots: shots[position], ships: fleets[other].filter(function (s) { return sunk(s, shots[position]) && s !== went; }).map(function (s) { return Object.assign({ wreck: true }, s); }) });
-        theirs.replaceWith(fresh);
-        const x = (k % n) * 10 + 5, y = Math.floor(k / n) * 10 + 5;
-        if (!reduceMotion()) {
-          if (!target) { fresh.appendChild(svg('circle', { class: 'gg-ring', cx: x, cy: y, r: 0 })); }
-          else {
-            const pts = []; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? 2.2 : 5.5; pts.push((x + Math.cos(a) * rr).toFixed(1) + ',' + (y + Math.sin(a) * rr).toFixed(1)); }
-            fresh.appendChild(svg('polygon', { class: 'gg-boom', points: pts.join(' ') }));
-          }
-          if (went) { const g = svg('g', { class: 'gg-boat gg-sinking' }); g.appendChild(svg('path', { d: boatPath(went, n) })); fresh.appendChild(g); }
-        }
+        last[position] = { k: k, result: shots[position][k], sunk: went };
+        streak[position] = target ? streak[position] + 1 : 0;
+        // Redraw with the new marker hidden until the shell lands (and a sunk boat not yet a wreck).
+        const fresh = seaSVG(n, theirsOpts(k, went));
+        theirs.replaceWith(fresh); theirs = fresh;
         ui.message.textContent = went ? 'You sank their ' + went.name + '!' : target ? 'A hit!' : 'Splash. A miss.';
-        if (!afloat(other)) {
-          setTimeout(function () { finishWithWinner(session, position, 'Sank the whole fleet in ' + Object.keys(shots[position]).length + ' shots.'); }, reduceMotion() ? 0 : 1400);
-          return;
-        }
-        const group = el('div', { className: 'mini-game-button-group' });
-        group.appendChild(button('Pass to ' + session.players[other].name, function () { turn(other); }, { isPrimary: true }));
-        session.sidePanelElement.appendChild(group);
-      } });
+        const run = streak[position];
+        const done = !F ? Promise.resolve() : F.shot(function () { return theirs; }, {
+          k: k, n: n, result: shots[position][k],
+          sunk: went ? { cells: cellsOfShip(went, n), name: went.name, hull: boatPath(went, n) } : null,
+          banner: went ? '💥 Sunk! Their ' + went.name : null,
+          callout: !went && target ? (run >= 3 ? '🔥 On fire! ' + run + ' in a row' : run === 2 ? '🔥 Double hit!' : '💥 Hit!') : null,
+          onImpact: function () {
+            const again = seaSVG(n, theirsOpts(null, null));
+            theirs.replaceWith(again); theirs = again;
+          }
+        });
+        done.then(function () {
+          if (!afloat(other)) {
+            const end = F ? F.ending(function () { return theirs; }, { win: true, n: n, sub: session.players[position].name + ' sank the whole fleet' }) : Promise.resolve();
+            end.then(function () { finishWithWinner(session, position, 'Sank the whole fleet in ' + Object.keys(shots[position]).length + ' shots.'); });
+            return;
+          }
+          const group = el('div', { className: 'mini-game-button-group' });
+          group.appendChild(button('Pass to ' + session.players[other].name, function () { turn(other); }, { isPrimary: true }));
+          session.sidePanelElement.appendChild(group);
+        });
+      };
+      const o = theirsOpts(null, null); o.onTap = onTap;
+      theirs = seaSVG(n, o);
       wrap.appendChild(theirs);
-      wrap.appendChild(el('p', { className: 'grid-game-fleet-label', text: 'Your fleet' }));
-      wrap.appendChild(seaSVG(n, { label: 'Your fleet', small: true, shots: shots[other], ships: fleets[position].map(function (s) { return Object.assign({ wreck: sunk(s, shots[other]) }, s); }) }));
+      wrap.appendChild(el('p', { className: 'grid-game-fleet-label', text: '🚢 Your fleet' }));
+      let mine = seaSVG(n, mineOpts(incoming ? incoming.k : null));
+      wrap.appendChild(mine);
       session.boardAreaElement.appendChild(wrap);
+      // Their last shot lands on your fleet first (red alarm, shell, splash or fire), then it's your turn.
+      if (F && incoming) {
+        F.shot(function () { return mine; }, {
+          k: incoming.k, n: n, result: incoming.result, incoming: true,
+          sunk: incoming.sunk ? { cells: cellsOfShip(incoming.sunk, n), name: incoming.sunk.name, hull: boatPath(incoming.sunk, n) } : null,
+          banner: incoming.sunk ? '💥 They sank your ' + incoming.sunk.name : null,
+          onImpact: function () { const again = seaSVG(n, mineOpts(null)); mine.replaceWith(again); mine = again; }
+        });
+      }
+      if (F) F.step(function () { if (!fired) F.callout(function () { return theirs; }, '🎯 Your turn: fire!', 'turn'); return 0; });
     }
     place(first);
   }
