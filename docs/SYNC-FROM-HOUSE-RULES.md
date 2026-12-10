@@ -59,3 +59,9 @@ Not taken, with the reason:
 - **Option wording ("Jumps: your choice")**: House Rules' invites and challenge summaries showed bare choice values. The scorekeeper shows a choice only as a chip under its option's name, and has no invites.
 - **"Your team won 246–71"**: the scorekeeper has no "you"; its team games add each team as one player, and the winner line already reads like a score, "Blue team won 246–71" (a minus sign keeps "to").
 - **Tiles' "to 40" under the minutes, the challenge sheet and invite times, Spades' hand-over before the bid panel and "bid 3 · took 2" rows, Play again's bot level, Best of 3 in History, the empty pip row, the Changes words, Control, game time and shelves**: House Rules only (tiles, invites, bots, accounts, server).
+
+## Custom tables and decks (Dec 10)
+House Rules added a table maker and a deck maker (Looks), and a game shows its starter's table and deck to everyone.
+The scorekeeper has no accounts and plays with real cards, so it takes the shared part: Settings › Table, the same
+table colors and patterns, which paint the who-goes-first felt (amber with a Reset when changed). `table-looks.js` here
+is generated from House Rules' `public/table-looks.js` by its `scripts/sync-table-looks.mjs`: don't edit it here.

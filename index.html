@@ -1330,7 +1330,11 @@
   .panel-back .crumb { flex: 1; }
 
   /* App colour picker: six swatches, the same as House Rules. */
-  .accent-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .accent-switch, .table-felt-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+  .table-felt-switch button { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 12px; background: var(--swatch); color: #fff; font-size: 18px; }
+  .table-felt-switch button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text-primary); }
+  .table-look-rows { flex-wrap: wrap; gap: 8px; }
+  .table-pattern-switch { flex-wrap: wrap; }
   .accent-switch button { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--swatch); color: #17181a; font-size: 18px; }
   .accent-switch button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text-primary); }
   /* Simple mode: everything bigger and easier to tap (matches House Rules' Simple mode). */
@@ -1672,6 +1676,7 @@
         <button type="button" data-theme-choice="auto">Auto</button>
       </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
       <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="table"><span class="section-label">Table</span><div class="setting-row table-look-rows"><div class="table-felt-switch" role="group" aria-label="Table color"></div><div class="segmented table-pattern-switch" role="group" aria-label="Table pattern"></div><button type="button" class="reset-setting" data-reset-setting="table" hidden>Reset</button></div></div>
       <div class="setting" data-setting="season"><span class="section-label">Season</span><div class="setting-row"><div class="season-switch" role="group" aria-label="Season"></div><button type="button" class="reset-setting" data-reset-setting="season" hidden>Reset</button></div></div>
       <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
       <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
@@ -1846,6 +1851,7 @@
             <button type="button" data-theme-choice="auto">Auto</button>
           </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
           <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
+      <div class="setting" data-setting="table"><span class="section-label">Table</span><div class="setting-row table-look-rows"><div class="table-felt-switch" role="group" aria-label="Table color"></div><div class="segmented table-pattern-switch" role="group" aria-label="Table pattern"></div><button type="button" class="reset-setting" data-reset-setting="table" hidden>Reset</button></div></div>
       <div class="setting" data-setting="season"><span class="section-label">Season</span><div class="setting-row"><div class="season-switch" role="group" aria-label="Season"></div><button type="button" class="reset-setting" data-reset-setting="season" hidden>Reset</button></div></div>
           <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
           <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
@@ -1977,6 +1983,7 @@
 </div>
 
 <!-- Games played on the phone, and table tools (dice, timer…). The app still works if either fails to load. -->
+<script src="table-looks.js"></script>
 <script src="fx.js"></script>
 <script src="game-art.js"></script>
 <script src="saucer-shootout.js"></script>
@@ -30390,6 +30397,7 @@ function applyThemeChoice() {
     themeButton.setAttribute("aria-pressed", String(themeButton.dataset.themeChoice === themeChoice));
   });
   applyAccentChoice();
+  applyTableLookChoice();
   applySeasonChoice();
 }
 document.querySelectorAll(".theme-switch").forEach(function (themeSwitch) {
@@ -30556,6 +30564,7 @@ document.addEventListener("click", function (clickEvent) {
 const DISPLAY_SETTING_DEFAULTS = {
   theme: { isChanged: function () { return (appState.themeChoice || "auto") !== "auto"; }, reset: function () { appState.themeChoice = "auto"; saveState(); applyThemeChoice(); } },
   accent: { isChanged: function () { return Boolean(appState.accentChoice) && appState.accentChoice !== "gold"; }, reset: function () { appState.accentChoice = "gold"; saveState(); applyAccentChoice(); } },
+  table: { isChanged: function () { const look = appState.tableLook || {}; return Boolean((look.felt && look.felt !== "#1f5a40") || (look.pattern && look.pattern !== "plain")); }, reset: function () { appState.tableLook = null; saveState(); applyTableLookChoice(); } },
   season: { isChanged: function () { return Boolean(appState.seasonChoice) && appState.seasonChoice !== "classic"; }, reset: function () { appState.seasonChoice = "classic"; saveState(); applySeasonChoice(); } },
   simple: { isChanged: function () { return appState.simpleMode === true; }, reset: function () { appState.simpleMode = false; saveState(); applySimpleChoice(); } },
   sound: { isChanged: function () { return Boolean(window.FX) && !window.FX.soundOn(); }, reset: function () { if (window.FX) window.FX.setSound(true); applySoundChoice(); } },
@@ -30777,6 +30786,42 @@ document.addEventListener("click", function (clickEvent) {
   appState.accentChoice = accentButton.dataset.accentChoice;
   saveState();
   applyAccentChoice();
+});
+
+/* Table (table-looks.js, the same colors and patterns as House Rules' table maker): the felt the who-goes-first
+   game plays on. Kept on this phone. Default: House Rules' green, plain. */
+const SK_TABLE_COLORS = ["#1f5a40", "#1f4d7a", "#6a2333", "#5a3a22", "#0d1b3a", "#3b1f5e", "#1f6b6b", "#17181a"];
+function applyTableLookChoice() {
+  const TL = window.TableLooks;
+  if (!TL) return;
+  const look = appState.tableLook || {};
+  const felt = /^#[0-9a-f]{6}$/i.test(look.felt || "") ? look.felt : "#1f5a40";
+  const pattern = TL.PATTERNS.some(function (entry) { return entry.id === look.pattern; }) ? look.pattern : "plain";
+  const style = TL.tableStyle({ felt: felt, pattern: pattern, edge: "none", mark: null });
+  const root = document.documentElement.style;
+  root.setProperty("--sk-felt", "color-mix(in srgb, " + felt + " 70%, #000)");
+  root.setProperty("--sk-felt-img", style.image);
+  root.setProperty("--sk-felt-size", style.size);
+  document.querySelectorAll(".table-felt-switch").forEach(function (switchElement) {
+    switchElement.innerHTML = SK_TABLE_COLORS.map(function (color) {
+      const isOn = color === felt;
+      return '<button type="button" data-table-felt="' + color + '" style="--swatch:' + color + '" aria-label="Table color ' + color + '" aria-pressed="' + isOn + '">' + (isOn ? "✓" : "") + "</button>";
+    }).join("");
+  });
+  document.querySelectorAll(".table-pattern-switch").forEach(function (switchElement) {
+    switchElement.innerHTML = TL.PATTERNS.map(function (entry) {
+      return '<button type="button" data-table-pattern="' + entry.id + '" aria-pressed="' + (entry.id === pattern) + '">' + entry.name + "</button>";
+    }).join("");
+  });
+  markChangedSettings();
+}
+document.addEventListener("click", function (clickEvent) {
+  const feltButton = clickEvent.target.closest("[data-table-felt]");
+  const patternButton = clickEvent.target.closest("[data-table-pattern]");
+  if (!feltButton && !patternButton) return;
+  appState.tableLook = Object.assign({}, appState.tableLook || {}, feltButton ? { felt: feltButton.dataset.tableFelt } : { pattern: patternButton.dataset.tablePattern });
+  saveState();
+  applyTableLookChoice();
 });
 
 /* Seasons (season.js): Classic by default, or Christmas, Halloween, ... or Auto by the calendar. Same as House Rules. */
