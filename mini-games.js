@@ -2538,8 +2538,10 @@
         const best = Math.max.apply(null, result.points);
         const winners = result.winners.map(function nameAt(i) { return session.players[i].name; });
         const detail = (key === 'flagRaid' || info.team) && result.teams ? 'Blue ' + result.teams[0] + ' – ' + result.teams[1] + ' Gold.' : rounds + (rounds === 1 ? ' round.' : ' rounds.');
+        /* A team game: several winners with an uneven team score are one team that won together, not a tie. */
+        const teamWon = (key === 'flagRaid' || info.team) && result.teams && result.teams[0] !== result.teams[1];
         session.showFinishedResult({
-          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : 'A computer player won',
+          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? (teamWon ? ' win' : ' tie') : ' wins') : 'A computer player won',
           detail: detail,
           summary: winners.length ? winners.join(' & ') + ' won ' + info.title + ' with ' + best + ' ' + info.unit : info.title + ': a computer player won',
           pointsByPosition: result.points.slice()
