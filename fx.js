@@ -223,7 +223,7 @@
     lock: function (c, t) { tone(c, t, { f: 1760, type: 'square', dur: 0.04, vol: 0.04 }); tone(c, t + 0.06, { f: 2349, type: 'square', dur: 0.06, vol: 0.04 }); },
     sonar: function (c, t) { tone(c, t, { f: 1318, type: 'sine', dur: 0.7, vol: 0.12, attack: 0.004 }); tone(c, t + 0.32, { f: 1318, type: 'sine', dur: 0.5, vol: 0.035 }); },
     whistle: function (c, t) { tone(c, t, { f: [1700, 560], type: 'sine', dur: 0.5, vol: 0.08, attack: 0.06 }); tone(c, t, { f: [1720, 570], type: 'sine', dur: 0.5, vol: 0.03, attack: 0.06 }); },
-    splash: function (c, t) { noise(c, t, { dur: 0.38, vol: 0.45, freq: 1100, q: 0.5 }); tone(c, t, { f: [320, 110], type: 'sine', dur: 0.12, vol: 0.14 }); noise(c, t + 0.06, { dur: 0.3, vol: 0.12, freq: 5200, q: 0.6, type: 'highpass' }); },
+    fleetSplash: function (c, t) { noise(c, t, { dur: 0.38, vol: 0.45, freq: 1100, q: 0.5 }); tone(c, t, { f: [320, 110], type: 'sine', dur: 0.12, vol: 0.14 }); noise(c, t + 0.06, { dur: 0.3, vol: 0.12, freq: 5200, q: 0.6, type: 'highpass' }); },
     blast: function (c, t) { noise(c, t, { dur: 0.1, vol: 0.4, freq: 2400, q: 0.7 }); tone(c, t, { f: [130, 36], type: 'sine', dur: 0.75, vol: 0.62 }); noise(c, t, { dur: 0.7, vol: 0.55, freq: 520, q: 0.4, type: 'lowpass' }); },
     sink: function (c, t) {
       tone(c, t, { f: [95, 28], type: 'sine', dur: 1, vol: 0.65 }); noise(c, t, { dur: 0.9, vol: 0.5, freq: 300, q: 0.4, type: 'lowpass' });
@@ -232,7 +232,7 @@
     },
     klaxon: function (c, t) { for (let k = 0; k < 3; k++) { tone(c, t + k * 0.34, { f: [300, 540], type: 'sawtooth', dur: 0.28, vol: 0.09, attack: 0.02, lp: 1500 }); tone(c, t + k * 0.34, { f: [302, 545], type: 'square', dur: 0.28, vol: 0.03, attack: 0.02, lp: 1200 }); } },
     alert: function (c, t) { tone(c, t, { f: 988, type: 'square', dur: 0.09, vol: 0.05, lp: 2500 }); tone(c, t + 0.12, { f: 740, type: 'square', dur: 0.11, vol: 0.05, lp: 2500 }); },
-    horn: function (c, t) { [[392, 0, 0.14], [523, 0.15, 0.14], [659, 0.3, 0.14], [784, 0.45, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.1, attack: 0.02, lp: 1800 }); tone(c, t + n[1], { f: n[0] / 2, type: 'triangle', dur: n[2], vol: 0.08, attack: 0.02 }); }); },
+    fleetHorn: function (c, t) { [[392, 0, 0.14], [523, 0.15, 0.14], [659, 0.3, 0.14], [784, 0.45, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.1, attack: 0.02, lp: 1800 }); tone(c, t + n[1], { f: n[0] / 2, type: 'triangle', dur: n[2], vol: 0.08, attack: 0.02 }); }); },
     defeat: function (c, t) { [[392, 0, 0.26], [349, 0.26, 0.26], [294, 0.52, 0.6]].forEach(function (n) { tone(c, t + n[1], { f: n[0], type: 'sawtooth', dur: n[2], vol: 0.08, attack: 0.03, lp: 900 }); }); tone(c, t + 0.52, { f: 147, type: 'triangle', dur: 0.6, vol: 0.08 }); },
     // Game intros (hype.js): each kind of game has its own short sting, then a tick per count and a "Go!" hit.
     // The same as House Rules' public/fx.js.
@@ -248,7 +248,7 @@
   };
   /**
    * Play a sound by name: tap, flip, deal, land, chip, dice, turn, win, lose, boom, error, coin, pop, nope, whoosh,
-   * and Hidden Fleet's lock, sonar, whistle, splash, blast, sink, klaxon, alert, horn, defeat.
+   * and Hidden Fleet's lock, sonar, whistle, fleetSplash, blast, sink, klaxon, alert, fleetHorn, defeat.
    * plus the game-intro stings hypeBattle, hypeCards, hypeDice, hypeWords, hypeRace, hypeParty, hypeSolo, hypeTick, hypeGo.
    * gap: the least time (ms) between two of the same sound (default 70). delay: ms to wait.
    */

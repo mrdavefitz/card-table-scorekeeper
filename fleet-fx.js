@@ -6,8 +6,8 @@
  * (fleet-fx.js). Change it in one, copy it to the other. It runs as a plain script and as an ES module import
  * (House Rules: `import './fleet-fx.js'`), has no dependencies and sets globalThis.FleetFX.
  *
- *   FleetFX.config({ sfx, reduce })    sfx(name, opts) plays a sound (lock, sonar, whistle, splash, blast, sink, klaxon,
- *                                      alert, horn, defeat: in each app's fx.js); reduce() is true under Reduce motion
+ *   FleetFX.config({ sfx, reduce })    sfx(name, opts) plays a sound (lock, sonar, whistle, fleetSplash, blast, sink, klaxon,
+ *                                      alert, fleetHorn, defeat: in each app's fx.js); reduce() is true under Reduce motion
  *   FleetFX.peg(k, n, result, cls)     SVG markup for a shot marker: a miss ring, or a hit that keeps burning and smoking
  *   FleetFX.sonar(n, id)               SVG markup: a sonar sweep over your waters while you deploy (and wait)
  *   FleetFX.aim(n)                     SVG markup: the other side's targeting reticle sweeping your waters on their turn
@@ -360,7 +360,7 @@
       if (reduce() || behind >= 3) {
         // Still: the marker simply appears, with its sound, and a sinking says so in a still banner.
         impact();
-        sfx(o.sunk ? 'sink' : o.result === 'hit' ? 'blast' : 'splash');
+        sfx(o.sunk ? 'sink' : o.result === 'hit' ? 'blast' : 'fleetSplash');
         if (o.banner) banner(r0, o.banner, 'sunk', 1300, o.bannerSub);
         else if (o.callout) banner(r0, o.callout, o.calloutKind || 'streak', 900);
         if (G.navigator && navigator.vibrate) navigator.vibrate(o.result === 'miss' ? 0 : big ? [40, 40, 80] : 40);
@@ -395,7 +395,7 @@
           }
         } else {
           splash(L, x, y);
-          sfx('splash');
+          sfx('fleetSplash');
         }
         const r = L.grid() && L.grid().getBoundingClientRect();
         if (o.banner) setTimeout(function () { banner(r, o.banner, 'sunk', 1100, o.bannerSub); }, 120);
@@ -452,7 +452,7 @@
     return step(function () {
       if (!hasDoc) return 0;
       const n = o.n || 10; const W = n * 10;
-      sfx(o.win ? 'horn' : 'defeat');
+      sfx(o.win ? 'fleetHorn' : 'defeat');
       const g0 = find && find(); const r = g0 && g0.isConnected ? g0.getBoundingClientRect() : null;
       const ms = o.ms || 2400;
       const b = banner(r, o.title || (o.win ? 'Victory!' : 'Fleet lost'), o.win ? 'win' : 'lost', ms - 300, o.sub);
