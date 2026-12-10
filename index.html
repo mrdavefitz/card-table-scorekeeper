@@ -368,6 +368,36 @@
   .finish-row b { overflow-wrap: anywhere; }
   .finish-place { color: var(--text-secondary); text-align: center; }
   .finish-stat { color: var(--text-secondary); font-size: 0.85rem; text-align: right; }
+  /* The podium reveal (House Rules PR 387): with 3 or more players and one winner, 3rd, then 2nd, then 1st step up
+     (about 1.5 s). Reduce motion shows it all at once. Flat blocks: gold, silver, bronze. */
+  .finish-podium { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 28px auto 4px; max-width: 320px; }
+  .fpod { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .fpav { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: #17181a; font: 700 20px/1 var(--font-display); }
+  .fpod.p1 .fpav { width: 64px; height: 64px; font-size: 26px; }
+  .fpcrown { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 26px; line-height: 1; }
+  .fpod b { max-width: 100%; overflow-wrap: anywhere; text-align: center; font: 600 0.95rem/1.2 var(--font-display); }
+  .fpblock { display: grid; place-items: start center; width: 100%; padding-top: 6px; border-radius: 12px 12px 4px 4px; font: 700 1.3rem/1 var(--font-display); transform-origin: bottom; }
+  .fpod.p1 .fpblock { height: 76px; background: #e9b949; color: #17181a; }
+  .fpod.p2 .fpblock { height: 54px; background: #c9d2dc; color: #2a2f36; }
+  .fpod.p3 .fpblock { height: 38px; background: #d9a77a; color: #3a2614; }
+  @keyframes fpUp { from { transform: translateY(40px); opacity: 0; } 60% { opacity: 1; } }
+  @keyframes fpGrow { from { transform: scaleY(0); } }
+  @keyframes fpPop { from { transform: translateX(-50%) scale(0); } }
+  .fpod { animation: fpUp 520ms var(--ease) both; }
+  .fpod .fpblock { animation: fpGrow 420ms var(--ease) both; animation-delay: inherit; }
+  .fpod.p3 { animation-delay: 150ms; }
+  .fpod.p2 { animation-delay: 600ms; }
+  .fpod.p1 { animation-delay: 1050ms; }
+  .fpod .fpcrown { animation: fpPop 320ms var(--ease) 1450ms both; }
+  .finish-show.is-still .fpod, .finish-show.is-still .fpblock, .finish-show.is-still .fpcrown { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .fpod, .fpod .fpblock, .fpod .fpcrown { animation: none; } }
+  /* Best of 3 (House Rules PR 387): a rematch with the same players keeps a tally; the Rematch button asks
+     "Best of 3?", then "Decider!" at one game each. */
+  .finish-series { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; margin: 10px auto 0; padding: 6px 14px; border-radius: 999px; background: var(--surface-muted); width: fit-content; max-width: 100%; box-sizing: border-box; font-size: 0.9rem; }
+  .finish-series .fsk { font-weight: 700; }
+  .finish-series .fsp { display: inline-flex; align-items: center; gap: 4px; }
+  .finish-series .fsp .color-dot { display: inline-block; }
+  .finish-actions .primary.is-series { background: var(--attn); color: #FFFFFF; }
   .finish-actions { display: flex; gap: 8px; margin-top: 16px; }
   .finish-actions .primary { flex: 1; }
   .finish-actions button { min-height: 48px; }
@@ -23941,6 +23971,10 @@ function startGameFromSetup() {
 function startRematch() {
   /* The finished game is kept in Your games; the rematch is a fresh game with the same setup. */
   const finishedGame = appState.game;
+  /* Best of 3: the run goes on with this game's winner counted (only for a finished game). */
+  const finishedView = calculateGameView(finishedGame);
+  const finishedRanked = finishedView.isLocked ? rankPlayers(finishedGame, finishedView.standingsScoresByPlayer, finishedView.phasesCompletedByPlayer) : [];
+  const tally = finishedRanked.length ? seriesTally(finishedGame, finishedRanked.filter(function (entry) { return entry.rank === 1; })) : null;
   beginGame(
     finishedGame.name,
     JSON.parse(JSON.stringify(finishedGame.rules)),
@@ -23948,6 +23982,10 @@ function startRematch() {
     finishedGame.color,
     finishedGame.libraryKey
   );
+  if (tally && appState.game && appState.game !== finishedGame) {
+    appState.game.series = { n: tally.n + 1, wins: tally.wins };
+    saveState();
+  }
 }
 
 
@@ -27382,6 +27420,49 @@ function countRoundsWonByPlayer(game, view) {
   return wins;
 }
 
+/** The podium (House Rules PR 387): the top three on steps, 2nd left, 1st in the middle, 3rd right. */
+function finishPodiumHtml(ranked) {
+  const top = ranked.slice(0, 3);
+  const place = function (entry) { return entry.rank === 1 ? "1st" : entry.rank === 2 ? "2nd" : entry.rank === 3 ? "3rd" : entry.rank + "th"; };
+  const step = function (entry, slot) {
+    const initial = (String(entry.player.name || "?").trim()[0] || "?").toUpperCase();
+    return '<div class="fpod p' + slot + '"><span class="fpav" style="background:' + entry.player.color + '">' + escapeHtml(initial) +
+      (slot === 1 ? '<span class="fpcrown" aria-hidden="true">👑</span>' : "") + "</span><b>" + escapeHtml(entry.player.name) + "</b>" +
+      '<span class="fpblock tabular" aria-hidden="true">' + entry.rank + "</span></div>";
+  };
+  return '<div class="finish-podium" role="img" aria-label="' + escapeHtml(top.map(function (entry) { return place(entry) + " " + entry.player.name; }).join(", ")) + '">' +
+    step(top[1], 2) + step(top[0], 1) + step(top[2], 3) + "</div>";
+}
+
+/**
+ * Best of 3 (House Rules PR 387): a rematch with the same players carries `game.series` ({ n, wins }), the game's
+ * number in the run and the wins before it. The tally adds this game's one winner (a tie adds nothing).
+ */
+function seriesTally(game, winners) {
+  const before = game.series && Number(game.series.n) > 0 ? game.series : { n: 1, wins: {} };
+  const wins = Object.assign({}, before.wins);
+  if (winners.length === 1) wins[winners[0].player.identifier] = (wins[winners[0].player.identifier] || 0) + 1;
+  return { n: Number(before.n), wins: wins };
+}
+function seriesHtml(game, tally) {
+  if (!tally || tally.n < 2) return "";
+  const counts = game.players.map(function (player) { return tally.wins[player.identifier] || 0; });
+  const best = Math.max.apply(null, [0].concat(counts));
+  const leaders = game.players.filter(function (player) { return (tally.wins[player.identifier] || 0) === best; });
+  const done = tally.n <= 3 && best >= 2 && leaders.length === 1;
+  return '<div class="finish-series" role="status"><span class="fsk">' + (done ? "🏆 " + escapeHtml(leaders[0].name) + " wins the best of 3!" : "Game " + tally.n + (tally.n <= 3 ? " of 3" : "")) + "</span>" +
+    game.players.slice(0, 6).map(function (player) {
+      return '<span class="fsp"><i class="color-dot" style="background:' + player.color + '"></i>' + escapeHtml(player.name) + ' <b class="tabular">' + (tally.wins[player.identifier] || 0) + "</b></span>";
+    }).join("") + "</div>";
+}
+function rematchLabel(tally) {
+  const values = Object.keys(tally.wins).map(function (key) { return tally.wins[key]; });
+  const best = Math.max.apply(null, [0].concat(values));
+  if (tally.n === 1) return "↻ Rematch · Best of 3?";
+  if (tally.n === 2 && best === 1 && values.filter(function (value) { return value === 1; }).length === 2) return "↻ Decider!";
+  return "↻ Rematch";
+}
+
 /**
  * The winner screen, as in House Rules: confetti, the winner big with their total counting up from 0,
  * then everyone else under "Nice try!" with their place, total and rounds won. Rematch, standings or close.
@@ -27399,29 +27480,31 @@ function showFinishScreen(game, view) {
   const scoreText = function (entry) { return isChips ? formatSignedNumber(entry.score) : formatGameScore(game, entry.score); };
   const wonText = function (id) { const n = roundsWon[id]; return n === 1 ? "won 1 " + roundWord : "won " + n + " " + roundWord + "s"; };
   const isTie = winners.length > 1;
+  const podium = !isTie && ranked.length >= 3;
+  const tally = seriesTally(game, winners);
   const overlay = document.createElement("div");
   overlay.id = "finish-show";
-  overlay.className = "finish-show";
+  overlay.className = "finish-show" + (window.FX && window.FX.reduceMotion() ? " is-still" : "");
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "finish-show-title");
   overlay.innerHTML =
     '<div class="finish-card">' +
-      '<div class="finish-crown" aria-hidden="true">' + (isTie ? "🤝" : "👑") + "</div>" +
+      (podium ? finishPodiumHtml(ranked) : '<div class="finish-crown" aria-hidden="true">' + (isTie ? "🤝" : "👑") + "</div>") +
       '<p class="finish-kicker">' + (isTie ? "It's a tie!" : "Winner!") + "</p>" +
       '<h2 id="finish-show-title" class="finish-name">' + winners.map(function (entry) {
         return '<span><i class="color-dot" style="background:' + entry.player.color + '"></i>' + escapeHtml(entry.player.name) + "</span>";
       }).join("") + "</h2>" +
       '<div class="finish-score tabular"><b>' + escapeHtml(scoreText(winners[0])) + "</b>" + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
       (finalScoreLine(game, view) ? '<p class="finish-line tabular">' + escapeHtml(finalScoreLine(game, view)) + "</p>" : "") +
-      '<p class="finish-reason">' + escapeHtml(describeFinishReason(game, view)) + "</p>" +
+      '<p class="finish-reason">' + escapeHtml(describeFinishReason(game, view)) + "</p>" + seriesHtml(game, tally) +
       (others.length ? '<div class="finish-others"><p class="finish-nice">Nice try!</p>' + others.map(function (entry) {
         return '<div class="finish-row"><span class="finish-place tabular">' + placeText(entry, ranked) + '</span><i class="color-dot" style="background:' + entry.player.color + '"></i>' +
           '<b>' + escapeHtml(entry.player.name) + "</b>" +
           '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + " · " + wonText(entry.player.identifier) + "</span></div>";
       }).join("") + "</div>" : "") +
       '<div class="finish-actions">' +
-        '<button type="button" class="primary" data-finish="rematch">↻ Rematch</button>' +
+        '<button type="button" class="primary' + (tally.n < 3 && rematchLabel(tally) !== "↻ Rematch" ? " is-series" : "") + '" data-finish="rematch">' + rematchLabel(tally) + "</button>" +
         '<button type="button" data-finish="standings">🏆 Standings</button>' +
         '<button type="button" class="quiet" data-finish="close" aria-label="Close">✕</button>' +
       "</div>" +
@@ -27446,7 +27529,7 @@ function showFinishScreen(game, view) {
     card.animate([{ transform: "translateY(24px) scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.25,1)" });
     const scoreElement = overlay.querySelector(".finish-score b");
     if (Number.isInteger(winners[0].score)) window.FX.countUp(scoreElement, 0, 900);
-    if (!isTie) window.FX.celebrate(overlay.querySelector(".finish-crown"));
+    if (!isTie) window.FX.celebrate(overlay.querySelector(podium ? ".fpod.p1 .fpav" : ".finish-crown"));
     overlay.querySelectorAll(".finish-row").forEach(function (row, index) {
       row.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 700 + index * 140, fill: "backwards" });
     });
