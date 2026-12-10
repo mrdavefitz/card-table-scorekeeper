@@ -17,7 +17,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-10-hr-sync-398-battle-faces-hype";
+const APP_VERSION = "2026-12-10-hr-sync-399-battle-faces-hype";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
