@@ -44,3 +44,18 @@ Not taken, with the reason:
 - **High contrast light `--panel-2` and light quiet text on the felt**: the scorekeeper's High contrast light already uses a light muted surface (`#dcdcd5`) and has no dark felt in the light theme.
 - **Control, Family Quest, the rating row, cookies, the poop hat, Practice shelves, gentle bots, Backgammon and Word Board layouts, Chess, Memory, Go Fish books**: House Rules only (accounts, bots, server, or games the scorekeeper doesn't play on the phone).
 - **`arcade-games.js`**: no `public/arcade/` file changed in these PRs.
+
+## Dec 10 round 4 (House Rules PR 399)
+
+Taken:
+
+- **Lengths name the target first, then the time.** House Rules' lines read "to 40 points · about 8 min". The scorekeeper's length chips now read the same way: Gin Rummy "50 points · about 15 min", Briscola "One deal · about 5 min" and "Best of 3 deals · about 12 min", Backgammon "1 game · about 15 min" (they said "50 points (about 15 min)"). The chip's heading ("Play to", "Game ends at") already says "to", so the chip doesn't repeat it.
+- **Spades timed.** House Rules re-measured the quick game to 200 at 13 min (it said about 10); 300 is about 20 and 500 about 33. Spades' chips read "200 points · about 13 min", "300 points · about 20 min" and "500 points · about 33 min" (they said "(quick)" and "(shorter)").
+
+Not taken, with the reason:
+
+- **Briscola's "You won the deal by 108!"**: the scorekeeper records a Briscola deal as a tap on its winner, not its points, and tap-only games get no hand stamp, so there is no margin to show.
+- **Call Break's shorter turn line** (no "· you called 3, have 0"): the scorekeeper has no turn line.
+- **Option wording ("Jumps: your choice")**: House Rules' invites and challenge summaries showed bare choice values. The scorekeeper shows a choice only as a chip under its option's name, and has no invites.
+- **"Your team won 246–71"**: the scorekeeper has no "you"; its team games add each team as one player, and the winner line already reads like a score, "Blue team won 246–71" (a minus sign keeps "to").
+- **Tiles' "to 40" under the minutes, the challenge sheet and invite times, Spades' hand-over before the bid panel and "bid 3 · took 2" rows, Play again's bot level, Best of 3 in History, the empty pip row, the Changes words, Control, game time and shelves**: House Rules only (tiles, invites, bots, accounts, server).

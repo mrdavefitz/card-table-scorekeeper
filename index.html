@@ -2417,8 +2417,9 @@ const GAME_LIBRARY = {
   ginRummy: { title: "Gin Rummy", aliases: ["gin"],
     settings: { modeKey: "target", targetScore: 100 },
     /* House Rules round 19: a 50-point short game. House Rules PR 398 (Dec 10): a stopwatch put 50 points at about
-       15 minutes and 100 at about 30, so each choice names its length. */
-    gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points (about 15 min)" }, { value: 100, label: "100 points (about 30 min)" }] },
+       15 minutes and 100 at about 30, so each choice names its length. PR 399 (round 4): the target first, then the time,
+       as House Rules' "to 40 points · about 8 min" (the chip's "Play to" heading gives the "to"). */
+    gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points · about 15 min" }, { value: 100, label: "100 points · about 30 min" }] },
     note: "Play to 50 for a shorter game." },
   golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf", "four card golf", "4 card golf", "4-card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
@@ -2489,8 +2490,9 @@ const GAME_LIBRARY = {
     aliases: [],
     settings: { modeKey: "target", targetScore: 500 },
     /* House Rules round 23: 300 for a shorter game. Round 27: 200 for a quick game, the default in Simple mode (to 300
-       ran about 12 minutes for 4 hands and on). */
-    gameEnds: { label: "Game ends at", choices: [{ value: 200, label: "200 points (quick)" }, { value: 300, label: "300 points (shorter)" }, { value: 500, label: "500 points" }], simple: 200 },
+       ran about 12 minutes for 4 hands and on). House Rules PR 399 (round 4 Dec 10): the quick game to 200 ran 13.4
+       minutes at bot speed, so it says about 13 min; 300 about 20 and 500 about 33. Target first, then the time. */
+    gameEnds: { label: "Game ends at", choices: [{ value: 200, label: "200 points · about 13 min" }, { value: 300, label: "300 points · about 20 min" }, { value: 500, label: "500 points · about 33 min" }], simple: 200 },
     note: "Add teams as players. When a team misses its bid, switch the +/− button to −. Play to 200 for a quick game, 300 for a shorter one."
   },
   sushiGo: { title: "Sushi Go!", aliases: ["sushi go", "sushigo"],
@@ -2721,7 +2723,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "point", many: "points" },
     playerRange: [2, 2],
     /* House Rules round 27: one game takes about 15 minutes, the quick game and the default in Simple mode. */
-    gameEnds: { label: "Play to", choices: [{ value: 1, label: "1 game (about 15 min)" }, { value: 3, label: "3 points" }, { value: 5, label: "5 points" }], simple: 1 },
+    gameEnds: { label: "Play to", choices: [{ value: 1, label: "1 game · about 15 min" }, { value: 3, label: "3 points" }, { value: 5, label: "5 points" }], simple: 1 },
     summary: "1 a game, 2 a gammon, 3 a backgammon · first to 3",
     note: "Play 1 game for a quick game, about 15 minutes. Each round is one game. Tap Won? next to the winner, then switch to 2 for a gammon (the loser bore off none) or 3 for a backgammon. Same rules as House Rules' Backgammon."
   },
@@ -3763,10 +3765,11 @@ const GAME_LIBRARY = {
     gameEnds: {
       label: "Play",
       choices: [
-        /* House Rules PR 398 (Dec 10): a family's pace, timed: one deal about 5 minutes, best of 3 about 12, best of 5 about 20. */
-        { value: 1, label: "One deal (about 5 min)" },
-        { value: 2, label: "Best of 3 deals (about 12 min)" },
-        { value: 3, label: "Best of 5 deals (about 20 min)" }
+        /* House Rules PR 398 (Dec 10): a family's pace, timed: one deal about 5 minutes, best of 3 about 12, best of 5 about 20.
+           PR 399: the target first, then the time ("One deal · about 5 min"). */
+        { value: 1, label: "One deal · about 5 min" },
+        { value: 2, label: "Best of 3 deals · about 12 min" },
+        { value: 3, label: "Best of 5 deals · about 20 min" }
       ],
       simple: 1
     },
