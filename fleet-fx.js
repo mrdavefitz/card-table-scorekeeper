@@ -25,8 +25,8 @@
  *   FleetFX.slide(svg, key)            boats ([data-boat]) that moved since the last call with this key glide over
  *   FleetFX.drag(opts)                 drag your boats while deploying: { selector, info(svg) -> { n, ships, key, drop(i, at) } }
  *
- * Every effect is drawn in a layer of its own over the page (pointer-events: none, position: fixed), so nothing on the
- * table moves or changes size and a redraw of the board never cuts an effect short. Under Reduce motion nothing moves:
+ * Every effect is drawn in a layer of its own over the page (pointer-events: none, position: fixed, z-index 70 and up so it shows
+ * over the scorekeeper's Play on this phone sheet at 60), so nothing on the table moves or changes size and a redraw of the board never cuts an effect short. Under Reduce motion nothing moves:
  * markers simply appear, banners show still, and sounds still play (they follow the sound switch).
  */
 (function () {
@@ -40,8 +40,8 @@
   const reduce = function () { try { return !!cfg.reduce(); } catch (e) { return false; } };
 
   const CSS = `
-.ffx-ov { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: visible; pointer-events: none; z-index: 45; }
-.ffx-ban { position: fixed; z-index: 46; pointer-events: none; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px;
+.ffx-ov { position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: visible; pointer-events: none; z-index: 70; }
+.ffx-ban { position: fixed; z-index: 71; pointer-events: none; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 8px 18px; border-radius: 14px; background: #0b1f38ee; color: #fff; box-shadow: 0 6px 24px #0008, inset 0 0 0 2px #ffffff22; white-space: nowrap;
   font: 700 26px/1.1 var(--disp, "Fredoka", ui-rounded, system-ui, sans-serif); letter-spacing: .01em; text-align: center; }
 .ffx-ban small { font: 600 14px/1.2 var(--disp, "Fredoka", ui-rounded, system-ui, sans-serif); color: #ffffffcc; letter-spacing: 0; }
@@ -52,7 +52,7 @@
 .ffx-ban.near { background: #ffffffee; color: #0b2340; font-size: 18px; padding: 6px 14px; }
 .ffx-ban.win { background: linear-gradient(180deg, #ffd65a, #e09a1f); color: #2a1a00; font-size: 34px; }
 .ffx-ban.win small { color: #2a1a00cc; }
-.ffx-stage { position: fixed; inset: 0; z-index: 47; display: flex; align-items: center; justify-content: center; cursor: pointer;
+.ffx-stage { position: fixed; inset: 0; z-index: 72; display: flex; align-items: center; justify-content: center; cursor: pointer;
   background: radial-gradient(ellipse at center, #00000000 30%, #8b0000aa 100%); -webkit-tap-highlight-color: transparent; }
 .ffx-stage .ffx-ban { position: relative; transform: none; font-size: clamp(30px, 9vw, 56px); padding: 12px 26px; background: linear-gradient(180deg, #d63a2a, #7a140b); }
 .ffx-stage .ffx-ban small { font-size: clamp(14px, 3.6vw, 20px); }
@@ -231,6 +231,8 @@
   }
   function lock(find, k, n) {
     if (!hasDoc) return;
+    // "Your turn: fire!" has done its job once you fire.
+    document.querySelectorAll('.ffx-ban.turn').forEach(function (e) { e.remove(); });
     const L = layer(find, n); const xy = cellXY(k, n);
     const r = reticle(L.el, xy[0], xy[1], '#ffd65a');
     sfx('lock', { gap: 40 });

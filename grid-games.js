@@ -776,6 +776,11 @@
       const wrap = el('div', { className: 'grid-game-fleet' });
       wrap.appendChild(el('p', { className: 'grid-game-fleet-label', text: '🎯 Their waters · ' + afloat(other) + ' afloat' }));
       let fired = false;
+      // Pass to … holds its place from the start (hidden until the shell has landed), so the waters never jump down.
+      const passGroup = el('div', { className: 'mini-game-button-group' });
+      passGroup.appendChild(button('Pass to ' + session.players[other].name, function () { if (passGroup.style.visibility !== 'hidden') turn(other); }, { isPrimary: true }));
+      passGroup.style.visibility = 'hidden';
+      session.sidePanelElement.appendChild(passGroup);
       const theirsOpts = function (pend, went) {
         return { label: 'Their waters', shots: shots[position], skip: shots[position], pend: pend, armed: !fired, ships: wrecksOf(other, position, went) };
       };
@@ -796,7 +801,8 @@
         // Redraw with the new marker hidden until the shell lands (and a sunk boat not yet a wreck).
         const fresh = seaSVG(n, theirsOpts(k, went));
         theirs.replaceWith(fresh); theirs = fresh;
-        ui.message.textContent = went ? 'You sank their ' + went.name + '!' : target ? 'A hit!' : 'Splash. A miss.';
+        const say = function () { ui.message.textContent = went ? 'You sank their ' + went.name + '!' : target ? 'A hit!' : 'Splash. A miss.'; };
+        ui.message.textContent = 'Fire!'; if (!F) say();
         const run = streak[position];
         const done = !F ? Promise.resolve() : F.shot(function () { return theirs; }, {
           k: k, n: n, result: shots[position][k],
@@ -804,6 +810,7 @@
           banner: went ? '💥 Sunk! Their ' + went.name : null,
           callout: !went && target ? (run >= 3 ? '🔥 On fire! ' + run + ' in a row' : run === 2 ? '🔥 Double hit!' : '💥 Hit!') : null,
           onImpact: function () {
+            say();
             const again = seaSVG(n, theirsOpts(null, null));
             theirs.replaceWith(again); theirs = again;
           }
@@ -814,9 +821,7 @@
             end.then(function () { finishWithWinner(session, position, 'Sank the whole fleet in ' + Object.keys(shots[position]).length + ' shots.'); });
             return;
           }
-          const group = el('div', { className: 'mini-game-button-group' });
-          group.appendChild(button('Pass to ' + session.players[other].name, function () { turn(other); }, { isPrimary: true }));
-          session.sidePanelElement.appendChild(group);
+          passGroup.style.visibility = '';
         });
       };
       const o = theirsOpts(null, null); o.onTap = onTap;
