@@ -1369,6 +1369,9 @@
   @media (prefers-color-scheme: dark) { :root.ease-contrast:not([data-theme="light"]) { --text-secondary: #d4d6da; --divider: #8a8d93; --surface-muted: #33353a; } }
   :root.ease-contrast[data-theme="dark"] { --text-secondary: #d4d6da; --divider: #8a8d93; --surface-muted: #33353a; }
   :where(:root.ease-contrast) :where(.card, .segmented button, .game-row, .stepper button) { outline: 1px solid var(--divider); outline-offset: -1px; }
+  /* Progress tracks (House Rules PR 398): high contrast darkens --divider, so an empty goal track read as a full bar.
+     The track takes the light card color with a thin edge; the fill keeps the player's color. */
+  :root.ease-contrast .goal-bar { background: var(--surface); box-shadow: inset 0 0 0 1px var(--divider); }
   /* A game's end choices on the chosen game (House Rules round 16: Kings Corner to 10). */
   .game-ends { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
   .game-ends .segmented { flex-wrap: wrap; }
@@ -2425,8 +2428,9 @@ const GAME_LIBRARY = {
     note: "A bust scores 0 for that round." },
   ginRummy: { title: "Gin Rummy", aliases: ["gin"],
     settings: { modeKey: "target", targetScore: 100 },
-    /* House Rules round 19: a 50-point short game. */
-    gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points (shorter)" }, { value: 100, label: "100 points" }] },
+    /* House Rules round 19: a 50-point short game. House Rules PR 398 (Dec 10): a stopwatch put 50 points at about
+       15 minutes and 100 at about 30, so each choice names its length. */
+    gameEnds: { label: "Play to", choices: [{ value: 50, label: "50 points (about 15 min)" }, { value: 100, label: "100 points (about 30 min)" }] },
     note: "Play to 50 for a shorter game." },
   golf: { title: "Golf (6-card)", aliases: ["golf", "six card golf", "6 card golf", "four card golf", "4 card golf", "4-card golf"],
     settings: { modeKey: "rounds", roundLimit: 9, winningRule: "lowest" }, roundLabelStyle: "holes",
@@ -3592,7 +3596,7 @@ const GAME_LIBRARY = {
     scoreUnit: { one: "win", many: "wins" },
     playerRange: [2, 4],
     summary: "1 per game won · no end",
-    note: "Each round is one whole game of War: tap the player who won all the cards (or had the most when your time limit ran out). Play as many games as you like, then tap End game."
+    note: "Each round is one whole game of War: tap the player who won all the cards (or had the most when your time limit ran out; tied on cards? play tiebreak battles until someone is ahead). Play as many games as you like, then tap End game."
   },
   bidWhist: {
     title: "Bid Whist",
@@ -3771,9 +3775,10 @@ const GAME_LIBRARY = {
     gameEnds: {
       label: "Play",
       choices: [
-        { value: 1, label: "One deal (quick)" },
-        { value: 2, label: "Best of 3 deals" },
-        { value: 3, label: "Best of 5 deals" }
+        /* House Rules PR 398 (Dec 10): a family's pace, timed: one deal about 5 minutes, best of 3 about 12, best of 5 about 20. */
+        { value: 1, label: "One deal (about 5 min)" },
+        { value: 2, label: "Best of 3 deals (about 12 min)" },
+        { value: 3, label: "Best of 5 deals (about 20 min)" }
       ],
       simple: 1
     },
@@ -4174,7 +4179,7 @@ const GAME_ROUND_ENTRY = {
   littleStack: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass or swap." },
   tallTowers: { pattern: "everyone", roundHint: "Type each player's score for their turn; tiles 4 or more high count double." },
   upwords: { pattern: "everyone", roundHint: "Type each player's score for their turn; 0 for a pass or trade." },
-  war: { pattern: "winners", roundHint: "Tap who won all the cards, or had the most when time ran out. One round is one whole game." },
+  war: { pattern: "winners", roundHint: "Tap who won all the cards, or had the most when time ran out (a tie plays tiebreak battles first). One round is one whole game." },
   whist: { pattern: "oneScorer", pickerQuestion: "Which team won the hand?", roundHint: "Tap the team that took 7 or more tricks, then type its tricks minus 6 (9 tricks is 3)." },
   wizard: { pattern: "everyone", roundHint: "Exact bid: type 20 plus 10 per trick won. Missed: switch +/− to − and type 10 per trick off." },
   yahtzee: { pattern: "everyone", roundHint: "Type the score each player wrote this turn (0 for a scratch). Top section hit 63? Add 35." },
@@ -7795,12 +7800,12 @@ const GAME_RULES = {
       "With 3 or 4 players, everyone takes part in a war, not just the tied players.",
       "Run out of cards and you're out, even mid-war.",
       "Variation: put 3 cards face down in a war, saying “W-A-R”.",
-      "A game can be long: agree on a time limit if you like, and count piles when time is up."
+      "A game can be long: agree on a time limit if you like, and count piles when time is up. A tie then plays tiebreak battles until someone is ahead, so there is always a winner."
     ],
     scoring: [
       "There are no points. Whoever wins all the cards wins.",
       "Each round in this app is one game. Tap Won? next to the winner, then tap Next round; everyone else gets 0.",
-      "Played to a time limit? Count the piles and tap Won? next to the player with the most cards."
+      "Played to a time limit? Count the piles and tap Won? next to the player with the most cards. Tied on cards? Play tiebreak battles, one flip at a time, until someone is ahead."
     ],
     tips: [
       "It's all luck: sit back and enjoy the wars."
@@ -25833,7 +25838,7 @@ function startRematch() {
   /* Best of 3: the run goes on with this game's winner counted (only for a finished game). */
   const finishedView = calculateGameView(finishedGame);
   const finishedRanked = finishedView.isLocked ? rankPlayers(finishedGame, finishedView.standingsScoresByPlayer, finishedView.phasesCompletedByPlayer) : [];
-  const tally = finishedRanked.length ? seriesTally(finishedGame, finishedRanked.filter(function (entry) { return entry.rank === 1; })) : null;
+  const tally = finishedRanked.length && !isSelfMatch(finishedGame) ? seriesTally(finishedGame, finishedRanked.filter(function (entry) { return entry.rank === 1; })) : null;
   beginGame(
     finishedGame.name,
     JSON.parse(JSON.stringify(finishedGame.rules)),
@@ -27217,10 +27222,12 @@ function describeRoundNumber(game, roundNumber) {
   return "Round " + roundNumber;
 }
 
+/** Units that count games won in a match, not things held: their result line reads like a score ("Pip won 2–0"). */
+const MATCH_TALLY_UNITS = ["win", "deal", "game", "round", "hand", "match"];
 /**
  * The final score in one line, as House Rules' result line (round 13): "Dave won 202–189", against the runner-up,
- * "Dave won 9 to 13 (low wins)" when the lowest score wins (round 18), or "Bea won with 6 books · Bo 3" when the
- * score has its own unit (round 23).
+ * "Dave won 9 to 13 (low wins)" when the lowest score wins (round 18), "Pip won 2–0" for a match tally (PR 398), or
+ * "Bea won with 6 books · Bo 3" when the score has its own unit (round 23).
  * Only for one winner in a game of plain points; letters, phases and chips games keep their own wording.
  */
 function finalScoreLine(game, view) {
@@ -27236,6 +27243,10 @@ function finalScoreLine(game, view) {
      what?): "Bea won with 6 books · Bo 3", "Ann won with 4 wins · Bo 2", "Kim won with $1,050,000 · Lee $800,000". */
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
   const unit = (libraryGame && libraryGame.scoreUnit) || (getEntryStyle(game.rules) === "winners" ? { one: "win" } : null);
+  /* A match tally (wins, deals, games, rounds) is games won, not a thing you hold: "Pip won 2–0", not "Pip won with
+     2 deals · Bo 0" (House Rules PR 398, round 3 Dec 10). */
+  const isTally = unit && MATCH_TALLY_UNITS.indexOf(unit.one) !== -1 && getEntryStyle(game.rules) === "winners" && !lowWins;
+  if (isTally && winners[0].score >= 0 && runnerUp.score >= 0) return winners[0].player.name + " won " + formatScore(winners[0].score) + "–" + formatScore(runnerUp.score);
   if (unit && unit.one !== "point") {
     return winners[0].player.name + " won with " + describeScoreWithUnit(game, winners[0].score) + " · " + runnerUp.player.name + " " +
       (unit.prefix ? describeScoreWithUnit(game, runnerUp.score) : formatScore(runnerUp.score)) + (lowWins ? " (low wins)" : "");
@@ -29343,6 +29354,17 @@ function seriesHtml(game, tally) {
       return '<span class="fsp"><i class="color-dot" style="background:' + player.color + '"></i>' + escapeHtml(player.name) + ' <b class="tabular">' + (tally.wins[player.identifier] || 0) + "</b></span>";
     }).join("") + "</div>";
 }
+/**
+ * A game that is already a match by its own end choice ("Best of 3 deals", Four of a Kind Race's "Best of 3"): no Best
+ * of 3 on top of it (House Rules PR 393, round 2 Dec 10: Briscola ended on "Rematch · Best of 3?"). Its rematch is a
+ * plain Rematch and carries no tally.
+ */
+function isSelfMatch(game) {
+  const libraryGame = game && game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  if (!gameEndsField(libraryGame)) return false;
+  const choice = libraryGame.gameEnds.choices.find(function (each) { return gameEndsSettingsMatch(gameEndsChoiceSettings(libraryGame, each), game.rules); });
+  return Boolean(choice) && /\b(best of \d|first to \d+ wins?)\b/i.test(choice.label || "");
+}
 function rematchLabel(tally) {
   const values = Object.keys(tally.wins).map(function (key) { return tally.wins[key]; });
   const best = Math.max.apply(null, [0].concat(values));
@@ -29369,7 +29391,7 @@ function showFinishScreen(game, view) {
   const wonText = function (id) { const n = roundsWon[id]; return n === 1 ? "won 1 " + roundWord : "won " + n + " " + roundWord + "s"; };
   const isTie = winners.length > 1;
   const podium = !isTie && ranked.length >= 3;
-  const tally = seriesTally(game, winners);
+  const tally = isSelfMatch(game) ? { n: 1, wins: {}, self: true } : seriesTally(game, winners);
   const overlay = document.createElement("div");
   overlay.id = "finish-show";
   overlay.className = "finish-show" + (window.FX && window.FX.reduceMotion() ? " is-still" : "");
@@ -29392,7 +29414,7 @@ function showFinishScreen(game, view) {
           '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + (isTallyOnlyGame(game) || game.rounds.length < 2 ? "" : " · " + wonText(entry.player.identifier)) + "</span></div>";
       }).join("") + "</div>" : "") +
       '<div class="finish-actions">' +
-        '<button type="button" class="primary' + (tally.n < 3 && rematchLabel(tally) !== "↻ Rematch" ? " is-series" : "") + '" data-finish="rematch">' + rematchLabel(tally) + "</button>" +
+        '<button type="button" class="primary' + (!tally.self && tally.n < 3 && rematchLabel(tally) !== "↻ Rematch" ? " is-series" : "") + '" data-finish="rematch">' + (tally.self ? "↻ Rematch" : rematchLabel(tally)) + "</button>" +
         '<button type="button" data-finish="standings">🏆 Standings</button>' +
         '<button type="button" class="quiet" data-finish="close" aria-label="Close">✕</button>' +
       "</div>" +
