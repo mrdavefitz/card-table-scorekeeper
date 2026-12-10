@@ -15,6 +15,8 @@ A free scorekeeper for card, dice and table games, for 1 to 8 players. Open it o
 - Search, favorites (tap ☆ to pin a game to the top) and recent games.
 - Score entry where everyone needs a score before the next round, rounds you can fix later, standings with one tick per round, and a trend chart.
 - A check that each Hearts hand adds up to 26 (shooting the moon counts too).
+- Easier to play, per device: bigger text, high contrast, and a read-to-me speaker on every rules step. The rules always say the game length you picked (Farkle to 3,000 says 3,000).
+- A podium on the winner screen (3rd, 2nd, then 1st) and a Best of 3 tally when you rematch.
 - Light, Dark and Auto themes and six app colors, the same as House Rules. Scores are saved on the device; nothing is sent anywhere.
 - Soft game sounds (on by default, Display › Sound to mute this device), a versus splash when a game starts, callouts for Farkle rolls in the dice tool and for Gin, Blackjack and bust hands, and a gold ring on whoever's turn it is in the pass-the-phone games, all matching House Rules. A Display setting changed from its default shows amber with a Reset.
 
@@ -32,4 +34,5 @@ The app follows the family dashboard standard, shared with House Rules (see `doc
 | `manifest.webmanifest` | Name, icons and colors used when the app is installed |
 | `fonts/` | Inter (300 to 800) and Space Grotesk (SIL Open Font License) |
 | `icons/` | Home screen and browser icons |
+| `docs/SYNC-FROM-HOUSE-RULES.md` | What each sync with House Rules brought over, where it lives here, and what was left out and why. Update it together with `docs/SYNC-SCOREKEEPER.md` in House Rules |
 | `scripts/spelling.mjs` | Spelling check for every string people see: American spelling (color, gray, favorite), common typos, doubled words, "1 points". Run `node scripts/spelling.mjs` before a release; the same file runs in House Rules' tests |
