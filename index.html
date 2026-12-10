@@ -26312,14 +26312,16 @@ function finishInfoFromSetup() {
   return { modeKey: setup.modeKey, target: setup.targetScore, limit: setup.limitScore, rounds: setup.roundLimit,
            countdownStart: setup.countdownStartingScore, winningRule: setup.modeKey === "limit" || setup.modeKey === "phases" ? "lowest" : setup.winningRule,
            roundWord: GAME_LIBRARY[setup.presetKey] && GAME_LIBRARY[setup.presetKey].roundLabelStyle === "holes" ? "hole" : "round",
-           chipBuyIn: setup.chipBuyIn, lettersWord: setup.lettersWord, entryStyle: setup.entryStyle, phaseCount: setup.phaseCount };
+           chipBuyIn: setup.chipBuyIn, lettersWord: setup.lettersWord, entryStyle: setup.entryStyle, phaseCount: setup.phaseCount,
+           roundCap: setup.modeKey === "limit" ? setup.roundCap : null, endVariant: setup.endVariant };
 }
 
 /** The finish details from a game in progress. */
 function finishInfoFromRules(rules) {
   return { modeKey: rules.modeKey, target: rules.targetScore, limit: rules.limitScore, rounds: rules.roundLimit,
            countdownStart: rules.startingScore, winningRule: rules.winningRule, roundWord: rules.roundLabelStyle === "holes" ? "hole" : "round",
-           chipBuyIn: rules.startingScore, lettersWord: rules.lettersWord, entryStyle: rules.entryStyle, phaseCount: rules.phaseCount };
+           chipBuyIn: rules.startingScore, lettersWord: rules.lettersWord, entryStyle: rules.entryStyle, phaseCount: rules.phaseCount,
+           roundCap: rules.roundCap, endVariant: rules.endVariant };
 }
 
 /**
@@ -26328,29 +26330,88 @@ function finishInfoFromRules(rules) {
  * @returns {Array<{title: string, visualHtml: string, textHtml: string}>}
  */
 /**
- * The written aim and ending with this game's own target (House Rules PRs 92 and 101): Gin set to 50 reads
- * "First to 50 wins", Cribbage to 61 "Be the first to reach 61 points". Only the library's default
- * number is swapped, so other numbers in the same line ("first to 5 queens") stay as written.
+ * Every guide line with this table's own length (House Rules PRs 92, 101 and 387): Gin set to 50 reads "First to 50
+ * wins", Farkle to 3,000 "Be the first to bank 3,000 points" (Dec 10: it said 10,000 under "Play to 3,000"), Fairway
+ * on 3 holes "After 3 holes". Only numbers that are one of the game's own lengths are swapped, and only after a
+ * target phrase ("first to", "reaches", "bank", "over"), so "six of a kind 3,000" and "first to 5 queens" stay.
+ * Lines that list the other lengths ("(50 for a shorter game)", "For a quick game, play to 200.") are dropped: the
+ * chips on the setup screen offer those. The aim, every turn step, Good to know, scoring, tips and the ending all
+ * come through here, in the guide and in Teach the table.
  */
-function tableGoal(text, libraryKey, finishInfo) {
-  const line = String(text || "");
+const TARGET_LEAD = "(first (?:team |player |one )?to (?:reach |bank |score |get to |get )?|both reach |reach(?:es)? |pass(?:es)? |anyone has |(?:goes |go )?over |play to |ends at )";
+const ROUND_LEAD = "(after (?:hand |round )?|a game is |play |finish step |steps 1 to )";
+const OTHER_LENGTHS = [
+  /\s*\((?:[^()]*\b(?:short|shorter|quick|quicker|long|longer)\b[^()]*|Simple mode starts at [^()]*)\)/gi,
+  /\s*(?:For a (?:short|shorter|quick)(?: game| hand)?,|The quick game ends|In the quick game,|Pick a different target|You can also play|Pick [\d, or]+ when you choose)[^.]*\./g
+];
+/* Lines no number swap can say: a length that changes the whole ending. */
+const LENGTH_LINES = {
+  kingsCorner: function (part, line, n) { return line.replace(/the agreed total: [^.]*\./, n + "."); },
+  tenSteps: function (part, line, n) { return n === 10 ? line : line.replace(/Climb all ten steps/, "Climb steps 1 to " + n).replace(/step 10\b/g, "step " + n); },
+  trash: function (part, line, n) { return part !== "end" ? line : n === 10 ? line.replace(/\s*In the quick game,[^.]*\./, "") : "The first to win with six cards in their layout (a fifth round won) wins the game."; },
+  handAndFoot: function (part, line, n) { return part !== "end" ? line : n === 1 ? "Play one hand. The highest total wins." : line.replace(/\b4 hands\b/, n + " hands").replace(/after hand 4\b/, "after hand " + n); },
+  backgammon: function (part, line, n) { return part !== "end" ? line : line.replace(/\s*Play one game[^.]*\./, n === 1 ? " One game decides it." : " Play to " + n + " points for a match."); },
+  bigTwo: function (part, line, n) { return line.replace(/^Lowest total is ahead\. There's no fixed end in the traditional game; this preset ends/, "Lowest total is ahead. The game ends"); }
+};
+function tableGoal(text, libraryKey, finishInfo, part) {
+  let line = String(text || "");
   const libraryGame = GAME_LIBRARY[libraryKey];
-  const preset = libraryGame && libraryGame.settings && libraryGame.settings.modeKey === "target" ? Number(libraryGame.settings.targetScore) : 0;
-  /* Color Clash's 3 hands (House Rules round 24) reads "After 3 hands, the most points wins." */
-  const handsChoice = preset && libraryGame.gameEnds && libraryGame.gameEnds.choices.some(function (choice) { return choice.settings && choice.settings.modeKey === "rounds"; });
-  if (line && handsChoice && finishInfo && finishInfo.modeKey === "rounds" && Number(finishInfo.rounds) > 0) {
-    return line.replace(/\b(?:The first player to reach|First to) [\d,]+ points wins\.?(?: You can also[^.]*\.(?:[^.]*\))?)?/i, Number(finishInfo.rounds) === 1 ? "The most points after one hand wins." : "After " + finishInfo.rounds + " hands, the most points wins.");
+  if (!line || !finishInfo || !libraryGame || !libraryGame.settings) return line;
+  const field = GAME_ENDS_FIELD_BY_MODE[libraryGame.settings.modeKey];
+  if (!field) return line;
+  const choices = libraryGame.gameEnds ? libraryGame.gameEnds.choices.map(function (choice) { return gameEndsChoiceSettings(libraryGame, choice); }) : [];
+  /* Yaniv and Cabo end when someone goes OVER the limit, so their values are one past the number the guide says. */
+  const over = /\bover\b/i.test((libraryGame.gameEnds && libraryGame.gameEnds.label) || "") || /\bover\b/i.test(libraryGame.summary || "");
+  const said = function (value) { return over && Number(value) % 10 === 1 ? Number(value) - 1 : Number(value); };
+  const lengths = new Set(choices.concat([libraryGame.settings]).map(function (settings) { return settings.modeKey === libraryGame.settings.modeKey ? settings[field] : null; })
+    .filter(function (value) { return typeof value === "number"; }).map(said));
+  const chosenRaw = { target: finishInfo.target, limit: finishInfo.limit, rounds: finishInfo.rounds, phases: finishInfo.phaseCount }[libraryGame.settings.modeKey];
+  const sameMode = finishInfo.modeKey === libraryGame.settings.modeKey;
+  /* Color Clash's 3 hands, Canasta's and Casino's one hand (House Rules round 24 and 26): most points after the hands. */
+  if (!sameMode && finishInfo.modeKey === "rounds" && Number(finishInfo.rounds) > 0) {
+    const hands = Number(finishInfo.rounds) === 1 ? "The most points after one hand wins." : "After " + finishInfo.rounds + " hands, the most points wins.";
+    line = line.replace(/\b(?:The first player to reach|First (?:team |player )?to|The first to) [\d,]+(?: points)?(?: at the end of a hand)? wins\.?(?: You can also[^.]*\.(?:[^.]*\))?)?/i, hands)
+      .replace(/\bPlay hands until a team reaches [\d,]+\. If both pass [\d,]+ in the same hand, the higher total wins\./, hands)
+      .replace(/\s*If two reach it, the higher total wins\./, "");
+    if (libraryKey === "casino" && part === "end") line = line.replace(hands, hands + " A tie plays another hand.");
+    if (finishInfo.endVariant === "halfDeck") line = line.replace(/For a quick hand, play it/, "Play the hand");
   }
-  const target = finishInfo && finishInfo.modeKey === "target" ? Number(finishInfo.target) : 0;
-  if (!line || !preset || !(target > 0) || target === preset) { return line; }
-  const presetPattern = "(?:" + preset.toLocaleString("en-US").replace(/,/g, ",") + "|" + preset + ")";
-  const phrase = new RegExp("\\b(first to (?:reach )?|reach(?:es)? )" + presetPattern + "(?![\\d,]*\\d)", "gi");
-  return line.replace(phrase, function (match, lead) { return lead + target.toLocaleString("en-US"); });
+  if (sameMode && chosenRaw != null && lengths.size > 0) {
+    const chosen = said(chosenRaw);
+    const isLength = function (number) { return lengths.has(Number(String(number).replace(/,/g, ""))); };
+    if (chosen > 0 && libraryGame.settings.modeKey !== "rounds" && libraryGame.settings.modeKey !== "phases") {
+      line = line.replace(new RegExp("\\b" + TARGET_LEAD + "(\\d{1,3}(?:,\\d{3})+|\\d+)(?![\\d,]*\\d)", "gi"), function (match, lead, number) {
+        return isLength(number) ? lead + chosen.toLocaleString("en-US") : match;
+      });
+    }
+    if (chosen > 0 && libraryGame.settings.modeKey === "rounds") {
+      line = line.replace(new RegExp("\\b" + ROUND_LEAD + "(\\d+)( holes| rounds| hands)?\\b", "gi"), function (match, lead, number, unit) {
+        return isLength(number) && (unit || /hand |round /i.test(lead)) ? lead + chosen + (unit || "") : match;
+      });
+      /* "After 1 rounds", "the first 1 holes": one. */
+      line = line.replace(/\bAfter 1 (hole|round|hand)s\b/g, "After 1 $1").replace(/\b(?:A game is|Play) 1 (hole|round|hand)s\b/g, function (match, unit) { return match.replace(" 1 " + unit + "s", " one " + unit); });
+    }
+    if (LENGTH_LINES[libraryKey]) line = LENGTH_LINES[libraryKey](part || "", line, chosen);
+    /* Rummy's quick game is 50 points or 3 hands, whichever comes first. */
+    if (finishInfo.roundCap) line = line.replace(/(reaches [\d,]+)( at the end of a hand)?, the lowest score wins\./, "$1$2, or after " + finishInfo.roundCap + " hands, the lowest score wins.");
+  }
+  /* Spoons spelled P-I-G: the letters the loser takes are the table's own word. */
+  if (finishInfo.modeKey === "letters" && finishInfo.lettersWord && libraryGame.settings.lettersWord) {
+    line = line.split(libraryGame.settings.lettersWord.split("").join("-")).join(String(finishInfo.lettersWord).toUpperCase().split("").join("-"));
+  }
+  if (libraryGame.gameEnds) OTHER_LENGTHS.forEach(function (pattern) { line = line.replace(pattern, ""); });
+  /* "1 point", never "1 points". */
+  return line.replace(/(^|[^\d.,])1 points\b/g, "$11 point").trim();
 }
 
 function buildGuideSteps(libraryKey, finishInfo) {
   const libraryGame = GAME_LIBRARY[libraryKey];
-  const guide = GAME_RULES[libraryKey];
+  const rawGuide = GAME_RULES[libraryKey];
+  /* Every line says this table's own length, not the guide's default (House Rules PR 387). */
+  const atTable = function (items) { return Array.isArray(items) ? items.map(function (item) { return tableGoal(item, libraryKey, finishInfo, "line"); }) : items; };
+  const guide = rawGuide ? Object.assign({}, rawGuide, { goal: tableGoal(rawGuide.goal, libraryKey, finishInfo, "goal"), end: tableGoal(rawGuide.end, libraryKey, finishInfo, "end"),
+    start: rawGuide.start ? tableGoal(rawGuide.start, libraryKey, finishInfo, "line") : rawGuide.start, setup: atTable(rawGuide.setup), play: atTable(rawGuide.play) || [],
+    details: atTable(rawGuide.details), scoring: atTable(rawGuide.scoring) || [], tips: atTable(rawGuide.tips) }) : rawGuide;
   const explainer = GAME_EXPLAINERS[libraryKey];
   const paragraph = function (text) { return "<p>" + escapeHtml(text) + "</p>"; };
   const bulletList = function (items) { return items.length ? "<ul>" + items.map(function (item) { return "<li>" + escapeHtml(item) + "</li>"; }).join("") + "</ul>" : ""; };
@@ -26369,7 +26430,7 @@ function buildGuideSteps(libraryKey, finishInfo) {
   steps.push({
     title: "The game",
     visualHtml: '<div class="ex-hero"><span class="game-badge ex-badge' + (badgeText.length >= 4 ? " is-long" : "") + '">' + escapeHtml(badgeText) + "</span>" +
-      '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(tableGoal(guide.goal, libraryKey, finishInfo)) + "</div></div></div>",
+      '<div><div class="ex-hero-title">' + escapeHtml(libraryGame.title) + '</div><div class="ex-hero-goal">' + escapeHtml(guide.goal) + "</div></div></div>",
     textHtml: (guide.like ? paragraph("Plays like " + guide.like + ".") : "") + paragraph(guide.players) + paragraph(guide.needs)
   });
   steps.push({
@@ -26416,7 +26477,7 @@ function buildGuideSteps(libraryKey, finishInfo) {
   steps.push({
     title: "Winning",
     visualHtml: finishVisualHtml(finishInfo),
-    textHtml: paragraph(tableGoal(guide.end, libraryKey, finishInfo)) + (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "")
+    textHtml: paragraph(guide.end) + (libraryGame.note ? '<p class="rules-tip"><strong>Scorekeeper tip:</strong> ' + escapeHtml(libraryGame.note) + "</p>" : "")
   });
   return steps;
 }
