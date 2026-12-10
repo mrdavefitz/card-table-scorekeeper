@@ -65,3 +65,6 @@ House Rules added a table maker and a deck maker (Looks), and a game shows its s
 The scorekeeper has no accounts and plays with real cards, so it takes the shared part: Settings › Table, the same
 table colors and patterns, which paint the who-goes-first felt (amber with a Reset when changed). `table-looks.js` here
 is generated from House Rules' `public/table-looks.js` by its `scripts/sync-table-looks.mjs`: don't edit it here.
+Dec 10: House Rules added the Warlord admin skin and its admin-only table look. The scorekeeper has no characters or
+accounts, so nothing to mirror. The regenerated `table-looks.js` carries it, but Settings › Table still lists only the
+public patterns.
