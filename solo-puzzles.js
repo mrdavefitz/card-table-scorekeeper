@@ -5,7 +5,7 @@
 */
 (function () {
 'use strict';
-if (!document.getElementById('sk-solo-css')) { const st = document.createElement('style'); st.id = 'sk-solo-css'; st.textContent = ".sk-solo{--felt:#1f5a40;--felt-ink:#f4f4f1;--felt-muted:#cfe3d6;--panel:#1c1d1f;--panel-2:#26272a;--text:#ecedee;--muted:#9b9ea4;--line:#2a2b2e;--ok:#86c9bb;--caution:#f0a15b;--fault:#e8735f;--gold:#e9b949;--on-accent:#17181a;--mono:ui-monospace,\"SF Mono\",Menlo,Consolas,monospace;--ease:cubic-bezier(0.23,1,0.32,1);--seat-1:#9dbbe8;--seat-2:#f2cf6b;--seat-3:#86c9bb;--seat-4:#bfb0e3;--seat-6:#b5cf9a;background:var(--felt);display:flex;flex:1;min-height:max(520px,min(78vh,640px));border-radius:16px;overflow:hidden;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-solo .mono{font-family:var(--mono)}.sk-solo .btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font:600 15px/1 inherit;background:var(--gold);color:var(--on-accent)}.sk-solo .btn.ghost{background:var(--panel-2);color:var(--text)}\n@media (prefers-reduced-motion: reduce){.sk-solo *,.sk-solo *::before,.sk-solo *::after{animation:none!important;transition:none!important}}\n/* ---------------------------------------------------------------- Solo puzzles (public/solo-view.js) */\n.felt-area.solofelt { display: flex; }\n.solohost { flex: 1; display: flex; min-width: 0; min-height: 0; }\n.solo { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }\n.solo-top { display: flex; align-items: center; gap: 16px; padding: 8px 16px; color: var(--felt-ink); min-height: 56px; }\n.solo-top .me { display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; }\n.solo-clock { font-size: 28px; font-weight: 300; letter-spacing: -0.5px; line-height: 1; font-variant-numeric: tabular-nums; }\n.solo-clock.low { color: var(--caution); }\n.solo-top .solo-big { font-size: 22px; font-weight: 600; line-height: 28px; white-space: nowrap; }\n.solo-clock.calm { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 16px; }\n.solo-top .prog { font-size: 12px; color: var(--felt-muted); margin-top: 4px; overflow-wrap: anywhere; }\n.solo-top .pen { color: var(--caution); margin-left: 4px; }\n.solo-race { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; }\n.solo-race .rc { display: grid; grid-template-columns: 28px auto; grid-template-rows: auto 4px; column-gap: 8px; row-gap: 4px; align-items: center; flex: none; padding: 4px 8px; border-radius: 12px; background: #0000002e; }\n.solo-race .av { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--seat-1); color: #17181a; font-weight: 700; font-size: 13px; }\n.solo-race .rc:nth-child(2) .av { background: var(--seat-2); } .solo-race .rc:nth-child(3) .av { background: var(--seat-3); } .solo-race .rc:nth-child(4) .av { background: var(--seat-4); }\n.solo-race .rt { display: flex; flex-direction: column; font-size: 12px; line-height: 1.2; max-width: 120px; }\n.solo-race .rt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.solo-race .rt i { font-style: normal; color: var(--felt-muted); font-size: 11px; white-space: nowrap; }\n.solo-race .bar { height: 4px; border-radius: 2px; background: #ffffff26; overflow: hidden; }\n.solo-race .bar span { display: block; height: 100%; background: var(--ok); border-radius: 2px; transition: width .4s var(--ease); }\n.solo-race .rc.won .av { box-shadow: 0 0 0 2px var(--ok); }\n@media (max-width: 600px) { .solo-race .rt b { display: none; } .solo-race .rc { grid-template-columns: 28px auto; padding: 4px; } .solo-race .bar { width: 48px; } }\n.solo-stop { flex: none; border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px; background: #00000033; color: var(--felt-ink); font: inherit; font-size: 13px; }\n.solo-stop.armed { background: var(--attn, #e255b4); color: #fff; }\n.solo-board { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }\n/* Round 17 (Grandma, Klondike time-out): the cards (z-index 100+) painted over the app's result and took its clicks,\n   so Play again and Spin couldn't be pressed. The puzzle keeps its own stack, and hides under the result unless peeking. */\n.solo { isolation: isolate; }\n.screen.table.ended:not(.peeking) .solohost { visibility: hidden; pointer-events: none; }\n.solo-tools { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 16px; min-height: 0; color: var(--felt-ink); }\n.solo-tools:empty { padding: 0; }\n.solo-tools .cnt { font-size: 13px; color: var(--felt-muted); }\n.solo-over { position: absolute; inset: 0; display: grid; place-items: center; background: #0000004d; z-index: 1000; padding: 16px; }\n.solo-over[hidden] { display: none; }\n.solo-over .card-ov { background: var(--panel); color: var(--text); border-radius: 16px; padding: 32px; text-align: center; min-width: 240px; max-width: 360px; }\n.solo-over .card-ov.small { padding: 24px; }\n.solo-over .gi { font-size: 48px; line-height: 1; margin-bottom: 16px; }\n.solo-over .t { font-size: 22px; font-weight: 500; }\n.solo-over .won .t { color: var(--ok); }\n.solo-over .s { color: var(--muted); font-size: 14px; margin-top: 8px; }\n.solo-over .count { font-size: 84px; font-weight: 300; letter-spacing: -2px; line-height: 1; }\n.solo-over .daily { margin: 16px 0; text-align: left; }\n.solo-over .dh { font-size: 12px; color: var(--muted); margin-bottom: 8px; }\n.solo-over .dr { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; padding: 4px 0; font-size: 14px; border-top: 1px solid var(--line); }\n.solo-over .btn { margin-top: 16px; }\n.solo-toast { position: absolute; left: 50%; bottom: 16px; translate: -50% 16px; opacity: 0; pointer-events: none; z-index: 1100; background: var(--panel); color: var(--text); border-radius: 12px; padding: 8px 16px; font-size: 14px; transition: opacity .18s var(--ease), translate .18s var(--ease); max-width: 90%; text-align: center; }\n.solo-toast.on { opacity: 1; translate: -50% 0; }\n.confetto { position: absolute; top: 40%; width: 8px; height: 12px; border-radius: 2px; z-index: 1200; pointer-events: none; }\n/* Moving pieces glide; reduced motion makes them jump (global rule). */\n.solo .sp, .solo .stile, .solo .schip { position: absolute; left: 0; top: 0; transition: transform .3s var(--ease); will-change: transform; }\n.solo .sp.moving .card { box-shadow: 0 10px 22px #0006; }\n.solo .sp .card { width: var(--card-w); height: var(--card-h); border-radius: calc(6px * var(--cs, 1)); }\n.solo .sp .card .ix { top: calc(3px * var(--cs, 1)); left: calc(4px * var(--cs, 1)); }\n.solo .sp .card .ix .r { font-size: max(11px, calc(22px * var(--cs, 1))) !important; }\n.solo .sp .card .ix .s { font-size: max(11px, calc(16px * var(--cs, 1))) !important; }\n/* Round 24 (Grandma's FreeCell: overlapped cards showed only \"9\", spade or club?): the suit sits beside the rank, so\n   every peek in a column says both. */\n.solo .sp .card .ix { display: flex; flex-direction: row; align-items: baseline; gap: 1px; line-height: 1; top: calc(2px * var(--cs, 1)); }\n.solo .sp .card .ix .r { font-size: max(11px, calc(18px * var(--cs, 1))) !important; }\n.solo .sp .card .ix .s { font-size: max(11px, calc(15px * var(--cs, 1))) !important; }\n.solo .sp .card .pip { font-size: calc(26px * var(--cs, 1)) !important; right: calc(4px * var(--cs, 1)); bottom: calc(3px * var(--cs, 1)); }\n.solo .sp.lift .card { outline: 2px solid var(--gold); outline-offset: -1px; }\n.solo .sp.tap { cursor: pointer; }\n.solo .sp.done .card { opacity: .9; }\n.solo .slots { position: absolute; inset: 0; }\n.solo .slot { position: absolute; left: 0; top: 0; width: var(--card-w); height: var(--card-h); border-radius: calc(6px * var(--cs, 1)); background: #00000026; color: #ffffff40; display: grid; place-items: center; font-size: calc(22px * var(--cs, 1)); }\n.solo .slot.home { color: #ffffff55; }\n.solo .slot.stock { cursor: pointer; font-size: calc(28px * var(--cs, 1)); }\n.solo .slot-n { position: absolute; left: 0; top: 0; font-size: 12px; color: var(--felt-muted); }\n.solo .flipin { animation: soloFlip .22s var(--ease); }\n@keyframes soloFlip { from { scale: 0 1; } to { scale: 1 1; } }\n.solo .shake { animation: soloShake .3s var(--ease); }\n@keyframes soloShake { 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }\n.solo .bump { animation: soloBump .2s var(--ease); }\n@keyframes soloBump { 50% { scale: 1.12; } }\n.solo .pop { animation: soloPop .28s var(--ease) both; animation-delay: var(--d, 0ms); }\n@keyframes soloPop { from { scale: .6; opacity: .3; } 70% { scale: 1.08; opacity: 1; } to { scale: 1; } }\n.solo .appear { animation: soloAppear .22s var(--ease) .12s both; }\n@keyframes soloAppear { from { scale: .2; opacity: 0; } to { scale: 1; opacity: 1; } }\n.solo .nudge-left { animation: nudgeL .2s var(--ease); } .solo .nudge-right { animation: nudgeR .2s var(--ease); } .solo .nudge-up { animation: nudgeU .2s var(--ease); } .solo .nudge-down { animation: nudgeD .2s var(--ease); }\n@keyframes nudgeL { 50% { translate: -6px 0; } } @keyframes nudgeR { 50% { translate: 6px 0; } } @keyframes nudgeU { 50% { translate: 0 -6px; } } @keyframes nudgeD { 50% { translate: 0 6px; } }\n/* Hive Hunt */\n.hive { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; gap: 2px; }\n.hc { width: var(--s); height: var(--s); min-width: 0; min-height: 0; box-sizing: border-box; border: 0; border-radius: 6px; padding: 0; font: 700 calc(var(--s) * .5)/1 system-ui, sans-serif; display: grid; place-items: center; color: #17181a; }\n.hc.shut { background: #6fae5a; } .hc.shut:nth-child(odd) { background: #79b864; }\n.hc.shut:active { scale: .94; }\n.hc.flag { font-size: calc(var(--s) * .5); }\n.hc.open { background: #efe3c4; } .hc.open:nth-child(odd) { background: #e9dcb9; }\n.hc.stung { background: var(--fault); font-size: calc(var(--s) * .55); }\n.hc.showhive { background: #c9b36b; }\n.hc.n1 { color: #2f62c8; } .hc.n2 { color: #2c7d45; } .hc.n3 { color: #c63d31; } .hc.n4 { color: #5d36a3; } .hc.n5 { color: #8f4a22; } .hc.n6 { color: #1f7f80; } .hc.n7, .hc.n8 { color: #17181a; }\n.solo-tools .seg { display: inline-flex; background: #00000033; border-radius: 12px; padding: 4px; gap: 4px; }\n.solo-tools .seg button { border: 0; background: transparent; color: var(--felt-ink); font: inherit; font-size: 15px; min-height: 44px; padding: 0 16px; border-radius: 8px; transition: background-color .16s var(--ease); }\n.solo-tools .seg button.on { background: var(--panel); color: var(--text); font-weight: 600; }\n.seg.wrap { flex-wrap: wrap; }\n/* Round 27: a chip never wraps its own words (Dave's phone: \"15 min +10 s\" on three lines, clipped); chips wrap whole. */\n.seg.wrap button { white-space: nowrap; flex: 1 0 auto; min-height: 44px; }\n/* Number Place */\n.np { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; background: #17181a; padding: 2px; gap: 1px; border-radius: 8px; }\n.nc { width: var(--s); height: var(--s); min-width: 0; min-height: 0; border: 0; padding: 0; background: #fbf8f2; color: #17181a; font: 500 calc(var(--s) * .55)/1 system-ui, sans-serif; display: grid; place-items: center; font-variant-numeric: tabular-nums; }\n.nc.given { font-weight: 700; }\n.nc.mine { color: #2f62c8; }\n.nc { box-sizing: border-box; } .nc.br { border-right: 2px solid #17181a; } .nc.bb { border-bottom: 2px solid #17181a; }\n.nc.peer { background: #ece7da; } .nc.same { background: #dfe8f7; } .nc.sel { background: #f2cf6b; }\n.nc .notes { display: grid; width: 100%; height: 100%; padding: 2px; font-size: calc(var(--s) * .22); color: #6b6e74; font-weight: 500; }\n.nc .notes.n4 { grid-template-columns: repeat(2, 1fr); } .nc .notes.n6 { grid-template-columns: repeat(3, 1fr); } .nc .notes.n9 { grid-template-columns: repeat(3, 1fr); }\n.nc .notes i { font-style: normal; display: grid; place-items: center; }\n.solo-pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 480px; }\n.solo-pad button { min-width: 44px; height: 48px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font: 500 22px/1 system-ui, sans-serif; flex: 1 0 44px; max-width: 64px; transition: transform .16s var(--ease); }\n.solo-pad button:active { transform: scale(.97); }\n.solo-pad button.used { color: var(--muted); opacity: .5; }\n.solo-pad button.tool.on { background: var(--gold); color: var(--on-accent); }\n/* Slide Puzzle */\n.slframe { position: absolute; left: 0; top: 0; border-radius: 16px; background: #0000004d; }\n.stile { display: grid; place-items: center; border-radius: 12px; font: 600 clamp(22px, 7vw, 40px)/1 system-ui, sans-serif; color: #17181a; cursor: pointer; margin: 3px; }\n.stile.r0 { background: #f2cf6b; } .stile.r1 { background: #9dbbe8; } .stile.r2 { background: #bfb0e3; } .stile.r3 { background: #e6b3c8; }\n.stile.home::after { content: ''; position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #2c7d45; }\n/* Chip Stack */\n.chipfelt { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #0000004d; border-radius: 16px; }\n.chipfelt i { margin: 6px; border-radius: 50%; background: #0000002e; }\n.schip { display: grid; place-items: center; padding: 6px; }\n.schip span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font: 700 clamp(16px, 5.5vw, 30px)/1 system-ui, sans-serif; color: #17181a; border: calc(var(--s, 80px) * .07) dashed #ffffffb0; outline: 3px solid currentColor; outline-offset: -3px; font-variant-numeric: tabular-nums; }\n.schip.c2 span { background: #f4f4f1; color: #17181a; outline-color: #d8d4c8; } .schip.c4 span { background: #e8735f; outline-color: #c85a47; }\n.schip.c8 span { background: #9dbbe8; outline-color: #6f97cf; } .schip.c16 span { background: #86c9bb; outline-color: #5ea795; }\n.schip.c32 span { background: #bfb0e3; outline-color: #9a87c8; } .schip.c64 span { background: #f0a15b; outline-color: #cf8342; }\n.schip.c128 span { background: #f2cf6b; outline-color: #d4ad42; } .schip.c256 span { background: #e6b3c8; outline-color: #c98fa9; }\n.schip.c512 span { background: #b5cf9a; outline-color: #8fae72; } .schip.c1024 span { background: #d6c3a0; outline-color: #b7a37c; }\n.schip.c2048 span, .schip.cbig span { background: #17181a; color: #f2cf6b; outline-color: #f2cf6b; }\n/* Word Wheel (public/wheel-view.js): a flat scene, the crossword on top, the letter wheel below\n   (beside it on wide screens). Letters fly into their squares; spare words fly to the jar. */\n.solo.g-word-wheel .solo-board { background: #cfe8d0; }\n.ww { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 16px; --ww-acc: #e0782e; --ww-ink: #17181a; }\n.ww.wide { flex-direction: row; justify-content: center; align-items: center; gap: 48px; padding: 32px; }\n.ww-bot { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }\n.ww-play { display: flex; align-items: center; gap: 8px; }\n.ww-side { width: 56px; display: flex; flex-direction: column; gap: 8px; align-items: center; }\n.ww-scene { position: absolute; inset: 0; z-index: 0; }\n.ww-scene svg { width: 100%; height: 100%; display: block; }\n.ww-grid { position: relative; z-index: 1; margin: auto 0; flex: none; }\n.ww.wide .ww-grid { margin: 0; }\n.ww-grid .wc { position: absolute; width: var(--cs); height: var(--cs); border: 0; padding: 0; border-radius: calc(var(--cs) * .18); color: var(--ww-ink); font: 800 calc(var(--cs) * .58)/1 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; display: grid; place-items: center; text-transform: uppercase; }\n/* Empty squares are soft white (they read on every sky); found words take the scene's tile color with white\n   letters; a hint is a white square with the letter in that color. */\n.ww-grid .wc { background: #ffffffa6; }\n.ww.dark .ww-grid .wc { background: #ffffff2e; }\n.ww[data-scene=\"night\"] .ww-grid .wc { background: #474f75; } /* solid: the moon and stars never show through */\n.ww[data-scene=\"aurora\"] .ww-grid .wc { background: #35535f; }\n.ww .ww-grid .wc.on { background: #fff; }\n.ww .ww-grid .wc.found { background: var(--ww-acc); color: #fff; }\n.ww-grid .wc.hinted { color: var(--ww-acc); }\n.ww .ww-grid .wc.missed { background: #ffffffcc; color: #c2543f; font-weight: 600; }\n.ww.picking .ww-grid .wc:not(.on), .ww.dark.picking .ww-grid .wc:not(.on) { background: color-mix(in srgb, var(--attn) 55%, #fff); cursor: pointer; animation: wwPulse 1s var(--ease) infinite alternate; }\n.ww-grid .wc.new { animation: wwPop .32s var(--ease); }\n.ww-grid .wc.wait { visibility: hidden; }\n.ww-grid .wc.land { animation: wwLand .28s var(--ease); }\n.ww-grid .wc.flash { animation: wwFlash .6s var(--ease); }\n.ww-grid .wc.hintpop { animation: wwHint .5s var(--ease); }\n.ww-lvl { position: absolute; left: 0; top: -28px; font-size: 13px; color: var(--ww-ink); background: #fbf8f2; border-radius: 8px; padding: 2px 8px; white-space: nowrap; }\n.ww.dark .ww-lvl { color: #ecedee; background: #00000059; }\n.ww-lvl { display: flex; align-items: center; gap: 4px; }\n.ww-lvl .pips { display: inline-flex; gap: 3px; margin-left: 4px; }\n.ww-lvl .pips i { width: 6px; height: 6px; border-radius: 50%; background: #17181a26; }\n.ww.dark .ww-lvl .pips i { background: #ffffff40; }\n.ww-lvl .pips i.d { background: var(--ww-acc); }\n.ww.dark .ww-lvl .pips i.d { background: #ecedee; }\n.ww-lvl .pips i.c { width: 14px; border-radius: 3px; background: var(--ww-acc); }\n.ww.dark .ww-lvl .pips i.c { background: #ecedee; }\n.ww-word { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); z-index: 4; pointer-events: none; height: 48px; }\n.ww.wide .ww-word { position: relative; left: auto; bottom: auto; transform: none; }\n.ww-word { display: flex; align-items: center; justify-content: center; flex: none; }\n.ww-word span { background: #fff; color: var(--ww-ink); border-radius: 12px; padding: 4px 16px; font: 800 28px/40px -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; letter-spacing: 4px; min-width: 48px; text-align: center; }\n.ww-word.wait span { opacity: .7; }\n.ww-word.miss span { background: #e8735f; color: #fff; }\n.ww-word.msg span { font-size: 17px; line-height: 40px; letter-spacing: 0; font-weight: 700; background: #17181a; color: #fff; }\n.ww-word.msg.good span { background: #2c7d45; }\n.ww-word.msg.gold span { background: #f2cf6b; color: #17181a; }\n.ww-word.msg.attn span { background: var(--attn); color: #17181a; }\n.ww-wheel { position: relative; z-index: 2; width: var(--ww-d); height: var(--ww-d); flex: none; touch-action: none; }\n.ww-ring { position: absolute; inset: 0; border-radius: 50%; background: #fbf8f2; }\n.ww-ring.spin { animation: wwSpin .42s var(--ease); }\n.ww-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }\n.ww-trail polyline { fill: none; stroke: var(--ww-acc); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }\n.wl { position: absolute; left: 0; top: 0; width: var(--ww-r); height: var(--ww-r); border-radius: 50%; display: grid; place-items: center; z-index: 2; color: var(--ww-ink); font: 800 calc(var(--ww-r) * .62)/1 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; transition: transform .32s var(--ease), background-color .12s var(--ease), color .12s var(--ease); cursor: pointer; }\n.wl.sel { background: var(--ww-acc); color: #fff; }\n.wl.spin { animation: wwPop .36s var(--ease); }\n.ww-mid { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 0; z-index: 3; background: #00000014; font-size: 22px; display: grid; place-items: center; transition: scale .16s var(--ease), background-color .16s var(--ease); }\n.ww-mid:active { scale: .97; }\n.ww-mid.go { background: #86c9bb; color: #17181a; font-weight: 800; }\n.ww-fly { position: absolute; left: 0; top: 0; z-index: 5; display: grid; place-items: center; background: var(--ww-acc); color: #fff; border-radius: 8px; font: 800 22px/1 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; transition: transform .34s var(--ease); pointer-events: none; }\n.ww-flyword { position: absolute; left: 0; top: 0; z-index: 5; background: #f2cf6b; color: #17181a; border-radius: 12px; padding: 4px 12px; font: 800 20px/1.4 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; letter-spacing: 2px; transition: transform .42s var(--ease), opacity .42s var(--ease); pointer-events: none; }\n.ww-burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }\n.ww-burst i { position: absolute; width: 4px; height: 14px; margin: -7px -2px; border-radius: 2px; background: #f2cf6b; rotate: var(--a); animation: wwRay .6s var(--ease) forwards; }\n/* After the race: other everyday words in the word's place; the wheel rests. */\n.ww-word.more { height: auto; min-height: 48px; width: min(calc(100vw - 32px), 420px); }\n.ww-word.more span { font: 600 14px/1.4 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; letter-spacing: .5px; padding: 8px 16px; }\n.ww-word.more b { display: block; font-size: 12px; font-weight: 600; color: #6b6e74; letter-spacing: 0; }\n.ww.over .ww-wheel, .ww.over .ww-side { opacity: .55; pointer-events: none; }\n.ww-tool { width: 56px; min-height: 52px; border: 0; border-radius: 12px; background: #fbf8f2; color: #17181a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 8px; font: inherit; transition: scale .16s var(--ease); }\n.ww-tool:active { scale: .97; }\n.ww-tool[disabled] { opacity: .4; }\n.ww-tool.on { background: #f2cf6b; color: #17181a; }\n.ww-tool .ic { font-size: 20px; line-height: 1; }\n.ww-tool i { font-style: normal; font-size: 11px; color: inherit; opacity: .85; }\n.ww-tool i.free { color: #2c7d45; font-weight: 700; opacity: 1; }\n.ww-tool.on i { opacity: 1; }\n.ww-jar { width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 12px; background: #fbf8f2; color: #17181a; }\n.ww-jar .jar { position: relative; width: 24px; height: 32px; border-radius: 4px 4px 8px 8px; background: #17181a1f; overflow: hidden; display: block; }\n.ww-jar .jar::before { content: ''; position: absolute; left: 3px; right: 3px; top: 0; height: 4px; background: #17181a33; border-radius: 0 0 2px 2px; z-index: 1; }\n.ww-jar .fh { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 700; z-index: 1; }\n.ww-jar .lvl { position: absolute; left: 0; right: 0; bottom: 0; background: #f2cf6b; transition: height .3s var(--ease); }\n.ww-jar .jt { font-size: 12px; font-variant-numeric: tabular-nums; }\n.ww-jar.bump { animation: wwPop .36s var(--ease); }\n.ww.short .ww-tool { min-height: 44px; gap: 0; }\n.ww.short .ww-tool .ic { font-size: 18px; }\n.ww.short .ww-jar { padding: 4px 0; }\n.ww.short .ww-jar .jar { height: 26px; }\n@keyframes wwPop { from { scale: .6; } 60% { scale: 1.08; } to { scale: 1; } }\n@keyframes wwLand { from { scale: 1.2; } to { scale: 1; } }\n@keyframes wwFlash { 30% { background: #f2cf6b; } }\n@keyframes wwHint { from { scale: .5; background: #f2cf6b; } to { scale: 1; } }\n@keyframes wwSpin { from { rotate: -40deg; } to { rotate: 0deg; } }\n@keyframes wwRay { from { translate: 0 0; opacity: 1; } to { translate: calc(sin(var(--a)) * 60px) calc(cos(var(--a)) * -60px); opacity: 0; } }\n@keyframes wwPulse { to { background: color-mix(in srgb, var(--attn) 30%, #fff); } }\n@media (prefers-reduced-motion: reduce) { .ww * { animation: none !important; transition: none !important; } }\n"; document.head.appendChild(st); }
+if (!document.getElementById('sk-solo-css')) { const st = document.createElement('style'); st.id = 'sk-solo-css'; st.textContent = ".sk-solo{--felt:#1f5a40;--felt-ink:#f4f4f1;--felt-muted:#cfe3d6;--panel:#1c1d1f;--panel-2:#26272a;--text:#ecedee;--muted:#9b9ea4;--line:#2a2b2e;--ok:#86c9bb;--caution:#f0a15b;--fault:#e8735f;--gold:#e9b949;--on-accent:#17181a;--mono:ui-monospace,\"SF Mono\",Menlo,Consolas,monospace;--ease:cubic-bezier(0.23,1,0.32,1);--seat-1:#9dbbe8;--seat-2:#f2cf6b;--seat-3:#86c9bb;--seat-4:#bfb0e3;--seat-6:#b5cf9a;background:var(--felt);display:flex;flex:1;min-height:max(520px,min(78vh,640px));border-radius:16px;overflow:hidden;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-solo .mono{font-family:var(--mono)}.sk-solo .btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font:600 15px/1 inherit;background:var(--gold);color:var(--on-accent)}.sk-solo .btn.ghost{background:var(--panel-2);color:var(--text)}\n@media (prefers-reduced-motion: reduce){.sk-solo *,.sk-solo *::before,.sk-solo *::after{animation:none!important;transition:none!important}}\n/* ---------------------------------------------------------------- Solo puzzles (public/solo-view.js) */\n.felt-area.solofelt { display: flex; }\n.solohost { flex: 1; display: flex; min-width: 0; min-height: 0; }\n.solo { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }\n.solo-top { display: flex; align-items: center; gap: 16px; padding: 8px 16px; color: var(--felt-ink); min-height: 56px; }\n.solo-top .me { display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; }\n.solo-clock { font-size: 28px; font-weight: 300; letter-spacing: -0.5px; line-height: 1; font-variant-numeric: tabular-nums; }\n.solo-clock.low { color: var(--caution); }\n.solo-top .solo-big { font-size: 22px; font-weight: 600; line-height: 28px; white-space: nowrap; }\n.solo-clock.calm { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 16px; }\n.solo-top .prog { font-size: 12px; color: var(--felt-muted); margin-top: 4px; overflow-wrap: anywhere; }\n.solo-top .pen { color: var(--caution); margin-left: 4px; }\n.solo-race { flex: 1; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; }\n.solo-race .rc { display: grid; grid-template-columns: 28px auto; grid-template-rows: auto 4px; column-gap: 8px; row-gap: 4px; align-items: center; flex: none; padding: 4px 8px; border-radius: 12px; background: #0000002e; }\n.solo-race .av { grid-row: 1 / 3; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--seat-1); color: #17181a; font-weight: 700; font-size: 13px; }\n.solo-race .rc:nth-child(2) .av { background: var(--seat-2); } .solo-race .rc:nth-child(3) .av { background: var(--seat-3); } .solo-race .rc:nth-child(4) .av { background: var(--seat-4); }\n.solo-race .rt { display: flex; flex-direction: column; font-size: 12px; line-height: 1.2; max-width: 120px; }\n.solo-race .rt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.solo-race .rt i { font-style: normal; color: var(--felt-muted); font-size: 11px; white-space: nowrap; }\n.solo-race .bar { height: 4px; border-radius: 2px; background: #ffffff26; overflow: hidden; }\n.solo-race .bar span { display: block; height: 100%; background: var(--ok); border-radius: 2px; transition: width .4s var(--ease); }\n.solo-race .rc.won .av { box-shadow: 0 0 0 2px var(--ok); }\n@media (max-width: 600px) { .solo-race .rt b { display: none; } .solo-race .rc { grid-template-columns: 28px auto; padding: 4px; } .solo-race .bar { width: 48px; } }\n.solo-stop { flex: none; border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px; background: #00000033; color: var(--felt-ink); font: inherit; font-size: 13px; }\n.solo-stop.armed { background: var(--attn, #e255b4); color: #fff; }\n.solo-board { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }\n/* Round 17 (Grandma, Klondike time-out): the cards (z-index 100+) painted over the app's result and took its clicks,\n   so Play again and Spin couldn't be pressed. The puzzle keeps its own stack, and hides under the result unless peeking. */\n.solo { isolation: isolate; }\n.screen.table.ended:not(.peeking) .solohost { visibility: hidden; pointer-events: none; }\n.solo-tools { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 16px; min-height: 0; color: var(--felt-ink); }\n.solo-tools:empty { padding: 0; }\n.solo-tools .cnt { font-size: 13px; color: var(--felt-muted); }\n.solo-over { position: absolute; inset: 0; display: grid; place-items: center; background: #0000004d; z-index: 1000; padding: 16px; }\n.solo-over[hidden] { display: none; }\n.solo-over .card-ov { background: var(--panel); color: var(--text); border-radius: 16px; padding: 32px; text-align: center; min-width: 240px; max-width: 360px; }\n.solo-over .card-ov.small { padding: 24px; }\n.solo-over .gi { font-size: 48px; line-height: 1; margin-bottom: 16px; }\n.solo-over .t { font-size: 22px; font-weight: 500; }\n.solo-over .won .t { color: var(--ok); }\n.solo-over .s { color: var(--muted); font-size: 14px; margin-top: 8px; }\n.solo-over .count { font-size: 84px; font-weight: 300; letter-spacing: -2px; line-height: 1; }\n.solo-over .daily { margin: 16px 0; text-align: left; }\n.solo-over .dh { font-size: 12px; color: var(--muted); margin-bottom: 8px; }\n.solo-over .dr { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; padding: 4px 0; font-size: 14px; border-top: 1px solid var(--line); }\n.solo-over .btn { margin-top: 16px; }\n.solo-toast { position: absolute; left: 50%; bottom: 16px; translate: -50% 16px; opacity: 0; pointer-events: none; z-index: 1100; background: var(--panel); color: var(--text); border-radius: 12px; padding: 8px 16px; font-size: 14px; transition: opacity .18s var(--ease), translate .18s var(--ease); max-width: 90%; text-align: center; }\n.solo-toast.on { opacity: 1; translate: -50% 0; }\n.confetto { position: absolute; top: 40%; width: 8px; height: 12px; border-radius: 2px; z-index: 1200; pointer-events: none; }\n/* Moving pieces glide; reduced motion makes them jump (global rule). */\n.solo .sp, .solo .stile, .solo .schip { position: absolute; left: 0; top: 0; transition: transform .3s var(--ease); will-change: transform; }\n.solo .sp.moving .card { box-shadow: 0 10px 22px #0006; }\n.solo .sp .card { width: var(--card-w); height: var(--card-h); border-radius: calc(6px * var(--cs, 1)); }\n.solo .sp .card .ix { top: calc(3px * var(--cs, 1)); left: calc(4px * var(--cs, 1)); }\n.solo .sp .card .ix .r { font-size: max(11px, calc(22px * var(--cs, 1))) !important; }\n.solo .sp .card .ix .s { font-size: max(11px, calc(16px * var(--cs, 1))) !important; }\n/* Round 24 (Grandma's FreeCell: overlapped cards showed only \"9\", spade or club?): the suit sits beside the rank, so\n   every peek in a column says both. */\n.solo .sp .card .ix { display: flex; flex-direction: row; align-items: baseline; gap: 1px; line-height: 1; top: calc(2px * var(--cs, 1)); }\n.solo .sp .card .ix .r { font-size: max(11px, calc(18px * var(--cs, 1))) !important; }\n.solo .sp .card .ix .s { font-size: max(11px, calc(15px * var(--cs, 1))) !important; }\n.solo .sp .card .pip { font-size: calc(26px * var(--cs, 1)) !important; right: calc(4px * var(--cs, 1)); bottom: calc(3px * var(--cs, 1)); }\n.solo .sp.lift .card { outline: 2px solid var(--gold); outline-offset: -1px; }\n.solo .sp.tap { cursor: pointer; }\n.solo .sp.done .card { opacity: .9; }\n/* The card solitaires added Dec 10 (Pyramid, TriPeaks, Golf Solitaire, Clock, Aces Up, Accordion): covered cards sit\n   back a little, a card that leaves the table slides away and fades, and the tapped card wears the gold line. */\n.solo .sp.shut .card { filter: brightness(.8); }\n.solo .sp.gone { transition: transform .32s var(--ease), opacity .32s var(--ease); opacity: 0; pointer-events: none; }\n.solo .sp.land .card { outline: 2px dashed var(--gold); outline-offset: -1px; }\n.solo .sp.cur .card { box-shadow: 0 6px 16px #0007; }\n.solo .slot.out .gone-n { font-size: 14px; color: #ffffff80; }\n.solo .solo-next { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--panel); color: var(--text); font: 600 20px/1 system-ui, sans-serif; display: grid; place-items: center; cursor: pointer; z-index: 5; }\n.solo .solo-next:disabled { opacity: .35; }\n.solo .solo-next:active { transform-origin: center; filter: brightness(.9); }\n.solo .marks { position: absolute; inset: 0; pointer-events: none; z-index: 800; }\n.solo .marks .ck { position: absolute; left: 0; top: 0; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #17181acc; color: #fff; font: 700 12px/20px system-ui, sans-serif; text-align: center; }\n.solo .marks .ck.want { background: var(--gold); color: var(--on-accent); }\n@media (prefers-reduced-motion: reduce) { .solo .sp.gone { transition: none; } }\n.solo .slots { position: absolute; inset: 0; }\n.solo .slot { position: absolute; left: 0; top: 0; width: var(--card-w); height: var(--card-h); border-radius: calc(6px * var(--cs, 1)); background: #00000026; color: #ffffff40; display: grid; place-items: center; font-size: calc(22px * var(--cs, 1)); }\n.solo .slot.home { color: #ffffff55; }\n.solo .slot.stock { cursor: pointer; font-size: calc(28px * var(--cs, 1)); }\n.solo .slot-n { position: absolute; left: 0; top: 0; font-size: 12px; color: var(--felt-muted); }\n.solo .flipin { animation: soloFlip .22s var(--ease); }\n@keyframes soloFlip { from { scale: 0 1; } to { scale: 1 1; } }\n.solo .shake { animation: soloShake .3s var(--ease); }\n@keyframes soloShake { 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }\n.solo .bump { animation: soloBump .2s var(--ease); }\n@keyframes soloBump { 50% { scale: 1.12; } }\n.solo .pop { animation: soloPop .28s var(--ease) both; animation-delay: var(--d, 0ms); }\n@keyframes soloPop { from { scale: .6; opacity: .3; } 70% { scale: 1.08; opacity: 1; } to { scale: 1; } }\n.solo .appear { animation: soloAppear .22s var(--ease) .12s both; }\n@keyframes soloAppear { from { scale: .2; opacity: 0; } to { scale: 1; opacity: 1; } }\n.solo .nudge-left { animation: nudgeL .2s var(--ease); } .solo .nudge-right { animation: nudgeR .2s var(--ease); } .solo .nudge-up { animation: nudgeU .2s var(--ease); } .solo .nudge-down { animation: nudgeD .2s var(--ease); }\n@keyframes nudgeL { 50% { translate: -6px 0; } } @keyframes nudgeR { 50% { translate: 6px 0; } } @keyframes nudgeU { 50% { translate: 0 -6px; } } @keyframes nudgeD { 50% { translate: 0 6px; } }\n/* Hive Hunt */\n.hive { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; gap: 2px; }\n.hc { width: var(--s); height: var(--s); min-width: 0; min-height: 0; box-sizing: border-box; border: 0; border-radius: 6px; padding: 0; font: 700 calc(var(--s) * .5)/1 system-ui, sans-serif; display: grid; place-items: center; color: #17181a; }\n.hc.shut { background: #6fae5a; } .hc.shut:nth-child(odd) { background: #79b864; }\n.hc.shut:active { scale: .94; }\n.hc.flag { font-size: calc(var(--s) * .5); }\n.hc.open { background: #efe3c4; } .hc.open:nth-child(odd) { background: #e9dcb9; }\n.hc.stung { background: var(--fault); font-size: calc(var(--s) * .55); }\n.hc.showhive { background: #c9b36b; }\n.hc.n1 { color: #2f62c8; } .hc.n2 { color: #2c7d45; } .hc.n3 { color: #c63d31; } .hc.n4 { color: #5d36a3; } .hc.n5 { color: #8f4a22; } .hc.n6 { color: #1f7f80; } .hc.n7, .hc.n8 { color: #17181a; }\n.solo-tools .seg { display: inline-flex; background: #00000033; border-radius: 12px; padding: 4px; gap: 4px; }\n.solo-tools .seg button { border: 0; background: transparent; color: var(--felt-ink); font: inherit; font-size: 15px; min-height: 44px; padding: 0 16px; border-radius: 8px; transition: background-color .16s var(--ease); }\n.solo-tools .seg button.on { background: var(--panel); color: var(--text); font-weight: 600; }\n.seg.wrap { flex-wrap: wrap; }\n/* Round 27: a chip never wraps its own words (Dave's phone: \"15 min +10 s\" on three lines, clipped); chips wrap whole. */\n.seg.wrap button { white-space: nowrap; flex: 1 0 auto; min-height: 44px; }\n/* Number Place */\n.np { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; background: #17181a; padding: 2px; gap: 1px; border-radius: 8px; }\n.nc { width: var(--s); height: var(--s); min-width: 0; min-height: 0; border: 0; padding: 0; background: #fbf8f2; color: #17181a; font: 500 calc(var(--s) * .55)/1 system-ui, sans-serif; display: grid; place-items: center; font-variant-numeric: tabular-nums; }\n.nc.given { font-weight: 700; }\n.nc.mine { color: #2f62c8; }\n.nc { box-sizing: border-box; } .nc.br { border-right: 2px solid #17181a; } .nc.bb { border-bottom: 2px solid #17181a; }\n.nc.peer { background: #ece7da; } .nc.same { background: #dfe8f7; } .nc.sel { background: #f2cf6b; }\n.nc .notes { display: grid; width: 100%; height: 100%; padding: 2px; font-size: calc(var(--s) * .22); color: #6b6e74; font-weight: 500; }\n.nc .notes.n4 { grid-template-columns: repeat(2, 1fr); } .nc .notes.n6 { grid-template-columns: repeat(3, 1fr); } .nc .notes.n9 { grid-template-columns: repeat(3, 1fr); }\n.nc .notes i { font-style: normal; display: grid; place-items: center; }\n.solo-pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 480px; }\n.solo-pad button { min-width: 44px; height: 48px; border: 0; border-radius: 12px; background: var(--panel); color: var(--text); font: 500 22px/1 system-ui, sans-serif; flex: 1 0 44px; max-width: 64px; transition: transform .16s var(--ease); }\n.solo-pad button:active { transform: scale(.97); }\n.solo-pad button.used { color: var(--muted); opacity: .5; }\n.solo-pad button.tool.on { background: var(--gold); color: var(--on-accent); }\n/* Slide Puzzle */\n.slframe { position: absolute; left: 0; top: 0; border-radius: 16px; background: #0000004d; }\n.stile { display: grid; place-items: center; border-radius: 12px; font: 600 clamp(22px, 7vw, 40px)/1 system-ui, sans-serif; color: #17181a; cursor: pointer; margin: 3px; }\n.stile.r0 { background: #f2cf6b; } .stile.r1 { background: #9dbbe8; } .stile.r2 { background: #bfb0e3; } .stile.r3 { background: #e6b3c8; }\n.stile.home::after { content: ''; position: absolute; right: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #2c7d45; }\n/* Chip Stack */\n.chipfelt { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #0000004d; border-radius: 16px; }\n.chipfelt i { margin: 6px; border-radius: 50%; background: #0000002e; }\n.schip { display: grid; place-items: center; padding: 6px; }\n.schip span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font: 700 clamp(16px, 5.5vw, 30px)/1 system-ui, sans-serif; color: #17181a; border: calc(var(--s, 80px) * .07) dashed #ffffffb0; outline: 3px solid currentColor; outline-offset: -3px; font-variant-numeric: tabular-nums; }\n.schip.c2 span { background: #f4f4f1; color: #17181a; outline-color: #d8d4c8; } .schip.c4 span { background: #e8735f; outline-color: #c85a47; }\n.schip.c8 span { background: #9dbbe8; outline-color: #6f97cf; } .schip.c16 span { background: #86c9bb; outline-color: #5ea795; }\n.schip.c32 span { background: #bfb0e3; outline-color: #9a87c8; } .schip.c64 span { background: #f0a15b; outline-color: #cf8342; }\n.schip.c128 span { background: #f2cf6b; outline-color: #d4ad42; } .schip.c256 span { background: #e6b3c8; outline-color: #c98fa9; }\n.schip.c512 span { background: #b5cf9a; outline-color: #8fae72; } .schip.c1024 span { background: #d6c3a0; outline-color: #b7a37c; }\n.schip.c2048 span, .schip.cbig span { background: #17181a; color: #f2cf6b; outline-color: #f2cf6b; }\n/* Word Wheel (public/wheel-view.js): a flat scene, the crossword on top, the letter wheel below\n   (beside it on wide screens). Letters fly into their squares; spare words fly to the jar. */\n.solo.g-word-wheel .solo-board { background: #cfe8d0; }\n.ww { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 16px; --ww-acc: #e0782e; --ww-ink: #17181a; }\n.ww.wide { flex-direction: row; justify-content: center; align-items: center; gap: 48px; padding: 32px; }\n.ww-bot { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }\n.ww-play { display: flex; align-items: center; gap: 8px; }\n.ww-side { width: 56px; display: flex; flex-direction: column; gap: 8px; align-items: center; }\n.ww-scene { position: absolute; inset: 0; z-index: 0; }\n.ww-scene svg { width: 100%; height: 100%; display: block; }\n.ww-grid { position: relative; z-index: 1; margin: auto 0; flex: none; }\n.ww.wide .ww-grid { margin: 0; }\n.ww-grid .wc { position: absolute; width: var(--cs); height: var(--cs); border: 0; padding: 0; border-radius: calc(var(--cs) * .18); color: var(--ww-ink); font: 800 calc(var(--cs) * .58)/1 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; display: grid; place-items: center; text-transform: uppercase; }\n/* Empty squares are soft white (they read on every sky); found words take the scene's tile color with white\n   letters; a hint is a white square with the letter in that color. */\n.ww-grid .wc { background: #ffffffa6; }\n.ww.dark .ww-grid .wc { background: #ffffff2e; }\n.ww[data-scene=\"night\"] .ww-grid .wc { background: #474f75; } /* solid: the moon and stars never show through */\n.ww[data-scene=\"aurora\"] .ww-grid .wc { background: #35535f; }\n.ww .ww-grid .wc.on { background: #fff; }\n.ww .ww-grid .wc.found { background: var(--ww-acc); color: #fff; }\n.ww-grid .wc.hinted { color: var(--ww-acc); }\n.ww .ww-grid .wc.missed { background: #ffffffcc; color: #c2543f; font-weight: 600; }\n.ww.picking .ww-grid .wc:not(.on), .ww.dark.picking .ww-grid .wc:not(.on) { background: color-mix(in srgb, var(--attn) 55%, #fff); cursor: pointer; animation: wwPulse 1s var(--ease) infinite alternate; }\n.ww-grid .wc.new { animation: wwPop .32s var(--ease); }\n.ww-grid .wc.wait { visibility: hidden; }\n.ww-grid .wc.land { animation: wwLand .28s var(--ease); }\n.ww-grid .wc.flash { animation: wwFlash .6s var(--ease); }\n.ww-grid .wc.hintpop { animation: wwHint .5s var(--ease); }\n.ww-lvl { position: absolute; left: 0; top: -28px; font-size: 13px; color: var(--ww-ink); background: #fbf8f2; border-radius: 8px; padding: 2px 8px; white-space: nowrap; }\n.ww.dark .ww-lvl { color: #ecedee; background: #00000059; }\n.ww-lvl { display: flex; align-items: center; gap: 4px; }\n.ww-lvl .pips { display: inline-flex; gap: 3px; margin-left: 4px; }\n.ww-lvl .pips i { width: 6px; height: 6px; border-radius: 50%; background: #17181a26; }\n.ww.dark .ww-lvl .pips i { background: #ffffff40; }\n.ww-lvl .pips i.d { background: var(--ww-acc); }\n.ww.dark .ww-lvl .pips i.d { background: #ecedee; }\n.ww-lvl .pips i.c { width: 14px; border-radius: 3px; background: var(--ww-acc); }\n.ww.dark .ww-lvl .pips i.c { background: #ecedee; }\n.ww-word { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); z-index: 4; pointer-events: none; height: 48px; }\n.ww.wide .ww-word { position: relative; left: auto; bottom: auto; transform: none; }\n.ww-word { display: flex; align-items: center; justify-content: center; flex: none; }\n.ww-word span { background: #fff; color: var(--ww-ink); border-radius: 12px; padding: 4px 16px; font: 800 28px/40px -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; letter-spacing: 4px; min-width: 48px; text-align: center; }\n.ww-word.wait span { opacity: .7; }\n.ww-word.miss span { background: #e8735f; color: #fff; }\n.ww-word.msg span { font-size: 17px; line-height: 40px; letter-spacing: 0; font-weight: 700; background: #17181a; color: #fff; }\n.ww-word.msg.good span { background: #2c7d45; }\n.ww-word.msg.gold span { background: #f2cf6b; color: #17181a; }\n.ww-word.msg.attn span { background: var(--attn); color: #17181a; }\n.ww-wheel { position: relative; z-index: 2; width: var(--ww-d); height: var(--ww-d); flex: none; touch-action: none; }\n.ww-ring { position: absolute; inset: 0; border-radius: 50%; background: #fbf8f2; }\n.ww-ring.spin { animation: wwSpin .42s var(--ease); }\n.ww-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }\n.ww-trail polyline { fill: none; stroke: var(--ww-acc); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }\n.wl { position: absolute; left: 0; top: 0; width: var(--ww-r); height: var(--ww-r); border-radius: 50%; display: grid; place-items: center; z-index: 2; color: var(--ww-ink); font: 800 calc(var(--ww-r) * .62)/1 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; transition: transform .32s var(--ease), background-color .12s var(--ease), color .12s var(--ease); cursor: pointer; }\n.wl.sel { background: var(--ww-acc); color: #fff; }\n.wl.spin { animation: wwPop .36s var(--ease); }\n.ww-mid { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 0; z-index: 3; background: #00000014; font-size: 22px; display: grid; place-items: center; transition: scale .16s var(--ease), background-color .16s var(--ease); }\n.ww-mid:active { scale: .97; }\n.ww-mid.go { background: #86c9bb; color: #17181a; font-weight: 800; }\n.ww-fly { position: absolute; left: 0; top: 0; z-index: 5; display: grid; place-items: center; background: var(--ww-acc); color: #fff; border-radius: 8px; font: 800 22px/1 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; transition: transform .34s var(--ease); pointer-events: none; }\n.ww-flyword { position: absolute; left: 0; top: 0; z-index: 5; background: #f2cf6b; color: #17181a; border-radius: 12px; padding: 4px 12px; font: 800 20px/1.4 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; letter-spacing: 2px; transition: transform .42s var(--ease), opacity .42s var(--ease); pointer-events: none; }\n.ww-burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }\n.ww-burst i { position: absolute; width: 4px; height: 14px; margin: -7px -2px; border-radius: 2px; background: #f2cf6b; rotate: var(--a); animation: wwRay .6s var(--ease) forwards; }\n/* After the race: other everyday words in the word's place; the wheel rests. */\n.ww-word.more { height: auto; min-height: 48px; width: min(calc(100vw - 32px), 420px); }\n.ww-word.more span { font: 600 14px/1.4 -apple-system, \"Segoe UI\", Inter, Roboto, sans-serif; letter-spacing: .5px; padding: 8px 16px; }\n.ww-word.more b { display: block; font-size: 12px; font-weight: 600; color: #6b6e74; letter-spacing: 0; }\n.ww.over .ww-wheel, .ww.over .ww-side { opacity: .55; pointer-events: none; }\n.ww-tool { width: 56px; min-height: 52px; border: 0; border-radius: 12px; background: #fbf8f2; color: #17181a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 8px; font: inherit; transition: scale .16s var(--ease); }\n.ww-tool:active { scale: .97; }\n.ww-tool[disabled] { opacity: .4; }\n.ww-tool.on { background: #f2cf6b; color: #17181a; }\n.ww-tool .ic { font-size: 20px; line-height: 1; }\n.ww-tool i { font-style: normal; font-size: 11px; color: inherit; opacity: .85; }\n.ww-tool i.free { color: #2c7d45; font-weight: 700; opacity: 1; }\n.ww-tool.on i { opacity: 1; }\n.ww-jar { width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 12px; background: #fbf8f2; color: #17181a; }\n.ww-jar .jar { position: relative; width: 24px; height: 32px; border-radius: 4px 4px 8px 8px; background: #17181a1f; overflow: hidden; display: block; }\n.ww-jar .jar::before { content: ''; position: absolute; left: 3px; right: 3px; top: 0; height: 4px; background: #17181a33; border-radius: 0 0 2px 2px; z-index: 1; }\n.ww-jar .fh { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 700; z-index: 1; }\n.ww-jar .lvl { position: absolute; left: 0; right: 0; bottom: 0; background: #f2cf6b; transition: height .3s var(--ease); }\n.ww-jar .jt { font-size: 12px; font-variant-numeric: tabular-nums; }\n.ww-jar.bump { animation: wwPop .36s var(--ease); }\n.ww.short .ww-tool { min-height: 44px; gap: 0; }\n.ww.short .ww-tool .ic { font-size: 18px; }\n.ww.short .ww-jar { padding: 4px 0; }\n.ww.short .ww-jar .jar { height: 26px; }\n@keyframes wwPop { from { scale: .6; } 60% { scale: 1.08; } to { scale: 1; } }\n@keyframes wwLand { from { scale: 1.2; } to { scale: 1; } }\n@keyframes wwFlash { 30% { background: #f2cf6b; } }\n@keyframes wwHint { from { scale: .5; background: #f2cf6b; } to { scale: 1; } }\n@keyframes wwSpin { from { rotate: -40deg; } to { rotate: 0deg; } }\n@keyframes wwRay { from { translate: 0 0; opacity: 1; } to { translate: calc(sin(var(--a)) * 60px) calc(cos(var(--a)) * -60px); opacity: 0; } }\n@keyframes wwPulse { to { background: color-mix(in srgb, var(--attn) 30%, #fff); } }\n@media (prefers-reduced-motion: reduce) { .ww * { animation: none !important; transition: none !important; } }\n"; document.head.appendChild(st); }
 // ---- public/cards.js
 const __m2 = (() => {
 
@@ -802,11 +802,809 @@ function bestDrop(p, kind, from, n) {
   return cardMoves(p, kind, true).find((m) => m.t === 'mv' && m.from === from && m.n === n) || null;
 }
 
-return { RANKS, SUITS, val, red, klondike, maxRun, freecell, spiderCanDeal, spider, cardMoves, positionKey, bestDrop };
+// Shared with the other patience games (public/solo-patience.js).
+
+return { RANKS, SUITS, val, red, klondike, maxRun, freecell, spiderCanDeal, spider, cardMoves, positionKey, bestDrop, deck, canHome, fitsAlt, flipTops, autoHome, homeCount, emptyFound, redactCard, redactFound };
+})();
+
+// ---- public/solo-patience.js
+const __m5 = (() => {
+const { SoloError, seeded } = __m3;
+const { SUITS, val, red, deck, canHome, fitsAlt, flipTops, autoHome, homeCount, emptyFound, redactCard, redactFound, positionKey } = __m4;
+// More card solitaires: Pyramid, TriPeaks, Golf Solitaire, Clock, Aces Up, Yukon, Forty Thieves and Accordion.
+// Shared by the server and the phones, like solo-cards.js (same card shape, same engine shape).
+// Rules were checked against two sources each (Wikipedia plus BVS Solitaire, KDE Patience, PySolFC or
+// semicolon.com); the choices where sources differ are noted at each game.
+
+const top = (a) => a[a.length - 1];
+const fail = (m) => { throw new SoloError(m); };
+const clone = (p) => JSON.parse(JSON.stringify(p));
+const face = (c) => ({ id: c.id, r: c.r, s: c.s, up: true });
+const SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const say = (c) => `${c.r}${SYM[c.s]}`;
+const count = (x) => (typeof x === 'number' ? x : x.length);
+const hidden = (c) => !c || c.back || c.up === false;
+
+/**
+ * Look a few moves ahead for a better layout and give the first move toward it (the same idea as FreeCell's and
+ * Spider's hints). E has moves, apply, key and value; seen holds every layout this game has had, so a hint never
+ * leads back to one.
+ */
+function searchHint(p, E, seen, budget = 500, depth = 10) {
+  const v0 = E.value(p);
+  const aim = Math.max(v0, seen?.record ?? v0);
+  const visited = new Set([E.key(p)]);
+  const open = [{ p, first: null, v: v0, d: 0 }];
+  let best = null, bestV = aim, nodes = 0;
+  while (open.length && nodes < budget) {
+    let bi = 0;
+    for (let i = 1; i < open.length; i++) if (open[i].v > open[bi].v) bi = i;
+    const node = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (node.d >= depth) continue;
+    for (const mv of E.moves(node.p, true)) {
+      if (mv.t === 'draw' || mv.t === 'deal' || nodes >= budget) continue;
+      const q = clone(node.p);
+      try { E.apply(q, mv); } catch { continue; }
+      const k = E.key(q);
+      if (visited.has(k) || seen?.has(k)) continue;
+      visited.add(k); nodes++;
+      const first = node.first || mv;
+      const v = E.value(q) - (node.d + 1);
+      if (v > bestV) { bestV = v; best = first; }
+      open.push({ p: q, first, v, d: node.d + 1 });
+    }
+  }
+  return best;
+}
+
+/** The first move in the list that leads to a layout this game has not had. */
+function freshMove(p, E, seen, moves) {
+  for (const mv of moves) {
+    const q = clone(p);
+    try { E.apply(q, mv); } catch { continue; }
+    if (!seen || !seen.has(E.key(q))) return mv;
+  }
+  return null;
+}
+
+/**
+ * No more moves, for sure: every layout that can still be reached has been looked at and none of them gets
+ * anywhere (gain says how far a layout has got). Gives false when there are too many layouts to be sure.
+ */
+function deadEnd(p, E, gain, cap = 600) {
+  const g0 = gain(p);
+  const visited = new Set([E.key(p)]);
+  const open = [p];
+  let nodes = 0;
+  while (open.length) {
+    const cur = open.pop();
+    for (const mv of E.moves(cur, true)) {
+      const q = clone(cur);
+      try { E.apply(q, mv); } catch { continue; }
+      if (gain(q) > g0) return false;
+      const k = E.key(q);
+      if (visited.has(k)) continue;
+      if (++nodes > cap) return false;
+      visited.add(k); open.push(q);
+    }
+  }
+  return true;
+}
+
+// ------------------------------------------------------------------ Pyramid
+// 28 cards in a pyramid of seven rows, 24 in the draw pile. Two open cards that add up to 13 go away together; a
+// king goes alone. Open cards: pyramid cards with nothing on them, the top of the draw pile and the top of the
+// turned pile (Wikipedia). Sources differ on turns through the draw pile (Wikipedia's base game: one; BVS Solitaire:
+// three) and on the goal (every card, or Wikipedia's "Relaxed Pyramid": only the pyramid). Both are here as levels.
+const pyrIndex = (r, c) => (r * (r + 1)) / 2 + c;
+const pyrRow = (i) => { let r = 0; while (pyrIndex(r + 1, 0) <= i) r++; return r; };
+function pyrOpen(pyr, i) {
+  if (!pyr[i]) return false;
+  const r = pyrRow(i);
+  if (r === 6) return true;
+  const c = i - pyrIndex(r, 0);
+  return !pyr[pyrIndex(r + 1, c)] && !pyr[pyrIndex(r + 1, c + 1)];
+}
+const pyrStockTop = (p) => (Array.isArray(p.stock) ? top(p.stock) : p.stockTop) || null;
+function pyrAt(p, at) {
+  if (at === 's') return pyrStockTop(p);
+  if (at === 'w') return top(p.waste) || null;
+  const m = /^p(\d+)$/.exec(String(at));
+  const i = m ? Number(m[1]) : -1;
+  return i >= 0 && i < 28 && pyrOpen(p.pyr, i) ? p.pyr[i] : null;
+}
+const pyrCanTurn = (p) => count(p.stock) > 0 || ((p.wasteCount ?? p.waste.length) > 0 && p.pass < p.passes);
+
+function pyramidMoves(p) {
+  const out = [];
+  const spots = [];
+  for (let i = 0; i < 28; i++) if (pyrOpen(p.pyr, i)) spots.push([`p${i}`, p.pyr[i]]);
+  if (pyrStockTop(p)) spots.push(['s', pyrStockTop(p)]);
+  if (top(p.waste)) spots.push(['w', top(p.waste)]);
+  const inPyr = (at) => at[0] === 'p';
+  for (let a = 0; a < spots.length; a++) {
+    const [at, c] = spots[a];
+    if (val(c) === 13) { out.push({ score: inPyr(at) ? 100 : 60, mv: { t: 'pair', a: at } }); continue; }
+    for (let b = a + 1; b < spots.length; b++) {
+      const [bt, d] = spots[b];
+      if (val(c) + val(d) !== 13) continue;
+      const n = (inPyr(at) ? 1 : 0) + (inPyr(bt) ? 1 : 0);
+      out.push({ score: n === 2 ? 90 : n === 1 ? 70 : 20, mv: { t: 'pair', a: at, b: bt } });
+    }
+  }
+  if (pyrCanTurn(p)) out.push({ score: 1, mv: { t: 'draw' } });
+  return out.sort((x, y) => y.score - x.score).map((x) => x.mv);
+}
+
+const pyramid = {
+  id: 'pyramid',
+  deal(seed, opts = {}) {
+    const d = deck(seeded(seed)).map((c) => ({ ...c, up: true }));
+    const classic = opts.level === 'classic';
+    return { kind: 'pyramid', level: classic ? 'classic' : 'easy', pyr: d.splice(0, 28), stock: d, waste: [], pass: 1, passes: classic ? 1 : 3, gone: 0, moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t === 'draw') {
+      if (p.stock.length) p.waste.push(p.stock.pop());
+      else if (p.waste.length && p.pass < p.passes) { p.stock = p.waste.reverse(); p.waste = []; p.pass++; }
+      else fail(p.waste.length ? 'No more turns through the draw pile.' : 'The draw pile is empty.');
+      p.moves++;
+      return;
+    }
+    if (mv.t !== 'pair') fail('Unknown move.');
+    const a = pyrAt(p, mv.a);
+    if (!a) fail('That card is covered. Clear the cards on it first.');
+    const take = (at) => { if (at === 's') p.stock.pop(); else if (at === 'w') p.waste.pop(); else p.pyr[Number(at.slice(1))] = null; };
+    if (mv.b == null) {
+      if (val(a) !== 13) fail('Only a king goes alone. Pick two cards that add up to 13.');
+      take(mv.a); p.gone++; p.moves++;
+      return;
+    }
+    if (mv.a === mv.b) fail('Pick two different cards.');
+    const b = pyrAt(p, mv.b);
+    if (!b) fail('That card is covered. Clear the cards on it first.');
+    if (val(a) + val(b) !== 13) fail(`${say(a)} and ${say(b)} make ${val(a) + val(b)}, not 13.`);
+    take(mv.a); take(mv.b); p.gone += 2; p.moves++;
+  },
+  redact(p) {
+    return {
+      kind: 'pyramid', level: p.level, moves: p.moves, pass: p.pass, passes: p.passes, gone: p.gone,
+      pyr: p.pyr.map((c) => (c ? face(c) : null)), stock: p.stock.length, stockTop: p.stock.length ? face(top(p.stock)) : null,
+      waste: p.waste.slice(-2).map(face), wasteCount: p.waste.length,
+    };
+  },
+  result(p) {
+    if (p.level === 'classic') return { solved: p.gone === 52, prog: p.gone, of: 52, label: `${p.gone} of 52 cleared`, stuckLabel: `${p.gone} of 52 cards cleared` };
+    const got = 28 - p.pyr.filter(Boolean).length;
+    return { solved: got === 28, prog: got, of: 28, label: `${got} of 28 cleared`, stuckLabel: `${got} of 28 pyramid cards cleared` };
+  },
+  hint(p) { return pyramidMoves(p)[0] || null; },
+  /** No pair now, and none on any turn through the draw pile that is left. */
+  stuck(p) {
+    if (this.result(p).solved) return false;
+    const q = clone(p);
+    for (let i = 0; i < 200; i++) {
+      const ms = pyramidMoves(q);
+      if (ms.some((m) => m.t === 'pair')) return false;
+      if (!ms.length) return true;
+      this.apply(q, { t: 'draw' });
+    }
+    return false;
+  },
+  par: () => 180,
+};
+
+// ------------------------------------------------------------------ TriPeaks
+// Three peaks: rows of 3, 6 and 9 face-down cards over a face-up row of 10; one card starts the turned pile and 23
+// are the draw pile. A card with nothing on it goes onto the turned pile when it is one higher or one lower, any
+// suit. Ace and king are next to each other (semicolon.com and the TriPeaks project page; Wikipedia does not say).
+// Score (semicolon.com, verified there): 1 for the first card of a run, 2 for the next, and so on; turning a card
+// from the draw pile costs 5 and starts the run again; 15 for the first peak, 15 for the second, 30 for the third.
+const TP_ROWS = [3, 6, 9, 10];
+/** The cards that lie on card i (it is open when both are gone). */
+function tpKids(i) {
+  if (i < 3) return [3 + 2 * i, 4 + 2 * i];
+  if (i < 9) { const j = i - 3, k = Math.floor(j / 2), m = j % 2; return [9 + k * 3 + m, 10 + k * 3 + m]; }
+  if (i < 18) return [18 + (i - 9), 19 + (i - 9)];
+  return [];
+}
+const tpOpen = (tab, i) => !!tab[i] && tpKids(i).every((k) => !tab[k]);
+const nextTo = (a, b, wrap) => { const d = Math.abs(val(a) - val(b)); return d === 1 || (wrap && d === 12); };
+
+/** The longest run of plays from here, counting only cards that are face up now. */
+function bestChain(vals, kids, openAt, cur, wrap, budget = { n: 4000 }) {
+  let best = 0;
+  for (const i of openAt(vals)) {
+    const v = vals[i];
+    if (v == null || v < 0) continue;
+    const d = Math.abs(v - cur);
+    if (!(d === 1 || (wrap && d === 12))) continue;
+    if (budget.n-- <= 0) return best + 1;
+    const keep = vals[i]; vals[i] = null;
+    const got = 1 + bestChain(vals, kids, openAt, v, wrap, budget);
+    vals[i] = keep;
+    if (got > best) best = got;
+  }
+  return best;
+}
+
+function tripeaksMoves(p) {
+  const out = [];
+  const w = top(p.waste);
+  const vals = p.tab.map((c) => (!c ? null : hidden(c) ? -1 : val(c)));
+  const openAt = (vs) => { const o = []; for (let i = 0; i < 28; i++) if (vs[i] != null && tpKids(i).every((k) => vs[k] == null)) o.push(i); return o; };
+  for (const i of openAt(vals)) {
+    const c = p.tab[i];
+    if (hidden(c) || !nextTo(c, w, true)) continue;
+    const keep = vals[i]; vals[i] = null;
+    const chain = 1 + bestChain(vals, tpKids, openAt, val(c), true);
+    vals[i] = keep;
+    // A longer run first; between equal runs, the card that uncovers a hidden one.
+    const opens = [0, 1, 2].concat([...Array(15).keys()].map((k) => k + 3)).filter((k) => p.tab[k] && hidden(p.tab[k]) && tpKids(k).includes(i) && tpKids(k).every((x) => x === i || !p.tab[x])).length;
+    out.push({ score: 10 + chain * 10 + opens * 3 + (i < 3 ? 5 : 0), mv: { t: 'play', i } });
+  }
+  if (count(p.stock)) out.push({ score: 1, mv: { t: 'draw' } });
+  return out.sort((x, y) => y.score - x.score).map((x) => x.mv);
+}
+
+const tripeaks = {
+  id: 'tripeaks',
+  deal(seed) {
+    const d = deck(seeded(seed));
+    const tab = d.splice(0, 28);
+    tab.forEach((c, i) => { c.up = i >= 18; });
+    const first = d.pop(); first.up = true;
+    for (const c of d) c.up = true;
+    return { kind: 'tripeaks', tab, stock: d, waste: [first], streak: 0, score: 0, peaks: 0, moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t === 'draw') {
+      if (!p.stock.length) fail('The draw pile is empty.');
+      p.waste.push(p.stock.pop()); p.streak = 0; p.score -= 5; p.moves++;
+      return;
+    }
+    if (mv.t !== 'play') fail('Unknown move.');
+    const i = Math.floor(Number(mv.i));
+    const c = p.tab[i];
+    if (!c) fail('Pick a card.');
+    if (!tpOpen(p.tab, i) || !c.up) fail('That card is covered. Clear the cards on it first.');
+    const w = top(p.waste);
+    if (!nextTo(c, w, true)) fail(`The ${say(c)} is not one higher or one lower than the ${say(w)}.`);
+    p.tab[i] = null; p.waste.push(c);
+    p.streak++; p.score += p.streak;
+    if (i < 3) { p.peaks++; p.score += p.peaks === 3 ? 30 : 15; }
+    for (let k = 0; k < 18; k++) if (p.tab[k] && !p.tab[k].up && tpOpen(p.tab, k)) p.tab[k].up = true;
+    p.moves++;
+  },
+  redact(p) {
+    return {
+      kind: 'tripeaks', moves: p.moves, streak: p.streak, score: p.score, peaks: p.peaks,
+      tab: p.tab.map((c) => (c ? redactCard(c) : null)), stock: p.stock.length, waste: p.waste.slice(-2).map(face), wasteCount: p.waste.length,
+    };
+  },
+  result(p) {
+    const got = 28 - p.tab.filter(Boolean).length;
+    return { solved: got === 28, prog: got, of: 28, label: `${got} of 28 cleared`, stuckLabel: `${got} of 28 cards cleared · ${p.score} ${Math.abs(p.score) === 1 ? 'point' : 'points'}`, score: p.score };
+  },
+  hint(p) { return tripeaksMoves(p)[0] || null; },
+  stuck(p) { return p.tab.some(Boolean) && !tripeaksMoves(p).length; },
+  par: () => 150,
+};
+
+// ------------------------------------------------------------------ Golf Solitaire
+// Seven columns of five face-up cards, one card to start the turned pile, 16 in the draw pile. The last card of a
+// column goes onto the turned pile when it is one higher or one lower, any suit. Classic rules (Wikipedia): no going
+// around the corner, and nothing goes on a king. The "King and ace touch" option (Wikipedia's Putt Putt) joins them.
+// Score: one for every card left in the columns; none left wins.
+function golfMoves(p) {
+  const out = [];
+  const w = top(p.waste);
+  const stops = !p.wrap && val(w) === 13;
+  const vals = p.tab.map((t) => t.map(val));
+  const flat = []; const base = [];
+  vals.forEach((t) => { base.push(flat.length); flat.push(...t); });
+  const lens = vals.map((t) => t.length);
+  // The longest run from here: taking a card shortens its column.
+  const chainFrom = (cur, budget) => {
+    if (!p.wrap && cur === 13) return 0;
+    let best = 0;
+    for (let i = 0; i < 7; i++) {
+      if (!lens[i]) continue;
+      const v = flat[base[i] + lens[i] - 1];
+      const d = Math.abs(v - cur);
+      if (!(d === 1 || (p.wrap && d === 12))) continue;
+      if (budget.n-- <= 0) return best + 1;
+      lens[i]--;
+      const got = 1 + chainFrom(v, budget);
+      lens[i]++;
+      if (got > best) best = got;
+    }
+    return best;
+  };
+  if (!stops) {
+    p.tab.forEach((t, i) => {
+      const c = top(t);
+      if (!c || !nextTo(c, w, !!p.wrap)) return;
+      lens[i]--;
+      const chain = 1 + chainFrom(val(c), { n: 4000 });
+      lens[i]++;
+      out.push({ score: 10 + chain * 10 + t.length, mv: { t: 'play', i } });
+    });
+  }
+  if (count(p.stock)) out.push({ score: 1, mv: { t: 'draw' } });
+  return out.sort((x, y) => y.score - x.score).map((x) => x.mv);
+}
+
+const golf = {
+  id: 'golf-solitaire',
+  deal(seed, opts = {}) {
+    const d = deck(seeded(seed)).map((c) => ({ ...c, up: true }));
+    const tab = Array.from({ length: 7 }, () => d.splice(0, 5));
+    const first = d.pop();
+    return { kind: 'golf', wrap: opts.corner === 'wrap', tab, stock: d, waste: [first], moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t === 'draw') {
+      if (!p.stock.length) fail('The draw pile is empty.');
+      p.waste.push(p.stock.pop()); p.moves++;
+      return;
+    }
+    if (mv.t !== 'play') fail('Unknown move.');
+    const t = p.tab[Math.floor(Number(mv.i))];
+    if (!t || !t.length) fail('Pick a column with cards in it.');
+    const c = top(t), w = top(p.waste);
+    if (!p.wrap && val(w) === 13) fail('Nothing goes on a king. Turn over a new card.');
+    if (!nextTo(c, w, p.wrap)) fail(`The ${say(c)} is not one higher or one lower than the ${say(w)}.`);
+    p.waste.push(t.pop()); p.moves++;
+  },
+  redact(p) {
+    return { kind: 'golf', wrap: p.wrap, moves: p.moves, tab: p.tab.map((t) => t.map(face)), stock: p.stock.length, waste: p.waste.slice(-2).map(face), wasteCount: p.waste.length };
+  },
+  result(p) {
+    const left = p.tab.reduce((n, t) => n + t.length, 0);
+    const text = left ? `${left} ${left === 1 ? 'card' : 'cards'} left` : 'All clear';
+    return { solved: left === 0, prog: 35 - left, of: 35, label: text, stuckLabel: text };
+  },
+  hint(p) { return golfMoves(p)[0] || null; },
+  stuck(p) { return p.tab.some((t) => t.length) && !golfMoves(p).length; },
+  par: () => 120,
+};
+
+// ------------------------------------------------------------------ Clock
+// Twelve piles of four face-down cards around a clock and four in the middle. Turn the top card of the middle pile
+// and put it face up under the pile for its number (ace at 1, jack at 11, queen at 12, kings in the middle), then
+// turn the top card of that pile. You win when every card is turned before the fourth king shows (1 game in 13).
+const clockSpot = (c) => val(c) - 1; // 0..11 around the clock, 12 the middle
+const HOURS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+const clockName = (i) => (i === 12 ? 'the middle' : `${HOURS[i]} o'clock`);
+
+const clockGame = {
+  id: 'clock',
+  deal(seed) {
+    const d = deck(seeded(seed));
+    const piles = Array.from({ length: 13 }, () => d.splice(0, 4));
+    const cur = piles[12].pop(); cur.up = true;
+    return { kind: 'clock', piles, up: Array.from({ length: 13 }, () => []), cur, from: 12, turned: 0, moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t !== 'put') fail('Unknown move.');
+    if (!p.cur) fail('The fourth king is out: this game is over.');
+    const to = Math.floor(Number(mv.to));
+    const want = clockSpot(p.cur);
+    if (to !== want) fail(want === 12 ? 'A king goes in the middle.' : `The ${say(p.cur)} goes at ${clockName(want)}.`);
+    p.up[to].push(p.cur); p.turned++; p.moves++;
+    if (p.piles[to].length) { p.cur = p.piles[to].pop(); p.cur.up = true; p.from = to; } else { p.cur = null; p.from = to; }
+  },
+  redact(p) {
+    return { kind: 'clock', moves: p.moves, turned: p.turned, piles: p.piles.map((x) => x.length), up: p.up.map((x) => x.map(face)), cur: p.cur ? face(p.cur) : null, from: p.from };
+  },
+  result(p) {
+    return { solved: p.turned === 52, prog: p.turned, of: 52, label: `${p.turned} of 52 turned`, stuckLabel: `${p.turned} of 52 cards turned` };
+  },
+  hint(p) { return p.cur ? { t: 'put', to: clockSpot(p.cur) } : null; },
+  stuck(p) { return !p.cur && p.turned < 52; },
+  par: () => 120,
+};
+
+// ------------------------------------------------------------------ Aces Up
+// Four piles, one card each to start. When two top cards share a suit, the lower one goes away (aces are high). Any
+// top card may move into an empty pile. Tap the draw pile to deal four more, one on each pile. You win with only the
+// four aces left (Wikipedia; KDE Patience: "On a free pile you can move every other card on top of a pile").
+const high = (c) => (val(c) === 1 ? 14 : val(c));
+const beaten = (p, i) => { const c = top(p.tab[i]); return !!c && p.tab.some((t, j) => j !== i && t.length && top(t).s === c.s && high(top(t)) > high(c)); };
+
+function acesMoves(p) {
+  const out = [];
+  p.tab.forEach((t, i) => { if (beaten(p, i)) out.push({ score: 100 + (14 - high(top(t))), mv: { t: 'drop', i } }); });
+  const empty = p.tab.findIndex((t) => !t.length);
+  if (empty >= 0) p.tab.forEach((t, i) => { if (t.length > 1) out.push({ score: 20 + high(top(t)), mv: { t: 'mv', from: `t${i}`, n: 1, to: `t${empty}` } }); });
+  if (count(p.stock)) out.push({ score: 1, mv: { t: 'deal' } });
+  return out.sort((x, y) => y.score - x.score).map((x) => x.mv);
+}
+
+/** The most cards that can still go away before the next deal, and the first move toward it. */
+function acesPlan(p, depth = 0) {
+  let best = { n: 0, mv: null };
+  for (const mv of acesMoves(p)) {
+    if (mv.t === 'deal') continue;
+    const q = { ...p, tab: p.tab.map((t) => t.slice()) };
+    if (mv.t === 'drop') q.tab[mv.i].pop(); else q.tab[Number(mv.to[1])].push(q.tab[Number(mv.from[1])].pop());
+    const got = (mv.t === 'drop' ? 1 : 0) + (depth < 12 ? acesPlan(q, depth + 1).n : 0);
+    // A drop is never wrong; between moves into the empty pile, the one that clears the most, then the higher card.
+    if (mv.t === 'drop') return { n: got, mv };
+    if (!best.mv || got > best.n) best = { n: got, mv };
+  }
+  return best;
+}
+
+const acesUp = {
+  id: 'aces-up',
+  deal(seed) {
+    const d = deck(seeded(seed)).map((c) => ({ ...c, up: true }));
+    return { kind: 'acesup', tab: Array.from({ length: 4 }, () => [d.pop()]), stock: d, gone: 0, moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t === 'deal') {
+      if (!p.stock.length) fail('The draw pile is empty.');
+      for (const t of p.tab) t.push(p.stock.pop());
+      p.moves++;
+      return;
+    }
+    if (mv.t === 'drop') {
+      const i = Math.floor(Number(mv.i));
+      const t = p.tab[i];
+      if (!t || !t.length) fail('Pick a pile with cards in it.');
+      const c = top(t);
+      if (!beaten(p, i)) fail(`The ${say(c)} stays: no higher ${SYM[c.s]} is showing.`);
+      t.pop(); p.gone++; p.moves++;
+      return;
+    }
+    if (mv.t !== 'mv') fail('Unknown move.');
+    const from = p.tab[Number(/^t(\d)$/.exec(mv.from || '')?.[1] ?? -1)], to = p.tab[Number(/^t(\d)$/.exec(mv.to || '')?.[1] ?? -1)];
+    if (!from || !to || from === to) fail('Pick a pile.');
+    if (!from.length) fail('That pile is empty.');
+    if (to.length) fail('A card can only move to an empty pile.');
+    if (from.length === 1) fail('That card is already alone in its pile.');
+    to.push(from.pop()); p.moves++;
+  },
+  redact(p) { return { kind: 'acesup', moves: p.moves, gone: p.gone, tab: p.tab.map((t) => t.map(face)), stock: p.stock.length }; },
+  result(p) {
+    return { solved: p.gone === 48, prog: p.gone, of: 48, label: `${p.gone} of 48 cleared`, stuckLabel: `${p.gone} of 48 cards cleared` };
+  },
+  hint(p) {
+    const plan = acesPlan(p);
+    if (plan.mv && (plan.mv.t === 'drop' || plan.n > 0 || !count(p.stock))) return plan.mv;
+    // Nothing clears from here: an ace (or the highest card) into the empty pile, then deal.
+    const ms = acesMoves(p);
+    return ms.find((m) => m.t === 'mv') || ms[0] || null;
+  },
+  /** The draw pile is empty and no card can go away, whatever is moved into the empty piles. */
+  stuck(p) {
+    if (p.stock.length || p.gone === 48) return false;
+    return acesPlan(p).n === 0 && deadEnd(p, { moves: acesMoves, apply: (q, mv) => this.apply(q, mv), key: (q) => q.tab.map((t) => t.map((c) => c.id).join(',')).join('|') }, (q) => q.gone, 2000);
+  },
+  par: () => 150,
+};
+
+// ------------------------------------------------------------------ Yukon
+// All 52 cards in seven columns of 1, 6, 7, 8, 9, 10 and 11; the last five of columns two to seven are face up.
+// Any face-up card moves with everything on it, onto a card one higher of the other color (the cards on it can be in
+// any order). Only a king fills an empty column (KDE Patience, BVS Solitaire). Home piles go up by suit, ace to king.
+function yukonMoves(p, all = false) {
+  const out = [];
+  const T = p.tab;
+  const downUnder = (t, k) => k > 0 && hidden(t[k - 1]);
+  const homeOk = (c) => c && !hidden(c) && val(c) === (p.found[c.s]?.n ?? p.found[c.s]?.length ?? 0) + 1;
+  T.forEach((t, i) => { if (t.length && homeOk(top(t))) out.push({ score: 100 + (downUnder(t, t.length - 1) ? 20 : 0), mv: { t: 'mv', from: `t${i}`, n: 1, to: 'f' } }); });
+  T.forEach((t, i) => {
+    for (let k = t.length - 1; k >= 0; k--) {
+      const c = t[k];
+      if (hidden(c)) break;
+      const n = t.length - k;
+      const settled = k > 0 && !hidden(t[k - 1]) && red(t[k - 1]) !== red(c) && val(t[k - 1]) === val(c) + 1;
+      T.forEach((d, j) => {
+        if (i === j) return;
+        if (!d.length) {
+          if (c.r !== 'K' || k === 0) return; // a king that already heads its column gains nothing
+          out.push({ score: downUnder(t, k) ? 55 : 14, mv: { t: 'mv', from: `t${i}`, n, to: `t${j}` } });
+          return;
+        }
+        if (!fitsAlt(d, c)) return;
+        if (settled && !all) return; // already on a card it fits: only a sideways step
+        out.push({ score: settled ? -1 : downUnder(t, k) ? 60 : k === 0 ? 50 : 30 - Math.min(n, 10), mv: { t: 'mv', from: `t${i}`, n, to: `t${j}` } });
+      });
+    }
+  });
+  return out.sort((a, b) => b.score - a.score).map((x) => x.mv);
+}
+
+function yukonValue(p) {
+  let up = 0, settled = 0;
+  for (const t of p.tab) for (let k = 0; k < t.length; k++) {
+    if (!t[k].up) continue;
+    up++;
+    if (k > 0 && t[k - 1].up && red(t[k - 1]) !== red(t[k]) && val(t[k - 1]) === val(t[k]) + 1) settled++;
+    if (k === 0 && t[k].r === 'K') settled++;
+  }
+  const down = p.tab.reduce((n, t) => n + t.filter((c) => !c.up).length, 0);
+  return homeCount(p) * 1000 - down * 300 + settled * 25 + p.tab.filter((t) => !t.length).length * 40 + up * 0;
+}
+
+const yukon = {
+  id: 'yukon',
+  deal(seed) {
+    const d = deck(seeded(seed));
+    const sizes = [1, 6, 7, 8, 9, 10, 11];
+    const tab = sizes.map((n) => d.splice(0, n));
+    tab.forEach((t, i) => t.forEach((c, k) => { c.up = k >= i; })); // column i has i face-down cards (column one: none)
+    tab[0][0].up = true;
+    return { kind: 'yukon', tab, found: emptyFound(), moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t === 'auto') { if (!autoHome(p, true)) fail('No cards can go home right now.'); p.moves++; return; }
+    if (mv.t !== 'mv') fail('Unknown move.');
+    const n = Math.max(1, Math.floor(Number(mv.n) || 1));
+    const m = /^t(\d)$/.exec(mv.from || '');
+    const t = m && p.tab[Number(m[1])];
+    if (!t) fail('Pick a column.');
+    if (n > t.length || !t[t.length - n].up) fail('Only face-up cards can move.');
+    const c = t[t.length - n];
+    if (mv.to === 'f') {
+      if (n !== 1 || !canHome(p, c)) fail(`The ${say(c)} can't go home yet. Each home pile goes up from the ace in one suit, and only the last card of a column can go.`);
+      p.found[c.s].push(t.pop());
+    } else {
+      const dm = /^t(\d)$/.exec(mv.to || '');
+      const dest = dm && p.tab[Number(dm[1])];
+      if (!dest) fail('Pick a column.');
+      if (dest === t) fail('Pick a different column.');
+      if (!dest.length && c.r !== 'K') fail('Only a king can go in an empty column.');
+      if (!fitsAlt(dest, c)) fail('Put it on a card one higher, of the other color.');
+      dest.push(...t.splice(t.length - n, n));
+    }
+    flipTops(p);
+    p.moves++;
+    autoHome(p);
+  },
+  redact(p) { return { kind: 'yukon', moves: p.moves, tab: p.tab.map((t) => t.map(redactCard)), found: redactFound(p) }; },
+  result(p) { const h = homeCount(p); return { solved: h === 52, prog: h, of: 52, label: `${h} of 52 cards home` }; },
+  moves: yukonMoves,
+  key: positionKey,
+  value: yukonValue,
+  hint(p, seen) {
+    const moves = yukonMoves(p);
+    if (!seen) return moves[0] || null;
+    const home = freshMove(p, this, seen, moves.filter((m) => m.to === 'f'));
+    if (home) return home;
+    // A quick look ahead first; a longer one only when that finds nothing (digging a card out can take many moves).
+    return searchHint(p, this, seen, 400, 8) || searchHint(p, this, seen, 2500, 14) || freshMove(p, this, seen, moves);
+  },
+  /** No card can ever go home or be turned over again, whatever is moved. */
+  stuck(p) {
+    if (homeCount(p) === 52) return false;
+    const down = (q) => q.tab.reduce((n, t) => n + t.filter((c) => !c.up).length, 0);
+    return deadEnd(p, this, (q) => homeCount(q) * 100 - down(q), 500);
+  },
+  par: () => 480,
+};
+
+// ------------------------------------------------------------------ Forty Thieves
+// Two decks. Ten columns of four face-up cards (the forty thieves), 64 in the draw pile. One card moves at a time:
+// the last card of a column or the top of the turned pile, onto a card one higher of the same suit, or into an empty
+// column (any card). Eight home piles go up by suit from ace to king. One turn through the draw pile, no more.
+// (Wikipedia; KDE Patience's Forty and Eight page gives the same moves.)
+const fLen = (f) => (Array.isArray(f) ? f.length : f.n);
+/** Which home pile takes this card: piles 0-3 and 4-7 are spades, hearts, diamonds, clubs. -1 when none does. */
+function fortyHome(p, c) {
+  if (!c || hidden(c)) return -1;
+  const s = SUITS.indexOf(c.s);
+  for (const k of [s, s + 4]) if (fLen(p.found[k]) === val(c) - 1) return k;
+  return -1;
+}
+const fitsSuit = (dest, c) => !dest.length || (top(dest).s === c.s && val(top(dest)) === val(c) + 1);
+const fortyCount = (p) => p.found.reduce((n, f) => n + fLen(f), 0);
+
+function fortyAuto(p) {
+  let again = true;
+  while (again) {
+    again = false;
+    for (const pile of [...p.tab, p.waste]) {
+      const c = top(pile);
+      if (!c) continue;
+      const k = fortyHome(p, c);
+      const s = SUITS.indexOf(c.s);
+      // Safe when both lower cards of its suit are home already: nothing left could need it in a column.
+      if (k < 0 || Math.min(p.found[s].length, p.found[s + 4].length) < val(c) - 1) continue;
+      p.found[k].push(pile.pop()); again = true;
+    }
+  }
+}
+
+function fortyMoves(p, all = false) {
+  const out = [];
+  const T = p.tab;
+  const w = top(p.waste);
+  T.forEach((t, i) => { if (t.length && fortyHome(p, top(t)) >= 0) out.push({ score: 100, mv: { t: 'mv', from: `t${i}`, n: 1, to: 'f' } }); });
+  if (w && fortyHome(p, w) >= 0) out.push({ score: 95, mv: { t: 'mv', from: 'w', n: 1, to: 'f' } });
+  const firstEmpty = T.findIndex((t) => !t.length);
+  T.forEach((t, i) => {
+    const c = top(t);
+    if (!c) return;
+    const settled = t.length > 1 && t[t.length - 2].s === c.s && val(t[t.length - 2]) === val(c) + 1;
+    T.forEach((d, j) => {
+      if (i === j) return;
+      if (!d.length) {
+        if (j !== firstEmpty || t.length === 1) return; // one empty column is as good as another; a lone card stays
+        if (settled && !all) return;
+        out.push({ score: settled ? -2 : 8, mv: { t: 'mv', from: `t${i}`, n: 1, to: `t${j}` } });
+        return;
+      }
+      if (!fitsSuit(d, c)) return;
+      if (settled && !all) return;
+      out.push({ score: settled ? -1 : t.length === 1 ? 50 : 30, mv: { t: 'mv', from: `t${i}`, n: 1, to: `t${j}` } });
+    });
+  });
+  if (w) T.forEach((d, j) => {
+    if (!d.length) { if (j === firstEmpty) out.push({ score: 6, mv: { t: 'mv', from: 'w', n: 1, to: `t${j}` } }); } else if (fitsSuit(d, w)) out.push({ score: 40, mv: { t: 'mv', from: 'w', n: 1, to: `t${j}` } });
+  });
+  if (count(p.stock)) out.push({ score: 1, mv: { t: 'draw' } });
+  return out.sort((a, b) => b.score - a.score).map((x) => x.mv);
+}
+
+function fortyValue(p) {
+  let settled = 0;
+  for (const t of p.tab) for (let k = 1; k < t.length; k++) if (t[k - 1].s === t[k].s && val(t[k - 1]) === val(t[k]) + 1) settled++;
+  // Cards on top of each suit's next card to go home hold everything up.
+  let buried = 0;
+  for (let k = 0; k < 8; k++) {
+    const want = p.found[k].length + 1, s = SUITS[k % 4];
+    if (want > 13) continue;
+    let least = 99;
+    for (const t of p.tab) { const i = t.findIndex((c) => c.s === s && val(c) === want); if (i >= 0) least = Math.min(least, t.length - 1 - i); }
+    if (least < 99) buried += least;
+  }
+  return fortyCount(p) * 1000 + p.tab.filter((t) => !t.length).length * 150 + settled * 20 - buried * 15 - p.waste.length * 30;
+}
+const fortyKey = (p) => `${p.tab.map((t) => t.map((c) => c.id).join(',')).join('|')}/${p.found.map((f) => f.length).join(',')}/${p.stock.length}/${p.waste.map((c) => c.id).join(',')}`;
+
+const fortyThieves = {
+  id: 'forty-thieves',
+  deal(seed) {
+    const d = deck(seeded(seed), 2).map((c) => ({ ...c, up: true }));
+    const tab = Array.from({ length: 10 }, () => d.splice(0, 4));
+    const p = { kind: 'forty', tab, stock: d, waste: [], found: Array.from({ length: 8 }, () => []), moves: 0 };
+    return p;
+  },
+  apply(p, mv) {
+    if (mv.t === 'draw') {
+      if (!p.stock.length) fail('The draw pile is empty. You only go through it once.');
+      p.waste.push(p.stock.pop()); p.moves++;
+      fortyAuto(p);
+      return;
+    }
+    if (mv.t !== 'mv') fail('Unknown move.');
+    if ((Number(mv.n) || 1) !== 1) fail('Only one card moves at a time.');
+    let src;
+    if (mv.from === 'w') src = p.waste;
+    else { const m = /^t(\d)$/.exec(mv.from || ''); src = m && p.tab[Number(m[1])]; }
+    if (!src) fail('Pick a column.');
+    if (!src.length) fail('Nothing to move there.');
+    const c = top(src);
+    if (mv.to === 'f') {
+      const k = fortyHome(p, c);
+      if (k < 0) fail(`The ${say(c)} can't go home yet. Each home pile goes up from the ace in one suit.`);
+      p.found[k].push(src.pop());
+    } else {
+      const dm = /^t(\d)$/.exec(mv.to || '');
+      const dest = dm && p.tab[Number(dm[1])];
+      if (!dest) fail('Pick a column.');
+      if (dest === src) fail('Pick a different column.');
+      if (!fitsSuit(dest, c)) fail('Put it on a card one higher of the same suit, or in an empty column.');
+      dest.push(src.pop());
+    }
+    p.moves++;
+    fortyAuto(p);
+  },
+  redact(p) {
+    return {
+      kind: 'forty', moves: p.moves, tab: p.tab.map((t) => t.map(face)), stock: p.stock.length, waste: p.waste.slice(-2).map(face), wasteCount: p.waste.length,
+      found: p.found.map((f, k) => ({ n: f.length, s: SUITS[k % 4], top: f.length ? face(top(f)) : null })),
+    };
+  },
+  result(p) { const h = fortyCount(p); return { solved: h === 104, prog: h, of: 104, label: `${h} of 104 home`, stuckLabel: `${h} of 104 cards home` }; },
+  moves: fortyMoves,
+  key: fortyKey,
+  value: fortyValue,
+  hint(p, seen) {
+    const moves = fortyMoves(p);
+    if (!seen) return moves[0] || null;
+    const home = freshMove(p, this, seen, moves.filter((m) => m.to === 'f'));
+    if (home) return home;
+    const plan = searchHint(p, this, seen, 300, 6);
+    if (plan) return plan;
+    // Nothing better in reach: a new card from the draw pile, and only then a move that just shuffles.
+    if (p.stock.length) return { t: 'draw' };
+    return freshMove(p, this, seen, moves);
+  },
+  /** The draw pile is empty and no card can ever go home, whatever is moved. */
+  stuck(p) {
+    if (p.stock.length || fortyCount(p) === 104) return false;
+    return deadEnd(p, this, fortyCount, 500);
+  },
+  par: () => 900,
+};
+
+// ------------------------------------------------------------------ Accordion
+// The whole deck in one line. A card (with the pile under it) may move onto the card just left of it, or onto the
+// third card to its left, when the two match in suit or in number. The line closes up. One pile left wins
+// (Wikipedia; PySolFC gives the same move).
+const matches = (a, b) => a.s === b.s || a.r === b.r;
+function accordionMoves(p) {
+  const out = [];
+  const tp = (x) => (Array.isArray(x) ? top(x) : x.top); // a pile in the game, or what the phone sees of it
+  p.piles.forEach((pile, i) => {
+    for (const k of [3, 1]) if (i - k >= 0 && matches(tp(pile), tp(p.piles[i - k]))) out.push({ t: 'mv', i, k });
+  });
+  return out;
+}
+/** The fewest piles reachable from here in a short look ahead. */
+function accordionBest(tops, depth, budget) {
+  let best = tops.length;
+  if (!depth) return best;
+  for (let i = 1; i < tops.length; i++) for (const k of [3, 1]) {
+    if (i - k < 0 || !matches(tops[i], tops[i - k])) continue;
+    if (budget.n-- <= 0) return best;
+    const next = tops.slice(); next[i - k] = tops[i]; next.splice(i, 1);
+    best = Math.min(best, accordionBest(next, depth - 1, budget));
+  }
+  return best;
+}
+
+const accordion = {
+  id: 'accordion',
+  deal(seed) {
+    const d = deck(seeded(seed)).map((c) => ({ ...c, up: true }));
+    return { kind: 'accordion', piles: d.map((c) => [c]), moves: 0 };
+  },
+  apply(p, mv) {
+    if (mv.t !== 'mv') fail('Unknown move.');
+    const i = Math.floor(Number(mv.i)), k = Number(mv.k);
+    if (k !== 1 && k !== 3) fail('A card moves one place left, or three places left.');
+    const a = p.piles[i], b = p.piles[i - k];
+    if (!a || !b) fail('There is no card there to move onto.');
+    if (!matches(top(a), top(b))) fail(`The ${say(top(a))} and the ${say(top(b))} share no suit or number.`);
+    b.push(...a); p.piles.splice(i, 1); p.moves++;
+  },
+  redact(p) { return { kind: 'accordion', moves: p.moves, piles: p.piles.map((x) => ({ n: x.length, top: face(top(x)) })) }; },
+  result(p) {
+    const n = p.piles.length;
+    const text = n === 1 ? 'One pile' : `${n} piles left`;
+    return { solved: n === 1, prog: 52 - n, of: 51, label: text, stuckLabel: text };
+  },
+  hint(p) {
+    const tops = p.piles.map((x) => top(x));
+    let pick = null, bestN = Infinity;
+    for (const mv of accordionMoves(p)) {
+      const next = tops.slice(); next[mv.i - mv.k] = tops[mv.i]; next.splice(mv.i, 1);
+      const n = accordionBest(next, 5, { n: 3000 });
+      if (n < bestN) { bestN = n; pick = mv; }
+    }
+    return pick;
+  },
+  stuck(p) { return p.piles.length > 1 && !accordionMoves(p).length; },
+  par: () => 240,
+};
+
+/** Where a tapped card should go, for the games that move cards between columns (the tap-to-move of Klondike). */
+function patienceDrop(v, from, n) {
+  const ms = v.kind === 'yukon' ? yukonMoves(v, true) : v.kind === 'forty' ? fortyMoves(v, true) : v.kind === 'acesup' ? acesMoves(v) : [];
+  return ms.find((m) => m.t === 'mv' && m.from === from && (m.n || 1) === n) || null;
+}
+
+return { pyrIndex, pyrRow, pyrOpen, pyramidMoves, pyramid, TP_ROWS, tpKids, tpOpen, tripeaksMoves, tripeaks, golfMoves, golf, clockSpot, clockName, clockGame, acesMoves, acesUp, yukonMoves, yukon, fortyHome, fortyMoves, fortyThieves, accordionMoves, accordion, patienceDrop };
 })();
 
 // ---- public/solo-chips.js
-const __m5 = (() => {
+const __m6 = (() => {
 const { SoloError, seeded } = __m3;
 // Chip Stack: swipe the table and every chip slides that way. Two chips with the same number
 // that bump together stack into one worth double, and you score its new value. A new 2 (or now and
@@ -897,7 +1695,7 @@ return { DIRS, shift, canMove, chips };
 })();
 
 // ---- public/characters.js
-const __m6 = (() => {
+const __m7 = (() => {
 
 // Player characters: original drawings that players buy and show as their picture.
 // Pure data plus SVG strings, so the server (prices, ids) and the phone (drawings) share one list.
@@ -920,8 +1718,8 @@ const CHIP_STEP = 0.1; // buy-ins per step for the six starters (free as your fi
 // buy is 125 coins in a 1,000-chip room, about a week of wins and puzzles, and the 30th still costs 3 buy-ins.
 const BUY_STEP = 0.125;
 const KEEP = { common: 0.25, funny: 0.5, rare: 0.5 }; // buy-ins
-const EARN_PER_WIN = 1; // buy-ins a single win can add to character money
-const EARN_PER_DAY = 2; // buy-ins a day, all rooms together
+const EARN_PER_WIN = 0.25; // buy-ins a single win can add to character money
+const EARN_PER_DAY = 0.5; // buy-ins a day, all rooms together
 
 const INK = '#17181a';
 let n = 0;
@@ -1457,7 +2255,13 @@ const holidaySkinsFor = (seasonId) => HOLIDAY_SKINS.filter((h) => h.season === s
 const goalText = (g) => (g.kind === 'days' ? `Play on ${g.n} different days` : `${g.kind === 'win' ? 'Win' : 'Play'} ${g.n} games`);
 const ALL = [...CHARACTERS, ...HOLIDAY_SKINS];
 const CHARACTER_IDS = new Set(ALL.map((c) => c.id));
-const characterById = (id) => ALL.find((c) => c.id === id) || null;
+// One lookup table, not a walk through the list: every avatar on every paint asks this.
+const BY_ID = new Map(ALL.map((c) => [c.id, c]));
+// Block characters (the themed sets of 50, public/blocks.js) answer through this, so the 66 here and the
+// blocks share one characterById without this file knowing a single block.
+let blockSource = null;
+function setBlockSource(src) { blockSource = src; }
+const characterById = (id) => BY_ID.get(id) || (blockSource ? blockSource.byId(id) : null) || null;
 /** Chip price in a room: buy-ins × that room's buy-in, rounded to 10. */
 const chipPrice = (c, buyIn) => Math.round((c.buyIns * buyIn) / 10) * 10;
 /** Chips you must keep in a room to show a bought character there. */
@@ -1467,7 +2271,12 @@ const keepLine = (c, buyIn) => (KEEP[c.tier] ? Math.round((KEEP[c.tier] * buyIn)
 function characterSVG(id, size = 120) {
   const c = characterById(id);
   if (!c) return '';
-  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true" focusable="false">${ART[id]()}</svg>`;
+  return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true" focusable="false">${characterArt(id)}</svg>`;
+}
+/** The inside of the drawing (no <svg> wrapper), for layering things behind and in front of it. */
+function characterArt(id) {
+  if (ART[id]) return ART[id]();
+  return blockSource ? blockSource.art(id) : '';
 }
 
 /** Room badges worn on top of the picture: the leader's crown and last place's runny poop hat. */
@@ -1479,11 +2288,11 @@ const BADGES = {
   poop: `<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M7 30c0 7-1 10 1 12s4-1 3-6c0-3 1-5 2-6Z" fill="#7a4a2c"/><path d="M44 30c1 5 0 11 2 13s4 0 3-5c-1-3 0-6-1-8Z" fill="#7a4a2c"/><path d="M25 34c0 3-1 6 1 7s3-1 2-3c0-2 1-3 1-4Z" fill="#7a4a2c"/><path d="M34 34c0 2 0 4 1 4s2-1 1-2c0-1 1-2 1-2Z" fill="#7a4a2c"/><path d="M4 31c-3-6 3-10 9-10h30c6 0 12 4 9 10c-1 3-6 4-10 4H14c-4 0-9-1-10-4Z" fill="#8a5a3b"/><path d="M11 22c-2-6 4-9 9-9h16c5 0 11 3 9 9c-1 2-5 3-8 3H19c-3 0-7-1-8-3Z" fill="#9c6a45"/><path d="M18 13c-1-5 4-7 8-7h4c5 0 9 3 7 7c-1 2-4 2-6 2h-8c-2 0-4 0-5-0Z" fill="#a8774f"/><path d="M27 7c-2-4 2-7 5-5c-3 0-3 2-2 4Z" fill="#a8774f"/><path d="M10 26c4 1 8 1 12 1M16 17c3 1 6 1 9 1M22 10c2 0 4 0 6 0" fill="none" stroke="#c99a78" stroke-width="2" stroke-linecap="round"/><ellipse cx="40" cy="24" rx="2.2" ry="1.4" fill="#c99a78"/><circle cx="9.5" cy="41.5" r="2.6" fill="#7a4a2c"/><circle cx="47.5" cy="42.5" r="2.8" fill="#7a4a2c"/><circle cx="27" cy="40.5" r="1.9" fill="#7a4a2c"/><circle cx="8.8" cy="40.6" r=".9" fill="#c99a78"/><circle cx="46.7" cy="41.5" r="1" fill="#c99a78"/><g opacity=".85"><ellipse cx="50" cy="8" rx="2.6" ry="1.6" fill="#fbf8f2" transform="rotate(-25 50 8)"/><ellipse cx="53" cy="8" rx="2.6" ry="1.6" fill="#fbf8f2" transform="rotate(25 53 8)"/><circle cx="51.5" cy="10" r="1.8" fill="#17181a"/></g><path d="M44 12q2 -3 4 -1" fill="none" stroke="#17181a" stroke-width="1" stroke-dasharray="1.5 1.5" opacity=".5"/></svg>`,
 };
 
-return { CHIP_STEP, BUY_STEP, KEEP, EARN_PER_WIN, EARN_PER_DAY, softBg, BASIC, CHARACTERS, HOLIDAY_SKINS, holidaySkinsFor, goalText, CHARACTER_IDS, characterById, chipPrice, keepLine, characterSVG, BADGES };
+return { CHIP_STEP, BUY_STEP, KEEP, EARN_PER_WIN, EARN_PER_DAY, softBg, BASIC, CHARACTERS, HOLIDAY_SKINS, holidaySkinsFor, goalText, CHARACTER_IDS, setBlockSource, characterById, chipPrice, keepLine, characterSVG, characterArt, BADGES };
 })();
 
 // ---- public/wheel-scenes.js
-const __m8 = (() => {
+const __m9 = (() => {
 
 // Word Wheel's scenes, apart from the rules so the phone can draw them without the word bank.
 // Ten levels to a scene. Each scene has its own sky, ground and shape on the board's backdrop, and its own
@@ -1505,8 +2314,8 @@ return { SCENES };
 })();
 
 // ---- public/wheel-view.js
-const __m7 = (() => {
-const { SCENES } = __m8;
+const __m8 = (() => {
+const { SCENES } = __m9;
 // Word Wheel on the phone: the scene with its little crossword, the word you're spelling, and the
 // letter wheel. Drag across the letters and let go to send the word; or tap letters one by one and
 // tap ✓ in the middle. Keyboards type too (letters, Enter, Backspace, space to shuffle).
@@ -1938,17 +2747,18 @@ return { drawWheel, shuffleWheel, wheelKey };
 const __m1 = (() => {
 const { cardHTML } = __m2;
 const { clock } = __m3;
-const { bestDrop, cardMoves, maxRun } = __m4;
-const { shift, canMove } = __m5;
-const { characterSVG, characterById } = __m6;
-const { drawWheel, wheelKey } = __m7;
+const { bestDrop, cardMoves, maxRun, val } = __m4;
+const { patienceDrop, pyrOpen, pyrIndex, pyrRow, tpOpen, acesMoves, accordionMoves, clockSpot, clockName } = __m5;
+const { shift, canMove } = __m6;
+const { characterSVG, characterById } = __m7;
+const { drawWheel, wheelKey } = __m8;
 // Solo puzzles on the phone: draws your puzzle, runs the race clock and sends one move at a time.
 // The board lives outside the normal re-render (like Saucer Shootout's sky), so pieces keep their
 // elements between updates and glide to their new spots instead of jumping.
 
 const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ICON = { klondike: '♠', freecell: '♦', spider: '🕷', 'hive-hunt': '🐝', 'number-place': '#', 'slide-puzzle': '▦', 'chip-stack': '◎', 'word-wheel': '🔤' };
+const ICON = { klondike: '♠', freecell: '♦', spider: '🕷', pyramid: '🔺', tripeaks: '⛰', 'golf-solitaire': '⛳', clock: '🕰', 'aces-up': '🂡', yukon: '♥', 'forty-thieves': '♣', accordion: '🪗', 'hive-hunt': '🐝', 'number-place': '#', 'slide-puzzle': '▦', 'chip-stack': '◎', 'word-wheel': '🔤' };
 
 let root = null, topEl, board, tools, over, C = null, send = null, offset = 0, timer = 0, gameKey = '';
 let els = new Map();      // key -> element (cards, chips, tiles)
@@ -1956,6 +2766,9 @@ let pending = null;       // a dropped drag waiting for the server
 let lastTap = -1;         // last tapped spot (for ripples and shakes)
 let hiveMode = 'dig', npSel = -1, pencil = false, notes = {}, seenFlash = 0, cheered = false, local = null;
 let ro = null;
+let pick = null;         // a card tapped first, waiting for its partner (Pyramid) or its landing spot (Accordion)
+const TABLEAU = ['klondike', 'freecell', 'spider', 'yukon', 'forty'];
+const PATIENCE = ['pyramid', 'tripeaks', 'golf', 'clock', 'acesup', 'accordion'];
 
 /** Put the puzzle into host (an empty div from the table screen) and keep it in step with c. */
 function mountSolo(host, c, sendAction, extra = {}) {
@@ -1968,10 +2781,12 @@ function mountSolo(host, c, sendAction, extra = {}) {
   if (!C || C.seed !== c.seed || (c.serverNow !== C.serverNow && (o > offset || Math.abs(o - offset) > 5000))) offset = o;
   const key = `${c.game}:${c.seed}`;
   if (key !== gameKey) {
-    gameKey = key; board.innerHTML = ''; els.clear(); npSel = -1; pencil = false; hiveMode = 'dig'; cheered = false; local = null; seenFlash = c.flash?.n || 0;
+    gameKey = key; board.innerHTML = ''; els.clear(); pick = null; npSel = -1; pencil = false; hiveMode = 'dig'; cheered = false; local = null; seenFlash = c.flash?.n || 0;
     try { notes = JSON.parse(localStorage.getItem(`hr.notes.${c.seed}`) || '{}'); } catch { notes = {}; }
     root.className = `solo g-${c.game}`;
   }
+  // A new position from the server drops a half-made pick; a repaint of the same one (a hint) keeps it.
+  if (!C || C.mine?.moves !== c.mine?.moves) pick = null;
   C = { ...c, extra };
   pending = null;
   local = null;
@@ -2061,6 +2876,20 @@ function drawTools() {
     h = '<button class="btn gold" data-t="auto">Send every card home</button>';
   } else if (C.game === 'freecell') {
     h = `<span class="cnt">Move up to ${v.max} ${v.max === 1 ? 'card' : 'cards'} at once</span>`;
+  } else if (C.game === 'pyramid') {
+    h = `<span class="cnt">${v.passes > 1 ? `Turn ${v.pass} of ${v.passes} · ` : ''}Pairs that make 13</span>`;
+  } else if (C.game === 'tripeaks') {
+    h = `<span class="cnt mono">${v.score} ${Math.abs(v.score) === 1 ? 'point' : 'points'}${v.streak > 1 ? ` · ${v.streak} in a row` : ''}</span>`;
+  } else if (C.game === 'golf-solitaire') {
+    h = `<span class="cnt">${v.wrap ? 'King and ace touch' : 'Nothing goes on a king'}</span>`;
+  } else if (C.game === 'clock') {
+    h = `<span class="cnt">Kings out: ${v.up[12].length} of 4</span>`;
+  } else if (C.game === 'aces-up') {
+    h = `<span class="cnt">${v.stock ? `${v.stock / 4} ${v.stock === 4 ? 'deal' : 'deals'} left` : 'Last cards: clear what you can'}</span>`;
+  } else if (C.game === 'forty-thieves') {
+    h = `<span class="cnt">One card at a time · ${v.stock} to turn</span>`;
+  } else if (C.game === 'accordion') {
+    h = '<span class="cnt">Same suit or number · one or three back</span>';
   } else if (C.game === 'slide-puzzle' && v.pic) {
     // Picture boards: the finished picture, small, so a little one knows what to make.
     h = `<span class="slgoal"><span class="gpic" style="background:${picBg()}">${picSVG()}</span>Make the picture!</span>`;
@@ -2155,7 +2984,8 @@ function toastIn(text) {
 function drawBoard() {
   const v = local || C.mine;
   if (!v) { board.innerHTML = ''; els.clear(); return; }
-  if (v.kind === 'klondike' || v.kind === 'freecell' || v.kind === 'spider') return drawCards(v);
+  if (TABLEAU.includes(v.kind)) return drawCards(v);
+  if (PATIENCE.includes(v.kind)) return drawPatience(v);
   if (v.kind === 'hive-hunt') return drawHive(v);
   if (v.kind === 'number-place') return drawNumbers(v);
   if (v.kind === 'slide-puzzle') return drawSlide(v);
@@ -2200,6 +3030,21 @@ function sweep(keep) {
 }
 
 // ------------------------------------------------------------------ cards
+/** Draws one card as a keyed piece: it keeps its element between updates and glides to its new place. */
+function putter(keep) {
+  return (key, card, x, y, z, extra = {}) => {
+    keep.add(key);
+    const face = card.back ? cardHTML(null, { emb: false }) : cardHTML(card);
+    const [el, fresh] = piece(key, face, `sp ${card.back ? 'down' : 'up'} ${extra.cls || ''}`);
+    el.dataset.from = extra.from || ''; el.dataset.n = extra.n || ''; el.dataset.tap = extra.tap || '';
+    // A card bigger or smaller than the rest of the board (the draw pile under a pyramid).
+    if (extra.size) { el.style.setProperty('--card-w', `${extra.size[0]}px`); el.style.setProperty('--card-h', `${extra.size[1]}px`); el.style.setProperty('--cs', `${extra.size[0] / 64}`); } else if (el.style.getPropertyValue('--card-w')) { el.style.removeProperty('--card-w'); el.style.removeProperty('--card-h'); el.style.removeProperty('--cs'); }
+    if (pending?.keys.includes(key)) return el;
+    place(el, x, y, z, fresh ? extra.start : null);
+    if (fresh && !card.back && extra.flip && !reduce()) bump(el, 'flipin');
+    return el;
+  };
+}
 let geo = null;
 function cardGeo(v) {
   const W = board.clientWidth || 360, H = board.clientHeight || 560;
@@ -2223,17 +3068,26 @@ function drawCards(v) {
   const keep = new Set();
   const slots = [];
   const stockXY = [g.x(0), g.top];
-  const put = (key, card, x, y, z, extra = {}) => {
-    keep.add(key);
-    const face = card.back ? cardHTML(null, { emb: false }) : cardHTML(card);
-    const [el, fresh] = piece(key, face, `sp ${card.back ? 'down' : 'up'} ${extra.cls || ''}`);
-    el.dataset.from = extra.from || ''; el.dataset.n = extra.n || '';
-    if (pending?.keys.includes(key)) return;
-    place(el, x, y, z, fresh ? extra.start : null);
-    if (fresh && !card.back && extra.flip && !reduce()) bump(el, 'flipin');
-  };
+  const put = putter(keep);
   // Top row.
-  if (v.kind === 'klondike') {
+  if (v.kind === 'yukon') {
+    ['S', 'H', 'D', 'C'].forEach((s, i) => foundation(v, s, g.x(3 + i), put, slots));
+  } else if (v.kind === 'forty') {
+    // Ten columns leave narrow cards, so the draw pile and the turned-up pile sit below at thumb size (they are
+    // tapped 64 times a game); the eight home piles go across the top.
+    const bw = pileW(), bh = Math.round(bw * 1.4), py = g.H - bh - 8;
+    const sx = Math.round(g.W / 2 - bw - 7), wx = Math.round(g.W / 2 + 7);
+    g.foot = bh + 20;
+    slots.push(`<div class="slot stock" data-slot="stock" style="transform:translate(${sx}px,${py}px);width:${bw}px;height:${bh}px"></div>`);
+    for (let k = 0; k < Math.min(3, v.stock); k++) put(`s:${k}`, { back: true }, sx + k * 2, py - k * 2, 10 + k, { cls: 'stock', size: [bw, bh] });
+    if (v.stock) slots.push(`<div class="slot-n mono" style="transform:translate(${sx - 34}px,${py + bh / 2 - 8}px);width:30px;text-align:right">${v.stock}</div>`);
+    slots.push(`<div class="slot" style="transform:translate(${wx}px,${py}px);width:${bw}px;height:${bh}px"></div>`);
+    v.waste.forEach((c, i) => put(`c:${c.id}`, c, wx, py, 20 + i, { from: i === v.waste.length - 1 ? 'w' : '', n: 1, start: [sx, py], flip: true, size: [bw, bh], cls: i === v.waste.length - 1 ? 'tap' : '' }));
+    v.found.forEach((f, k) => {
+      slots.push(slot(g.x(1 + k), g.top, { S: '♠', H: '♥', D: '♦', C: '♣' }[f.s], `home s-${f.s}`));
+      if (f.top) put(`c:${f.top.id}`, f.top, g.x(1 + k), g.top, 30 + f.n, { cls: 'home' });
+    });
+  } else if (v.kind === 'klondike') {
     slots.push(slot(g.x(0), g.top, v.stock ? '' : '↻', 'stock'));
     for (let k = 0; k < Math.min(3, v.stock); k++) put(`s:${k}`, { back: true }, g.x(0) + k * 2, g.top - k * 2, 10 + k, { cls: 'stock' });
     const w = v.draw === 3 ? v.waste : v.waste.slice(-2);
@@ -2255,9 +3109,9 @@ function drawCards(v) {
     }
   }
   // Columns.
-  const avail = g.H - g.y0 - 4;
+  const avail = g.H - g.y0 - 4 - (g.foot || 0);
   v.tab.forEach((t, i) => {
-    slots.push(slot(g.x(i), g.y0, v.kind === 'klondike' ? 'K' : '', 'col'));
+    slots.push(slot(g.x(i), g.y0, v.kind === 'klondike' || v.kind === 'yukon' ? 'K' : '', 'col'));
     const downs = t.filter((c) => c.back).length, ups = t.length - downs;
     const dOff = Math.max(5, Math.round(g.ch * 0.13));
     // Spread a column to use the room there is: roomy when short, squeezed (never below 16%) when long.
@@ -2284,12 +3138,291 @@ function foundation(v, s, x, put, slots) {
   if (f.top) put(`c:${f.top.id}`, f.top, x, geo.top, 30 + f.n, { cls: 'home' });
 }
 
+// ------------------------------------------------------------------ Pyramid, TriPeaks, Golf, Clock, Aces Up, Accordion
+// These are tap games: no dragging. Every card is a keyed piece, so a played card glides to its pile, and a card
+// that leaves the table slides to the "gone" corner and fades.
+const top = (a) => a[a.length - 1];
+function layer(cls) {
+  let el = board.querySelector(`.${cls}`);
+  if (!el) { el = document.createElement('div'); el.className = cls; if (cls === 'slots') board.prepend(el); else board.appendChild(el); }
+  return el;
+}
+/** The biggest card that fits: cols across, and tall cards-high (plus px of other things) down. */
+function fitCard(cols, tall, px, o = {}) {
+  const W = board.clientWidth || 360, H = board.clientHeight || 560;
+  const gap = o.gap ?? Math.max(2, Math.min(10, Math.round(W * 0.012)));
+  const edge = o.edge ?? Math.max(gap, 10);
+  const ratio = o.ratio || 1.4;
+  let cw = Math.min(o.max || 92, Math.floor((W - edge * 2 - gap * (cols - 1)) / cols));
+  cw = Math.max(o.min || 22, Math.min(cw, Math.floor((H - px) / (tall * ratio))));
+  const ch = Math.round(cw * ratio);
+  board.style.setProperty('--card-w', `${cw}px`);
+  board.style.setProperty('--card-h', `${ch}px`);
+  board.style.setProperty('--cs', `${cw / 64}`);
+  return { W, H, gap, edge, cw, ch, ox: Math.round((W - (cw * cols + gap * (cols - 1))) / 2) };
+}
+/** The draw pile's card width: thumb-sized, a little smaller on a short board. */
+const pileW = () => { const W = board.clientWidth || 360, H = board.clientHeight || 560; return Math.max(H < 400 ? 44 : 46, Math.min(72, Math.floor(W / 6))); };
+const sized = (x, y, w, h, html, cls, tap = '') => `<div class="slot ${cls}" ${tap ? `data-tap="${tap}"` : ''} style="transform:translate(${x}px,${y}px);width:${w}px;height:${h}px">${html}</div>`;
+/** Cards that left the table slide to xy and fade; everything else goes the usual way. */
+function sweepTo(keep, xy) {
+  for (const [k, el] of els) if (!keep.has(k)) {
+    els.delete(k);
+    if (reduce() || !xy || !k.startsWith('c:')) { if (reduce()) el.remove(); else { el.style.zIndex = 0; setTimeout(() => el.remove(), 320); } continue; }
+    el.classList.add('gone'); el.style.zIndex = 940;
+    el.style.transform = `translate(${xy[0]}px,${xy[1]}px)`;
+    setTimeout(() => el.remove(), 340);
+  }
+}
+
+function drawPatience(v) {
+  if (v.kind === 'pyramid') return drawPyramid(v);
+  if (v.kind === 'tripeaks') return drawPeaks(v);
+  if (v.kind === 'golf') return drawGolf(v);
+  if (v.kind === 'clock') return drawClock(v);
+  if (v.kind === 'acesup') return drawAces(v);
+  if (v.kind === 'accordion') return drawAccordion(v);
+}
+
+/** The draw pile and the turned-up pile under the table, drawn big enough for a thumb. */
+function drawPiles(v, g, y, put, slots, o = {}) {
+  const bw = pileW(), bh = Math.round(bw * 1.4);
+  const mid = o.button ? 56 : 14;
+  const sx = Math.round(g.W / 2 - bw - mid / 2), wx = Math.round(g.W / 2 + mid / 2);
+  const size = [bw, bh];
+  slots.push(sized(sx, y, bw, bh, v.stock ? '' : o.again ? '↻' : '', 'stock', 'draw'));
+  if (o.faceUp) {
+    // Pyramid: the top card of the draw pile is face up and can be paired.
+    if (v.stock > 1) put('s:0', { back: true }, sx - 2, y - 2, 10, { size, cls: 'stock' });
+    if (v.stockTop) put(`c:${v.stockTop.id}`, v.stockTop, sx, y, 20, { size, tap: 'p:s', cls: `tap ${pick === 's' ? 'lift' : ''}` });
+  } else for (let k = 0; k < Math.min(3, v.stock); k++) put(`s:${k}`, { back: true }, sx + k * 2, y - k * 2, 10 + k, { size, cls: 'stock', tap: 'draw' });
+  slots.push(`<div class="slot-n mono" style="transform:translate(${sx - 34}px,${y + bh / 2 - 8}px);width:30px;text-align:right">${v.stock || ''}</div>`);
+  if (!o.faceUp || !v.waste.length) slots.push(sized(wx, y, bw, bh, '', 'pile'));
+  v.waste.forEach((c, i) => {
+    const last = i === v.waste.length - 1;
+    put(`c:${c.id}`, c, wx, y, 30 + i, { size, start: o.faceUp ? null : [sx, y], flip: !o.faceUp, tap: last && o.faceUp ? 'p:w' : '', cls: last && o.faceUp ? `tap ${pick === 'w' ? 'lift' : ''}` : '' });
+  });
+  if (o.button) slots.push(`<button class="solo-next" data-tap="draw" style="transform:translate(${Math.round(g.W / 2 - 22)}px,${y + Math.round(bh / 2) - 22}px)" aria-label="Next card" ${o.can ? '' : 'disabled'}>${v.stock ? '▸' : '↻'}</button>`);
+  return { sx, wx, bw, bh };
+}
+
+function drawPyramid(v) {
+  const step = 0.5;
+  const bh0 = Math.round(pileW() * 1.4);
+  const g = fitCard(7, 1 + 6 * step, bh0 + 36, { max: 72 });
+  const keep = new Set(), slots = [], put = putter(keep);
+  const y0 = 6, dy = Math.round(g.ch * step);
+  for (let i = 0; i < 28; i++) {
+    const c = v.pyr[i];
+    if (!c) continue;
+    const r = pyrRow(i), k = i - pyrIndex(r, 0);
+    const open = pyrOpen(v.pyr, i);
+    put(`c:${c.id}`, c, Math.round(g.ox + (k - r / 2 + 3) * (g.cw + g.gap)), y0 + r * dy, 100 + r * 10 + k, { tap: open ? `p:p${i}` : '', cls: open ? `tap ${pick === `p${i}` ? 'lift' : ''}` : 'shut' });
+  }
+  const py = y0 + 6 * dy + g.ch + 16;
+  const canTurn = v.stock > 0 || (v.wasteCount > 0 && v.pass < v.passes);
+  const b = drawPiles(v, g, py, put, slots, { faceUp: true, button: true, can: canTurn, again: v.pass < v.passes });
+  layer('slots').innerHTML = slots.join('');
+  sweepTo(keep, [g.W - b.bw - 8, py]);
+}
+
+function drawPeaks(v) {
+  const step = 0.55;
+  const narrow = (board.clientWidth || 360) < 520;
+  const bh0 = Math.round(pileW() * 1.4);
+  const g = fitCard(10, 1 + 3 * step, bh0 + 40, { max: 64, gap: narrow ? 2 : undefined, edge: narrow ? 4 : undefined, ratio: (board.clientWidth || 360) < 350 ? 1.5 : 1.4 });
+  const keep = new Set(), slots = [], put = putter(keep);
+  const y0 = 6, dy = Math.round(g.ch * step), u = g.cw + g.gap;
+  const xOf = (i) => {
+    if (i < 3) return i * 3 + 1.5;
+    if (i < 9) { const j = i - 3; return Math.floor(j / 2) * 3 + (j % 2) + 1; }
+    if (i < 18) return i - 9 + 0.5;
+    return i - 18;
+  };
+  const rowOf = (i) => (i < 3 ? 0 : i < 9 ? 1 : i < 18 ? 2 : 3);
+  const py = y0 + 3 * dy + g.ch + 18;
+  for (let i = 0; i < 28; i++) {
+    const c = v.tab[i];
+    if (!c) continue;
+    const open = !c.back && tpOpen(v.tab, i);
+    put(c.back ? `d:${i}` : `c:${c.id}`, c, Math.round(g.ox + xOf(i) * u), y0 + rowOf(i) * dy, 100 + rowOf(i) * 12 + i, { tap: open ? `play:${i}` : '', flip: true, cls: open ? 'tap' : c.back ? '' : 'shut' });
+  }
+  drawPiles(v, g, py, put, slots);
+  layer('slots').innerHTML = slots.join('');
+  sweepTo(keep, null);
+}
+
+function drawGolf(v) {
+  const off = 0.4;
+  const bh0 = Math.round(pileW() * 1.4);
+  const g = fitCard(7, 1 + 4 * off, bh0 + 40, { max: 76 });
+  const keep = new Set(), slots = [], put = putter(keep);
+  const y0 = 6, dy = Math.round(g.ch * off);
+  v.tab.forEach((t, i) => {
+    const x = g.ox + i * (g.cw + g.gap);
+    slots.push(sized(x, y0, g.cw, g.ch, '', 'col'));
+    t.forEach((c, k) => put(`c:${c.id}`, c, x, y0 + k * dy, 100 + k, { tap: `play:${i}`, cls: k === t.length - 1 ? 'tap' : '' }));
+  });
+  drawPiles(v, g, y0 + 4 * dy + g.ch + 18, put, slots);
+  layer('slots').innerHTML = slots.join('');
+  sweepTo(keep, null);
+}
+
+const CLOCK_MARK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+function drawClock(v) {
+  const W = board.clientWidth || 360, H = board.clientHeight || 560;
+  const edge = 8, lift = 6;
+  // Twelve piles on an oval, as big as they go with no two next-door piles touching.
+  let cw = 66, ch = 0, rx = 0, ry = 0;
+  do {
+    cw--;
+    ch = Math.round(cw * 1.4);
+    const tall = (H - 2 * edge - ch - lift) / 2;
+    rx = Math.min(W / 2 - edge - cw / 2, tall * 1.3); ry = Math.min(tall, rx * 1.6); // an oval, never a flat or a thin one
+    const apart = (a, b) => rx * a >= cw + 4 || ry * b >= ch + lift + 4;
+    if (apart(0.5, 0.134) && apart(0.366, 0.366) && apart(0.134, 0.5)) break;
+  } while (cw > 26);
+  board.style.setProperty('--card-w', `${cw}px`); board.style.setProperty('--card-h', `${ch}px`); board.style.setProperty('--cs', `${cw / 64}`);
+  const cx = W / 2, cy = Math.min(H / 2 + lift / 2, edge + lift + ch / 2 + ry);
+  const keep = new Set(), slots = [], marks = [], put = putter(keep);
+  const at = (i) => (i === 12 ? [Math.round(cx - cw / 2), Math.round(cy - ch / 2)] : [Math.round(cx + rx * Math.sin(((i + 1) / 6) * Math.PI) - cw / 2), Math.round(cy - ry * Math.cos(((i + 1) / 6) * Math.PI) - ch / 2)]);
+  const want = v.cur ? clockSpot(v.cur) : -1;
+  for (let i = 0; i < 13; i++) {
+    const [x, y] = at(i);
+    slots.push(sized(x, y, cw, ch, '', 'pile', `put:${i}`));
+    const downs = v.piles[i], ups = v.up[i];
+    // The cards put here show their face; the edges above them are the cards of this pile still face down.
+    ups.forEach((c, k) => put(`c:${c.id}`, c, x, y, 50 + k, { tap: `put:${i}`, cls: k === ups.length - 1 ? 'tap' : '' }));
+    for (let k = 0; k < downs; k++) put(`d:${i}:${k}`, { back: true }, x, y - (ups.length ? 2 * (downs - k) : 2 * k), ups.length ? 10 + k : 30 + k, { tap: `put:${i}`, cls: !ups.length && k === downs - 1 ? 'tap' : '' });
+    marks.push(`<span class="ck ${i === want && C.extra?.simple ? 'want' : ''}" style="transform:translate(${x + cw - 22}px,${y - 8}px)">${CLOCK_MARK[i]}</span>`);
+  }
+  if (v.cur) {
+    // The turned-up card stands proud of the pile it came from until it is put in its place.
+    const [x, y] = at(v.from);
+    const nx = v.from === 12 ? x : Math.round(x + (cx - cw / 2 - x) * 0.34), ny = v.from === 12 ? y + Math.round(ch * 0.5) : Math.round(y + (cy - ch / 2 - y) * 0.34);
+    put(`c:${v.cur.id}`, v.cur, nx, ny, 700, { tap: 'cur', flip: true, start: [x, y], cls: 'tap lift cur' });
+  }
+  layer('slots').innerHTML = slots.join('');
+  layer('marks').innerHTML = marks.join('');
+  sweepTo(keep, null);
+}
+
+function drawAces(v) {
+  const W = board.clientWidth || 360, H = board.clientHeight || 560;
+  const bw = pileW(), bh = Math.round(bw * 1.4);
+  const longest = Math.max(1, ...v.tab.map((t) => t.length));
+  const g = fitCard(4, 1.6, bh + 40, { max: 84 });
+  const keep = new Set(), slots = [], put = putter(keep);
+  const y0 = 6, py = H - bh - 10;
+  const room = py - 14 - y0 - g.ch;
+  const dy = longest > 1 ? Math.max(8, Math.min(Math.round(g.ch * 0.3), Math.floor(room / (longest - 1)))) : 0;
+  const sx = Math.round(W / 2 - bw - 20), gx = Math.round(W / 2 + 20);
+  v.tab.forEach((t, i) => {
+    const x = g.ox + i * (g.cw + g.gap);
+    slots.push(sized(x, y0, g.cw, g.ch, '', 'col'));
+    t.forEach((c, k) => put(`c:${c.id}`, c, x, y0 + k * dy, 100 + k, { tap: `drop:${i}`, start: [sx, py], cls: k === t.length - 1 ? 'tap' : '' }));
+  });
+  slots.push(sized(sx, py, bw, bh, '', 'stock', 'deal'));
+  for (let k = 0; k < Math.min(3, v.stock / 4); k++) put(`s:${k}`, { back: true }, sx + k * 2, py - k * 2, 10 + k, { size: [bw, bh], cls: 'stock', tap: 'deal' });
+  slots.push(`<div class="slot-n mono" style="transform:translate(${sx - 34}px,${py + bh / 2 - 8}px);width:30px;text-align:right">${v.stock || ''}</div>`);
+  slots.push(sized(gx, py, bw, bh, v.gone ? `<span class="gone-n mono">${v.gone}</span>` : '', 'pile out'));
+  layer('slots').innerHTML = slots.join('');
+  sweepTo(keep, [gx, py]);
+}
+
+function drawAccordion(v) {
+  const W = board.clientWidth || 360, H = board.clientHeight || 560;
+  // As few cards across as still fit the height: bigger cards, more rows.
+  let cols = 6, cw = 0, ch = 0, gap = 4;
+  for (; cols <= 13; cols++) {
+    gap = cols > 8 ? 2 : 5;
+    cw = Math.min(72, Math.floor((W - (cols > 8 ? 8 : 16) - gap * (cols - 1)) / cols)); ch = Math.round(cw * 1.4);
+    if (Math.ceil(52 / cols) * (ch + 6) + 4 <= H) break;
+  }
+  board.style.setProperty('--card-w', `${cw}px`); board.style.setProperty('--card-h', `${ch}px`); board.style.setProperty('--cs', `${cw / 64}`);
+  const ox = Math.round((W - (cw * cols + gap * (cols - 1))) / 2);
+  const keep = new Set(), put = putter(keep);
+  const ms = live() ? accordionMoves(v) : [];
+  const targets = pick != null ? ms.filter((m) => m.i === pick).map((m) => m.i - m.k) : [];
+  v.piles.forEach((p, i) => {
+    put(`c:${p.top.id}`, p.top, ox + (i % cols) * (cw + gap), 4 + Math.floor(i / cols) * (ch + 6), 100 + i, { tap: `acc:${i}`, cls: `tap ${pick === i ? 'lift' : ''} ${targets.includes(i) ? 'land' : ''}` });
+  });
+  layer('slots').innerHTML = '';
+  sweepTo(keep, null);
+}
+
+function patienceDown(e, v) {
+  const el = e.target.closest('[data-tap]');
+  const tap = el?.dataset.tap;
+  if (!tap) return;
+  e.preventDefault();
+  const shake = (...list) => { for (const x of list) if (x) bump(x, 'shake'); };
+  const cardEl = (c) => (c ? els.get(`c:${c.id}`) : null);
+  if (tap === 'draw') { pick = null; if (el.disabled) return; return act({ t: 'draw' }); }
+  if (tap === 'deal') return v.stock ? act({ t: 'deal' }) : shake(el);
+  const [kind, arg] = tap.split(':');
+  if (v.kind === 'pyramid' && kind === 'p') {
+    const cardAt = (a) => (a === 's' ? v.stockTop : a === 'w' ? top(v.waste) : v.pyr[Number(a.slice(1))]);
+    const c = cardAt(arg);
+    if (!c) return;
+    if (val(c) === 13) { pick = null; return act({ t: 'pair', a: arg }); }
+    const first = pick != null ? cardAt(pick) : null;
+    if (!first || pick === arg) { pick = pick === arg ? null : arg; return drawBoard(); }
+    if (val(first) + val(c) === 13) { const a = pick; pick = null; return act({ t: 'pair', a, b: arg }); }
+    toastIn(`${first.r} and ${c.r} make ${val(first) + val(c)}, not 13`);
+    pick = arg; drawBoard(); shake(cardEl(first), cardEl(c));
+    return;
+  }
+  if ((v.kind === 'tripeaks' || v.kind === 'golf') && kind === 'play') {
+    const i = Number(arg);
+    const c = v.kind === 'golf' ? top(v.tab[i]) : v.tab[i];
+    const w = top(v.waste);
+    const d = c && w ? Math.abs(val(c) - val(w)) : 0;
+    const wrap = v.kind === 'tripeaks' || v.wrap;
+    if (c && (d === 1 || (wrap && d === 12)) && !(v.kind === 'golf' && !v.wrap && w.r === 'K')) return act({ t: 'play', i });
+    shake(cardEl(c));
+    if (c && w) toastIn(v.kind === 'golf' && !v.wrap && w.r === 'K' ? 'Nothing goes on a king. Tap the draw pile.' : `The ${c.r} is not one higher or one lower than the ${w.r}`);
+    return;
+  }
+  if (v.kind === 'clock') {
+    if (!v.cur) return;
+    const want = clockSpot(v.cur);
+    if (kind === 'cur' || Number(arg) === want) return act({ t: 'put', to: want });
+    shake(el);
+    toastIn(want === 12 ? 'A king goes in the middle' : `The ${v.cur.r} goes at ${clockName(want)}`);
+    return;
+  }
+  if (v.kind === 'acesup' && kind === 'drop') {
+    const i = Number(arg);
+    const mv = acesMoves(v).find((m) => (m.t === 'drop' && m.i === i) || (m.t === 'mv' && m.from === `t${i}`));
+    if (mv) return act(mv);
+    const c = top(v.tab[i]);
+    shake(cardEl(c));
+    if (c) toastIn(`The ${c.r}${{ S: '♠', H: '♥', D: '♦', C: '♣' }[c.s]} stays: no higher ${{ S: '♠', H: '♥', D: '♦', C: '♣' }[c.s]} is showing`);
+    return;
+  }
+  if (v.kind === 'accordion' && kind === 'acc') {
+    const i = Number(arg);
+    const ms = accordionMoves(v);
+    if (pick != null && pick !== i) {
+      const mv = ms.find((m) => m.i === pick && m.i - m.k === i);
+      if (mv) { pick = null; return act(mv); }
+    }
+    const mine = ms.filter((m) => m.i === i);
+    if (pick === i) { pick = null; return drawBoard(); }
+    if (mine.length === 1) { pick = null; return act(mine[0]); }
+    if (mine.length === 2) { pick = i; return drawBoard(); }
+    pick = null; drawBoard(); shake(els.get(`c:${v.piles[i].top.id}`));
+  }
+}
+
 // ------------------------------------------------------------------ pointer: tap or drag
 let dragging = null;
 function down(e) {
   if (!live()) return;
   const v = C.mine;
-  if (v.kind === 'klondike' || v.kind === 'freecell' || v.kind === 'spider') return cardDown(e, v);
+  if (TABLEAU.includes(v.kind)) return cardDown(e, v);
+  if (PATIENCE.includes(v.kind)) return patienceDown(e, v);
   if (v.kind === 'chip-stack') return swipeDown(e);
   const cell = e.target.closest('[data-i]');
   if (!cell) return;
@@ -2303,7 +3436,7 @@ function cardDown(e, v) {
   const el = e.target.closest('.sp');
   if (el?.classList.contains('stock') || (!el && e.target.closest('[data-slot="stock"]'))) {
     e.preventDefault();
-    if (v.kind === 'klondike') act({ t: 'draw' }); else if (v.kind === 'spider') act({ t: 'deal' });
+    if (v.kind === 'klondike' || v.kind === 'forty') act({ t: 'draw' }); else if (v.kind === 'spider') act({ t: 'deal' });
     return;
   }
   if (!el || !el.dataset.from) return;
@@ -2330,7 +3463,7 @@ function cardDown(e, v) {
     const d = dragging; dragging = null;
     for (const k of d.keys) { const pe = els.get(k); if (pe) { pe.style.transition = ''; pe.classList.remove('lift'); } }
     if (!d.moved) {
-      const mv = bestDrop(v, v.kind, d.from, d.n);
+      const mv = v.kind === 'yukon' || v.kind === 'forty' ? patienceDrop(v, d.from, d.n) : bestDrop(v, v.kind, d.from, d.n);
       if (mv) act(mv); else for (const k of d.keys) bump(els.get(k), 'shake');
       return;
     }
@@ -2356,10 +3489,12 @@ function dropTarget(ev, v) {
   const x = ev.clientX - b.left, y = ev.clientY - b.top;
   const i = Math.max(0, Math.min(geo.n - 1, Math.floor((x - geo.ox + geo.gap / 2) / (geo.cw + geo.gap))));
   if (y < geo.y0 - 4) {
-    if (v.kind === 'klondike' && i >= 3) return 'f';
+    if ((v.kind === 'klondike' || v.kind === 'yukon') && i >= 3) return 'f';
+    if (v.kind === 'forty') return 'f';
     if (v.kind === 'freecell') return i >= 4 ? 'f' : `c${i}`;
     return null;
   }
+  if (geo.foot && y > geo.H - geo.foot) return null; // let go over the draw pile: the card goes back
   return `t${i}`;
 }
 
@@ -2579,7 +3714,7 @@ return { mountSolo, unmountSolo, _test };
 })();
 
 // ---- public/solo-hive.js
-const __m9 = (() => {
+const __m10 = (() => {
 const { SoloError, seeded } = __m3;
 // Hive Hunt: uncover every safe patch of the meadow without poking a hidden beehive.
 // A number tells how many hives touch that patch (corners count). Shared by server and phones.
@@ -2711,7 +3846,7 @@ return { SIZES, STING_SECONDS, around, hive, hiveHint };
 })();
 
 // ---- public/solo-numbers.js
-const __m10 = (() => {
+const __m11 = (() => {
 const { SoloError, seeded, shuffled } = __m3;
 // Number Place: fill the grid so every row, every column and every box has each number once.
 // Sizes: 4×4 (boxes of 2×2, for little ones), 6×6 (2×3) and 9×9 (3×3). Every puzzle has exactly
@@ -2829,7 +3964,7 @@ return { GRIDS, WRONG_SECONDS, countSolutions, numbers, peersOf };
 })();
 
 // ---- public/solo-slide.js
-const __m11 = (() => {
+const __m12 = (() => {
 const { SoloError, seeded } = __m3;
 // Slide Puzzle: slide the tiles back into order, 1 in the top left, gap in the bottom right.
 // Tap any tile in the gap's row or column and the whole line slides. Shared by server and phones.
@@ -2961,7 +4096,7 @@ return { BOARDS, solveSlide, slide };
 })();
 
 // ---- public/wheel-bank.js
-const __m13 = (() => {
+const __m14 = (() => {
 
 // Word Wheel letter sets: GENERATED by scripts/word-wheel/build-bank.mjs from the word lists in
 // server/games/words (Wordnik, MIT; everyday words hand-written for House Rules). Don't edit by hand.
@@ -2972,10 +4107,10 @@ return { WHEEL_BANK };
 })();
 
 // ---- public/solo-wheel.js
-const __m12 = (() => {
+const __m13 = (() => {
 const { SoloError, seeded, shuffled, hashSeed } = __m3;
-const { WHEEL_BANK } = __m13;
-const { SCENES } = __m8;
+const { WHEEL_BANK } = __m14;
+const { SCENES } = __m9;
 // Word Wheel: a ring of letters and a little crossword. Drag across the letters (or tap them) to
 // spell a word; words on the board fill in, other real words go in the bonus jar, and every few
 // bonus words earn a free hint. Shared by the server, House Rules phones and the scorekeeper.
@@ -3226,19 +4361,22 @@ return { JAR, COST, SIZES, sceneFor, lettersForLevel, layout, wheel, levelSeed }
 // ---- scripts/scorekeeper-solo/entry.js
 const __m0 = (() => {
 const { mountSolo, unmountSolo } = __m1;
-const { hive } = __m9;
-const { numbers } = __m10;
-const { slide } = __m11;
-const { chips } = __m5;
+const { hive } = __m10;
+const { numbers } = __m11;
+const { slide } = __m12;
+const { chips } = __m6;
 const { klondike, freecell, spider } = __m4;
-const { wheel } = __m12;
+const { pyramid, tripeaks, golf, clockGame, acesUp, yukon, fortyThieves, accordion } = __m5;
+const { wheel } = __m13;
 // The scorekeeper's "Play on this phone" puzzles: Hive Hunt, Number Place, Slide Puzzle,
 // Chip Stack and Word Wheel, on the very same rules and board as House Rules. Built into the scorekeeper's
 // solo-puzzles.js by scripts/scorekeeper-solo/build.mjs; don't edit that copy by hand.
 // window.SoloPuzzles.play(container, { game, options, seed, limit, onDone(result) })
 //   result: { solved, secs, prog, of, label, points }
 
-const ENGINES = { 'hive-hunt': hive, 'number-place': numbers, 'slide-puzzle': slide, 'chip-stack': chips, 'word-wheel': wheel, klondike, freecell, spider };
+const ENGINES = { 'hive-hunt': hive, 'number-place': numbers, 'slide-puzzle': slide, 'chip-stack': chips, 'word-wheel': wheel, klondike, freecell, spider,
+  // The Dec 10 solitaires, under their House Rules ids (tally only in the scorekeeper, like the three above).
+  pyramid, tripeaks, 'golf-solitaire': golf, clock: clockGame, 'aces-up': acesUp, yukon, 'forty-thieves': fortyThieves, accordion };
 
 /** Points for the scorekeeper: a finish scores 100 plus every second left; otherwise 1 per percent done. Chip Stack scores its points. */
 function pointsFor(game, r, limit) {

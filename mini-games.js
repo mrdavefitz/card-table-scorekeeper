@@ -2474,6 +2474,12 @@
     parcelPanic: { id: "parcel-panic", title: "Parcel Panic", button: "Dash", unit: 'points', tip: "Carry parcels to the chute of the same color.", rounds: [1,3,5], team: false },
     fortFriends: { id: "fort-friends", title: "Fort Friends", button: "Build", unit: 'points', tip: "Keep the gremlins out of the fort.", rounds: [1,3,5], team: false },
     shapeShifters: { id: "shape-shifters", title: "Shape Shifters", button: "Shift", unit: 'points', tip: "Hiders: Shift and hold still. Finder: Poke what looks wrong.", rounds: [1,3,5], team: false },
+    splashCannons: { id: "splash-cannons", title: "Splash Cannons", button: "Lob", unit: 'points', tip: "Soak the tanks on the other bank.", rounds: [1,3,5], hold: true, team: true },
+    cometScuffle: { id: "comet-scuffle", title: "Comet Scuffle", button: "Pop", unit: 'points', tip: "Pop ships and scoop their stardust.", rounds: [1,3,5], auto: true, team: false },
+    rubberBallRuckus: { id: "rubber-ball-ruckus", title: "Rubber Ball Ruckus", button: "Catch", unit: 'points', tip: "Throw, duck and catch.", rounds: [1,3,5], team: true },
+    fizzFight: { id: "fizz-fight", title: "Fizz Fight", button: "Squirt", unit: 'points', tip: "Soak your friends and grab their caps.", rounds: [1,3,5], hold: true, team: false },
+    treadTurf: { id: "tread-turf", title: "Tread Turf", button: "Fire", unit: 'points', tip: "Park on a pad to make it yours.", rounds: [1,3,5], team: true },
+    corkCarnival: { id: "cork-carnival", title: "Cork Carnival", button: "Pop", unit: 'points', tip: "Pop the tin ducks. Mind the skunks.", rounds: [1,3,5], auto: true, team: false },
   });
   /* ACTION-GAMES:END */
   function startMazeChase(key) {
@@ -2499,30 +2505,43 @@
             text: 'Gentle is good for little ones.',
             settingName: key + 'Speed',
             choices: [{ label: 'Gentle', value: 'gentle' }, { label: 'Normal', value: 'normal' }, { label: 'Fast', value: 'fast' }],
-            onChoose: function chooseSpeed(speed) { playMazeChase(session, key, rounds, speed); }
+            onChoose: function chooseSpeed(speed) {
+              /* Games whose button can press itself (House Rules' Auto switch, for the youngest): one more choice, for everyone at the screen. */
+              if (!info.auto) { playMazeChase(session, key, rounds, speed, false); return; }
+              session.showSetupChoice({
+                title: info.button + ' button',
+                text: 'Auto presses it by itself whenever it is ready. Good for little ones.',
+                settingName: key + 'Auto',
+                choices: [{ label: 'Press it yourself', value: 'press' }, { label: 'Auto', value: 'auto' }],
+                onChoose: function chooseAuto(choice) { playMazeChase(session, key, rounds, speed, choice === 'auto'); }
+              });
+            }
           });
         }
       });
     };
   }
 
-  function playMazeChase(session, key, rounds, speed) {
+  function playMazeChase(session, key, rounds, speed, auto) {
     const info = CHASE_INFO[key];
     session.buildEmptyScreen();
     session.sidePanelElement.appendChild(session.createMessageLine(info.tip + (session.players.length > 1
       ? ' Push your pad toward where you want to go.'
-      : ' On a keyboard: WASD to move, Space for ' + info.button + '.')));
+      : ' On a keyboard: WASD to move, Space for ' + info.button + '.') +
+      (info.hold ? ' Hold ' + info.button + ' to charge it, then let go.' : '')));
     window.MazeChase.play(session.boardAreaElement, {
       game: info.id,
       names: session.players.map(function nameOf(p) { return p.name; }),
-      rounds: rounds, speed: speed,
+      rounds: rounds, speed: speed, auto: auto === true,
       onDone: function finished(result) {
         session.buildEmptyScreen({ hasBoard: false });
         const best = Math.max.apply(null, result.points);
         const winners = result.winners.map(function nameAt(i) { return session.players[i].name; });
         const detail = (key === 'flagRaid' || info.team) && result.teams ? 'Blue ' + result.teams[0] + ' – ' + result.teams[1] + ' Gold.' : rounds + (rounds === 1 ? ' round.' : ' rounds.');
+        /* A team game: several winners with an uneven team score are one team that won together, not a tie. */
+        const teamWon = (key === 'flagRaid' || info.team) && result.teams && result.teams[0] !== result.teams[1];
         session.showFinishedResult({
-          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? ' tie' : ' wins') : 'A computer player won',
+          headline: winners.length ? winners.join(' & ') + (winners.length > 1 ? (teamWon ? ' win' : ' tie') : ' wins') : 'A computer player won',
           detail: detail,
           summary: winners.length ? winners.join(' & ') + ' won ' + info.title + ' with ' + best + ' ' + info.unit : info.title + ': a computer player won',
           pointsByPosition: result.points.slice()
@@ -3323,6 +3342,48 @@
       playerRange: [1, 4],
       description: "Hide and seek in disguise. Turn into a bush, a barrel or a crate and hold still. Up to 4 people round one screen; computer players fill in.",
       start: startMazeChase("shapeShifters")
+    },
+    {
+      key: "splashCannons",
+      title: "Splash Cannons",
+      playerRange: [1, 4],
+      description: "Lob water balloons over the pond and soak the other team. Hold to wind up, let go to lob. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("splashCannons")
+    },
+    {
+      key: "cometScuffle",
+      title: "Comet Scuffle",
+      playerRange: [1, 4],
+      description: "Little rocket ships in open space. Pop a ship and scoop the stardust it spills. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("cometScuffle")
+    },
+    {
+      key: "rubberBallRuckus",
+      title: "Rubber Ball Ruckus",
+      playerRange: [1, 4],
+      description: "Soft rubber balls in the gym. Throw one at the other team, or catch theirs. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("rubberBallRuckus")
+    },
+    {
+      key: "fizzFight",
+      title: "Fizz Fight",
+      playerRange: [1, 4],
+      description: "Shake your soda and spray your friends. Grab the bottle caps they drop. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("fizzFight")
+    },
+    {
+      key: "treadTurf",
+      title: "Tread Turf",
+      playerRange: [1, 4],
+      description: "Park your tank on the glowing pads to make them your color. Shove the other team off. Up to 4 people round one screen; computer players even the teams.",
+      start: startMazeChase("treadTurf")
+    },
+    {
+      key: "corkCarnival",
+      title: "Cork Carnival",
+      playerRange: [1, 4],
+      description: "The pop-gun stall at the fair. Pop the tin ducks before your friends do. Up to 4 people round one screen; computer players fill in.",
+      start: startMazeChase("corkCarnival")
     },
     /* ACTION-GAMES:END */
     {

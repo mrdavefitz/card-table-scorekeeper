@@ -5,7 +5,7 @@
 */
 (function () {
 'use strict';
-if (!document.getElementById('sk-chase-css')) { const st = document.createElement('style'); st.id = 'sk-chase-css'; st.textContent = ".sk-arena{display:flex;flex-direction:column;gap:8px;flex:1;height:min(86vh,900px);height:min(86dvh,900px);min-height:420px;background:#22283a;color:#f4f4f1;border-radius:16px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-arena .ska-row{display:flex;justify-content:space-between;gap:16px}\n.sk-arena .ska-row:empty{display:none}\n.sk-arena .ska-box{position:relative;flex:1;min-height:0;touch-action:none}\n.sk-arena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.sk-arena .ska-ctl{display:flex;align-items:center;gap:16px;touch-action:none}\n.sk-arena .ska-ctl.flip{transform:rotate(180deg)}\n.sk-arena .ska-ctl.swap{flex-direction:row-reverse}\n.sk-arena .ska-swap{margin-top:4px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(244,244,241,.12);color:#f4f4f1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}\n.sk-arena .ska-swap:active{transform:scale(.97)}\n.sk-arena .ska-row .ska-ctl:only-child{margin:0 auto}\n.sk-arena .ska-pad{width:96px;height:96px;border-radius:50%;background:rgba(244,244,241,.12);position:relative;flex:none;touch-action:none;box-shadow:inset 0 0 0 3px var(--c)}\n.sk-arena .ska-pad span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--c)}\n.sk-arena .ska-name{display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:15px;max-width:96px;overflow-wrap:anywhere;text-align:center}\n.sk-arena .ska-name b{font:500 20px ui-monospace,\"SF Mono\",Menlo,monospace;font-variant-numeric:tabular-nums}\n.sk-arena .ska-ctl.out .ska-name{opacity:.45}\n.sk-arena .ska-fire{width:88px;height:88px;border-radius:50%;border:0;background:#e8735f;color:#17181a;font-weight:700;font-size:18px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.25),0 8px 20px -8px rgba(232,115,95,.55);transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-fire.on{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}\n.sk-arena .ska-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:16px}\n.sk-arena .ska-count{font:300 88px/1 -apple-system,\"Segoe UI\",Inter,sans-serif;font-variant-numeric:tabular-nums}\n.sk-arena .ska-tip,.sk-arena .ska-banner{background:rgba(23,24,26,.82);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;max-width:90%;overflow-wrap:break-word}\n.sk-arena .ska-banner{font-size:20px;padding:12px 24px}\n@media (max-width:520px){.sk-arena .ska-pad{width:80px;height:80px}.sk-arena .ska-pad span{width:36px;height:36px;margin:-18px}.sk-arena .ska-fire{width:72px;height:72px;font-size:16px}.sk-arena .ska-ctl{gap:8px}}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-fire{transition:none}}\n.sk-arena .ska-pad{transition:transform 200ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-pad span{transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-pad.held,.sk-arena .ska-pad.held span{transition:none}\n.sk-arena .ska-ctl{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-pad,.sk-arena .ska-pad span{transition:none}}\n.sk-arena .ska-row .ska-ctl{flex:1 1 0;max-width:440px;justify-content:space-between}\n.sk-arena .ska-pad{z-index:1}\n.sk-arena .ska-fire{position:relative;z-index:2}\n.sk-arena .ska-ctl:has(.ska-pad.held) .ska-name{opacity:.3}\n.sk-arena .ska-ctl:has(.ska-pad.held) .ska-swap{pointer-events:none}\n/* Two players side by side on a phone (Dec 9): the pad, the name and the button did not fit across 390 px, so the\n   outer pad and button were cut off. The name moves to its own line above the pad and button, on one line. */\n.sk-arena .ska-n{max-width:100%;min-width:0}\n@media (max-width:520px){.sk-arena{min-width:0;max-width:100%;box-sizing:border-box}.sk-arena .ska-row{gap:8px}.sk-arena .ska-row .ska-ctl{min-width:0}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-ctl{flex-wrap:wrap;gap:4px 8px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-name{order:-1;flex:1 0 100%;flex-direction:row;justify-content:center;gap:8px;max-width:none;min-width:0;font-size:14px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-name b{flex:none}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-swap{margin-top:0;flex:none}}\n@media (max-width:440px){.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad{width:72px;height:72px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad span{width:34px;height:34px;margin:-17px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-fire{width:64px;height:64px;font-size:15px}}\n@media (max-width:359px){.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad{width:64px;height:64px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad span{width:30px;height:30px;margin:-15px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-fire{width:60px;height:60px;font-size:14px}}\n.sk-chase .ska-say{font-weight:600;font-size:14px;text-align:center;min-height:20px;color:#f4f4f1;overflow-wrap:anywhere}\n.sk-chase .ska-fire{font-size:16px}\n"; document.head.appendChild(st); }
+if (!document.getElementById('sk-chase-css')) { const st = document.createElement('style'); st.id = 'sk-chase-css'; st.textContent = ".sk-arena{display:flex;flex-direction:column;gap:8px;flex:1;height:min(86vh,900px);height:min(86dvh,900px);min-height:420px;background:#22283a;color:#f4f4f1;border-radius:16px;padding:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:-apple-system,\"Segoe UI\",Inter,Roboto,sans-serif}\n.sk-arena .ska-row{display:flex;justify-content:space-between;gap:16px}\n.sk-arena .ska-row:empty{display:none}\n.sk-arena .ska-box{position:relative;flex:1;min-height:0;touch-action:none}\n.sk-arena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}\n.sk-arena .ska-ctl{display:flex;align-items:center;gap:16px;touch-action:none}\n.sk-arena .ska-ctl.flip{transform:rotate(180deg)}\n.sk-arena .ska-ctl.swap{flex-direction:row-reverse}\n.sk-arena .ska-swap{margin-top:4px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(244,244,241,.12);color:#f4f4f1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}\n.sk-arena .ska-swap:active{transform:scale(.97)}\n.sk-arena .ska-row .ska-ctl:only-child{margin:0 auto}\n.sk-arena .ska-pad{width:96px;height:96px;border-radius:50%;background:rgba(244,244,241,.12);position:relative;flex:none;touch-action:none;box-shadow:inset 0 0 0 3px var(--c)}\n.sk-arena .ska-pad span{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--c)}\n.sk-arena .ska-name{display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:15px;max-width:96px;overflow-wrap:anywhere;text-align:center}\n.sk-arena .ska-name b{font:500 20px ui-monospace,\"SF Mono\",Menlo,monospace;font-variant-numeric:tabular-nums}\n.sk-arena .ska-ctl.out .ska-name{opacity:.45}\n.sk-arena .ska-fire{width:88px;height:88px;border-radius:50%;border:0;background:#e8735f;color:#17181a;font-weight:700;font-size:18px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.25),0 8px 20px -8px rgba(232,115,95,.55);transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-fire.on{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}\n.sk-arena .ska-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;padding:16px}\n.sk-arena .ska-count{font:300 88px/1 -apple-system,\"Segoe UI\",Inter,sans-serif;font-variant-numeric:tabular-nums}\n.sk-arena .ska-tip,.sk-arena .ska-banner{background:rgba(23,24,26,.82);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px;max-width:90%;overflow-wrap:break-word}\n.sk-arena .ska-banner{font-size:20px;padding:12px 24px}\n@media (max-width:520px){.sk-arena .ska-pad{width:80px;height:80px}.sk-arena .ska-pad span{width:36px;height:36px;margin:-18px}.sk-arena .ska-fire{width:72px;height:72px;font-size:16px}.sk-arena .ska-ctl{gap:8px}}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-fire{transition:none}}\n.sk-arena .ska-pad{transition:transform 200ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-pad span{transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}\n.sk-arena .ska-pad.held,.sk-arena .ska-pad.held span{transition:none}\n.sk-arena .ska-ctl{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}\n@media (prefers-reduced-motion: reduce){.sk-arena .ska-pad,.sk-arena .ska-pad span{transition:none}}\n.sk-arena .ska-row .ska-ctl{flex:1 1 0;max-width:440px;justify-content:space-between}\n.sk-arena .ska-pad{z-index:1}\n.sk-arena .ska-fire{position:relative;z-index:2}\n.sk-arena .ska-ctl:has(.ska-pad.held) .ska-name{opacity:.3}\n.sk-arena .ska-ctl:has(.ska-pad.held) .ska-swap{pointer-events:none}\n/* Two players side by side on a phone (Dec 9): the pad, the name and the button did not fit across 390 px, so the\n   outer pad and button were cut off. The name moves to its own line above the pad and button, on one line. */\n.sk-arena .ska-n{max-width:100%;min-width:0}\n@media (max-width:520px){.sk-arena{min-width:0;max-width:100%;box-sizing:border-box}.sk-arena .ska-row{gap:8px}.sk-arena .ska-row .ska-ctl{min-width:0}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-ctl{flex-wrap:wrap;gap:4px 8px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-name{order:-1;flex:1 0 100%;flex-direction:row;justify-content:center;gap:8px;max-width:none;min-width:0;font-size:14px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-name b{flex:none}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-swap{margin-top:0;flex:none}}\n@media (max-width:440px){.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad{width:72px;height:72px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad span{width:34px;height:34px;margin:-17px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-fire{width:64px;height:64px;font-size:15px}}\n@media (max-width:359px){.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad{width:64px;height:64px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-pad span{width:30px;height:30px;margin:-15px}.sk-arena .ska-row:has(.ska-ctl + .ska-ctl) .ska-fire{width:60px;height:60px;font-size:14px}}\n.sk-chase .ska-say{font-weight:600;font-size:14px;text-align:center;min-height:20px;color:#f4f4f1;overflow-wrap:anywhere}\n.sk-chase .ska-fire{font-size:16px}\n.sk-chase .ska-fire.hold.on{background:conic-gradient(#f2cf6b calc(var(--charge,0)*360deg),#e8735f 0)}\n"; document.head.appendChild(st); }
 // ---- public/arena/stick.js
 const __m1 = (() => {
 
@@ -100,8 +100,300 @@ function buzz(ms = 12) {
 return { floatStick, readPad, buzz };
 })();
 
+// ---- public/arena/juice.js
+const __m2 = (() => {
+
+// The juice pack (December 2026): what a hit, a goal or a point looks and sounds like on a screen.
+// Before, every effect from the server was one growing ring and a few dots, in silence, with its own
+// copy of the table in House Rules and in the scorekeeper. Now both apps make one of these per game
+// screen and feed it the same effect events (chase.js fx(): kind, place, color, size, direction):
+//   - particles by kind: sparks, puffs, drops, confetti, stars, and the old ring and dots
+//   - a "+1" that floats up off whoever scored (chase.js addPoints sends it)
+//   - screen shake by size, a white flash on the spot, and squash and stretch for whoever stands there
+//   - a tiny freeze on this screen only when it happens to you (the server never pauses)
+//   - a sound for each kind (sound.js), played through whatever the app passes in as sfx
+// Reduce motion: no shake, no flash, no freeze, no squash, no flying bits. The ring stays as a still
+// circle and the "+1" stays as still text, so nothing is lost. Sound is not motion and still plays.
+// Nothing here changes a rule: it only draws and plays what the server already decided.
+
+// kind: [particles, particle type, shake (0 to 3), flash, freeze ms, sound]
+const T = (n, p, shake = 0, flash = 0, freeze = 0, snd = '') => ({ n, p, shake, flash, freeze, snd });
+const KINDS = {
+  // The first thirty games' kinds (they send these already)
+  ring: T(0, 'dot'),
+  thaw: T(6, 'drop', 0, 0, 0, 'bloop'),
+  splat: T(8, 'puff', 1, 0, 0, 'splat'),
+  splash: T(14, 'drop', 1, 0, 0, 'splash'),
+  pop: T(10, 'puff', 1, 0, 0, 'bloop'),
+  bloom: T(22, 'confetti', 2, 1, 70, 'bloop'),
+  zap: T(14, 'spark', 2, 1, 70, 'zap'),
+  eaten: T(18, 'puff', 2, 0, 60, 'bonk'),
+  rise: T(12, 'spark', 0, 0, 0, 'power'),
+  caught: T(14, 'puff', 2, 1, 70, 'bonk'),
+  bank: T(16, 'confetti', 0, 0, 0, 'ding'),
+  freeze: T(14, 'spark', 1, 1, 60, 'crack'),
+  score: T(20, 'confetti', 1, 0, 0, 'ding'),
+  tag: T(12, 'star', 2, 1, 70, 'bonk'),
+  // Round 2: shots and vehicles
+  pew: T(4, 'spark', 0, 0, 0, 'pew'),
+  toss: T(0, 'none', 0, 0, 0, 'toss'),
+  fizz: T(8, 'drop', 0, 0, 0, 'fizz'),
+  bounce: T(4, 'spark', 0, 0, 0, 'blip'),
+  thud: T(6, 'puff', 0, 0, 0, 'thud'),
+  bonk: T(12, 'star', 2, 1, 70, 'bonk'),
+  soak: T(22, 'drop', 2, 1, 80, 'splash'),
+  boing: T(8, 'spark', 1, 0, 0, 'boing'),
+  crack: T(12, 'chip', 1, 0, 0, 'crack'),
+  squeak: T(6, 'star', 0, 0, 0, 'squeak'),
+  power: T(14, 'spark', 0, 1, 0, 'power'),
+  revive: T(16, 'star', 0, 1, 0, 'revive'),
+  zip: T(5, 'puff', 0, 0, 0, 'zip'),
+  scoop: T(5, 'spark', 0, 0, 0, 'blip'),
+  goal: T(30, 'confetti', 3, 1, 90, 'cheer'),
+  horn: T(0, 'none', 0, 0, 0, 'horn'),
+  stomp: T(18, 'puff', 3, 0, 80, 'stomp'),
+  // Maze Hunters (its own screen draws its own bits; from here it takes the shake and the sound)
+  boom: T(18, 'spark', 3, 1, 80, 'thud'),
+  dent: T(4, 'spark', 1, 0, 0, 'blip'),
+  pick: T(10, 'spark', 0, 0, 0, 'power'),
+  shield: T(6, 'spark', 1, 0, 0, 'boing'),
+  shift: T(0, 'none', 2, 0, 0, 'horn'),
+};
+const DEFAULT = T(10, 'dot');
+const WHITE = '#ffffff';
+
+/**
+ * o: { sfx(name, { gap }), sounds: a game's own { kind: sound name or '' }, reduce(): is Reduce motion on,
+ *      shared: one screen for everybody (the scorekeeper), so nothing is "mine",
+ *      bits: false for a screen that draws its own particles (Maze Hunters) and wants only the shake, freeze and sound }.
+ */
+function makeJuice(o = {}) {
+  const sfx = o.sfx || (() => false), reduce = o.reduce || (() => false), own = o.sounds || {};
+  let parts = [], bumps = [], shakeAmp = 0, shakeAt = 0, shakeFor = 0.3, freezeTo = 0, lastFreeze = -1e9;
+  const play = (name, gap = 90) => { if (name) sfx(name, { gap }); };
+
+  /** One effect event. f = [n, kind, x, y, color, size, direction]; mine: it happened to (or right beside) this screen's own person. */
+  function burst(f, now, mine = false) {
+    const k = String(f[1]), x = f[2], y = f[3], col = f[4] || WHITE, size = f[5] || 0, dir = f[6], calm = reduce();
+    if (k[0] === '+' || k[0] === '-') {
+      // Points: a number that floats up (or just sits there, under Reduce motion). The sound is for your own.
+      parts.push({ t: 'text', text: k[0] === '-' ? `−${k.slice(1)}` : k, x, y, vy: calm ? 0 : -34, c: col, life: 0.9, max: 0.9, r: Math.abs(Number(k)) > 2 ? 17 : 14 });
+      if (mine || o.shared) play(Math.abs(Number(k)) >= 3 ? 'ding' : 'blip', 120);
+      return;
+    }
+    const K = KINDS[k] || DEFAULT, big = size || 1, snd = k in own ? own[k] : K.snd;
+    play(snd);
+    const bits = o.bits !== false;
+    if (bits && K.p !== 'none') parts.push({ t: 'ring', x, y, r: calm ? 12 + big * 3 : 4, grow: calm ? 0 : 150 + big * 20, c: col, life: 0.45, max: 0.45 });
+    if (calm) return;
+    const n = bits ? Math.round(K.n * (0.7 + big * 0.3)) : 0;
+    for (let j = 0; j < n; j++) parts.push(piece(K.p, x, y, col, j, dir, big));
+    if (bits && K.flash) parts.push({ t: 'flash', x, y, r: 16 + big * 6, c: WHITE, life: 0.1, max: 0.1 });
+    const shake = Math.max(K.shake, size >= 3 ? 3 : 0);
+    if (shake) {
+      // Someone else's bump far away barely moves your screen; your own, or a huge one, shakes it properly.
+      const amp = [0, 2.5, 5, 9][Math.min(3, shake)] * (mine ? 1 : o.shared ? 0.6 : shake >= 3 ? 0.7 : 0.3);
+      if (amp > shakeLeft(now)) { shakeAmp = amp; shakeAt = now; shakeFor = 0.22 + shake * 0.06; }
+      bumps.push({ x, y, at: now });
+      if (bumps.length > 12) bumps.shift();
+    }
+    if (K.freeze && (mine || (o.shared && shake >= 3)) && now - lastFreeze > 400) { lastFreeze = now; freezeTo = now + Math.min(90, K.freeze + (big - 1) * 10); }
+  }
+  const shakeLeft = (now) => { const u = (now - shakeAt) / 1000 / shakeFor; return u >= 1 || u < 0 ? 0 : shakeAmp * (1 - u); };
+
+  return {
+    burst,
+    get parts() { return parts; },
+    /** Move the flying bits on. */
+    tick(dt) {
+      for (const p of parts) {
+        p.life -= dt;
+        if (p.t === 'ring') p.r += (p.grow || 0) * dt;
+        else if (p.vx != null || p.vy != null) {
+          p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt;
+          if (p.g) p.vy += p.g * dt;
+          if (p.drag) { const k = Math.max(0, 1 - p.drag * dt); p.vx *= k; p.vy *= k; }
+          if (p.spin) p.rot = (p.rot || 0) + p.spin * dt;
+        }
+      }
+      parts = parts.filter((p) => p.life > 0);
+      if (parts.length > 400) parts.splice(0, parts.length - 400);
+    },
+    /** How far to nudge the whole picture right now: [dx, dy] in arena units. */
+    offset(now) {
+      const a = reduce() ? 0 : shakeLeft(now);
+      return a ? [Math.sin(now / 13) * a, Math.cos(now / 17) * a] : [0, 0];
+    },
+    /** Is this screen holding its picture still for a hit? (Your own stick and the server carry on.) */
+    frozen(now) { return !reduce() && now < freezeTo; },
+    /** Squash and stretch for something standing at (x, y): 0, or up to about 0.3 just after a bump there. */
+    squash(x, y, now) {
+      if (reduce()) return 0;
+      let q = 0;
+      for (const b of bumps) { const u = (now - b.at) / 260; if (u >= 0 && u < 1 && Math.hypot(b.x - x, b.y - y) < 30) q = Math.max(q, Math.sin(u * Math.PI) * 0.3 * (1 - u * 0.4)); }
+      return q;
+    },
+    /** The countdown's beeps: n is the number on screen (3, 2, 1), 0 for go. */
+    count(n) { play(n > 0 ? 'beep' : 'go', 300); },
+    /** A round just ended: a cheer, and confetti over a room W by H (not under Reduce motion). */
+    cheer(W, H) {
+      play('cheer', 1500);
+      if (reduce()) return;
+      for (let j = 0; j < 70; j++) parts.push({ t: 'confetti', x: Math.random() * W, y: -10 - Math.random() * H * 0.3, vx: (Math.random() - 0.5) * 60, vy: 90 + Math.random() * 120, g: 60, c: CONFETTI[j % CONFETTI.length], life: 1.6 + Math.random() * 0.8, max: 2.4, r: 3 + Math.random() * 2.5, rot: Math.random() * 7, spin: (Math.random() - 0.5) * 12 });
+    },
+    /** A one-off sound from the screen itself (a button that charges, say). */
+    play,
+    clear() { parts = []; bumps = []; shakeAmp = 0; freezeTo = 0; },
+  };
+}
+const CONFETTI = ['#e8735f', '#f2cf6b', '#86c9bb', '#9dbbe8', '#e6b3c8', '#ffffff'];
+
+function piece(type, x, y, col, j, dir, big) {
+  // With a direction the bits fan out that way (a shot's sparks fly on, a splash goes up the bank).
+  const a = dir ? dir + (Math.random() - 0.5) * 1.6 : Math.random() * 7, v = (50 + Math.random() * 130) * (0.8 + big * 0.2);
+  const c = j % 3 ? col : WHITE, life = 0.4 + Math.random() * 0.4;
+  const p = { t: type, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, life, max: life, r: 2.5 + Math.random() * 3 };
+  if (type === 'spark') { p.drag = 3; p.r = 1.6 + Math.random() * 1.4; p.life = p.max = 0.22 + Math.random() * 0.25; p.vx *= 1.5; p.vy *= 1.5; }
+  else if (type === 'puff') { p.drag = 4; p.r = 4 + Math.random() * 5; p.c = j % 2 ? col : 'rgba(255,255,255,.85)'; }
+  else if (type === 'drop') { p.g = 260; p.vy -= 60; p.r = 2 + Math.random() * 2.5; }
+  else if (type === 'confetti') { p.g = 220; p.vy -= 90; p.c = j % 2 ? col : CONFETTI[j % CONFETTI.length]; p.rot = Math.random() * 7; p.spin = (Math.random() - 0.5) * 16; p.life = p.max = 0.6 + Math.random() * 0.5; }
+  else if (type === 'star') { p.drag = 2.5; p.c = j % 2 ? '#f2cf6b' : WHITE; p.r = 3 + Math.random() * 2.5; p.rot = Math.random() * 7; p.spin = 6; }
+  else if (type === 'chip') { p.g = 300; p.vy -= 80; p.rot = Math.random() * 7; p.spin = (Math.random() - 0.5) * 14; p.r = 3 + Math.random() * 3; p.c = col; }
+  return p;
+}
+
+/** Draw the flying bits (called from chase.js drawFx at the end of every game's draw). */
+function drawParts(c, parts) {
+  if (!parts) return;
+  for (const f of parts) {
+    const t = f.t || (f.ring ? 'ring' : 'dot');
+    c.globalAlpha = Math.max(0, Math.min(1, f.life * 2.5));
+    if (t === 'ring') { c.strokeStyle = f.c; c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.stroke(); }
+    else if (t === 'flash') { c.globalAlpha = Math.max(0, f.life / f.max) * 0.85; c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+    else if (t === 'text') {
+      c.globalAlpha = Math.max(0, Math.min(1, f.life * 3));
+      c.font = `800 ${f.r}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 3.5; c.strokeStyle = 'rgba(23,24,26,.85)'; c.lineJoin = 'round';
+      c.strokeText?.(f.text, f.x, f.y); c.fillStyle = f.c; c.fillText(f.text, f.x, f.y);
+    } else if (t === 'spark') {
+      c.strokeStyle = f.c; c.lineWidth = f.r; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x - f.vx * 0.035, f.y - f.vy * 0.035); c.stroke(); c.lineCap = 'butt';
+    } else if (t === 'puff') { c.globalAlpha *= 0.7; c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r * (1.6 - f.life / f.max * 0.8), 0, 7); c.fill(); }
+    else if (t === 'confetti' || t === 'chip') {
+      c.save(); c.translate(f.x, f.y); c.rotate(f.rot || 0); c.fillStyle = f.c;
+      if (t === 'chip') c.fillRect(-f.r, -f.r, f.r * 2, f.r * 2); else c.fillRect(-f.r, -f.r * 0.5, f.r * 2, f.r);
+      c.restore();
+    } else if (t === 'star') {
+      c.fillStyle = f.c; c.beginPath();
+      for (let k = 0; k < 10; k++) { const a = (f.rot || 0) + (k * Math.PI) / 5, q = k % 2 ? f.r * 0.45 : f.r; c.lineTo(f.x + Math.cos(a) * q, f.y + Math.sin(a) * q); }
+      c.fill();
+    } else if (t === 'drop') { c.fillStyle = f.c; c.beginPath(); c.ellipse(f.x, f.y, f.r * 0.8, f.r * 1.2, 0, 0, 7); c.fill(); }
+    else { c.fillStyle = f.c; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+
+return { KINDS, makeJuice, drawParts };
+})();
+
+// ---- public/arena/sound.js
+const __m3 = (() => {
+
+// Sounds for the action games (December 2026): short synthesized ones, no audio files. House Rules plays
+// them through its own synth (public/fx.js adds these to its list, so the per-phone speaker switch and the
+// whole-house switch apply as for every other sound). The scorekeeper bundles this file with the arena
+// and plays them with player(), which asks the scorekeeper's own sound switch first.
+// A sound is (v, t) => ..., where v.tone(at, o) and v.noise(at, o) are the two voices fx.js has:
+//   tone  { f: Hz or [from, to], type, dur, vol, attack }      noise { dur, vol, freq, q, type }
+// Names here must not repeat a name in fx.js (tap, pop, coin, whoosh, boom ...).
+
+const ACTION_SOUNDS = {
+  // Firing and throwing
+  pew: (v, t) => { v.tone(t, { f: [920, 300], type: 'square', dur: 0.09, vol: 0.05 }); v.tone(t, { f: [1400, 500], type: 'sine', dur: 0.07, vol: 0.06 }); },
+  bloop: (v, t) => v.tone(t, { f: [300, 620], type: 'sine', dur: 0.09, vol: 0.14 }),
+  toss: (v, t) => { v.noise(t, { dur: 0.14, vol: 0.12, freq: 1500, q: 0.7 }); v.tone(t, { f: [260, 520], type: 'sine', dur: 0.14, vol: 0.07 }); },
+  fizz: (v, t) => { v.noise(t, { dur: 0.22, vol: 0.16, freq: 5200, q: 0.8 }); v.noise(t + 0.03, { dur: 0.12, vol: 0.1, freq: 3000, q: 1.2 }); },
+  // Hits
+  bonk: (v, t) => { v.tone(t, { f: [300, 140], type: 'triangle', dur: 0.12, vol: 0.3 }); v.noise(t, { dur: 0.04, vol: 0.2, freq: 900, q: 0.7 }); },
+  boing: (v, t) => { v.tone(t, { f: [180, 420], type: 'sine', dur: 0.1, vol: 0.2 }); v.tone(t + 0.09, { f: [420, 260], type: 'sine', dur: 0.14, vol: 0.14 }); },
+  thud: (v, t) => { v.tone(t, { f: [150, 70], type: 'sine', dur: 0.12, vol: 0.32 }); v.noise(t, { dur: 0.05, vol: 0.14, freq: 500, q: 0.6, type: 'lowpass' }); },
+  blip: (v, t) => v.tone(t, { f: 1250, type: 'triangle', dur: 0.04, vol: 0.07 }),
+  zap: (v, t) => { v.tone(t, { f: [1600, 200], type: 'sawtooth', dur: 0.16, vol: 0.06 }); v.noise(t, { dur: 0.1, vol: 0.1, freq: 4200, q: 1.5 }); },
+  splash: (v, t) => { v.noise(t, { dur: 0.26, vol: 0.26, freq: 1400, q: 0.5 }); v.noise(t + 0.04, { dur: 0.3, vol: 0.12, freq: 4200, q: 0.7 }); v.tone(t, { f: [240, 90], type: 'sine', dur: 0.16, vol: 0.14 }); },
+  splat: (v, t) => { v.noise(t, { dur: 0.12, vol: 0.26, freq: 700, q: 0.6, type: 'lowpass' }); v.tone(t, { f: [200, 90], type: 'sine', dur: 0.1, vol: 0.16 }); },
+  crack: (v, t) => { v.noise(t, { dur: 0.05, vol: 0.3, freq: 2400, q: 1.2 }); v.noise(t + 0.05, { dur: 0.09, vol: 0.18, freq: 1100, q: 0.8 }); },
+  squeak: (v, t) => { v.tone(t, { f: [900, 1500], type: 'sine', dur: 0.07, vol: 0.1 }); v.tone(t + 0.07, { f: [1500, 1100], type: 'sine', dur: 0.08, vol: 0.08 }); },
+  // Moving
+  zip: (v, t) => { v.noise(t, { dur: 0.16, vol: 0.12, freq: 2200, q: 0.8 }); v.tone(t, { f: [400, 1000], type: 'sine', dur: 0.14, vol: 0.05 }); },
+  // Good things
+  ding: (v, t) => { v.tone(t, { f: 1175, type: 'triangle', dur: 0.1, vol: 0.14 }); v.tone(t + 0.07, { f: 1568, type: 'triangle', dur: 0.22, vol: 0.13 }); },
+  power: (v, t) => { [523, 659, 784, 1047, 1319].forEach((f, k) => v.tone(t + k * 0.05, { f, type: 'square', dur: 0.09, vol: 0.04 })); v.tone(t + 0.25, { f: 1568, type: 'sine', dur: 0.25, vol: 0.08 }); },
+  revive: (v, t) => { v.tone(t, { f: [392, 784], type: 'sine', dur: 0.18, vol: 0.16 }); v.tone(t + 0.16, { f: 1047, type: 'triangle', dur: 0.3, vol: 0.14 }); },
+  // The round's own moments
+  beep: (v, t) => v.tone(t, { f: 660, type: 'sine', dur: 0.12, vol: 0.16 }),
+  go: (v, t) => { v.tone(t, { f: 990, type: 'sine', dur: 0.32, vol: 0.18 }); v.tone(t, { f: 1980, type: 'sine', dur: 0.2, vol: 0.04 }); },
+  horn: (v, t) => { v.tone(t, { f: 233, type: 'sawtooth', dur: 0.5, vol: 0.07, attack: 0.04 }); v.tone(t, { f: 349, type: 'sawtooth', dur: 0.5, vol: 0.06, attack: 0.04 }); },
+  stomp: (v, t) => { v.tone(t, { f: [110, 40], type: 'sine', dur: 0.4, vol: 0.5 }); v.noise(t, { dur: 0.2, vol: 0.28, freq: 300, q: 0.5, type: 'lowpass' }); },
+  cheer: (v, t) => { [523, 659, 784, 1047].forEach((f, k) => v.tone(t + k * 0.09, { f, type: 'triangle', dur: k === 3 ? 0.5 : 0.14, vol: 0.2 })); v.noise(t + 0.27, { dur: 0.4, vol: 0.05, freq: 6500, q: 0.6, type: 'highpass' }); },
+};
+
+/** The two voices on an audio context (the same recipe as fx.js). */
+function voices(c, master, noiseBuf) {
+  return {
+    tone(at, { f, type = 'sine', dur = 0.12, vol = 0.5, attack = 0.005 }) {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; const [f0, f1] = Array.isArray(f) ? f : [f, f];
+      o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(master); o.start(at); o.stop(at + dur + 0.02);
+    },
+    noise(at, { dur = 0.06, vol = 0.4, freq = 2500, q = 1, type = 'bandpass' }) {
+      const s = c.createBufferSource(); s.buffer = noiseBuf; const fl = c.createBiquadFilter(), g = c.createGain();
+      fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      s.connect(fl); fl.connect(g); g.connect(master); s.start(at, Math.random() * 0.3); s.stop(at + dur + 0.02);
+    },
+  };
+}
+
+/**
+ * A small player for an app that does not have House Rules' fx.js (the scorekeeper). on() is asked before
+ * every sound, so the app's own switch decides. Returns sfx(name, { gap }) like fx.js; every call is
+ * logged to window.__sfx (the last 50) so checks can see what played.
+ */
+function player(on = () => true) {
+  let actx = null, v = null;
+  const lastAt = {};
+  const ctx = () => {
+    if (actx) return actx;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    actx = new AC();
+    const master = actx.createGain(); master.gain.value = 0.32; master.connect(actx.destination);
+    const n = actx.sampleRate * 0.5, buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    v = voices(actx, master, buf);
+    return actx;
+  };
+  return function sfx(name, { gap = 70 } = {}) {
+    const now = performance.now();
+    if (!ACTION_SOUNDS[name] || now - (lastAt[name] || 0) < gap) return false;
+    lastAt[name] = now;
+    const ok = on() && !document.hidden;
+    const log = (window.__sfx = window.__sfx || []); log.push({ name, at: Math.round(now), played: ok }); if (log.length > 50) log.shift();
+    if (!ok) return false;
+    const c = ctx();
+    if (!c) return false;
+    if (c.state !== 'running') { c.resume?.().catch(() => {}); if (c.state !== 'running') return false; }
+    try { ACTION_SOUNDS[name](v, c.currentTime + 0.01); } catch { return false; }
+    return true;
+  };
+}
+
+return { ACTION_SOUNDS, voices, player };
+})();
+
 // ---- public/arena/core.js
-const __m5 = (() => {
+const __m7 = (() => {
 
 // The shared maze arena: one maze that every player drives around in at the same time.
 // Maze Hunters uses it now; other maze games (a zombie escape, say) can reuse it.
@@ -169,7 +461,8 @@ function wallRects(m) {
 }
 /** Does a circle at (x, y) with radius rad touch a wall (or leave the arena)? */
 function hitWall(m, x, y, rad) {
-  if (x < rad || y < rad || x > m.cols * CELL - rad || y > m.rows * CELL - rad) return true;
+  // A room whose edges wrap round (m.wrap, open space) has no outside.
+  if (!m.wrap && (x < rad || y < rad || x > m.cols * CELL - rad || y > m.rows * CELL - rad)) return true;
   // Only the walls round the nearby cells can touch it (rad is always under half a cell).
   const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), r2 = rad * rad, hw = WALL / 2;
   const box = (a, b, w, h) => { const nx = x < a ? a : x > a + w ? a + w : x, ny = y < b ? b : y > b + h ? b + h : y; return (x - nx) ** 2 + (y - ny) ** 2 < r2; };
@@ -319,6 +612,57 @@ function guide(m, b, dx, dy, rad) {
   return [dx, dy];
 }
 
+// ------------------------------------------------------------------ vehicles and flight (December 2026)
+// A game picks one with `mover` (see chase.js); the phone moves your own actor with the same one, so a
+// tank feels like a tank before the server hears about it. o = { speed, rad, pace } plus what each takes.
+
+/** A tank: the body swings round toward your push and only rolls the way it faces. */
+function tank(m, b, ix, iy, dt, o) {
+  drive(m, b, ix, iy, dt, { speed: o.speed, turn: o.turn || 4.4, grip: o.grip || 9, rad: o.rad });
+}
+/** A kart: quick to turn, slow to grip, so it slides out of a corner. */
+function kart(m, b, ix, iy, dt, o) {
+  drive(m, b, ix, iy, dt, { speed: o.speed, turn: o.turn || 6.5, grip: o.grip || 2.6, rad: o.rad });
+}
+/**
+ * Flying: a push is thrust, and letting go glides. How long the glide lasts follows the Speed option
+ * (o.pace): on Gentle a ship stops almost at once, on Fast it drifts a long way. Walls bounce it softly;
+ * in a room that wraps (m.wrap) it comes back in on the other side.
+ */
+function fly(m, b, ix, iy, dt, o) {
+  const mag = Math.min(1, Math.hypot(ix, iy)), pace = o.pace || 1;
+  const answer = pace < 0.9 ? 8 : pace > 1.1 ? 2.4 : 3.4, drag = pace < 0.9 ? 6 : pace > 1.1 ? 0.6 : 1.1;
+  b.vx = b.vx || 0; b.vy = b.vy || 0;
+  if (mag > 0.15) {
+    const k = Math.min(1, answer * dt), pw = Math.min(1, mag * 1.6);
+    b.vx += ((ix / mag) * o.speed * pw - b.vx) * k; b.vy += ((iy / mag) * o.speed * pw - b.vy) * k;
+    const d = angDiff(Math.atan2(iy, ix) - b.a); b.a = angDiff(b.a + Math.sign(d) * Math.min(Math.abs(d), 11 * dt));
+  } else { const k = Math.max(0, 1 - drag * dt); b.vx *= k; b.vy *= k; if (Math.hypot(b.vx, b.vy) < 2) b.vx = b.vy = 0; }
+  const nx = b.x + b.vx * dt;
+  if (!hitWall(m, nx, b.y, o.rad)) b.x = nx; else b.vx *= -0.45;
+  const ny = b.y + b.vy * dt;
+  if (!hitWall(m, b.x, ny, o.rad)) b.y = ny; else b.vy *= -0.45;
+  wrap(m, b);
+}
+/** In a room that wraps, bring a thing that left one edge back in at the other. */
+function wrap(m, b) {
+  if (!m.wrap) return b;
+  const W = m.cols * CELL, H = m.rows * CELL;
+  if (b.x < 0 || b.x >= W) b.x = ((b.x % W) + W) % W;
+  if (b.y < 0 || b.y >= H) b.y = ((b.y % H) + H) % H;
+  return b;
+}
+/** The short way from a to b as [dx, dy] (through an edge in a room that wraps). */
+function gap(m, ax, ay, bx, by) {
+  let dx = bx - ax, dy = by - ay;
+  if (m.wrap) {
+    const W = m.cols * CELL, H = m.rows * CELL;
+    if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
+    if (dy > H / 2) dy -= H; else if (dy < -H / 2) dy += H;
+  }
+  return [dx, dy];
+}
+
 /** Move a bouncing shot along; returns how many walls it bounced off this step. */
 function flyShot(m, s, dt, rad) {
   let bounces = 0;
@@ -349,12 +693,13 @@ function traceShot(m, x, y, a, { rad = 3.5, maxB = 3, steps = 110, stepLen = 6 }
   return null;
 }
 
-return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, walk, guide, flyShot, traceShot };
+return { CELL, WALL, seeded, rnd, angDiff, r1, makeMaze, wallRects, hitWall, cellOf, centre, canPass, findPath, drive, walk, guide, tank, kart, fly, wrap, gap, flyShot, traceShot };
 })();
 
 // ---- public/arena/chase.js
-const __m4 = (() => {
-const { CELL: cCELL, makeMaze, hitWall: cHitWall, drive, walk, findPath: cFindPath, canPass, cellOf: cCellOf, centre: cCentre, rnd: cRnd, angDiff: cAngDiff, r1: cR1 } = __m5;
+const __m6 = (() => {
+const { drawParts } = __m2;
+const { CELL: cCELL, makeMaze, hitWall: cHitWall, drive, walk, tank, kart, fly, wrap: cWrap, gap: cGap, findPath: cFindPath, canPass, cellOf: cCellOf, centre: cCentre, rnd: cRnd, angDiff: cAngDiff, r1: cR1 } = __m7;
 // Maze chase games: Zombie Escape, Gem Heist, Yeti Tag and Flag Raid. They share the maze arena
 // (core.js) with Maze Hunters and add people on foot, computer-run chasers, pickups and one big
 // action button. This file is the part all four share: rounds and countdowns, people moving,
@@ -365,6 +710,9 @@ const { CELL: cCELL, makeMaze, hitWall: cHitWall, drive, walk, findPath: cFindPa
 const R = 13; // a person's radius
 const SPEEDS = { gentle: 0.8, normal: 1, fast: 1.2 };
 const COUNT = 3, END = 3;
+// An effect rides in every snapshot for this long (ten snapshots), so each phone sees it once; it was 1.5 s, and a
+// busy moment's effects were most of a snapshot.
+const FX_KEEP = 0.5;
 const SEAT_COLOURS = ['#9dbbe8', '#f2cf6b', '#86c9bb', '#bfb0e3', '#e6b3c8', '#b5cf9a'];
 const TURN = 16, GRIP = 16;
 // Handed on so each game needs only this file.
@@ -377,6 +725,8 @@ const r1 = cR1;
 const hitWall = cHitWall;
 const findPath = cFindPath;
 const passable = canPass;
+const wrap = cWrap;
+const gap = cGap;
 
 /*
  GAME HOOKS (each game module exports these):
@@ -384,7 +734,10 @@ const passable = canPass;
    defaults                      extra option defaults
    setup(w)                      build a round: w.ac (actors), w.it (items), w.ex (round data)
    tick(w, dt)                   everything that happens in a step while playing; return true if scores changed
-   action(w, a)                  the big button for actor a (blast, decoy, dash)
+   action(w, a, p)               the big button for actor a (blast, decoy, dash); p is the charge 0..1 when the game has `hold`
+   hold?                         seconds to a full charge: the button is hold-and-release (a tap is p = 0)
+   auto?                         true when the button may fire by itself (a held thumb, or the Auto switch for the youngest)
+   mover?, wrap?                 'tank' | 'kart' | 'fly' instead of walking (bots and phones use the same one); edges that wrap round
    speed(w, a)                   how fast actor a moves (units a second)
    bot(w, a, dt)                 a computer-run actor's stick [ix, iy]; may call action(w, a)
    pack(a)                       [flags, value] for the snapshot (game-defined)
@@ -395,6 +748,7 @@ const passable = canPass;
    finish(w)?                    when the game is over: set w.winners (default: most points)
    kit?                          true for the action games on kit.js: snapshot flag 1 always means "can't move now"
    unpack(f, v, n)?              actor fields speed() needs, read back from a snapshot row (your own phone moves you)
+   sounds?                       { effect kind: sound name } on top of juice.js's own table ('' for silence)
    button(a)?, line(w)?, want?   scorekeeper: the button's word for actor a, the line under the maze, seats to fill with bots
 */
 
@@ -415,7 +769,13 @@ function create(G, players, options = {}, seed = 1) {
 function newRound(G, w) {
   w.maze = makeMaze(w.cols, w.rows, G.open, (w.rs ^ (w.round * 7919)) | 0);
   w.maze.ver = w.round;
+  if (G.wrap) { // open space: no outside walls, and whatever leaves one edge comes back at the other
+    const m = w.maze; m.wrap = 1;
+    for (let y = 0; y < m.rows; y++) m.V[y][0] = m.V[y][m.cols] = 0;
+    for (let c = 0; c < m.cols; c++) m.H[0][c] = m.H[m.rows][c] = 0;
+  }
   w.ac = []; w.it = []; w.sh = []; w.ex = {}; w.banner = null; w.phase = 'count'; w.clock = 0;
+  w.lk = null; w.itS = null; // a new round's first snapshots carry the looks and items again
   G.setup(w);
 }
 
@@ -429,9 +789,16 @@ const personOf = (w, id) => w.people.find((p) => p.id === id);
 // First name only, but a seat name like "Player 2" stays whole so two seats never read the same.
 const nameOf = (w, a) => { const n = personOf(w, a.id)?.name || ''; return (/^\S+ \d+$/.test(n) ? n : n.split(' ')[0]) || a.name || ''; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function fx(w, k, x, y, c) { w.fx.push({ n: ++w.fxN, k, x: r1(x), y: r1(y), c, at: w.time }); }
+/** An effect for every screen: kind, place, color, and for the juice (juice.js) o.s size (1 small to 3 huge) and o.d direction. */
+function fx(w, k, x, y, c, o) { w.fx.push({ n: ++w.fxN, k, x: Math.round(x), y: Math.round(y), c, s: o?.s || 0, d: o?.d == null ? 0 : Math.round(o.d * 10) / 10 || 0.1, at: w.time }); }
 function say(w, text) { w.toast = { n: (w.toast?.n || 0) + 1, text, at: w.time }; }
-function addPoints(w, id, n) { if (id in w.points) w.points[id] += n; }
+/** Points for a person, with a little "+1" that floats off them on every screen. */
+function addPoints(w, id, n) {
+  if (!(id in w.points)) return;
+  w.points[id] += n;
+  const a = n ? w.ac.find((q) => q.id === id) : null;
+  if (a) fx(w, n > 0 ? `+${n}` : `${n}`, a.x, a.y - R - 6, a.col);
+}
 
 /** Free cells by maze distance from a cell. */
 function bfs(m, from, limit = 1e9) {
@@ -506,11 +873,30 @@ const maxSteps = (w, from) => Math.max(...bfs(w.maze, from).values());
 
 /** Move an actor with a stick for dt seconds. */
 function move(G, w, a, ix, iy, dt) {
-  drive(w.maze, a, ix, iy, dt, driveOpts(G, w, a));
+  if (G.mover && a.seat != null) steer(G, w, a, ix, iy, dt); // in a vehicle game the bots drive what the people drive
+  else drive(w.maze, a, ix, iy, dt, driveOpts(G, w, a));
 }
 /** Move a person steered by a real player (a stick, keys or a tap): on-foot walking with corridor help. */
 function steer(G, w, a, ix, iy, dt) {
-  walk(w.maze, a, ix, iy, dt, { speed: G.speed(w, a), rad: WALL_R });
+  moverOf(G)(w.maze, a, ix, iy, dt, { speed: G.speed(w, a), rad: WALL_R, pace: SPEEDS[w.opts.speed] || 1 });
+}
+const MOVERS = { walk, tank, kart, fly };
+/** How this game's people move: walk(m, b, ix, iy, dt, { speed, rad, pace }) or a vehicle from core.js. */
+const moverOf = (G) => MOVERS[G.mover] || walk;
+/** The big button goes down. A hold game starts charging; any other game acts at once. */
+function press(G, w, a) {
+  if (!a || !a.alive || w.phase !== 'play') return;
+  if (!G.hold) G.action(w, a, 0);
+  else if (!a.hold && !a.frozen) a.hold = 0.001;
+}
+/** Auto-fire for one person (a held thumb, or the Auto switch for the youngest): the button presses itself whenever it is ready. It lasts the whole game. */
+function setAuto(G, w, a, on) { if (!a || !G.auto) return; w.auto = w.auto || {}; if (on) w.auto[a.id] = 1; else delete w.auto[a.id]; }
+/** The big button comes up: a hold game acts with the charge, 0 (a tap) to 1 (full). */
+function release(G, w, a) {
+  if (!a || !(a.hold > 0)) return;
+  const p = a.hold < 0.18 ? 0 : Math.min(1, a.hold / G.hold); // a quick tap is no charge at all
+  a.hold = 0;
+  if (a.alive && w.phase === 'play') G.action(w, a, p);
 }
 /** People touch walls a little inside their drawn size, so lanes feel roomy. */
 const WALL_R = R - 2;
@@ -521,7 +907,7 @@ function step(G, w, dt) {
   if (w.over) return false;
   dt = Math.min(dt, 0.1);
   w.time += dt;
-  w.fx = w.fx.filter((f) => w.time - f.at < 1.5);
+  w.fx = w.fx.filter((f) => w.time - f.at < FX_KEEP);
   if (w.phase === 'count') {
     w.clock += dt;
     if (w.clock >= COUNT) { w.phase = 'play'; w.clock = 0; return true; }
@@ -544,6 +930,11 @@ function step(G, w, dt) {
   const before = JSON.stringify(w.points);
   for (const a of w.ac) {
     a.cd = Math.max(0, (a.cd || 0) - dt);
+    if (a.hold > 0) {
+      // Charging: dizzy lets go of it, and a thumb that never lifts fires by itself a moment after full.
+      a.hold += dt;
+      if (a.frozen) a.hold = 0; else if (a.hold > G.hold + 1.2) release(G, w, a);
+    } else if (G.auto && w.auto?.[a.id] && a.alive && !a.frozen && a.cd <= 0) G.action(w, a, 0);
     if (!a.alive || a.phys) continue; // a.phys: a thing the game moves itself (a puck, a sheep, a cart)
     // Bots and the game's own creatures move here; people move from their phones (moveTo).
     if (!isPerson(w, a) || a.bot) {
@@ -552,6 +943,7 @@ function step(G, w, dt) {
     }
   }
   const changed = G.tick(w, dt);
+  if (w.maze.wrap) for (const a of w.ac) wrap(w.maze, a);
   if (w.banner && w.phase === 'play') { w.phase = 'end'; w.clock = 0; return true; }
   return changed || JSON.stringify(w.points) !== before;
 }
@@ -565,29 +957,79 @@ function moveTo(G, w, a, x, y, ang, ix = 0, iy = 0) {
   a.a = angDiff(ang); a.in = [Math.max(-1, Math.min(1, +ix || 0)), Math.max(-1, Math.min(1, +iy || 0))];
   a.moving = a.in[0] || a.in[1] ? 1 : 0;
   const since = Math.max(0.05, w.time - (a.mt || 0));
-  const far = Math.hypot(x - a.x, y - a.y), allowed = G.speed(w, a) * 1.35 * since + 24;
+  const [gx, gy] = gap(w.maze, a.x, a.y, x, y);
+  const far = Math.hypot(gx, gy), allowed = G.speed(w, a) * 1.35 * since + 24;
   if (far > allowed || hitWall(w.maze, x, y, WALL_R - 2)) { a.fix = (a.fix || 0) + 1; return false; }
-  a.x = x; a.y = y; a.mt = w.time;
+  // How fast the phone says it is going (smoothed), for games that lead a shot at a person.
+  a.rvx = (a.rvx || 0) * 0.6 + (gx / since) * 0.4; a.rvy = (a.rvy || 0) * 0.6 + (gy / since) * 0.4;
+  a.x = x; a.y = y; a.mt = w.time; wrap(w.maze, a);
   return true;
 }
 
-function snap(G, w) {
+// Snapshots go to every phone 20 times a second, so they are packed small (December 2026):
+// - each actor's kind and color are in a short list of looks (`lk`) and a row only points at its look;
+// - things the game moves itself are sent as whole numbers, and zeros at the end of a row are left off;
+// - items of one kind in a row share one list; a kit shot (shots.js) is a short row with its kind and angle;
+// - what rarely changes (the looks, the items on the floor, a toast's words) rides along only for half a
+//   second after it changes and once a second after that; the screen remembers it in between. A snapshot made
+//   with full = true (the one in every table view, so anyone who opens the table) always carries everything.
+// open() turns a packed snapshot back into the plain rows the screens and games read:
+//   ac [x, y, angle, fix, kind, color, alive, flags, value, wait, hearts]   it [n, kind, x, y]
+//   sh [n, x, y, kind, angle, height, landX, landY]                         fx [n, kind, x, y, color, size, direction]
+const trim = (row) => { let n = row.length; while (n && !row[n - 1]) n--; row.length = n; return row; };
+const d1 = (v) => Math.round(v * 10) / 10;
+function snap(G, w, full) {
+  if (!w.lk || w.lk.length > 120) { w.lk = []; w.lkI = {}; }
+  const lk = w.lk, ix = w.lkI;
+  const look = (a) => { const key = `${a.kind} ${a.col || ''}`; let i = ix[key]; if (i == null) { i = ix[key] = lk.length / 2; lk.push(a.kind, a.col || ''); w.lkAt = w.time; } return i; };
+  const ac = w.ac.map((a) => trim(a.seat != null
+    ? [r1(a.x), r1(a.y), Math.round(a.a * 100) / 100, look(a), a.fix || 0, a.alive ? 0 : 1, ...G.pack(a)]
+    : [Math.round(a.x), Math.round(a.y), d1(a.a || 0), look(a), a.fix || 0, a.alive ? 0 : 1, ...G.pack(a)]));
+  const it = [];
+  for (const i of w.it) { const g = it[it.length - 1]; if (g && g[0] === i.k) g.push(i.n, Math.round(i.x), Math.round(i.y)); else it.push([i.k, i.n, Math.round(i.x), Math.round(i.y)]); }
+  const itS = JSON.stringify(it);
+  if (itS !== w.itS) { w.itS = itS; w.itAt = w.time; }
+  const beat = Math.round(w.time * 20) % 20 === 0, fresh = (at) => full || beat || w.time - (at ?? -9) < FX_KEEP;
+  const out = { ph: w.phase, ck: r1(w.clock), tm: r1(w.time), rd: w.round, mv: w.maze.ver, ac };
+  if (fresh(w.lkAt)) out.lk = lk;
+  if (fresh(w.itAt)) out.it = it;
+  if (w.sh.length) out.sh = w.sh.map((s) => trim(s.k ? [s.n, Math.round(s.x), Math.round(s.y), s.k, d1(s.a || 0), Math.round(s.z || 0), Math.round(s.tx || 0), Math.round(s.ty || 0)] : [s.n, Math.round(s.x), Math.round(s.y)]));
+  if (w.fx.length) out.fx = w.fx.map((f) => trim([f.n, f.k, f.x, f.y, f.c, f.s, f.d]));
+  if (w.toast && w.time - w.toast.at < 2.4) out.ts = fresh(w.toast.at) ? [w.toast.n, w.toast.text] : [w.toast.n];
+  if (w.phase === 'end' && w.banner) out.bn = w.banner;
+  out.x = G.extra(w);
+  return out;
+}
+/**
+ * A packed snapshot as plain rows (see above). `memo` is the screen's own memory of what rides along only now
+ * and then: pass the same object for every snapshot of a table. Safe to call on one that is already open.
+ */
+function open(s, memo = {}) {
+  if (!s || s.o) return s;
+  if (s.lk) memo.lk = s.lk;
+  if (s.it) { memo.it = []; for (const g of s.it) for (let j = 1; j < g.length; j += 3) memo.it.push([g[j], g[0], g[j + 1], g[j + 2]]); }
+  if (s.ts && s.ts.length > 1) memo.ts = s.ts;
+  const lk = memo.lk || [];
   return {
-    ph: w.phase, ck: r1(w.clock), tm: r1(w.time), rd: w.round, mv: w.maze.ver,
-    ac: w.ac.map((a) => [r1(a.x), r1(a.y), Math.round(a.a * 100) / 100, a.fix || 0, a.kind, a.col, a.alive ? 1 : 0, ...G.pack(a)]),
-    it: w.it.map((i) => [i.n, i.k, r1(i.x), r1(i.y)]),
-    sh: w.sh.map((s) => [s.n, r1(s.x), r1(s.y)]),
-    fx: w.fx.map((f) => [f.n, f.k, f.x, f.y, f.c]),
-    ts: w.toast && w.time - w.toast.at < 2.4 ? [w.toast.n, w.toast.text] : null,
-    bn: w.phase === 'end' ? w.banner : null,
-    x: G.extra(w),
+    o: 1, ph: s.ph, ck: s.ck, tm: s.tm, rd: s.rd, mv: s.mv,
+    ac: s.ac.map((r) => { const k = (r[3] || 0) * 2; return [r[0] || 0, r[1] || 0, r[2] || 0, r[4] || 0, lk[k] || 'p', lk[k + 1] || null, r[5] ? 0 : 1, r[6] || 0, r[7] || 0, r[8] || 0, r[9] || 0]; }),
+    it: memo.it || [],
+    sh: (s.sh || []).map((r) => [r[0], r[1] || 0, r[2] || 0, r[3] || 0, r[4] || 0, r[5] || 0, r[6] || 0, r[7] || 0]),
+    fx: s.fx || [],
+    ts: !s.ts ? null : s.ts.length > 1 ? s.ts : memo.ts && memo.ts[0] === s.ts[0] ? memo.ts : null,
+    bn: s.bn || null,
+    x: s.x,
   };
 }
+/** An open snapshot's rows as the things a game's draw() and hud() read (no smoothing: the phones do their own). */
+const actorOf = (t, more) => ({ x: t[0], y: t[1], a: t[2], kind: t[4], col: t[5], alive: t[6], f: t[7] || 0, v: t[8] || 0, w: t[9] || 0, h: t[10] || 0, moving: (t[7] || 0) & 64, ...more });
+const shotOf = (t, more) => ({ n: t[0], x: t[1], y: t[2], k: t[3] || 0, a: t[4] || 0, z: t[5] || 0, tx: t[6] || 0, ty: t[7] || 0, ...more });
+const things = (s) => ({ ac: s.ac.map((t) => actorOf(t)), sh: s.sh.map((t) => shotOf(t)), it: s.it.map(([n, k, x, y]) => ({ n, k, x, y })) });
 /** What the phones need once a round: the maze and who's who. */
 function board(G, w) {
   return {
     game: G.id, opts: w.opts, cols: w.cols, rows: w.rows, round: w.round, rounds: w.opts.rounds,
-    maze: { cols: w.cols, rows: w.rows, V: w.maze.V, H: w.maze.H, ver: w.maze.ver },
+    maze: { cols: w.cols, rows: w.rows, V: w.maze.V, H: w.maze.H, ver: w.maze.ver, ...(w.maze.wrap ? { wrap: 1 } : {}) },
     people: w.people.map((p) => ({ id: p.id, name: p.name, seat: p.seat, col: SEAT_COLOURS[p.seat % 6] })),
     ex: G.board ? G.board(w) : {},
   };
@@ -622,6 +1064,7 @@ function drawPerson(c, p, time, o = {}) {
   c.save(); c.translate(p.x, p.y);
   c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(2, 4, R + 1, R - 2, 0, 0, 7); c.fill();
   if (p.moving && !o.calm) c.translate(0, -Math.abs(Math.sin(time * 14)) * 2);
+  if (p.sq) c.scale(1 + p.sq, 1 - p.sq); // squash and stretch just after a bump (juice.js)
   c.fillStyle = shade(p.col, 0.62); circ(c, 0, 0, R); c.fillStyle = p.col; circ(c, 0, -1, R - 2.5);
   const ca = Math.cos(p.a), sa = Math.sin(p.a);
   if (o.gun) { c.save(); c.rotate(p.a); c.fillStyle = '#3b3f46'; rr(c, 6, 5, 15, 6, 2); c.fillStyle = '#86c9bb'; rr(c, 17, 6, 5, 4, 1); c.restore(); }
@@ -632,21 +1075,15 @@ function drawPerson(c, p, time, o = {}) {
   if (o.you) { c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, R + 4, 0, 7); c.stroke(); c.fillStyle = '#e255b4'; c.beginPath(); c.moveTo(-5, -R - 13); c.lineTo(5, -R - 13); c.lineTo(0, -R - 6); c.fill(); }
   c.restore();
 }
-function drawFx(c, parts) {
-  for (const f of parts) {
-    c.globalAlpha = Math.max(0, Math.min(1, f.life * 2.5));
-    if (f.ring) { c.strokeStyle = f.c; c.lineWidth = 4; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.stroke(); }
-    else { c.fillStyle = f.c; circ(c, f.x, f.y, f.r); }
-  }
-  c.globalAlpha = 1;
-}
+/** The flying bits of every effect (juice.js), drawn last so they sit on top. */
+function drawFx(c, parts) { drawParts(c, parts); }
 
-return { R, SPEEDS, COUNT, SEAT_COLOURS, CELL, cellOf, centre, rnd, angDiff, r1, hitWall, findPath, passable, create, person, isPerson, personOf, nameOf, dist, fx, say, addPoints, bfs, ck, fromKey, sees, seek, flee, wander, cellsBetween, takeCell, maxSteps, move, steer, WALL_R, driveOpts, step, endRound, moveTo, snap, board, rr, circ, shade, mix, drawMaze, drawPerson, drawFx };
+return { R, SPEEDS, COUNT, SEAT_COLOURS, CELL, cellOf, centre, rnd, angDiff, r1, hitWall, findPath, passable, wrap, gap, create, person, isPerson, personOf, nameOf, dist, fx, say, addPoints, bfs, ck, fromKey, sees, seek, flee, wander, cellsBetween, takeCell, maxSteps, move, steer, moverOf, press, setAuto, release, WALL_R, driveOpts, step, endRound, moveTo, snap, open, actorOf, shotOf, things, board, rr, circ, shade, mix, drawMaze, drawPerson, drawFx };
 })();
 
 // ---- public/arena/kit.js
-const __m6 = (() => {
-const C = __m4;
+const __m8 = (() => {
+const C = __m6;
 // The action games' shared kit (December 2026): the small things twenty arcade games would each
 // write again on top of the maze chase rules (chase.js). Dash and its recharge, a short "dizzy"
 // spell with a shove, teams with a helper bot, a round clock, bot habits by level, and a few
@@ -663,10 +1100,10 @@ const SHADES = [['#9dbbe8', '#7ea4d8', '#bcd2f0'], ['#f2cf6b', '#e0b94a', '#f6dd
 const INK = '#17181a';
 
 const pace = (w) => C.SPEEDS[w.opts.speed] || 1;
-/** Walking speed with a dash on top. */
-const run = (w, a, base = RUN) => base * (a.dash > 0 ? 1.8 : 1) * pace(w);
+/** Walking speed with a dash on top (half speed while floating in a revive bubble). */
+const run = (w, a, base = RUN) => base * (a.bub > 0 ? 0.5 : a.dash > 0 ? 1.8 : 1) * pace(w);
 /** The usual button: a short burst of speed that recharges. */
-function dash(a, cd = 3) { if (a.cd > 0 || a.frozen) return false; a.dash = 0.45; a.cd = cd; return true; }
+function dash(a, cd = 3) { if (a.cd > 0 || a.frozen || a.bub > 0) return false; a.dash = 0.45; a.cd = cd; return true; }
 /** Seconds left in the round (whole seconds, for the HUD). */
 const left = (w, max) => Math.max(0, Math.ceil(max - (w.phase === 'play' ? w.clock : 0)));
 
@@ -696,9 +1133,41 @@ function placeAt(w, a, x, y, imm = 1.5) {
 }
 /** Put someone at a cell, safe for a moment. */
 const place = (w, a, cell, imm = 1.5) => placeAt(w, a, ...C.centre(...cell), imm);
-/** The snapshot flags every kit game shares: 1 can't move, 2 dashing, 4 safe for a moment, 64 moving, 128 Gold team. Games add 8, 16, 32. */
-const flags = (a, more = 0) => (a.frozen ? 1 : 0) | (a.dash > 0 ? 2 : 0) | (a.imm > 0 ? 4 : 0) | (a.moving ? 64 : 0) | (a.team ? 128 : 0) | more;
-const pack = (a, v = 0, more = 0) => [flags(a, more), v, Math.ceil(a.cd || 0)];
+/** The snapshot flags every kit game shares: 1 can't move, 2 dashing, 4 safe for a moment, 64 moving, 128 Gold team, 256 floating in a revive bubble. Games add 8, 16, 32. */
+const flags = (a, more = 0) => (a.frozen ? 1 : 0) | (a.dash > 0 ? 2 : 0) | (a.imm > 0 ? 4 : 0) | (a.moving ? 64 : 0) | (a.team ? 128 : 0) | (a.bub > 0 ? 256 : 0) | more;
+/** A snapshot row's tail: [flags, value, wait] and, in a game with hearts, how many are left. */
+const pack = (a, v = 0, more = 0) => (a.hp != null ? [flags(a, more), v, Math.ceil(a.cd || 0), a.hp] : [flags(a, more), v, Math.ceil(a.cd || 0)]);
+
+// ------------------------------------------------------------------ hearts and the revive bubble (December 2026)
+// Nobody is ever out. A game with hearts gives everyone `hp` at setup. A knock costs one; at zero you float in a
+// bubble you can still steer (slowly), so you are never idle. A friend's touch pops you back at once and counts
+// for them, or you come back by yourself after a few seconds. Either way you return with full hearts.
+const HEARTS = 3, BUBBLE = 5;
+/** A knock: one heart gone and a safe moment. At zero: into the bubble. False when it did not count (safe, or already in a bubble). */
+function hurt(w, a, o = {}) {
+  if (a.imm > 0 || a.bub > 0 || a.hp == null) return false;
+  a.hp = Math.max(0, a.hp - 1); a.imm = o.safe ?? 1.2;
+  C.fx(w, 'bonk', a.x, a.y, a.col);
+  if (!a.hp) { a.bub = o.wait ?? BUBBLE; a.dash = 0; a.hold = 0; a.imm = 0; }
+  return true;
+}
+/**
+ * Every step: run the bubbles. A friend (o.friends(a), default everyone on your side) who touches you pops
+ * you back, with o.hearts (default HEARTS). Returns the rescues as [[saver, saved], ...] so the game can score them.
+ */
+function bubbles(w, dt, o = {}) {
+  const out = [], floating = w.ac.filter((a) => a.bub > 0); // who was in a bubble as the step began: they save nobody this step
+  for (const a of floating) {
+    a.bub = Math.max(0, a.bub - dt);
+    const pals = o.friends ? o.friends(a) : w.ac.filter((q) => q.hp != null && q.team === a.team);
+    const pal = pals.find((q) => q !== a && !floating.includes(q) && !q.frozen && C.dist(q, a) < R * 2 + 6);
+    if (a.bub > 0 && !pal) continue;
+    a.bub = 0; a.hp = o.hearts ?? HEARTS; a.imm = 1.5;
+    C.fx(w, 'revive', a.x, a.y, a.col);
+    if (pal) out.push([pal, a]);
+  }
+  return out;
+}
 
 /** People in seat order at the cells cells(i) gives. */
 function everyone(w, cells, more = () => ({})) {
@@ -777,22 +1246,40 @@ function dashLines(c, p, r = R, col = 'rgba(23,24,26,.3)') {
   c.strokeStyle = col; c.lineWidth = 3;
   for (const s of [-1, 1]) { c.beginPath(); c.moveTo(p.x - ca * (r + 6) - sa * 8 * s, p.y - sa * (r + 6) + ca * 8 * s); c.lineTo(p.x - ca * (r + 18) - sa * 8 * s, p.y - sa * (r + 18) + ca * 8 * s); c.stroke(); }
 }
-/** Everyone as round people: dizzy ones see stars, safe ones blink, dashing ones trail lines. each(p) draws a game's extras under or over. */
+/** Everyone as round people: dizzy ones see stars, safe ones blink, dashing ones trail lines. under(p) and over(p) draw a game's extras; body(c, p, sc) draws something other than a round person (a tank, a ship, a kart). */
 function people(c, sc, o = {}) {
   for (const p of sc.ac) {
     if (o.skip?.(p)) continue;
     o.under?.(p);
     if (p.f & 4 && !sc.calm && Math.floor(sc.time * 8) % 2) c.globalAlpha = 0.55;
-    C.drawPerson(c, p, sc.time, { you: p.me, calm: sc.calm });
+    if (o.body) o.body(c, p, sc); else C.drawPerson(c, p, sc.time, { you: p.me, calm: sc.calm });
     c.globalAlpha = 1;
     if (p.f & 2 && !sc.calm) dashLines(c, p);
     if (p.f & 1 && !o.noStars) stars(c, p.x, p.y - R - 6, sc.time, sc.calm);
+    if (p.f & 256) bubble(c, p.x, p.y, sc.time, sc.calm);
+    if (o.hearts && p.kind === 'p' && !(p.f & 256)) hearts(c, p.x, p.y - R - 9, p.h, o.hearts);
     o.over?.(p);
   }
 }
 function stars(c, x, y, time, calm) {
   c.fillStyle = '#f2cf6b';
   for (let k = 0; k < 3; k++) { const a = (calm ? 0 : time * 5) + (k * Math.PI * 2) / 3; C.circ(c, x + Math.cos(a) * 9, y + Math.sin(a) * 3, 2.6); }
+}
+/** The revive bubble round someone who is out of hearts: it bobs, and a friend's touch pops it. */
+function bubble(c, x, y, time, calm, r = R + 8) {
+  const bob = calm ? 0 : Math.sin(time * 4) * 2;
+  c.fillStyle = 'rgba(190,230,250,.35)'; C.circ(c, x, y + bob, r);
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y + bob, r, 0, 7); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(x, y + bob, r - 5, -2.4, -1.6); c.stroke(); c.lineCap = 'butt';
+}
+/** A little row of hearts (n of max) centered on x. */
+function hearts(c, x, y, n, max = HEARTS, s = 4) {
+  for (let k = 0; k < max; k++) {
+    const hx = x + (k - (max - 1) / 2) * (s * 2.6);
+    c.fillStyle = k < n ? '#e8735f' : 'rgba(23,24,26,.25)';
+    c.beginPath(); c.arc(hx - s * 0.5, y, s * 0.6, 0, 7); c.arc(hx + s * 0.5, y, s * 0.6, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(hx - s * 1.05, y + s * 0.25); c.lineTo(hx + s * 1.05, y + s * 0.25); c.lineTo(hx, y + s * 1.4); c.fill();
+  }
 }
 function star(c, x, y, r, col = '#f2cf6b') {
   c.fillStyle = col; c.beginPath();
@@ -805,16 +1292,77 @@ function teamGround(c, sc) {
   c.fillStyle = TEAM[1].ground; c.fillRect(0, 0, W, mid); c.fillStyle = TEAM[0].ground; c.fillRect(0, mid, W, mid);
   c.strokeStyle = 'rgba(23,24,26,.3)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(0, mid); c.lineTo(W, mid); c.stroke(); c.setLineDash([]);
 }
+/** The floor of an open room with no walls drawn (a game that draws its own edges): a color and a soft checker. */
+function floor(c, sc, col, checker = 'rgba(0,0,0,.04)') {
+  const m = sc.b.maze, W = m.cols * CELL, H = m.rows * CELL;
+  c.fillStyle = col; c.fillRect(-CELL, -CELL, W + 2 * CELL, H + 2 * CELL);
+  c.fillStyle = checker;
+  for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) if ((x + y) % 2) c.fillRect(x * CELL, y * CELL, CELL, CELL);
+}
 /** A ring that fills as a timer runs (0 to 1). */
 function ring(c, x, y, r, k, col = '#e9b949', lw = 3) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.max(0, Math.min(1, k)) * Math.PI * 2); c.stroke(); }
 
-return { CELL, R, RUN, TEAM, INK, pace, run, dash, left, cool, daze, placeAt, place, flags, pack, everyone, teams, endRow, teamFinish, mates, foes, players, nearest, dawdle, toward, away, glide, drop, dropAt, freeCell, dashBtn, timeChip, teamChips, dashLines, people, stars, star, teamGround, ring };
+// ------------------------------------------------------------------ vehicles (December 2026): the same friendly eyes, on wheels and wings
+/** The white ring and pink arrow that say "this one is you". */
+function mark(c, x, y, r = R + 4) {
+  c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
+  c.fillStyle = '#e255b4'; c.beginPath(); c.moveTo(x - 5, y - r - 9); c.lineTo(x + 5, y - r - 9); c.lineTo(x, y - r - 2); c.fill();
+}
+const eyes = (c, x, y, look = 1.2, s = 1) => { for (const k of [-1, 1]) { c.fillStyle = '#fff'; C.circ(c, x, y + k * 4 * s, 3.2 * s); c.fillStyle = INK; C.circ(c, x + look * s, y + k * 4 * s, 1.6 * s); } };
+/** Shadow, the turn to face p.a, and the squash after a bump; then draw(c) paints the body pointing right. */
+function vehicle(c, p, o, draw) {
+  c.save(); c.translate(p.x, p.y);
+  c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(2, 4, R + 2, R - 1, 0, 0, 7); c.fill();
+  if (o.lift) c.translate(0, -o.lift);
+  if (p.sq) c.scale(1 + p.sq, 1 - p.sq);
+  c.rotate(p.a);
+  draw(c);
+  c.restore();
+  if (o.you) mark(c, p.x, p.y - (o.lift || 0), R + 6);
+}
+/** A little tank. o: { you, calm, pull (0 to 1: the barrel drawn back while winding up), barrel: false for none }. */
+function tank(c, p, time, o = {}) {
+  vehicle(c, p, o, () => {
+    const roll = p.moving && !o.calm ? (time * 40) % 8 : 0;
+    c.fillStyle = '#3b3f46'; C.rr(c, -14, -14, 28, 7, 3); C.rr(c, -14, 7, 28, 7, 3);
+    c.fillStyle = 'rgba(255,255,255,.25)'; for (let k = -12 + roll; k < 13; k += 8) { c.fillRect(k, -13, 2.5, 5); c.fillRect(k, 8, 2.5, 5); }
+    c.fillStyle = C.shade(p.col, 0.62); C.rr(c, -12, -10, 24, 20, 5);
+    c.fillStyle = p.col; C.rr(c, -11, -9, 21, 17, 4);
+    if (o.barrel !== false) { const pull = (o.pull || 0) * 5; c.fillStyle = '#3b3f46'; C.rr(c, 4 - pull, -3.5, 15, 7, 3); c.fillStyle = C.shade(p.col, 0.8); C.rr(c, 15 - pull, -4.5, 5, 9, 2); }
+    c.fillStyle = C.shade(p.col, 0.8); C.circ(c, -1, 0, 8); c.fillStyle = p.col; C.circ(c, -1, -0.5, 6.5);
+    eyes(c, 1, 0);
+  });
+}
+/** A little rocket ship with a flame when it is thrusting. o: { you, calm } */
+function ship(c, p, time, o = {}) {
+  vehicle(c, p, { ...o, lift: 3 }, () => {
+    if (p.moving && !o.calm) { const f = 6 + Math.sin(time * 40) * 3; c.fillStyle = '#f2cf6b'; c.beginPath(); c.moveTo(-11, -4); c.lineTo(-13 - f, 0); c.lineTo(-11, 4); c.fill(); c.fillStyle = '#e8735f'; c.beginPath(); c.moveTo(-11, -2.5); c.lineTo(-11 - f * 0.6, 0); c.lineTo(-11, 2.5); c.fill(); }
+    c.fillStyle = C.shade(p.col, 0.62); c.beginPath(); c.moveTo(-9, -12); c.lineTo(-13, -15); c.lineTo(-2, -8); c.fill(); c.beginPath(); c.moveTo(-9, 12); c.lineTo(-13, 15); c.lineTo(-2, 8); c.fill();
+    c.fillStyle = C.shade(p.col, 0.62); c.beginPath(); c.ellipse(1, 0, 15, 10, 0, 0, 7); c.fill();
+    c.fillStyle = p.col; c.beginPath(); c.ellipse(1, -0.7, 13.5, 8.5, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(23,24,26,.35)'; c.beginPath(); c.ellipse(5, 0, 6.5, 6.5, 0, 0, 7); c.fill();
+    eyes(c, 5, 0, 1.3, 0.85);
+  });
+}
+/** A little kart with fat wheels. o: { you, calm } */
+function kart(c, p, time, o = {}) {
+  vehicle(c, p, o, () => {
+    c.fillStyle = '#2a2b2e'; for (const [x, y] of [[-10, -12], [-10, 7], [7, -12], [7, 7]]) C.rr(c, x, y, 8, 5, 2);
+    c.fillStyle = C.shade(p.col, 0.62); C.rr(c, -13, -9, 27, 18, 6);
+    c.fillStyle = p.col; C.rr(c, -12, -8, 25, 15.5, 5);
+    c.fillStyle = C.shade(p.col, 0.8); C.rr(c, 8, -6, 5, 12, 2);
+    c.fillStyle = '#fbf8f2'; C.circ(c, -2, 0, 6.5);
+    eyes(c, 0, 0, 1.2, 0.9);
+  });
+}
+
+return { CELL, R, RUN, TEAM, INK, pace, run, dash, left, cool, daze, placeAt, place, flags, pack, HEARTS, hurt, bubbles, everyone, teams, endRow, teamFinish, mates, foes, players, nearest, dawdle, toward, away, glide, drop, dropAt, freeCell, dashBtn, timeChip, teamChips, dashLines, people, stars, bubble, hearts, star, teamGround, floor, ring, mark, tank, ship, kart };
 })();
 
 // ---- public/arena/crown-keeper.js
-const __m3 = (() => {
-const C = __m4;
-const K = __m6;
+const __m5 = (() => {
+const C = __m6;
+const K = __m8;
 // Crown Keeper: keep-away in a castle maze, an original Arcade game. One crown. Whoever wears it
 // scores a point every second; touch the wearer and the crown is yours. Nobody is ever out.
 
@@ -910,14 +1458,15 @@ function icon(c, kind = 'crown') {
   C.drawPerson(c, { x: 0, y: 6, a: Math.PI / 2, col: '#9dbbe8' }, 0, { calm: true }); drawCrown(c, 0, -8, 1);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawCrown, icon, default: G };
 })();
 
 // ---- public/arena/hot-sprout.js
-const __m7 = (() => {
-const C = __m4;
-const K = __m6;
+const __m9 = (() => {
+const C = __m6;
+const K = __m8;
 // Hot Sprout: pass-it-on in a garden maze, an original Arcade game. One player holds a ticking
 // sprout. Touch someone to hand it over. When it blooms, the holder is covered in flowers for a
 // moment and everyone else scores. Then a new sprout pops up. Nobody is ever out.
@@ -1033,14 +1582,15 @@ function icon(c, kind = 'sprout') {
   for (let k = 0; k < 5; k++) { const a = (k / 5) * 6.283; drawFlower(c, Math.cos(a) * 14, 4 + Math.sin(a) * 14, 5); }
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawSprout, icon, default: G };
 })();
 
 // ---- public/arena/paint-parade.js
-const __m8 = (() => {
-const C = __m4;
-const K = __m6;
+const __m10 = (() => {
+const C = __m6;
+const K = __m8;
 // Paint Parade: a paint race in a maze, an original Arcade game. Two teams. Every floor tile you
 // walk over turns your team's color, even one the other team already painted. Paint buckets
 // splash the tiles all round you. When time is up, the team with more floor wins the round.
@@ -1156,14 +1706,15 @@ function icon(c, kind = 'tile') {
   C.drawPerson(c, { x: 0, y: 0, a: Math.PI / 2, col: '#9dbbe8' }, 0, { calm: true });
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawBucket, icon, default: G };
 })();
 
 // ---- public/arena/bumper-blobs.js
-const __m9 = (() => {
-const C = __m4;
-const K = __m6;
+const __m11 = (() => {
+const C = __m6;
+const K = __m8;
 // Bumper Blobs: bumping on a melting ice floe, an original Arcade game. Tap Bump to charge:
 // hit another blob while you charge and they slide. Slide off the ice and you splash, then hop
 // straight back on. The ice shrinks all round. Nobody is ever out.
@@ -1263,14 +1814,15 @@ function icon(c, kind = 'bump') {
   C.drawPerson(c, { x: 14, y: 2, a: 0, col: '#f2cf6b' }, 0, { calm: true });
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { icon, default: G };
 })();
 
 // ---- public/arena/seed-poppers.js
-const __m10 = (() => {
-const C = __m4;
-const K = __m6;
+const __m12 = (() => {
+const C = __m6;
+const K = __m8;
 // Seed Poppers: popping seeds in a hedge maze, an original Arcade game. Tap Plant to drop a seed
 // where you stand. A moment later it pops along the paths, two tiles each way. Anyone caught in
 // a pop is dizzy for a moment (you too!) and the planter scores. Nobody is ever out.
@@ -1386,14 +1938,15 @@ function icon(c, kind = 'seed') {
   C.drawPerson(c, { x: 0, y: 6, a: Math.PI / 2, col: '#e6b3c8' }, 0, { calm: true }); K.stars(c, 0, -13, 0, true);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { blast, drawSeed, icon, default: G };
 })();
 
 // ---- public/arena/blob-chase.js
-const __m11 = (() => {
-const C = __m4;
-const K = __m6;
+const __m13 = (() => {
+const C = __m6;
+const K = __m8;
 // Blob Chase: catching tag in a maze, an original Arcade game. One player starts as the Blob.
 // Everyone the Blob tags turns into a blob too and joins the chase, so the runners get fewer and
 // the chasers get more. Nobody is ever out: you just swap sides. A new player starts as the Blob
@@ -1481,14 +2034,15 @@ function icon(c, kind = 'blob') {
   C.drawPerson(c, { x: 0, y: 2, a: Math.PI / 2, col: '#f2cf6b' }, 0, { calm: true }); K.star(c, 16, -12, 8);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawGoo, icon, default: G };
 })();
 
 // ---- public/arena/tail-tuggers.js
-const __m12 = (() => {
-const C = __m4;
-const K = __m6;
+const __m14 = (() => {
+const C = __m6;
+const K = __m8;
 // Tail Tuggers: ribbon tag in a maze, an original Arcade game. Everyone starts with 3 ribbon
 // tails. Touch someone from behind to tug one off and add it to your own. Tails still on you when
 // time runs out score too. Nobody is ever out: with no tails you can still tug.
@@ -1581,14 +2135,15 @@ function icon(c, kind = 'tails') {
   drawTails(c, p, kind === 'keep' ? 5 : 3); C.drawPerson(c, p, 0, { calm: true });
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawTails, icon, default: G };
 })();
 
 // ---- public/arena/munch-meadow.js
-const __m13 = (() => {
-const C = __m4;
-const K = __m6;
+const __m15 = (() => {
+const C = __m6;
+const K = __m8;
 // Munch Meadow: eat and grow in a meadow maze, an original Arcade game. Berries make your critter
 // bigger. A bigger critter that bumps a smaller one pops it back to small, and it hops away to
 // start again. Bigger is slower, so the little ones can get away. Nobody is ever out.
@@ -1700,14 +2255,15 @@ function icon(c, kind = 'berry') {
   const p = { x: 0, y: 2, a: Math.PI / 2, col: '#f2cf6b' }; drawEars(c, p); C.drawPerson(c, p, 0, { calm: true }); K.dashLines(c, p);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { sizeOf, drawBerry, icon, default: G };
 })();
 
 // ---- public/arena/pellet-patrol.js
-const __m14 = (() => {
-const C = __m4;
-const K = __m6;
+const __m16 = (() => {
+const C = __m6;
+const K = __m8;
 // Pellet Patrol: munch and chase in a maze, an original Arcade game. Two teams take turns. One
 // team munches the dots while the other team patrols and tags them back to their start. A power
 // berry turns the tables for a few seconds. Then the teams swap. Most dots munched wins.
@@ -1838,14 +2394,15 @@ function icon(c, kind = 'dots') {
   c.fillStyle = '#f6dd96'; for (const dx of [6, 18, 30]) C.circ(c, dx, 2, 3.5);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { icon, default: G };
 })();
 
 // ---- public/arena/snowball-showdown.js
-const __m15 = (() => {
-const C = __m4;
-const K = __m6;
+const __m17 = (() => {
+const C = __m6;
+const K = __m8;
 // Snowball Showdown: a team snowball fight, an original Arcade game. Tap Throw to send a snowball
 // the way you face (it aims a little for you). A hit ices the other player for a few seconds; a
 // teammate's touch thaws them at once. Walls are cover. The team with more hits wins.
@@ -1954,14 +2511,15 @@ function icon(c, kind = 'throw') {
   C.drawPerson(c, { x: -16, y: 2, a: 0, col: '#9dbbe8' }, 0, { calm: true }); c.fillStyle = '#fff'; C.circ(c, 8, 2, 6); C.circ(c, 22, 2, 3);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { icon, default: G };
 })();
 
 // ---- public/arena/puck-pals.js
-const __m16 = (() => {
-const C = __m4;
-const K = __m6;
+const __m18 = (() => {
+const C = __m6;
+const K = __m8;
 // Puck Pals: team hockey with one big puck, an original Arcade game. Run into the puck to knock
 // it along; dash into it for a hard shot. Blue shoots at the top goal, Gold at the bottom goal.
 // First team to the target wins.
@@ -2080,14 +2638,15 @@ function icon(c, kind = 'puck') {
   const p = { x: -14, y: 2, a: 0, col: '#9dbbe8' }; C.drawPerson(c, p, 0, { calm: true }); K.dashLines(c, p, 13, 'rgba(255,255,255,.7)'); drawPuck(c, 12, 2, 0);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawPuck, icon, default: G };
 })();
 
 // ---- public/arena/sheep-shuffle.js
-const __m17 = (() => {
-const C = __m4;
-const K = __m6;
+const __m19 = (() => {
+const C = __m6;
+const K = __m8;
 // Sheep Shuffle: herding in a meadow, an original Arcade game. Sheep run away from anyone who
 // comes close. Get behind them and walk them into your team's pen. Tap Bark to send the sheep
 // near you running. The team with more sheep in its pen wins.
@@ -2210,14 +2769,15 @@ function icon(c, kind = 'sheep') {
   C.drawPerson(c, { x: -16, y: 2, a: 0, col: '#9dbbe8' }, 0, { calm: true }); drawSheep(c, 14, 2, 0);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawSheep, icon, default: G };
 })();
 
 // ---- public/arena/hop-across.js
-const __m18 = (() => {
-const C = __m4;
-const K = __m6;
+const __m20 = (() => {
+const C = __m6;
+const K = __m8;
 // Hop Across: a crossing race, an original Arcade game. Stars wait at the top. Carts roll along
 // the lanes in between. Cross, grab a star and carry it home to the bottom. A cart bumps you back
 // home (and the star goes back), then you go again. Nobody is ever out.
@@ -2350,14 +2910,15 @@ function icon(c, kind = 'star') {
   C.drawPerson(c, { x: 0, y: 4, a: Math.PI / 2, col: '#86c9bb' }, 0, { calm: true }); K.star(c, 0, -15, 9);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawCart, icon, default: G };
 })();
 
 // ---- public/arena/puddle-karts.js
-const __m19 = (() => {
-const C = __m4;
-const K = __m6;
+const __m21 = (() => {
+const C = __m6;
+const K = __m8;
 // Puddle Karts: lap racing round a pond, an original Arcade game. Three laps. Puddles slow you
 // down, arrow pads speed you up, and Boost is one tap away. Everybody finishes: once the winner is
 // home the rest have 15 seconds, and every kart scores.
@@ -2490,14 +3051,15 @@ function icon(c, kind = 'kart') {
   c.scale(1.4, 1.4); drawKart(c, { x: 0, y: 0, a: 0, col: '#e6b3c8' }, 0);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawKart, icon, default: G };
 })();
 
 // ---- public/arena/slide-stones.js
-const __m20 = (() => {
-const C = __m4;
-const K = __m6;
+const __m22 = (() => {
+const C = __m6;
+const K = __m8;
 // Slide Stones: team stone sliding on ice, an original Arcade game. Stand in your end, face the
 // rings, tap Slide to start the power ring and tap again to let the stone go. Stones bump each
 // other. When the stones stop, the team nearest the middle scores one for every stone that beats
@@ -2658,14 +3220,15 @@ function icon(c, kind = 'stone') {
   drawStone(c, -12, 4, TEAM[0].col, 0); drawStone(c, 11, -4, TEAM[1].col, 0); c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 8, -0.6, 0.9); c.stroke();
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { push, score, drawHouse, drawStone, icon, default: G };
 })();
 
 // ---- public/arena/statue-sprint.js
-const __m21 = (() => {
-const C = __m4;
-const K = __m6;
+const __m23 = (() => {
+const C = __m6;
+const K = __m8;
 // Statue Sprint: a stop-and-go race, an original Arcade game. Run for the top while the owl
 // sleeps. When it wakes, freeze: anyone it sees moving goes back to the start. Every time you
 // reach the top you score and start another run. Nobody is ever out.
@@ -2784,14 +3347,15 @@ function icon(c, kind = 'sleep') {
   C.drawPerson(c, { x: 0, y: 6, a: -Math.PI / 2, col: '#9dbbe8' }, 0, { calm: true }); K.star(c, 18, -2, 7);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawOwl, icon, default: G };
 })();
 
 // ---- public/arena/glow-trails.js
-const __m22 = (() => {
-const C = __m4;
-const K = __m6;
+const __m24 = (() => {
+const C = __m6;
+const K = __m8;
 // Glow Trails: a light-trail maze game, an original Arcade game. Everyone leaves a glowing trail
 // that lasts a few seconds. Run into somebody else's trail and you get zapped: they score, you
 // are dizzy for a moment and then safe for a moment. Your own trail never hurts you.
@@ -2899,14 +3463,15 @@ function icon(c, kind = 'trail') {
   const p = { x: 6, y: 0, a: 0, col: '#bfb0e3' }; trail('#bfb0e3', [[-26, 0], [-6, 0]]); C.drawPerson(c, p, 0, { calm: true }); K.dashLines(c, p, 13, 'rgba(255,255,255,.7)');
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { icon, default: G };
 })();
 
 // ---- public/arena/parcel-panic.js
-const __m23 = (() => {
-const C = __m4;
-const K = __m6;
+const __m25 = (() => {
+const C = __m6;
+const K = __m8;
 // Parcel Panic: a co-op delivery rush, an original Arcade game. Parcels pop up all over the
 // depot. Pick one up (one at a time) and carry it to the chute of the same color. Every parcel
 // is +1 for whoever sent it, and if the whole crew hits the target in time, everyone gets +2.
@@ -3009,14 +3574,15 @@ function icon(c, kind = 'parcel') {
   C.drawPerson(c, { x: -13, y: 4, a: 0, col: '#9dbbe8' }, 0, { calm: true }); C.drawPerson(c, { x: 13, y: 4, a: Math.PI, col: '#f2cf6b' }, 0, { calm: true }); K.star(c, 0, -14, 8);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawParcel, drawChute, icon, default: G };
 })();
 
 // ---- public/arena/fort-friends.js
-const __m24 = (() => {
-const C = __m4;
-const K = __m6;
+const __m26 = (() => {
+const C = __m6;
+const K = __m8;
 // Fort Friends: co-op fort defense, an original Arcade game. Gremlins march from the edges to
 // the fort in the middle. Bop them by running into them, and tap Build to leave a turret that
 // zaps gremlins near it. Each gremlin that gets in costs a heart. Keep the fort standing for
@@ -3152,14 +3718,15 @@ function icon(c, kind = 'gremlin') {
   drawFort(c, 0, 0, 5);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawFort, drawTurret, drawGremlin, icon, default: G };
 })();
 
 // ---- public/arena/shape-shifters.js
-const __m25 = (() => {
-const C = __m4;
-const K = __m6;
+const __m27 = (() => {
+const C = __m6;
+const K = __m8;
 // Shape Shifters: hide and seek in disguise, an original Arcade game. Hiders tap Shift to look
 // like a bush, a barrel or a crate, and score for every 10 seconds they stay hidden. The finder
 // taps Poke at anything that looks wrong: a hider is +2 (and they run off to hide again), a real
@@ -3307,32 +3874,1527 @@ function icon(c, kind = 'hide') {
   drawProp(c, 0, 4, 0); K.stars(c, 0, -14, 0, true);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawProp, icon, default: G };
 })();
 
+// ---- public/arena/shots.js
+const __m29 = (() => {
+const { flyShot } = __m7;
+const C = __m6;
+// The projectile kit (December 2026): one shot system for every action game, where before each game
+// that fired anything (snowballs, the Zombie Escape blaster) had its own loop and a shot was only a dot.
+// A kit shot has a kind (a number the game picks, 1 or more), an owner and team, a size, and one of two flights:
+//   fire(): flies flat. It can bounce off walls a set number of times (core.flyShot, as in Maze Hunters),
+//           pass through a number of targets (pierce), and comes back in at the far edge of a room that wraps.
+//   lob():  flies over everything to a spot, with a shadow under it and a ring where it will land, then splashes.
+// step() moves them all and calls the game back: hit, bounce, wall, land. Short cones (a spray), a splash
+// circle and gentle aim help are plain helpers. At most MAX shots are alive: the oldest goes first.
+// Kit shots ride in snapshots as short rows with kind, angle, height and landing spot, so draw() can show
+// a trail, a shadow and the landing ring. Runs on the server and on the phones (drawing).
+
+const MAX = 40;
+
+/**
+ * A flat shot from actor a. o: { k, a (angle, default the way a faces), speed, life (seconds), rad,
+ * bounces, pierce, off (how far in front it starts), more (your own fields) }.
+ */
+function fire(w, a, o = {}) {
+  const ang = o.a ?? a.a, off = o.off ?? C.R + 3, sp = o.speed ?? 380;
+  const s = { n: ++w.shN, k: o.k || 1, o: a.id, team: a.team, x: a.x + Math.cos(ang) * off, y: a.y + Math.sin(ang) * off, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, a: ang, life: o.life ?? 1, rad: o.rad ?? 4, b: o.bounces || 0, nb: 0, pierce: o.pierce || 0, ...o.more };
+  return add(w, s);
+}
+/**
+ * A lobbed shot from actor a to (tx, ty): in the air for o.time seconds, up to o.height high, and
+ * nothing stops it on the way. It lands with a splash o.splash wide. o.drift [dx, dy] a second (wind).
+ */
+function lob(w, a, tx, ty, o = {}) {
+  const s = { n: ++w.shN, k: o.k || 1, o: a.id, team: a.team, x: a.x, y: a.y, x0: a.x, y0: a.y, tx, ty, t: 0, T: o.time ?? 0.9, h: o.height ?? 70, z: 0, lob: 1, splash: o.splash ?? 44, a: Math.atan2(ty - a.y, tx - a.x), life: 1, ...o.more };
+  return add(w, s);
+}
+function add(w, s) {
+  w.sh.push(s);
+  while (w.sh.length > MAX) w.sh.shift();
+  return s;
+}
+/** Where a lob lands for a charge p (0 to 1) from actor a: lo to hi units the way a faces. */
+function reach(a, p, lo, hi, ang = a.a) { const d = lo + (hi - lo) * Math.max(0, Math.min(1, p)); return [a.x + Math.cos(ang) * d, a.y + Math.sin(ang) * d]; }
+
+/**
+ * Move every shot one step. h (all optional):
+ *   targets(s)  who this shot can hit: things with x, y and maybe r (default a person's size)
+ *   hit(s, q)   it touched q; return false to let it fly on as if q were not there
+ *   bounce(s)   it bounced off a wall      wall(s)  it stopped at a wall      fade(s)  it ran out of time
+ *   land(s)     a lob came down at (s.x, s.y): use splash() to see who is under it
+ */
+function step(w, dt, h = {}) {
+  const m = w.maze;
+  for (const s of w.sh) {
+    if (s.lob) {
+      s.t += dt;
+      const u = Math.min(1, s.t / s.T);
+      if (s.drift) { s.tx += s.drift[0] * dt; s.ty += s.drift[1] * dt; }
+      s.x = s.x0 + (s.tx - s.x0) * u; s.y = s.y0 + (s.ty - s.y0) * u; s.z = 4 * s.h * u * (1 - u);
+      if (u >= 1) { s.life = 0; h.land?.(s); }
+      continue;
+    }
+    s.life -= dt;
+    if (s.life <= 0) { h.fade?.(s); continue; }
+    const n = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vy) * dt) / 5)), st = dt / n;
+    fly: for (let j = 0; j < n; j++) {
+      if (s.b > 0) {
+        const hits = flyShot(m, s, st, s.rad);
+        if (hits) {
+          s.nb += hits; s.a = Math.atan2(s.vy, s.vx);
+          if (s.nb > s.b) { s.life = 0; h.wall?.(s); break; }
+          h.bounce?.(s);
+        }
+      } else {
+        s.x += s.vx * st; s.y += s.vy * st;
+        if (C.hitWall(m, s.x, s.y, s.rad)) { s.life = 0; h.wall?.(s); break; }
+      }
+      C.wrap(m, s);
+      for (const q of h.targets ? h.targets(s) : []) {
+        if (s.seen?.includes(q)) continue;
+        const [dx, dy] = C.gap(m, s.x, s.y, q.x, q.y);
+        if (Math.hypot(dx, dy) >= (q.r ?? C.R) + s.rad) continue;
+        if (h.hit?.(s, q) === false) continue;
+        if (s.pierce > 0) { s.pierce--; (s.seen || (s.seen = [])).push(q); } else { s.life = 0; break fly; }
+      }
+    }
+  }
+  w.sh = w.sh.filter((s) => s.life > 0);
+}
+/** Everyone in `list` within r of a point (a splash). */
+function splash(w, x, y, r, list) {
+  return list.filter((q) => { const [dx, dy] = C.gap(w.maze, x, y, q.x, q.y); return Math.hypot(dx, dy) < r + (q.r ?? C.R) * 0.6; });
+}
+/** Everyone in `list` in a short cone in front of actor a: within `far` and `half` radians of the way a faces. */
+function cone(w, a, list, far, half = 0.5) {
+  return list.filter((q) => {
+    if (q === a) return false;
+    const [dx, dy] = C.gap(w.maze, a.x, a.y, q.x, q.y), d = Math.hypot(dx, dy);
+    return d < far + (q.r ?? C.R) && (d < C.R || Math.abs(C.angDiff(Math.atan2(dy, dx) - a.a)) < half);
+  });
+}
+/** How fast something is really going: bots and creatures from the world, a person from what their phone reports. */
+function vel(q) {
+  if (q.bot || q.seat == null) return [q.vx || 0, q.vy || 0];
+  return q.moving ? [q.rvx || 0, q.rvy || 0] : [0, 0];
+}
+/**
+ * Gentle aim help, lifted out of Snowball Showdown: the angle to the nearest of `list` that is within
+ * o.far, roughly the way a faces (o.cone radians each side; bots look all round), and in plain sight
+ * (unless o.sees is false). With o.speed it leads a moving target by o.lead (0 none to 1 exact).
+ * Returns null when there is nobody to help with, so the shot goes where you face.
+ */
+function aim(w, a, list, o = {}) {
+  const far = o.far ?? C.CELL * 5, half = o.cone ?? 0.9;
+  let best = null, bd = far;
+  for (const q of list) {
+    if (q === a) continue;
+    const [dx, dy] = C.gap(w.maze, a.x, a.y, q.x, q.y), d = Math.hypot(dx, dy);
+    if (d >= bd) continue;
+    if (!a.bot && Math.abs(C.angDiff(Math.atan2(dy, dx) - a.a)) > half) continue;
+    if (o.sees !== false && !w.maze.wrap && !C.sees(w.maze, a.x, a.y, q.x, q.y)) continue;
+    best = q; bd = d;
+  }
+  if (!best) return null;
+  let [dx, dy] = C.gap(w.maze, a.x, a.y, best.x, best.y);
+  if (o.speed) { const t = (bd / o.speed) * (o.lead ?? 1), [vx, vy] = vel(best); dx += vx * t; dy += vy * t; }
+  return Math.atan2(dy, dx);
+}
+/** A bot's aim wobble by level (radians each side), from the world's own dice. */
+const wobble = (w, a, by = { easy: 0.34, medium: 0.16, hard: 0.05 }) => (C.rnd(w) * 2 - 1) * (by[a.bot] ?? by.medium);
+
+// ------------------------------------------------------------------ drawing
+/**
+ * Draw the scene's shots. looks[kind] = { col, r, trail (length of the streak behind a flat shot),
+ * rim (outline), ring (color of a lob's landing ring), draw(c, s) to draw the ball yourself at 0,0 }.
+ */
+function draw(c, sc, looks = {}) {
+  for (const s of sc.sh) {
+    const L = looks[s.k] || looks[1] || {}, r = L.r ?? 5.5, col = L.col || '#ffffff';
+    if (s.tx || s.ty) {
+      // A lob: the ring where it lands, its shadow on the ground, and the ball above its shadow.
+      const up = Math.max(0, s.z || 0), pulse = sc.calm ? 0 : Math.sin(sc.time * 12) * 1.5;
+      c.strokeStyle = L.ring || 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.setLineDash([6, 5]);
+      c.beginPath(); c.arc(s.tx, s.ty, (L.splash ?? 30) + pulse, 0, 7); c.stroke(); c.setLineDash([]);
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(s.x, s.y, r * (1 + up / 120), r * 0.6 * (1 + up / 120), 0, 0, 7); c.fill();
+      c.save(); c.translate(s.x, s.y - up); c.scale(1 + up / 110, 1 + up / 110);
+      if (L.draw) L.draw(c, s); else ball(c, r, col, L.rim);
+      c.restore();
+      continue;
+    }
+    if (L.trail && !sc.calm) {
+      const ca = Math.cos(s.a), sa = Math.sin(s.a);
+      c.strokeStyle = col; c.lineCap = 'round';
+      for (let k = 0; k < 3; k++) { c.globalAlpha = 0.28 - k * 0.08; c.lineWidth = r * (1.5 - k * 0.4); c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - ca * L.trail * (0.4 + k * 0.3), s.y - sa * L.trail * (0.4 + k * 0.3)); c.stroke(); }
+      c.globalAlpha = 1; c.lineCap = 'butt';
+    }
+    c.fillStyle = 'rgba(0,0,0,.15)'; C.circ(c, s.x + 1, s.y + 3, r * 0.9);
+    c.save(); c.translate(s.x, s.y);
+    if (L.draw) { c.rotate(s.a || 0); L.draw(c, s); } else ball(c, r, col, L.rim);
+    c.restore();
+  }
+}
+function ball(c, r, col, rim) {
+  if (rim) { c.fillStyle = rim; C.circ(c, 0, 0, r + 1.5); }
+  c.fillStyle = col; C.circ(c, 0, 0, r);
+  c.fillStyle = 'rgba(255,255,255,.55)'; C.circ(c, -r * 0.3, -r * 0.35, r * 0.35);
+}
+/** The ring that shows where a held lob will land (for anyone still winding up). */
+function landing(c, sc, x, y, r, col = 'rgba(255,255,255,.9)') {
+  const pulse = sc.calm ? 0 : Math.sin(sc.time * 10) * 2;
+  c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([7, 6]);
+  c.beginPath(); c.arc(x, y, r + pulse, 0, 7); c.stroke(); c.setLineDash([]);
+  c.fillStyle = col; C.circ(c, x, y, 3);
+}
+
+return { MAX, fire, lob, reach, step, splash, cone, vel, aim, wobble, draw, landing };
+})();
+
+// ---- public/arena/splash-cannons.js
+const __m28 = (() => {
+const C = __m6;
+const K = __m8;
+const S = __m29;
+// Splash Cannons: two teams of little tanks on the banks of a pond nobody can cross, an original
+// Arcade game. Hold the button to wind up and let go to lob a water balloon over the pond; a ring
+// shows where it will land. A soaked tank is dizzy for a moment. The wind pushes balloons a little
+// and changes as the round goes on. The team with more soaks wins the round.
+// First game on the projectile kit's lobs (shots.js), the hold-and-release button and the tank mover.
+
+const { CELL, R, TEAM } = K;
+const ROUND = 75, HOLD = 1.1, CD = 0.9, LO = 170, HI = 440, AIR = 0.95, SPLASH = 46, SOAK = 1.5, WIND_EVERY = 20, GUST = 42;
+const POND = [4, 7]; // the pond fills rows 4, 5 and 6: each bank is four rows deep
+
+const G = {
+  id: 'splash-cannons', name: 'Splash Cannons', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {}, hold: HOLD, mover: 'tank',
+
+  setup(w) {
+    // The banks' edges are walls, so nobody drives into the water.
+    for (let c = 0; c < w.cols; c++) w.maze.H[POND[0]][c] = w.maze.H[POND[1]][c] = 1;
+    K.teams(w, (team, k) => [[3, 1, 5, 2, 4, 0, 6][k % 7], team === 0 ? w.rows - 2 : 1]);
+    w.ex = { h: [0, 0], wind: 0, windAt: 0 };
+    gust(w);
+    C.say(w, w.round === 1 ? 'Hold to wind up, let go to lob!' : 'Next round: the wind has changed');
+  },
+
+  // Winding up slows a tank to a crawl: you aim by where you point, so a lob is a small commitment.
+  speed: (w, a) => K.RUN * 0.92 * K.pace(w) * (a.hold > 0 || a.wind > 0 ? 0.4 : 1),
+  unpack: (f) => ({ hold: f & 8 ? 1 : 0 }),
+  button: () => 'Lob',
+
+  /** p is the charge, 0 to 1. A quick tap (p = 0) lobs at the nearest tank on the other bank, where it is right now. */
+  action(w, a, p = 0) {
+    if (a.cd > 0 || a.frozen) return;
+    let spot;
+    if (!p) {
+      const foe = K.nearest(a, K.foes(w, a));
+      if (!foe) return;
+      spot = [foe.x + (C.rnd(w) - 0.5) * 40, foe.y + (C.rnd(w) - 0.5) * 40];
+      a.a = Math.atan2(spot[1] - a.y, spot[0] - a.x);
+    } else {
+      spot = S.reach(a, p, LO, HI);
+      // Gentle aim help: a balloon about to land right beside a tank lands a little nearer to it.
+      const near = K.nearest({ x: spot[0], y: spot[1] }, K.foes(w, a));
+      if (near && Math.hypot(near.x - spot[0], near.y - spot[1]) < 44) spot = [(spot[0] + near.x) / 2, (spot[1] + near.y) / 2];
+    }
+    throwAt(w, a, spot[0], spot[1]);
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) { a.wind = 0; return [0, 0]; }
+    const W = w.cols * CELL, top = a.team ? R + 4 : POND[1] * CELL + R + 6, bottom = a.team ? POND[0] * CELL - R - 6 : w.rows * CELL - R - 4;
+    // A balloon coming down on me? Get out from under it (easy bots notice late, or not at all).
+    const danger = w.sh.find((s) => s.team !== a.team && Math.hypot(s.tx - a.x, s.ty - a.y) < SPLASH + 26 && s.t / s.T > ({ easy: 0.65, medium: 0.35, hard: 0.1 }[a.bot] ?? 0.35));
+    if (danger && !(a.bot === 'easy' && K.dawdle(w, a, dt))) {
+      a.wind = 0;
+      const side = a.x < danger.tx ? -1 : 1, tx = Math.max(R + 6, Math.min(W - R - 6, danger.tx + side * (SPLASH + 50)));
+      return K.toward(a, Math.abs(tx - a.x) < 20 ? danger.tx - side * (SPLASH + 50) : tx, Math.max(top, Math.min(bottom, a.y + (a.y < danger.ty ? -30 : 30))), 2);
+    }
+    // Winding up: stand, face the target, and let go after a moment (longer for an easy bot).
+    if (a.wind > 0) {
+      const foe = w.ac.find((q) => q.id === a.tg);
+      if (!foe) { a.wind = 0; return [0, 0]; }
+      a.wind += dt;
+      a.a = Math.atan2(foe.y - a.y, foe.x - a.x);
+      if (a.wind > ({ easy: 1.5, medium: 1.05, hard: 0.75 }[a.bot] ?? 1.05)) {
+        a.wind = 0;
+        // Where they will be when it lands (hard bots lead all the way, medium half, easy not at all), with a wobble.
+        const lead = ({ easy: 0, medium: 0.5, hard: 0.95 }[a.bot] ?? 0.5) * AIR, [vx, vy] = S.vel(foe), err = { easy: 74, medium: 48, hard: 24 }[a.bot] ?? 48;
+        const ang = C.rnd(w) * 7, off = C.rnd(w) * err;
+        throwAt(w, a, foe.x + vx * lead - w.ex.wind * AIR * (a.bot === 'hard' ? 1 : 0) + Math.cos(ang) * off, foe.y + vy * lead + Math.sin(ang) * off);
+        a.go = null; a.rest = 1.2 + C.rnd(w) * 1.6; // drive on for a bit before the next one
+      }
+      return [0, 0];
+    }
+    a.rest = Math.max(0, (a.rest || 0) - dt);
+    if (a.cd <= 0 && !a.rest && !K.dawdle(w, a, dt)) {
+      const foe = K.nearest(a, K.foes(w, a).filter((q) => !(q.imm > 0)));
+      if (foe) { a.tg = foe.id; a.wind = 0.001; return [0, 0]; }
+    }
+    // Between lobs: keep moving along the bank so the other team has to guess.
+    if (!a.go || Math.hypot(a.go[0] - a.x, a.go[1] - a.y) < 14) a.go = [R + 8 + C.rnd(w) * (W - 2 * R - 16), top + 8 + C.rnd(w) * (bottom - top - 16)];
+    return K.toward(a, a.go[0], a.go[1], 6);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    if (w.clock - w.ex.windAt >= WIND_EVERY) { gust(w); C.say(w, Math.abs(w.ex.wind) < 8 ? 'The wind drops' : `The wind turns ${w.ex.wind < 0 ? 'left' : 'right'}`); }
+    for (const s of w.sh) s.drift = [w.ex.wind, 0];
+    S.step(w, dt, {
+      land(s) {
+        const hit = S.splash(w, s.x, s.y, SPLASH, w.ac.filter((q) => q.team != null && q.team !== s.team && !(q.imm > 0) && !q.frozen));
+        C.fx(w, hit.length ? 'soak' : 'splash', s.x, s.y, '#8fd0f2', { s: hit.length > 1 ? 3 : hit.length ? 2 : 1 });
+        if (!hit.length) return;
+        for (const q of hit) { const [kx, ky] = K.away(q, s.x, s.y); K.daze(q, SOAK, kx * 50, ky * 50); q.wind = 0; q.imm = SOAK + 1.2; }
+        // One for each tank soaked, and one more for getting two with one balloon.
+        const n = hit.length + (hit.length > 1 ? 1 : 0), by = w.ac.find((q) => q.id === s.o);
+        w.ex.h[s.team] += hit.length; C.addPoints(w, s.o, n); changed = true;
+        C.say(w, hit.length > 1 ? `Double soak! ${by ? C.nameOf(w, by) : 'Someone'} +${n}` : `${by ? C.nameOf(w, by) : 'Someone'} soaked ${C.nameOf(w, hit[0])}!`);
+      },
+    });
+    if (w.clock >= ROUND) {
+      const h = w.ex.h, t = h[0] > h[1] ? 0 : h[1] > h[0] ? 1 : -1;
+      if (t >= 0) { w.tw[t]++; for (const a of w.ac) if (a.team === t) C.addPoints(w, a.id, 2); }
+      C.endRound(w, t < 0 ? `Time! A tie, ${h[0]} soaks each` : `Time! ${TEAM[t].name} wins the round, ${h[t]} soaks to ${h[1 - t]}. +2 each`);
+      changed = true;
+    }
+    return changed;
+  },
+
+  finish: K.teamFinish,
+  pack: (a) => K.pack(a, Math.round(Math.min(1, (a.hold || a.wind || 0) / HOLD) * 100), a.hold > 0 || a.wind > 0 ? 8 : 0),
+  extra(w) { return { left: K.left(w, ROUND), tw: w.tw, h: w.ex.h, wd: Math.round(w.ex.wind) }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · Blue ${w.ex.h[0]} – ${w.ex.h[1]} Gold`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, y0 = POND[0] * CELL, y1 = POND[1] * CELL, wd = sc.s.x.wd || 0;
+    K.floor(c, sc, '#cfe5b4', 'rgba(95,143,78,.1)');
+    c.fillStyle = 'rgba(242,207,107,.2)'; c.fillRect(0, 0, W, y0); c.fillStyle = 'rgba(126,164,216,.22)'; c.fillRect(0, y1, W, H - y1);
+    drawPond(c, W, y0, y1, sc.time, sc.calm);
+    drawFlag(c, W / 2, (y0 + y1) / 2, wd, sc.time, sc.calm);
+    c.strokeStyle = '#7d9a5e'; c.lineWidth = 8; c.strokeRect(0, 0, W, H);
+    // Anyone winding up shows where the balloon will land (your own ring follows your thumb at once).
+    for (const p of sc.ac) {
+      if (!(p.f & 8) && !(p.me && sc.hold)) continue;
+      const k = p.me && sc.hold ? sc.hold : p.v / 100;
+      if (k <= 0) continue;
+      const [x, y] = S.reach(p, k, LO, HI);
+      S.landing(c, sc, x, y, SPLASH - 12, p.f & 128 ? '#f6dd96' : '#bcd2f0');
+    }
+    K.people(c, sc, { body: (cc, p) => K.tank(cc, p, sc.time, { you: p.me, calm: sc.calm, pull: p.f & 8 ? Math.max(0.2, p.v / 100) : 0 }) });
+    S.draw(c, sc, { 1: { r: 7, splash: SPLASH - 12, ring: 'rgba(126,164,216,.95)', draw: (cc) => balloon(cc, TEAM[0].col) }, 2: { r: 7, splash: SPLASH - 12, ring: 'rgba(224,185,74,.95)', draw: (cc) => balloon(cc, TEAM[1].col) } });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], h = sc.s.x.h, mine = me ? (me.f & 128 ? 1 : 0) : -1;
+    const tip = !me ? '' : me.f & 1 ? 'Soaked! Back in a moment' : 'Hold to wind up, let go to lob. A tap lobs at the nearest tank';
+    return { chips: [[TEAM[0].col, 'Blue', String(h[0]), mine === 0], [TEAM[1].col, 'Gold', String(h[1]), mine === 1], K.timeChip(sc.s.x)], btn: me && me.w > 0 ? { label: 'Lob', dim: 1 } : { label: 'Lob', sub: 'hold' }, tip, teams: true };
+  },
+};
+
+function gust(w) { w.ex.windAt = w.clock; w.ex.wind = Math.round((C.rnd(w) * 2 - 1) * GUST); }
+function throwAt(w, a, x, y) {
+  const W = w.cols * CELL, H = w.rows * CELL;
+  a.cd = CD; a.go = null;
+  S.lob(w, a, Math.max(8, Math.min(W - 8, x)), Math.max(8, Math.min(H - 8, y)), { k: a.team ? 2 : 1, time: AIR, height: 80, splash: SPLASH });
+  C.fx(w, 'toss', a.x, a.y, a.col);
+}
+function balloon(c, col) {
+  c.fillStyle = C.shade(col, 0.7); c.beginPath(); c.ellipse(0, 0, 8, 9.5, 0, 0, 7); c.fill();
+  c.fillStyle = col; c.beginPath(); c.ellipse(0, -0.8, 7, 8.2, 0, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(-2.5, -3.5, 2, 3, -0.5, 0, 7); c.fill();
+  c.fillStyle = C.shade(col, 0.7); c.beginPath(); c.moveTo(-2, 9); c.lineTo(2, 9); c.lineTo(0, 12); c.fill();
+}
+function drawPond(c, W, y0, y1, time, calm) {
+  c.fillStyle = '#b9a47a'; c.fillRect(0, y0 - 5, W, y1 - y0 + 10);
+  c.fillStyle = '#6fb6de'; c.fillRect(0, y0 + 3, W, y1 - y0 - 6);
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2.5; c.lineCap = 'round';
+  for (let k = 0; k < 9; k++) {
+    const x = ((k * 97 + (calm ? 0 : time * 9)) % (W + 40)) - 20, y = y0 + 22 + ((k * 53) % (y1 - y0 - 44));
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 8, y - 4, x + 16, y); c.stroke();
+  }
+  c.lineCap = 'butt';
+  for (const [x, y, r] of [[52, y0 + 38, 13], [W - 70, y1 - 42, 15], [W * 0.62, y0 + 60, 10]]) { c.fillStyle = '#5f9f58'; c.beginPath(); c.arc(x, y, r, 0.5, 6.4); c.lineTo(x, y); c.fill(); c.fillStyle = '#7fbf6a'; c.beginPath(); c.arc(x - 1, y - 1, r - 3, 0.5, 6.4); c.lineTo(x, y); c.fill(); }
+}
+/** The wind flag on its buoy in the middle of the pond: it points the way the wind blows and stands out further in a strong one. */
+function drawFlag(c, x, y, wd, time, calm) {
+  c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x + 2, y + 13, 12, 5, 0, 0, 7); c.fill();
+  c.fillStyle = '#e8735f'; c.beginPath(); c.ellipse(x, y + 10, 10, 5, 0, 0, 7); c.fill(); c.fillStyle = '#fbf8f2'; c.fillRect(x - 10, y + 8, 20, 3);
+  c.strokeStyle = '#6b4f38'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + 9); c.lineTo(x, y - 22); c.stroke();
+  const len = 8 + Math.abs(wd) * 0.55, dir = wd < 0 ? -1 : 1, flap = calm ? 0 : Math.sin(time * 9) * (2 + Math.abs(wd) * 0.05);
+  c.fillStyle = '#f2cf6b'; c.beginPath(); c.moveTo(x, y - 22); c.quadraticCurveTo(x + dir * len * 0.5, y - 20 + flap, x + dir * len, y - 16 + flap); c.lineTo(x, y - 10); c.fill();
+}
+
+/** Pictures for the rules chart: lob, ring, soak. */
+function icon(c, kind = 'lob') {
+  c.scale(1.6, 1.6);
+  if (kind === 'ring') { const sc = { calm: true, time: 0 }; S.landing(c, sc, 0, 0, 22, '#7ea4d8'); c.save(); c.translate(0, -26); balloon(c, TEAM[0].col); c.restore(); return; }
+  if (kind === 'soak') {
+    K.tank(c, { x: 0, y: 4, a: Math.PI / 2, col: '#f2cf6b' }, 0, { calm: true });
+    c.fillStyle = '#8fd0f2'; for (const [x, y, r] of [[-20, -8, 4], [-12, -20, 5], [4, -24, 4], [18, -14, 5], [22, 2, 3.5]]) { c.beginPath(); c.ellipse(x, y, r * 0.8, r * 1.2, 0, 0, 7); c.fill(); }
+    K.stars(c, 0, -14, 0, true); return;
+  }
+  K.tank(c, { x: -18, y: 12, a: -0.8, col: '#9dbbe8' }, 0, { calm: true, pull: 1 });
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(-6, 0); c.quadraticCurveTo(8, -26, 22, -12); c.stroke(); c.setLineDash([]);
+  c.save(); c.translate(22, -14); c.scale(0.85, 0.85); balloon(c, TEAM[0].col); c.restore();
+}
+
+G.icon = icon; // the rules pictures find it on the game
+
+return { icon, default: G };
+})();
+
+// ---- public/arena/comet-scuffle.js
+const __m30 = (() => {
+const C = __m6;
+const K = __m8;
+const S = __m29;
+// Comet Scuffle: little rocket ships in open space, an original Arcade game. Push to thrust and
+// let go to glide; fly off one edge and you come back at the other. Pop another ship with a
+// star-pop and it spins and spills stardust for anyone to scoop. A comet crosses now and then and
+// leaves a trail of it. Every hit is a point, and so is every bit of stardust you hold at the end.
+// First game on the fly mover, a room that wraps, and the projectile kit's flat shots with aim help.
+
+const { CELL, R } = K;
+const ROUND = 75, START = 5, SPILL = 3, CD = 0.7, POP = 430, LIFE = 0.7, SPIN = 0.9, SAFE = 2, SPEED = 150;
+const COMET_EVERY = 13, COMET_SPEED = 165, CRUMB = 0.42, MOST_DUST = 36;
+
+const G = {
+  id: 'comet-scuffle', name: 'Comet Scuffle', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {}, mover: 'fly', wrap: true, auto: true,
+
+  setup(w) {
+    const n = w.people.length, W = w.cols * CELL, H = w.rows * CELL, turn = C.rnd(w) * 7;
+    // Everyone on a ring round the middle, evenly spaced, the ring turned a different way each round.
+    K.everyone(w, () => [3, 5], () => ({ dust: START }));
+    w.ac.forEach((a, i) => { const t = turn + (i * Math.PI * 2) / n; a.x = W / 2 + Math.cos(t) * W * 0.34; a.y = H / 2 + Math.sin(t) * H * 0.34; a.a = t + Math.PI; a.home = [a.x, a.y]; });
+    w.ex = { next: 6 + C.rnd(w) * 4 };
+    C.say(w, w.round === 1 ? 'Pop ships, scoop their stardust!' : 'Next scuffle!');
+  },
+
+  speed: (w) => SPEED * K.pace(w),
+  button: () => 'Pop',
+  action(w, a) {
+    if (a.cd > 0 || a.frozen) return;
+    a.cd = CD;
+    // Gentle aim help: a ship roughly ahead of you gets the shot, a little in front of where it is going.
+    const ang = S.aim(w, a, others(w, a).filter((q) => !(q.imm > 0)), { far: POP * LIFE, cone: 0.55, speed: POP, lead: a.bot ? ({ easy: 0, medium: 0.6, hard: 1 }[a.bot] ?? 0.6) : 0.7 });
+    if (ang != null) a.a = ang + (a.bot ? S.wobble(w, a, { easy: 0.3, medium: 0.15, hard: 0.05 }) : 0);
+    S.fire(w, a, { speed: POP, life: LIFE, rad: 5 });
+    C.fx(w, 'pew', a.x + Math.cos(a.a) * 16, a.y + Math.sin(a.a) * 16, '#f2cf6b', { d: a.a });
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) return [0, 0];
+    const m = w.maze, to = (x, y) => { const [dx, dy] = C.gap(m, a.x, a.y, x, y), d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d, d]; };
+    const foe = near(w, a, others(w, a).filter((q) => !(q.imm > 0) && !q.frozen));
+    // Fire when someone is in reach, after a moment's aim (longer for an easy bot).
+    a.rest = Math.max(0, (a.rest || 0) - dt);
+    if (foe && a.cd <= 0 && !a.rest && to(foe.x, foe.y)[2] < POP * LIFE * 0.75) {
+      // Each aim takes its own time, or every bot would fire on the same tick and the first seat would win the race.
+      if (!(a.aimFor > 0)) a.aimFor = ({ easy: 1.7, medium: 1.1, hard: 0.7 }[a.bot] ?? 1.1) * (0.6 + C.rnd(w) * 0.9);
+      a.aimT = (a.aimT || 0) + dt;
+      if (a.aimT > a.aimFor) { a.aimT = 0; a.aimFor = 0; a.rest = ({ easy: 4.5, medium: 3.4, hard: 2.4 }[a.bot] ?? 3.4) * (0.7 + C.rnd(w) * 0.8); G.action(w, a); }
+    } else a.aimT = 0;
+    if (K.dawdle(w, a, dt)) return [0, 0];
+    // Loose stardust first (the nearest bit), then go and bother the richest ship.
+    const dust = near(w, a, w.it);
+    if (dust && to(dust.x, dust.y)[2] < 260) { const [x, y] = to(dust.x, dust.y); return [x, y]; }
+    // Rich and near both count, so the whole table does not chase one ship.
+    const worth = (q) => q.dust * 30 - to(q.x, q.y)[2];
+    const rich = others(w, a).filter((q) => !(q.imm > 0)).sort((p, q) => worth(q) - worth(p))[0] || foe;
+    if (!rich) return [0, 0];
+    const [x, y, d] = to(rich.x, rich.y);
+    // Close enough: circle instead of ramming.
+    return d > 150 ? [x, y] : [-y * 0.8 + x * 0.2, x * 0.8 + y * 0.2];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    const m = w.maze, W = w.cols * CELL, H = w.rows * CELL, all = w.ac.filter((a) => a.kind === 'p');
+    // Whose turn comes first moves round the table every step, so no seat wins the ties.
+    const k0 = Math.round(w.time * 20) % (all.length || 1), ships = all.slice(k0).concat(all.slice(0, k0));
+    S.step(w, dt, {
+      targets: (s) => ships.filter((q) => q.id !== s.o && !(q.imm > 0) && !q.frozen),
+      hit(s, q) {
+        K.daze(q, SPIN, (s.vx / POP) * 110, (s.vy / POP) * 110); q.imm = SPIN + SAFE;
+        const n = Math.min(SPILL, q.dust); q.dust -= n;
+        for (let k = 0; k < n; k++) { const t = C.rnd(w) * 7, d = 26 + C.rnd(w) * 22; spill(w, q.x + Math.cos(t) * d, q.y + Math.sin(t) * d); }
+        C.addPoints(w, s.o, 1); changed = true;
+        C.fx(w, 'bonk', q.x, q.y, q.col, { s: 2 });
+        const by = w.ac.find((p) => p.id === s.o);
+        C.say(w, `${by ? C.nameOf(w, by) : 'Someone'} popped ${C.nameOf(w, q)}!`);
+      },
+    });
+    // Scoop: fly over a bit of stardust and it is yours.
+    for (const a of ships) {
+      if (a.frozen) continue;
+      for (const it of w.it) {
+        if (it.got || Math.hypot(...C.gap(m, a.x, a.y, it.x, it.y)) > R + 9) continue;
+        it.got = 1; a.dust++; C.fx(w, 'scoop', it.x, it.y, '#8fe3ef');
+      }
+    }
+    w.it = w.it.filter((it) => !it.got);
+    // The comet: in from one side, out of the other, dropping stardust behind it.
+    const co = w.ac.find((a) => a.kind === 'c');
+    if (!co && w.clock >= w.ex.next && w.clock < ROUND - 6) {
+      const left = C.rnd(w) < 0.5, y = H * (0.15 + C.rnd(w) * 0.7), ang = (left ? 0 : Math.PI) + (C.rnd(w) - 0.5) * 0.9;
+      w.ac.push({ id: 'comet', kind: 'c', phys: 1, col: '#f6dd96', x: left ? 4 : W - 4, y, a: ang, vx: Math.cos(ang) * COMET_SPEED, vy: Math.sin(ang) * COMET_SPEED, alive: 1, fix: 0, gone: 0, crumb: 0.2 });
+      C.fx(w, 'zip', left ? 10 : W - 10, y, '#f6dd96');
+      C.say(w, 'A comet! Follow its trail');
+    } else if (co) {
+      co.x += co.vx * dt; co.y += co.vy * dt; co.gone += COMET_SPEED * dt; co.crumb -= dt;
+      if (co.crumb <= 0 && co.x > 12 && co.x < W - 12 && co.y > 12 && co.y < H - 12) { co.crumb = CRUMB; spill(w, co.x, co.y); }
+      if (co.gone > W * 1.15 || co.x < -30 || co.x > W + 30) { w.ac.splice(w.ac.indexOf(co), 1); w.ex.next = w.clock + COMET_EVERY + C.rnd(w) * 5; }
+    }
+    if (w.clock >= ROUND) {
+      let best = -1, who = [];
+      for (const a of ships) { if (a.dust > best) { best = a.dust; who = [a]; } else if (a.dust === best) who.push(a); C.addPoints(w, a.id, a.dust); }
+      C.endRound(w, who.length === 1 ? `Time! ${C.nameOf(w, who[0])} holds the most stardust: ${best}. +1 a bit` : `Time! +1 for every bit of stardust you hold`);
+      changed = true;
+    }
+    return changed;
+  },
+
+  pack: (a) => (a.kind === 'c' ? [0] : K.pack(a, a.dust || 0)),
+  extra(w) { return { left: K.left(w, ROUND) }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds}`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, t = sc.time;
+    c.fillStyle = '#141a33'; c.fillRect(-CELL, -CELL, W + 2 * CELL, H + 2 * CELL);
+    // A still field of stars (some twinkle), the same for everyone.
+    for (let k = 0; k < 70; k++) {
+      const x = (k * 137.5) % W, y = (k * 251.3 + 40) % H, tw = sc.calm ? 0.7 : 0.55 + 0.45 * Math.sin(t * (1 + (k % 5) * 0.4) + k);
+      c.fillStyle = `rgba(255,255,255,${(k % 7 ? 0.35 : 0.8) * tw})`; C.circ(c, x, y, k % 7 ? 1.1 : 1.8);
+    }
+    c.fillStyle = 'rgba(126,164,216,.08)'; C.circ(c, W * 0.75, H * 0.2, 70); c.fillStyle = 'rgba(232,115,95,.07)'; C.circ(c, W * 0.2, H * 0.72, 90);
+    for (const it of sc.it) drawDust(c, it.x, it.y, t + it.n, sc.calm);
+    const comet = sc.ac.find((p) => p.kind === 'c');
+    if (comet) drawComet(c, comet, t, sc.calm);
+    S.draw(c, sc, { 1: { r: 5, col: '#f2cf6b', trail: 20, draw: (cc) => K.star(cc, 0, 0, 7, '#f6dd96') } });
+    // Ships near an edge show on both sides, so nobody pops out of nowhere.
+    const body = (cc, p) => {
+      const spin = p.f & 1 && !sc.calm ? t * 14 : 0;
+      for (const dx of [0, p.x < 24 ? W : p.x > W - 24 ? -W : null]) for (const dy of [0, p.y < 24 ? H : p.y > H - 24 ? -H : null]) {
+        if (dx == null || dy == null) continue;
+        K.ship(cc, { ...p, x: p.x + dx, y: p.y + dy, a: p.a + spin, moving: p.moving && !(p.f & 1) }, t, { you: p.me && !dx && !dy, calm: sc.calm });
+      }
+      // How much stardust they hold: worth knowing before you pick a fight.
+      cc.font = '700 11px system-ui, sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle';
+      cc.fillStyle = 'rgba(20,26,51,.75)'; C.rr(cc, p.x - 11, p.y + R + 6, 22, 13, 6);
+      cc.fillStyle = '#8fe3ef'; cc.fillText(String(p.v), p.x, p.y + R + 13);
+    };
+    K.people(c, sc, { skip: (p) => p.kind !== 'p', body, noStars: true });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me];
+    const tip = !me ? '' : me.f & 1 ? 'Popped! You spilled some stardust' : 'Push to fly, let go to glide. Pop ships and scoop their stardust';
+    return { chips: [...(me ? [['#8fe3ef', 'Stardust', String(me.v), true]] : []), K.timeChip(sc.s.x)], btn: me && me.w > 0 ? { label: 'Pop', dim: 1 } : { label: 'Pop' }, tip };
+  },
+};
+
+const others = (w, a) => w.ac.filter((q) => q.kind === 'p' && q !== a);
+/** The nearest of a list, the short way round the edges. */
+function near(w, a, list) { let best = null, bd = 1e9; for (const q of list) { const d = Math.hypot(...C.gap(w.maze, a.x, a.y, q.x, q.y)); if (d < bd) { bd = d; best = q; } } return best; }
+function spill(w, x, y) {
+  if (w.it.length >= MOST_DUST) return;
+  const W = w.cols * CELL, H = w.rows * CELL;
+  K.drop(w, 'dust', ((x % W) + W) % W, ((y % H) + H) % H);
+}
+function drawDust(c, x, y, t, calm) {
+  const s = calm ? 1 : 0.8 + 0.25 * Math.sin(t * 5);
+  c.fillStyle = 'rgba(143,227,239,.25)'; C.circ(c, x, y, 9 * s);
+  c.fillStyle = '#8fe3ef'; c.beginPath(); c.moveTo(x, y - 6 * s); c.lineTo(x + 4 * s, y); c.lineTo(x, y + 6 * s); c.lineTo(x - 4 * s, y); c.fill();
+  c.fillStyle = '#ffffff'; C.circ(c, x - 1, y - 1.5, 1.3);
+}
+function drawComet(c, p, t, calm) {
+  const ca = Math.cos(p.a), sa = Math.sin(p.a);
+  for (let k = 5; k >= 1; k--) { c.fillStyle = `rgba(246,221,150,${0.09 * (6 - k)})`; C.circ(c, p.x - ca * k * 13, p.y - sa * k * 13, 15 - k * 1.6 + (calm ? 0 : Math.sin(t * 20 + k) * 1.2)); }
+  c.fillStyle = '#f6dd96'; C.circ(c, p.x, p.y, 13); c.fillStyle = '#ffffff'; C.circ(c, p.x + ca * 2, p.y + sa * 2, 8);
+}
+
+/** Pictures for the rules chart: fly, pop, dust. */
+function icon(c, kind = 'fly') {
+  c.scale(1.6, 1.6);
+  if (kind === 'dust') { for (const [x, y] of [[-16, 6], [0, -8], [15, 8]]) drawDust(c, x, y, 0, true); return; }
+  if (kind === 'pop') {
+    K.ship(c, { x: -20, y: 6, a: -0.3, col: '#9dbbe8' }, 0, { calm: true });
+    K.star(c, 2, -1, 7, '#f6dd96');
+    K.ship(c, { x: 22, y: -8, a: 2.2, col: '#f2cf6b' }, 0, { calm: true }); K.stars(c, 22, -26, 0, true);
+    return;
+  }
+  K.ship(c, { x: 0, y: 0, a: -0.6, col: '#86c9bb', moving: 1 }, 0.1, {});
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.5; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(-14, 10); c.lineTo(-30, 21); c.stroke(); c.setLineDash([]);
+}
+
+G.icon = icon; // the rules pictures find it on the game
+
+return { icon, default: G };
+})();
+
+// ---- public/arena/rubber-ball-ruckus.js
+const __m31 = (() => {
+const C = __m6;
+const K = __m8;
+const S = __m29;
+// Rubber Ball Ruckus: two teams in a gym with a middle strip nobody crosses, an original Arcade game.
+// Five rubber balls. Walk over one to pick it up and press Throw. With empty hands the button is
+// Catch: press it just before a ball reaches you and the thrower is the dizzy one. A ball that comes
+// off a wall first counts double. Balls stay on the side where they stop, so they change hands all round.
+// First game with a button that changes with what you hold, and with shots that bounce.
+
+const { CELL, R, TEAM } = K;
+const ROUND = 75, BALLS = 5, SPEED = 330, LIFE = 1.45, BALL_R = 7, DIZZY = 1.5, SAFE = 1.2, CATCH = 0.4, CATCH_CD = 0.9, THROW_CD = 0.35, IDLE = 8;
+const LINE = [5, 6]; // the middle strip is row 5: each side is five rows deep
+
+const G = {
+  id: 'rubber-ball-ruckus', name: 'Rubber Ball Ruckus', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {},
+
+  setup(w) {
+    // Balls fly over the strip, people do not walk on it: balls use a copy of the room with no strip walls.
+    const m = w.maze;
+    w.ex = { h: [0, 0], open: { ...m, H: m.H.map((r) => r.slice()), V: m.V.map((r) => r.slice()) } };
+    for (let c = 0; c < w.cols; c++) m.H[LINE[0]][c] = m.H[LINE[1]][c] = 1;
+    K.teams(w, (team, k) => [[3, 1, 5, 2, 4, 0, 6][k % 7], team === 0 ? w.rows - 2 : 1], () => ({ ball: 0, katch: 0 }));
+    // Two balls each and the fifth for one side or the other.
+    const W = w.cols * CELL, H = w.rows * CELL, odd = C.rnd(w) < 0.5 ? 0 : 1;
+    for (let k = 0; k < BALLS; k++) {
+      const team = k < 4 ? k % 2 : odd, x = k < 4 ? W * (k < 2 ? 0.28 : 0.72) : W / 2;
+      loose(w, x, team === 0 ? H - CELL * 3.4 : CELL * 3.4);
+    }
+    C.say(w, w.round === 1 ? 'Grab a ball and throw. Empty hands? Catch!' : 'Next round!');
+  },
+
+  speed: (w, a) => K.run(w, a),
+  unpack: (f) => ({ katch: f & 8 ? 1 : 0 }),
+  button: (a) => (a && a.ball ? 'Throw' : 'Catch'),
+
+  /** Holding a ball: throw it. Empty hands: a short catch, right now. */
+  action(w, a) {
+    if (a.frozen || a.cd > 0) return;
+    if (!a.ball) { a.katch = CATCH; a.cd = CATCH_CD; C.fx(w, 'squeak', a.x, a.y, a.col); return; }
+    // Gentle aim help: someone roughly ahead of you on the other side gets the ball.
+    if (!a.bot) { const ang = S.aim(w, a, K.foes(w, a).filter((q) => !(q.imm > 0)), { far: SPEED * LIFE, cone: 0.5, speed: SPEED, lead: 0.6, sees: false }); if (ang != null) a.a = ang; }
+    a.ball = 0; a.cd = THROW_CD;
+    S.fire(w, a, { speed: SPEED, life: LIFE, rad: BALL_R, bounces: 2, k: a.team ? 2 : 1 });
+    C.fx(w, 'toss', a.x, a.y, a.col);
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) { a.aimT = 0; return [0, 0]; }
+    const W = w.cols * CELL, [top, bottom] = half(w, a.team), front = a.team ? bottom : top;
+    // A ball coming at me?
+    const inc = coming(w, a);
+    if (inc) {
+      if (a.saw !== inc.s.n) {
+        // One look at each ball: catch it, dodge it, or (an easy bot, mostly) not notice.
+        a.saw = inc.s.n;
+        const roll = C.rnd(w), c = a.ball ? 0 : { easy: 0.1, medium: 0.25, hard: 0.42 }[a.bot] ?? 0.25, d = { easy: 0.3, medium: 0.5, hard: 0.65 }[a.bot] ?? 0.5;
+        a.plan = roll < c ? 'catch' : roll < c + d ? 'dodge' : 'none';
+      }
+      if (a.plan === 'catch' && a.cd <= 0 && inc.t < CATCH * 0.7) G.action(w, a);
+      if (a.plan === 'dodge') { const side = inc.side || (a.x < W / 2 ? 1 : -1); return [-Math.sin(inc.s.a) * side, Math.cos(inc.s.a) * side]; }
+    }
+    if (a.ball) {
+      // Up to the strip, a moment's aim, and throw: now and then off a side wall for double.
+      if (!a.go) a.go = [R + 20 + C.rnd(w) * (W - 2 * R - 40), front + (a.team ? -1 : 1) * (R + 10 + C.rnd(w) * 70)];
+      const far = Math.hypot(a.go[0] - a.x, a.go[1] - a.y);
+      if (far > 12) return K.toward(a, a.go[0], a.go[1], 6);
+      const foe = K.nearest(a, K.foes(w, a).filter((q) => !(q.imm > 0) && !q.frozen)) || K.nearest(a, K.foes(w, a));
+      if (!foe) return [0, 0];
+      a.aimT = (a.aimT || 0) + dt;
+      if (!(a.aimFor > 0)) a.aimFor = ({ easy: 1.6, medium: 1.0, hard: 0.6 }[a.bot] ?? 1) * (0.6 + C.rnd(w) * 0.9);
+      if (a.aimT > a.aimFor) {
+        a.aimT = 0; a.aimFor = 0; a.go = null;
+        const bank = C.rnd(w) < ({ easy: 0, medium: 0.12, hard: 0.3 }[a.bot] ?? 0.12);
+        const t = Math.hypot(foe.x - a.x, foe.y - a.y) / SPEED, lead = { easy: 0, medium: 0.5, hard: 0.9 }[a.bot] ?? 0.5, [vx, vy] = S.vel(foe);
+        let tx = foe.x + vx * t * lead; const ty = foe.y + vy * t * lead;
+        if (bank) tx = a.x < W / 2 ? -tx : 2 * W - tx; // the mirror picture of them in the nearer side wall
+        a.a = Math.atan2(ty - a.y, tx - a.x) + S.wobble(w, a, { easy: 0.3, medium: 0.17, hard: 0.08 });
+        G.action(w, a);
+      }
+      return [0, 0];
+    }
+    a.aimT = 0; a.go = null;
+    if (K.dawdle(w, a, dt)) return [0, 0];
+    // Empty hands: the nearest ball on my side that no team mate is nearer to.
+    const mine = w.it.filter((it) => it.y > top - R && it.y < bottom + R), mates = K.mates(w, a).filter((q) => !q.ball && !q.frozen);
+    const free = mine.filter((it) => !mates.some((q) => C.dist(q, it) < C.dist(a, it) - 1));
+    const ball = K.nearest(a, free.length ? free : mine);
+    if (ball) return K.toward(a, ball.x, ball.y, 2);
+    // No ball on our side: hang back and keep moving.
+    if (!a.roam || Math.hypot(a.roam[0] - a.x, a.roam[1] - a.y) < 14) a.roam = [R + 10 + C.rnd(w) * (W - 2 * R - 20), (a.team ? top : bottom) + (a.team ? 1 : -1) * (R + 10 + C.rnd(w) * 130)];
+    return K.toward(a, a.roam[0], a.roam[1], 6);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    const H = w.rows * CELL, people = w.ac.filter((a) => a.team != null);
+    for (const a of people) { a.katch = Math.max(0, (a.katch || 0) - dt); if (a.frozen) a.katch = 0; }
+    // Balls in the air: over the strip, off the walls.
+    const room = w.maze; w.maze = w.ex.open;
+    S.step(w, dt, {
+      targets: (s) => people.filter((q) => q.team !== s.team && !(q.imm > 0) && !q.frozen),
+      hit(s, q) {
+        const by = w.ac.find((p) => p.id === s.o), who = by ? C.nameOf(w, by) : 'Someone';
+        if (q.katch > 0 && !q.ball) {
+          // Caught: the ball is theirs and the thrower is the dizzy one.
+          q.ball = 1; q.katch = 0; q.cd = 0.25;
+          if (by) { K.daze(by, DIZZY); by.imm = DIZZY + SAFE; drop(w, by); }
+          score(w, q, 2); changed = true;
+          C.fx(w, 'power', q.x, q.y, q.col, { s: 2 });
+          C.say(w, `${C.nameOf(w, q)} caught it! +2`);
+          return;
+        }
+        const double = s.nb > 0;
+        K.daze(q, DIZZY, (s.vx / SPEED) * 70, (s.vy / SPEED) * 70); q.imm = DIZZY + SAFE; drop(w, q);
+        loose(w, q.x - (s.vx / SPEED) * 26, q.y - (s.vy / SPEED) * 26);
+        if (by) score(w, by, double ? 2 : 1); changed = true;
+        C.fx(w, 'bonk', q.x, q.y, q.col, { s: double ? 3 : 2 });
+        C.say(w, double ? `Off the wall! ${who} +2` : `${who} got ${C.nameOf(w, q)}!`);
+      },
+      bounce(s) { C.fx(w, 'boing', s.x, s.y, '#e8735f'); },
+      wall(s) { loose(w, s.x, s.y, s.vy); },
+      fade(s) { loose(w, s.x, s.y, s.vy); },
+    });
+    w.maze = room;
+    // Pick up: walk over a ball with empty hands.
+    for (const a of turns(w, people)) {
+      if (a.frozen || a.ball) continue;
+      const it = w.it.find((b) => !b.got && C.dist(a, b) < R + BALL_R + 2);
+      if (it) { it.got = 1; a.ball = 1; a.katch = 0; a.cd = Math.max(a.cd || 0, 0.2); C.fx(w, 'scoop', it.x, it.y, '#e8735f'); }
+    }
+    w.it = w.it.filter((b) => !b.got);
+    // A ball nobody wants rolls over to the other side, so no side can sit on them all.
+    for (const b of w.it) {
+      b.idle = (b.idle || 0) + dt;
+      if (b.idle >= IDLE) { b.idle = 0; b.y = C.r1(H - b.y); b.n = ++w.itN; C.fx(w, 'zip', b.x, b.y, '#e8735f'); }
+    }
+    if (w.clock >= ROUND) {
+      const h = w.ex.h, t = h[0] > h[1] ? 0 : h[1] > h[0] ? 1 : -1;
+      if (t >= 0) { w.tw[t]++; for (const a of w.ac) if (a.team === t) C.addPoints(w, a.id, 2); }
+      C.endRound(w, t < 0 ? `Time! A tie, ${h[0]} each` : `Time! ${TEAM[t].name} wins the round, ${h[t]} to ${h[1 - t]}. +2 each`);
+      changed = true;
+    }
+    return changed;
+  },
+
+  finish: K.teamFinish,
+  pack: (a) => K.pack(a, a.ball ? 1 : 0, a.katch > 0 ? 8 : 0),
+  extra(w) { return { left: K.left(w, ROUND), tw: w.tw, h: w.ex.h }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · Blue ${w.ex.h[0]} – ${w.ex.h[1]} Gold`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, y0 = LINE[0] * CELL, y1 = LINE[1] * CELL;
+    K.floor(c, sc, '#e6c796', 'rgba(140,96,48,.07)');
+    // Floorboards, the two sides tinted, and court lines.
+    c.strokeStyle = 'rgba(140,96,48,.14)'; c.lineWidth = 1.5;
+    for (let x = CELL / 2; x < W; x += CELL / 2) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    c.fillStyle = 'rgba(242,207,107,.16)'; c.fillRect(0, 0, W, y0); c.fillStyle = 'rgba(126,164,216,.18)'; c.fillRect(0, y1, W, H - y1);
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3;
+    c.strokeRect(14, 14, W - 28, y0 - 28); c.strokeRect(14, y1 + 14, W - 28, H - y1 - 28);
+    // The strip: nobody walks here.
+    c.fillStyle = '#c9a36b'; c.fillRect(0, y0, W, y1 - y0);
+    c.strokeStyle = '#fbf8f2'; c.lineWidth = 4; c.setLineDash([14, 10]);
+    c.beginPath(); c.moveTo(0, y0 + 3); c.lineTo(W, y0 + 3); c.moveTo(0, y1 - 3); c.lineTo(W, y1 - 3); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; c.beginPath(); c.arc(W / 2, (y0 + y1) / 2, 18, 0, 7); c.stroke();
+    c.strokeStyle = '#9a7748'; c.lineWidth = 8; c.strokeRect(0, 0, W, H);
+    for (const it of sc.it) ball(c, it.x, it.y, 0);
+    K.people(c, sc, {
+      over: (p) => {
+        // A ball in hand rides a little in front; a catch is two open arms.
+        if (p.v) ball(c, p.x + Math.cos(p.a) * (R - 1), p.y + Math.sin(p.a) * (R - 1), 0, 0.85);
+        if (p.f & 8) { c.strokeStyle = '#fbf8f2'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(p.x, p.y, R + 6, p.a - 1, p.a + 1); c.stroke(); c.lineCap = 'butt'; }
+      },
+    });
+    const look = { r: BALL_R, trail: 16, col: '#e8735f', draw: (cc, s) => ball(cc, 0, 0, sc.calm ? 0 : sc.time * 12 + (s?.n || 0)) };
+    S.draw(c, sc, { 1: look, 2: look });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], h = sc.s.x.h, mine = me ? (me.f & 128 ? 1 : 0) : -1;
+    const label = me && me.v ? 'Throw' : 'Catch';
+    const tip = !me ? '' : me.f & 1 ? 'Dizzy! Back in a moment' : me.v ? 'Throw it at the other team. Off a wall counts double' : 'Walk over a ball to pick it up, or press Catch just before one hits you';
+    return { chips: [[TEAM[0].col, 'Blue', String(h[0]), mine === 0], [TEAM[1].col, 'Gold', String(h[1]), mine === 1], K.timeChip(sc.s.x)], btn: me && me.w > 0 && !me.v ? { label, dim: 1 } : { label }, tip, teams: true };
+  },
+};
+
+/** The top and bottom a team's people can reach. */
+function half(w, team) { return team ? [R, LINE[0] * CELL - R] : [LINE[1] * CELL + R, w.rows * CELL - R]; }
+/** Whose turn comes first moves round the table every step, so no seat wins the ties. */
+function turns(w, list) { const k = Math.round(w.time * 20) % (list.length || 1); return list.slice(k).concat(list.slice(0, k)); }
+function score(w, a, n) { w.ex.h[a.team] += n; C.addPoints(w, a.id, n); }
+/** A ball on the floor. One that stops on the strip rolls on to the side it was heading for (vy), or the nearer one. */
+function loose(w, x, y, vy = 0) {
+  const W = w.cols * CELL, H = w.rows * CELL, y0 = LINE[0] * CELL, y1 = LINE[1] * CELL;
+  x = Math.max(BALL_R + 6, Math.min(W - BALL_R - 6, x)); y = Math.max(BALL_R + 6, Math.min(H - BALL_R - 6, y));
+  if (y > y0 - 12 && y < y1 + 12) y = (vy ? vy < 0 : y < (y0 + y1) / 2) ? y0 - 14 : y1 + 14;
+  return K.drop(w, 'ball', x, y, { idle: 0 });
+}
+/** Someone dizzy lets go of their ball. */
+function drop(w, a) { if (!a.ball) return; a.ball = 0; const t = C.rnd(w) * 7; loose(w, a.x + Math.cos(t) * 24, a.y + Math.sin(t) * 24); }
+/** The other team's ball that will reach actor a soonest, if any: { s, t (seconds away), side (which way is clear) }. */
+function coming(w, a) {
+  let best = null;
+  for (const s of w.sh) {
+    if (s.team === a.team) continue;
+    const dx = a.x - s.x, dy = a.y - s.y, sp = Math.hypot(s.vx, s.vy) || 1, along = (dx * s.vx + dy * s.vy) / sp;
+    if (along < 0 || along > sp * 0.7) continue;
+    const off = (dx * -s.vy + dy * s.vx) / sp;
+    if (Math.abs(off) > R + BALL_R + 10) continue;
+    const t = along / sp;
+    if (!best || t < best.t) best = { s, t, side: off >= 0 ? 1 : -1 };
+  }
+  return best;
+}
+function ball(c, x, y, spin = 0, k = 1) {
+  const r = BALL_R * k + 1.5;
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + 1, y + r * 0.8, r * 0.9, r * 0.45, 0, 0, 7); c.fill();
+  c.fillStyle = '#b9452f'; C.circ(c, x, y, r);
+  c.fillStyle = '#e8735f'; C.circ(c, x - 0.6, y - 0.8, r - 1.6);
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, r - 2.6, spin, spin + 1.6); c.stroke();
+}
+
+/** Pictures for the rules chart: throw, catch, wall. */
+function icon(c, kind = 'throw') {
+  c.scale(1.6, 1.6);
+  if (kind === 'catch') {
+    C.drawPerson(c, { x: 8, y: 4, a: Math.PI, col: '#f2cf6b' }, 0, { calm: true });
+    c.strokeStyle = '#fbf8f2'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.arc(8, 4, R + 6, Math.PI - 1, Math.PI + 1); c.stroke(); c.lineCap = 'butt';
+    ball(c, -22, 4); return;
+  }
+  if (kind === 'wall') {
+    c.fillStyle = '#9a7748'; c.fillRect(-30, -26, 60, 7);
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(-24, 20); c.lineTo(-2, -16); c.lineTo(18, 14); c.stroke(); c.setLineDash([]);
+    ball(c, 20, 17); return;
+  }
+  C.drawPerson(c, { x: -16, y: 8, a: -0.5, col: '#9dbbe8' }, 0, { calm: true });
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(0, 0); c.lineTo(16, -9); c.stroke(); c.setLineDash([]);
+  ball(c, 23, -13);
+}
+
+G.icon = icon; // the rules pictures find it on the game
+
+return { icon, default: G };
+})();
+
+// ---- public/arena/fizz-fight.js
+const __m32 = (() => {
+const C = __m6;
+const K = __m8;
+const S = __m29;
+// Fizz Fight: a soda squirting scuffle on the patio, an original Arcade game. Tap for a quick squirt.
+// Hold to shake the bottle and let go for a big fizz that flies far and shoves. Everyone starts with
+// three bottle caps: get soaked and you slip and drop one for anyone to grab. Cardboard crates are
+// cover and fall apart after two hits; some hide a power-up. A hit is a point and so is every cap you
+// hold at the end. First game with cover that breaks (the room's walls change mid-round) and pickups.
+
+const { CELL, R } = K;
+const ROUND = 75, START = 3, HOLD = 0.9, CD = 0.5, SLIP = 1, SAFE = 1.3, POWER = 8, CRATES = 8, HIDDEN = 4;
+const SQUIRT = { speed: 320, life: 0.42, rad: 5 }, BIG = { speed: 400, lo: 0.45, hi: 0.8, rad: 9 };
+const STARTS = [[1, 9], [5, 1], [5, 9], [1, 1], [3, 10], [3, 0], [0, 5], [6, 5]];
+const POWERS = ['triple', 'shield', 'skates'];
+const NAMES = { triple: 'Triple fizz', shield: 'Bubble shield', skates: 'Roller skates' };
+const SODA = '#f0a15b';
+
+const G = {
+  id: 'fizz-fight', name: 'Fizz Fight', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {}, hold: HOLD,
+
+  setup(w) {
+    K.everyone(w, (i) => STARTS[i % STARTS.length], () => ({ caps: START, wind: 0, shield: 0, skates: 0, triple: 0 }));
+    w.ac.forEach((a) => { a.a = Math.atan2(w.rows * CELL / 2 - a.y, w.cols * CELL / 2 - a.x); });
+    // Crates in pairs across the middle so no corner has more cover; never side by side, never on the edge.
+    const cr = [], taken = (c, r) => cr.some((k) => Math.abs(k.c - c) + Math.abs(k.r - r) <= 1);
+    for (let t = 0; t < 200 && cr.length < CRATES; t++) {
+      const c = 1 + Math.floor(C.rnd(w) * 5), r = 2 + Math.floor(C.rnd(w) * 4), c2 = w.cols - 1 - c, r2 = w.rows - 1 - r;
+      if (taken(c, r) || taken(c2, r2) || (Math.abs(c - c2) + Math.abs(r - r2) <= 1)) continue;
+      cr.push({ c, r, hp: 2 }, { c: c2, r: r2, hp: 2 });
+    }
+    // Power-ups hide in matching pairs too.
+    for (let k = 0; k < HIDDEN && k < cr.length; k += 2) cr[k].pw = cr[k + 1].pw = POWERS[Math.floor(C.rnd(w) * POWERS.length)];
+    w.ex = { cr };
+    for (const k of cr) box(w.maze, k, 1);
+    w.maze.ver = (w.maze.ver || 0) + 100;
+    C.say(w, w.round === 1 ? 'Tap to squirt, hold to shake!' : 'Next fizz!');
+  },
+
+  // Shaking slows you a little; roller skates are quick.
+  speed: (w, a) => K.run(w, a) * (a.hold > 0 || a.wind > 0 ? 0.6 : 1) * (a.skates > 0 ? 1.5 : 1),
+  unpack: (f) => ({ hold: f & 8 ? 1 : 0, skates: f & 32 ? 1 : 0 }),
+  button: () => 'Squirt',
+
+  /** p is the shake, 0 to 1. A tap (p = 0) is a quick short squirt; a shake is a big fizz that goes far and shoves. */
+  action(w, a, p = 0) {
+    if (a.cd > 0 || a.frozen) return;
+    a.cd = CD + (p ? 0.25 : 0); a.wind = 0;
+    const big = p > 0, sp = big ? BIG.speed : SQUIRT.speed, life = big ? BIG.lo + (BIG.hi - BIG.lo) * p : SQUIRT.life;
+    if (!a.bot) { const ang = S.aim(w, a, others(w, a).filter((q) => !(q.imm > 0)), { far: sp * life, cone: 0.5, speed: sp, lead: 0.6 }); if (ang != null) a.a = ang; }
+    for (const off of a.triple > 0 ? [-0.26, 0, 0.26] : [0]) S.fire(w, a, { a: a.a + off, speed: sp, life, rad: big ? BIG.rad : SQUIRT.rad, k: big ? 2 : 1 });
+    C.fx(w, big ? 'fizz' : 'pew', a.x + Math.cos(a.a) * 16, a.y + Math.sin(a.a) * 16, SODA, { d: a.a, s: big ? 2 : 1 });
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) { a.wind = 0; a.aimT = 0; return [0, 0]; }
+    a.rest = Math.max(0, (a.rest || 0) - dt);
+    const m = w.maze, seen = others(w, a).filter((q) => !(q.imm > 0) && !q.frozen && C.sees(m, a.x, a.y, q.x, q.y)), foe = K.nearest(a, seen);
+    const d = foe ? C.dist(a, foe) : 1e9, near = SQUIRT.speed * SQUIRT.life;
+    // Shaking: stand, face them, and let go after a moment.
+    if (a.wind > 0) {
+      if (!foe || d > BIG.speed * BIG.hi) { a.wind = 0; return [0, 0]; }
+      a.wind += dt; a.a = Math.atan2(foe.y - a.y, foe.x - a.x);
+      if (a.wind > a.windFor) { a.shoot = [foe.id, BIG.speed, Math.min(1, a.wind / HOLD)]; a.wind = 0.001; a.rest = rest(w, a); }
+      return [0, 0];
+    }
+    if (foe && a.cd <= 0 && !a.rest) {
+      if (d < near * 0.9) {
+        // Close: a quick squirt after a moment's aim.
+        if (!(a.aimFor > 0)) a.aimFor = ({ easy: 1.3, medium: 0.8, hard: 0.45 }[a.bot] ?? 0.8) * (0.6 + C.rnd(w) * 0.9);
+        a.aimT = (a.aimT || 0) + dt;
+        if (a.aimT > a.aimFor) { a.aimT = 0; a.aimFor = 0; a.shoot = [foe.id, SQUIRT.speed, 0]; a.rest = rest(w, a); }
+      } else if (d < BIG.speed * BIG.hi * 0.85 && a.bot !== 'easy' && !K.dawdle(w, a, dt)) {
+        // Farther off: shake one up (hard bots a full shake, medium a shorter one).
+        a.wind = 0.001; a.windFor = HOLD * (a.bot === 'hard' ? 0.75 + C.rnd(w) * 0.3 : 0.45 + C.rnd(w) * 0.4);
+        return [0, 0];
+      }
+    } else {
+      a.aimT = 0;
+      // Nobody in sight: a crate right here might hide something. Give it a squirt.
+      if (!foe && a.cd <= 0 && !a.rest) {
+        const k = w.ex.cr.filter((q) => q.hp > 0).map((q) => ({ x: (q.c + 0.5) * CELL, y: (q.r + 0.5) * CELL })).find((q) => C.dist(a, q) < 100);
+        if (k) { a.a = Math.atan2(k.y - a.y, k.x - a.x); G.action(w, a, 0); a.rest = rest(w, a) * 0.5; }
+      }
+    }
+    if (K.dawdle(w, a, dt)) return [0, 0];
+    // Just squirted: step back out of the scrum while the bottle settles.
+    const close = K.nearest(a, others(w, a));
+    if (a.rest > 0.4 && close && C.dist(a, close) < 110) { const [x, y] = K.away(a, close.x, close.y); return [x * 0.8 - y * 0.6, y * 0.8 + x * 0.6]; }
+    // Loose caps and power-ups first, then go and find someone.
+    const thing = K.nearest(a, w.it);
+    if (thing && C.dist(a, thing) < 300) return C.seek(w, a, thing.x, thing.y, dt);
+    const rich = others(w, a).filter((q) => !(q.imm > 0)).sort((p, q) => (q.caps * 40 - C.dist(a, q)) - (p.caps * 40 - C.dist(a, p)))[0];
+    if (rich && C.dist(a, rich) > near * 0.7) return C.seek(w, a, rich.x, rich.y, dt);
+    // Close enough: sidestep, so nobody stands nose to nose.
+    if (rich) { const [x, y] = K.toward(a, rich.x, rich.y, 0); return [-y, x]; }
+    return C.wander(w, a, dt);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    const people = w.ac.filter((a) => a.kind === 'p');
+    for (const a of people) for (const k of POWERS) a[k] = Math.max(0, (a[k] || 0) - dt);
+    // Bots that chose to squirt this step do it now, when everyone has moved, so no seat aims at stale spots.
+    for (const a of turns(w, people)) {
+      if (!a.shoot) continue;
+      const [id, speed, p] = a.shoot, foe = w.ac.find((q) => q.id === id);
+      a.shoot = null; a.wind = 0;
+      if (foe && !a.frozen) { a.a = lead(w, a, foe, speed); G.action(w, a, p); }
+    }
+    S.step(w, dt, {
+      targets: (s) => turns(w, people).filter((q) => q.id !== s.o && !(q.imm > 0) && !q.frozen),
+      hit(s, q) {
+        const big = s.k === 2;
+        if (q.shield > 0) { q.shield = 0; q.imm = 0.6; C.fx(w, 'boing', q.x, q.y, '#bfe6f2', { s: 2 }); C.say(w, `${C.nameOf(w, q)}'s bubble took it!`); return; }
+        const sp = Math.hypot(s.vx, s.vy) || 1, push = big ? 190 : 50;
+        K.daze(q, SLIP, (s.vx / sp) * push, (s.vy / sp) * push); q.imm = SLIP + SAFE; q.wind = 0;
+        if (q.caps > 0) { q.caps--; const t = C.rnd(w) * 7; spill(w, 'cap', q.x + Math.cos(t) * 30, q.y + Math.sin(t) * 30); }
+        C.addPoints(w, s.o, 1); changed = true;
+        C.fx(w, 'soak', q.x, q.y, SODA, { s: big ? 3 : 2 });
+        const by = w.ac.find((p) => p.id === s.o);
+        C.say(w, `${by ? C.nameOf(w, by) : 'Someone'} soaked ${C.nameOf(w, q)}!`);
+      },
+      wall(s) {
+        // Which crate did it hit, if any? Two hits and the crate falls apart (a big fizz counts as two).
+        const k = w.ex.cr.find((q) => q.hp > 0 && Math.abs(s.x - (q.c + 0.5) * CELL) < CELL / 2 + 12 && Math.abs(s.y - (q.r + 0.5) * CELL) < CELL / 2 + 12);
+        if (!k) { C.fx(w, 'splash', s.x, s.y, SODA); return; }
+        k.hp -= s.k === 2 ? 2 : 1;
+        const [x, y] = C.centre(k.c, k.r);
+        if (k.hp > 0) { C.fx(w, 'thud', s.x, s.y, '#c9a36b'); return; }
+        k.hp = 0; box(w.maze, k, 0); w.maze.ver++; changed = true;
+        C.fx(w, 'crack', x, y, '#c9a36b', { s: 2 });
+        if (k.pw) { K.drop(w, k.pw, x, y); C.say(w, `A crate had a power-up: ${NAMES[k.pw]}!`); }
+      },
+    });
+    // Grab: walk over a cap or a power-up.
+    for (const a of turns(w, people)) {
+      if (a.frozen) continue;
+      for (const it of w.it) {
+        if (it.got || C.dist(a, it) > R + 10) continue;
+        it.got = 1;
+        if (it.k === 'cap') { a.caps++; C.fx(w, 'scoop', it.x, it.y, '#e9b949'); continue; }
+        a[it.k] = it.k === 'shield' ? 20 : POWER;
+        C.fx(w, 'power', a.x, a.y, a.col); C.say(w, `${C.nameOf(w, a)}: ${NAMES[it.k]}!`);
+      }
+    }
+    w.it = w.it.filter((it) => !it.got);
+    if (w.clock >= ROUND) {
+      let best = -1, who = [];
+      for (const a of people) { if (a.caps > best) { best = a.caps; who = [a]; } else if (a.caps === best) who.push(a); C.addPoints(w, a.id, a.caps); }
+      C.endRound(w, who.length === 1 ? `Time! ${C.nameOf(w, who[0])} holds the most caps: ${best}. +1 a cap` : 'Time! +1 for every cap you hold');
+      changed = true;
+    }
+    return changed;
+  },
+
+  pack: (a) => K.pack(a, a.caps || 0, (a.hold > 0 || a.wind > 0 ? 8 : 0) | (a.shield > 0 ? 16 : 0) | (a.skates > 0 ? 32 : 0) | (a.triple > 0 ? 512 : 0)),
+  extra(w) { return { left: K.left(w, ROUND), cr: w.ex.cr.filter((k) => k.hp > 0).map((k) => [k.c, k.r, k.hp]) }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds}`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, t = sc.time;
+    K.floor(c, sc, '#d8dcc6', 'rgba(90,110,80,.09)');
+    // Patio slabs and a few spilled puddles.
+    c.strokeStyle = 'rgba(90,110,80,.16)'; c.lineWidth = 2;
+    for (let y = CELL; y < H; y += CELL) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    for (const [x, y, r] of [[W * 0.22, H * 0.3, 22], [W * 0.7, H * 0.62, 28], [W * 0.4, H * 0.85, 18]]) { c.fillStyle = 'rgba(240,161,91,.16)'; c.beginPath(); c.ellipse(x, y, r * 1.3, r * 0.8, 0.3, 0, 7); c.fill(); }
+    c.strokeStyle = '#8f9a7a'; c.lineWidth = 8; c.strokeRect(0, 0, W, H);
+    for (const [cc, r, hp] of sc.s.x.cr || []) crate(c, cc * CELL + CELL / 2, r * CELL + CELL / 2, hp);
+    for (const it of sc.it) {
+      if (it.k === 'cap') cap(c, it.x, it.y);
+      else powerUp(c, it.k, it.x, it.y + (sc.calm ? 0 : Math.sin(t * 4 + it.n) * 2));
+    }
+    K.people(c, sc, {
+      under: (p) => { if (p.f & 32) { c.strokeStyle = 'rgba(232,115,95,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y + 3, R + 3, 0.4, Math.PI - 0.4); c.stroke(); } },
+      over: (p) => {
+        // The bottle: it wobbles while they shake it (your own follows your thumb at once).
+        const shaking = p.f & 8 || (p.me && sc.hold > 0), wob = shaking && !sc.calm ? Math.sin(t * 40) * 0.35 : 0;
+        bottle(c, p.x + Math.cos(p.a) * (R + 1), p.y + Math.sin(p.a) * (R + 1), p.a + wob, p.f & 512);
+        if (p.me && sc.hold > 0) K.ring(c, p.x, p.y, R + 8, sc.hold, SODA, 4);
+        if (p.f & 16) K.bubble(c, p.x, p.y, t, sc.calm, R + 7);
+        cap(c, p.x - 7, p.y + R + 12, 0.6);
+        c.font = '700 11px system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = K.INK; c.fillText(String(p.v), p.x, p.y + R + 13);
+      },
+    });
+    S.draw(c, sc, { 1: { r: 5, col: SODA, trail: 12, rim: '#fbf8f2' }, 2: { r: 9, col: SODA, trail: 26, rim: '#fbf8f2' } });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me];
+    const got = !me ? '' : me.f & 512 ? 'Triple fizz! ' : me.f & 16 ? 'Bubble shield on. ' : me.f & 32 ? 'Roller skates! ' : '';
+    const tip = !me ? '' : me.f & 1 ? 'Soaked! You dropped a cap' : `${got}Tap to squirt. Hold to shake, let go for a big fizz`;
+    return { chips: [...(me ? [['#e9b949', 'Caps', String(me.v), true]] : []), K.timeChip(sc.s.x)], btn: me && me.w > 0 ? { label: 'Squirt', dim: 1 } : { label: 'Squirt', sub: 'hold to shake' }, tip };
+  },
+};
+
+const others = (w, a) => w.ac.filter((q) => q.kind === 'p' && q !== a);
+/** Whose turn comes first moves round the table every step, so no seat wins the ties. */
+function turns(w, list) { const k = Math.round(w.time * 20) % (list.length || 1); return list.slice(k).concat(list.slice(0, k)); }
+const rest = (w, a) => ({ easy: 4.2, medium: 3.2, hard: 2.3 }[a.bot] ?? 3.2) * (0.7 + C.rnd(w) * 0.8);
+/** Where to point to hit a moving player, by level, with a wobble. */
+function lead(w, a, foe, speed) {
+  const t = (C.dist(a, foe) / speed) * ({ easy: 0, medium: 0.5, hard: 0.9 }[a.bot] ?? 0.5), [vx, vy] = S.vel(foe);
+  return Math.atan2(foe.y + vy * t - a.y, foe.x + vx * t - a.x) + S.wobble(w, a, { easy: 0.32, medium: 0.18, hard: 0.08 });
+}
+/** Put up (on = 1) or take down (0) the four walls round a crate's cell. */
+function box(m, k, on) { m.H[k.r][k.c] = m.H[k.r + 1][k.c] = m.V[k.r][k.c] = m.V[k.r][k.c + 1] = on; }
+/** Something dropped on the floor: kept inside the room and out of any crate. */
+function spill(w, kind, x, y) {
+  const W = w.cols * CELL, H = w.rows * CELL;
+  x = Math.max(14, Math.min(W - 14, x)); y = Math.max(14, Math.min(H - 14, y));
+  const k = w.ex.cr.find((q) => q.hp > 0 && Math.abs(x - (q.c + 0.5) * CELL) < CELL / 2 + 10 && Math.abs(y - (q.r + 0.5) * CELL) < CELL / 2 + 10);
+  if (k) { const cx = (k.c + 0.5) * CELL, cy = (k.r + 0.5) * CELL, dx = x - cx, dy = y - cy; if (Math.abs(dx) > Math.abs(dy)) x = cx + Math.sign(dx || 1) * (CELL / 2 + 14); else y = cy + Math.sign(dy || 1) * (CELL / 2 + 14); }
+  return K.drop(w, kind, x, y);
+}
+function crate(c, x, y, hp) {
+  const s = CELL / 2 - 3;
+  c.fillStyle = 'rgba(0,0,0,.16)'; C.rr(c, x - s + 3, y - s + 5, s * 2, s * 2, 5);
+  c.fillStyle = '#b98f58'; C.rr(c, x - s, y - s, s * 2, s * 2, 5);
+  c.fillStyle = '#d2ab72'; C.rr(c, x - s + 3, y - s + 3, s * 2 - 6, s * 2 - 6, 4);
+  c.fillStyle = 'rgba(251,248,242,.75)'; c.fillRect(x - s + 3, y - 5, s * 2 - 6, 10);
+  c.strokeStyle = 'rgba(120,84,42,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - s + 3); c.lineTo(x, y + s - 3); c.stroke();
+  if (hp < 2) {
+    // One hit in: soggy and torn.
+    c.fillStyle = 'rgba(240,161,91,.4)'; c.beginPath(); c.ellipse(x - 6, y + 8, 14, 10, 0.4, 0, 7); c.fill();
+    c.strokeStyle = '#6b4f38'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - s + 6, y - s + 8); c.lineTo(x - 6, y - 4); c.lineTo(x - 12, y + 6); c.lineTo(x + 2, y + 14); c.stroke();
+  }
+}
+function cap(c, x, y, k = 1) {
+  c.fillStyle = 'rgba(0,0,0,.18)'; C.circ(c, x + 1, y + 2, 7 * k);
+  c.fillStyle = '#c9952b'; c.beginPath();
+  for (let i = 0; i < 16; i++) { const t = (i / 16) * Math.PI * 2, r = (i % 2 ? 7.5 : 6) * k; c.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); }
+  c.fill();
+  c.fillStyle = '#f2cf6b'; C.circ(c, x, y, 4.6 * k); c.fillStyle = 'rgba(255,255,255,.7)'; C.circ(c, x - 1.4 * k, y - 1.4 * k, 1.4 * k);
+}
+function bottle(c, x, y, ang, triple) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = '#5b7f4f'; C.rr(c, -5, -4, 11, 8, 3); c.fillRect(5, -2, 6, 4);
+  c.fillStyle = triple ? '#e8735f' : '#fbf8f2'; c.fillRect(-2, -4, 4, 8);
+  c.restore();
+}
+function powerUp(c, kind, x, y) {
+  c.fillStyle = 'rgba(255,255,255,.85)'; C.circ(c, x, y, 13); c.strokeStyle = '#e9b949'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 13, 0, 7); c.stroke();
+  if (kind === 'triple') { c.fillStyle = SODA; for (const dx of [-6, 0, 6]) C.circ(c, x + dx, y + (dx ? 2 : -3), 3.2); }
+  else if (kind === 'shield') { c.strokeStyle = '#7fb0d6'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); c.fillStyle = '#fff'; C.circ(c, x - 2.5, y - 2.5, 1.6); }
+  else { c.fillStyle = '#e8735f'; C.rr(c, x - 7, y - 4, 14, 6, 2); c.fillStyle = K.INK; C.circ(c, x - 4, y + 4.5, 2.4); C.circ(c, x + 4, y + 4.5, 2.4); }
+}
+
+/** Pictures for the rules chart: squirt, cap, crate. */
+function icon(c, kind = 'squirt') {
+  c.scale(1.6, 1.6);
+  if (kind === 'cap') { cap(c, -14, 6, 1.5); cap(c, 4, -8, 1.5); cap(c, 18, 10, 1.5); return; }
+  if (kind === 'crate') { crate(c, -8, 0, 1); powerUp(c, 'shield', 24, -12); return; }
+  C.drawPerson(c, { x: -18, y: 6, a: -0.3, col: '#86c9bb' }, 0, { calm: true });
+  bottle(c, -18 + Math.cos(-0.3) * (R + 1), 6 + Math.sin(-0.3) * (R + 1), -0.3);
+  c.fillStyle = SODA; for (const [x, y, r] of [[6, -3, 3], [14, -6, 4], [23, -9, 5]]) C.circ(c, x, y, r);
+}
+
+G.icon = icon; // the rules pictures find it on the game
+
+return { icon, default: G };
+})();
+
+// ---- public/arena/tread-turf.js
+const __m33 = (() => {
+const C = __m6;
+const K = __m8;
+const S = __m29;
+// Tread Turf: two teams of little tanks and three glowing pads, an original Arcade game. Park on a
+// pad for three seconds and it turns your color; while it is yours it pays your team a point every
+// two seconds. Both teams on a pad: nothing happens. Your button fires a bouncy shot that shoves a
+// tank back and stalls it for a second, which is how you clear a pad. The pads move every 30 seconds.
+// First game where you score by holding a place.
+
+const { CELL, R, TEAM } = K;
+const ROUND = 90, PAD_R = 36, TAKE = 3, PAY = 2, MOVE_EVERY = 30, SHOT = 300, LIFE = 1.15, CD = 0.9, STALL = 1, SAFE = 1, SHOVE = 200;
+
+const G = {
+  id: 'tread-turf', name: 'Tread Turf', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {}, mover: 'tank',
+
+  setup(w) {
+    K.teams(w, (team, k) => [[3, 1, 5, 2, 4, 0, 6][k % 7], team === 0 ? w.rows - 1 : 0]);
+    w.ex = { h: [0, 0], pads: [], movedAt: 0, warned: 0 };
+    lay(w);
+    C.say(w, w.round === 1 ? 'Park on a pad to make it yours!' : 'Next round: new pads');
+  },
+
+  speed: (w) => K.RUN * 0.95 * K.pace(w),
+  button: () => 'Fire',
+  action(w, a) {
+    if (a.cd > 0 || a.frozen) return;
+    a.cd = CD;
+    if (!a.bot) { const ang = S.aim(w, a, K.foes(w, a).filter((q) => !(q.imm > 0)), { far: SHOT * LIFE * 0.8, cone: 0.45, speed: SHOT, lead: 0.6 }); if (ang != null) a.a = ang; }
+    S.fire(w, a, { speed: SHOT, life: LIFE, rad: 6, bounces: 1, k: a.team ? 2 : 1, off: R + 6 });
+    C.fx(w, 'pew', a.x + Math.cos(a.a) * 18, a.y + Math.sin(a.a) * 18, a.col, { d: a.a });
+  },
+
+  bot(w, a, dt) {
+    if (a.frozen) { a.aimT = 0; return [0, 0]; }
+    const W = w.cols * CELL, pads = w.ex.pads, foes = K.foes(w, a).filter((q) => !(q.imm > 0) && !q.frozen);
+    a.rest = Math.max(0, (a.rest || 0) - dt);
+    // Fire at a tank on a pad first, then at whoever is nearest, after a moment's aim.
+    const onPad = foes.filter((q) => pads.some((p) => on(p, q))), foe = K.nearest(a, onPad.length ? onPad : foes);
+    if (foe && a.cd <= 0 && !a.rest && C.dist(a, foe) < SHOT * LIFE * 0.75) {
+      if (!(a.aimFor > 0)) a.aimFor = ({ easy: 1.6, medium: 1.0, hard: 0.6 }[a.bot] ?? 1) * (0.6 + C.rnd(w) * 0.9);
+      a.aimT = (a.aimT || 0) + dt;
+      if (a.aimT > a.aimFor) {
+        a.aimT = 0; a.aimFor = 0; a.rest = ({ easy: 3.2, medium: 2.2, hard: 1.4 }[a.bot] ?? 2.2) * (0.7 + C.rnd(w) * 0.8);
+        // Medium and hard bots sometimes bank it off a side wall.
+        a.shoot = [foe.id, C.rnd(w) < ({ easy: 0, medium: 0.12, hard: 0.28 }[a.bot] ?? 0.12) ? 1 : 0];
+      }
+    } else a.aimT = 0;
+    // Where to park: the nearest pad that is not ours (or is being taken from us) and has no team mate seeing to it.
+    const mates = K.mates(w, a), mine = pads.find((p) => on(p, a));
+    if (mine && (mine.own !== a.team || K.foes(w, a).some((q) => C.dist(q, mine) < PAD_R + 70))) return hold(a, mine);
+    const want = pads.filter((p) => p.own !== a.team && !mates.some((q) => on(p, q) || q.pad === pads.indexOf(p)));
+    const open = want.length ? want : pads.filter((p) => p.own !== a.team);
+    // All ours? Guard the one the other team is nearest to.
+    const pick = open.length ? K.nearest(a, open) : pads.slice().sort((p, q) => Math.min(...K.foes(w, a).map((f) => C.dist(f, p))) - Math.min(...K.foes(w, a).map((f) => C.dist(f, q))))[0];
+    if (!pick) return [0, 0];
+    a.pad = pads.indexOf(pick);
+    if (K.dawdle(w, a, dt)) return [0, 0];
+    if (on(pick, a)) return hold(a, pick);
+    return K.toward(a, Math.max(R, Math.min(W - R, pick.x)), pick.y, 6);
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    const tanks = w.ac.filter((a) => a.team != null), ex = w.ex;
+    // Bots that chose to fire this step do it now, when everyone has moved.
+    for (const a of turns(w, tanks)) {
+      if (!a.shoot) continue;
+      const [id, bank] = a.shoot, foe = w.ac.find((q) => q.id === id), W = w.cols * CELL;
+      a.shoot = null;
+      if (!foe || a.frozen) continue;
+      const t = (C.dist(a, foe) / SHOT) * ({ easy: 0, medium: 0.5, hard: 0.9 }[a.bot] ?? 0.5), [vx, vy] = S.vel(foe);
+      let tx = foe.x + vx * t; const ty = foe.y + vy * t;
+      if (bank) tx = a.x < W / 2 ? -tx : 2 * W - tx;
+      a.a = Math.atan2(ty - a.y, tx - a.x) + S.wobble(w, a, { easy: 0.3, medium: 0.16, hard: 0.07 });
+      G.action(w, a);
+    }
+    S.step(w, dt, {
+      targets: (s) => tanks.filter((q) => q.team !== s.team && !(q.imm > 0) && !q.frozen),
+      hit(s, q) {
+        const pad = ex.pads.find((p) => on(p, q));
+        K.daze(q, STALL, (s.vx / SHOT) * SHOVE, (s.vy / SHOT) * SHOVE); q.imm = STALL + SAFE;
+        C.fx(w, 'bonk', q.x, q.y, q.col, { s: pad ? 3 : 2 });
+        // A shove that clears a pad is a point for the one who fired.
+        if (pad) { q.off = pad; q.by = s.o; }
+      },
+      bounce(s) { C.fx(w, 'bounce', s.x, s.y, '#ffffff'); },
+      wall(s) { C.fx(w, 'thud', s.x, s.y, '#ffffff'); },
+    });
+    // Shoved tanks: did they leave the pad they were on?
+    for (const q of tanks) {
+      if (!q.off) continue;
+      if (!on(q.off, q)) {
+        const by = w.ac.find((p) => p.id === q.by);
+        if (by) { C.addPoints(w, by.id, 1); changed = true; C.say(w, `${C.nameOf(w, by)} cleared a pad! +1`); }
+        q.off = null;
+      } else if (!q.frozen) q.off = null;
+    }
+    // The pads: one team alone on a pad turns it; an owned pad pays.
+    for (const p of ex.pads) {
+      const here = [0, 1].map((t) => tanks.filter((q) => q.team === t && !q.frozen && on(p, q)));
+      const t = here[0].length && !here[1].length ? 0 : here[1].length && !here[0].length ? 1 : -1;
+      if (t >= 0 && p.own !== t) {
+        if (p.by !== t) { p.by = t; p.prog = 0; }
+        p.prog += (dt / TAKE) * (1 + 0.25 * (here[t].length - 1));
+        if (p.prog >= 1) {
+          p.own = t; p.prog = 0; p.by = -1; p.pay = 0;
+          for (const q of here[t]) C.addPoints(w, q.id, 1);
+          changed = true;
+          C.fx(w, 'bank', p.x, p.y, TEAM[t].col, { s: 2 });
+          C.say(w, `${TEAM[t].name} took a pad!`);
+        }
+      } else if (!here[0].length && !here[1].length && p.prog > 0) p.prog = Math.max(0, p.prog - dt / TAKE);
+      if (p.own >= 0) { p.pay += dt; if (p.pay >= PAY) { p.pay -= PAY; ex.h[p.own]++; p.tick = (p.tick || 0) + 1; } }
+    }
+    // Every 30 seconds the pads move (with a warning), and start again as nobody's.
+    const since = w.clock - ex.movedAt;
+    if (!ex.warned && since >= MOVE_EVERY - 4 && w.clock < ROUND - 8) { ex.warned = 1; C.say(w, 'The pads are about to move!'); }
+    if (since >= MOVE_EVERY && w.clock < ROUND - 4) { lay(w); for (const p of ex.pads) C.fx(w, 'zip', p.x, p.y, '#ffffff'); C.say(w, 'New pads!'); }
+    if (w.clock >= ROUND) {
+      const h = ex.h, t = h[0] > h[1] ? 0 : h[1] > h[0] ? 1 : -1;
+      if (t >= 0) { w.tw[t]++; for (const a of w.ac) if (a.team === t) C.addPoints(w, a.id, 2); }
+      C.endRound(w, t < 0 ? `Time! A tie, ${h[0]} each` : `Time! ${TEAM[t].name} wins the round, ${h[t]} to ${h[1 - t]}. +2 each`);
+      changed = true;
+    }
+    return changed;
+  },
+
+  finish: K.teamFinish,
+  pack: (a) => K.pack(a, 0),
+  extra(w) {
+    const ex = w.ex, since = w.clock - ex.movedAt;
+    return { left: K.left(w, ROUND), tw: w.tw, h: ex.h, pd: ex.pads.map((p) => [Math.round(p.x), Math.round(p.y), p.own + 1, p.by + 1, Math.round(p.prog * 100), p.tick || 0]), mv: ex.warned && since < MOVE_EVERY ? 1 : 0 };
+  },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds} · Blue ${w.ex.h[0]} – ${w.ex.h[1]} Gold`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, t = sc.time, x = sc.s.x;
+    K.floor(c, sc, '#39414f', 'rgba(255,255,255,.035)');
+    c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; c.setLineDash([10, 12]);
+    c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = '#232936'; c.lineWidth = 8; c.strokeRect(0, 0, W, H);
+    for (const [px, py, own, by, prog, tick] of x.pd || []) drawPad(c, px, py, own - 1, by - 1, prog / 100, t, sc.calm, x.mv, tick);
+    K.people(c, sc, { body: (cc, p) => K.tank(cc, p, t, { you: p.me, calm: sc.calm }) });
+    S.draw(c, sc, { 1: { r: 6, col: TEAM[0].col, trail: 18, rim: '#ffffff' }, 2: { r: 6, col: TEAM[1].col, trail: 18, rim: '#ffffff' } });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me], h = sc.s.x.h, mine = me ? (me.f & 128 ? 1 : 0) : -1;
+    const tip = !me ? '' : me.f & 1 ? 'Shoved! Rolling again in a moment' : 'Park on a pad for 3 seconds to make it yours. Fire to shove a tank off';
+    return { chips: [[TEAM[0].col, 'Blue', String(h[0]), mine === 0], [TEAM[1].col, 'Gold', String(h[1]), mine === 1], K.timeChip(sc.s.x)], btn: me && me.w > 0 ? { label: 'Fire', dim: 1 } : { label: 'Fire' }, tip, teams: true };
+  },
+};
+
+const on = (p, q) => Math.hypot(q.x - p.x, q.y - p.y) < PAD_R;
+/** A bot on its pad: roll to the middle and wait there. */
+const hold = (a, p) => (C.dist(a, p) < 12 ? [0, 0] : K.toward(a, p.x, p.y, 4));
+/** Whose turn comes first moves round the table every step, so no seat wins the ties. */
+function turns(w, list) { const k = Math.round(w.time * 20) % (list.length || 1); return list.slice(k).concat(list.slice(0, k)); }
+/**
+ * Lay the pads out afresh: two with 2 or 3 players, three with more. They come in a pair across the
+ * middle (so neither team starts nearer) plus one on the middle line.
+ */
+function lay(w) {
+  const W = w.cols * CELL, H = w.rows * CELL, ex = w.ex, three = w.people.length > 3;
+  const x = PAD_R + 14 + C.rnd(w) * (W - 2 * PAD_R - 28), y = H * (0.16 + C.rnd(w) * 0.2);
+  const pad = (px, py) => ({ x: C.r1(px), y: C.r1(py), own: -1, by: -1, prog: 0, pay: 0 });
+  ex.pads = [pad(x, y), pad(W - x, H - y)];
+  if (three) { const side = x < W / 2 ? 1 : -1, mx = W / 2 + side * (40 + C.rnd(w) * (W / 2 - PAD_R - 60)); ex.pads.push(pad(C.rnd(w) < 0.5 ? mx : W - mx, H / 2)); }
+  ex.movedAt = w.phase === 'play' ? w.clock : 0; ex.warned = 0;
+  for (const a of w.ac) { a.pad = null; a.off = null; }
+}
+function drawPad(c, x, y, own, by, prog, t, calm, moving, tick) {
+  const col = own >= 0 ? TEAM[own].col : '#c9ced8', glow = calm ? 0.5 : 0.5 + 0.2 * Math.sin(t * 3 + x);
+  const base = moving && !calm && Math.floor(t * 5) % 2 ? 0.45 : 1; // about to move: it blinks
+  c.globalAlpha = base * 0.16; c.fillStyle = col; C.circ(c, x, y, PAD_R + 8);
+  c.globalAlpha = base; c.fillStyle = own >= 0 ? C.shade(col, 0.55) : '#4a5364'; C.circ(c, x, y, PAD_R);
+  c.globalAlpha = base * (own >= 0 ? 0.55 + glow * 0.3 : 0.35); c.fillStyle = col; C.circ(c, x, y, PAD_R - 7);
+  c.globalAlpha = base;
+  c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([9, 7]); c.beginPath(); c.arc(x, y, PAD_R, 0, 7); c.stroke(); c.setLineDash([]);
+  // Being taken: the taker's color fills round the rim.
+  if (by >= 0 && prog > 0) K.ring(c, x, y, PAD_R + 4, prog, TEAM[by].col, 6);
+  // An owned pad shows a coin that ticks as it pays.
+  if (own >= 0) { c.fillStyle = '#ffffff'; c.font = '800 15px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tick % 2 ? '+1' : '•', x, y + 1); }
+  c.globalAlpha = 1;
+}
+
+/** Pictures for the rules chart: park, pays, shove. */
+function icon(c, kind = 'park') {
+  c.scale(1.5, 1.5);
+  if (kind === 'pays') { c.save(); c.scale(0.8, 0.8); drawPad(c, 0, 0, 0, -1, 0, 0, true, 0, 1); c.restore(); return; }
+  if (kind === 'shove') {
+    K.tank(c, { x: -22, y: 8, a: -0.25, col: '#9dbbe8' }, 0, { calm: true });
+    c.fillStyle = TEAM[0].col; C.circ(c, 0, 2, 5);
+    K.tank(c, { x: 22, y: -4, a: 2.6, col: '#f2cf6b' }, 0, { calm: true }); K.stars(c, 22, -24, 0, true);
+    return;
+  }
+  c.save(); c.scale(0.8, 0.8); drawPad(c, 0, 0, -1, 0, 0.6, 0, true, 0, 0); c.restore();
+  K.tank(c, { x: 0, y: 0, a: -Math.PI / 2, col: '#9dbbe8' }, 0, { calm: true });
+}
+
+G.icon = icon; // the rules pictures find it on the game
+
+return { icon, default: G };
+})();
+
+// ---- public/arena/cork-carnival.js
+const __m34 = (() => {
+const C = __m6;
+const K = __m8;
+const S = __m29;
+// Cork Carnival: the pop-gun stall at the fair, an original Arcade game. Everyone stands along the
+// counter and slides left and right; the button pops a cork straight up. Tin ducks, stars and a
+// gold duck glide across three shelves at different speeds, and everyone is after the same ones.
+// A skunk costs a point. Three hits in a row with no miss is a bonus, and the last ten seconds
+// count double. The simplest game on the projectile kit: flat shots, moving targets, one rail.
+
+const { CELL, R } = K;
+const ROUND = 60, DOUBLE = 10, CORK = 460, CD = 0.7, ROW = 3, GAP = 96, T_R = 15;
+const SHELF = [{ y: 92, v: 104, dir: 1 }, { y: 192, v: 76, dir: -1 }, { y: 292, v: 52, dir: 1 }]; // top is quickest
+const KINDS = [{ k: 'duck', pts: 1 }, { k: 'star', pts: 2 }, { k: 'gold', pts: 3 }, { k: 'skunk', pts: -1 }];
+// What turns up on each shelf (duck, star, gold, skunk), in parts of 100: the best prizes ride the top one.
+const MIX = [[27, 40, 18, 15], [48, 30, 4, 18], [70, 14, 0, 16]];
+const RAIL = 10; // everyone stays in the bottom row, behind the counter
+
+const G = {
+  id: 'cork-carnival', name: 'Cork Carnival', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  defaults: {}, choices: {}, auto: true,
+
+  setup(w) {
+    // Corks fly over the counter, people stay behind it: corks use a copy of the room with no counter.
+    const m = w.maze, n = w.people.length, W = w.cols * CELL;
+    w.ex = { open: { ...m, H: m.H.map((r) => r.slice()), V: m.V.map((r) => r.slice()) }, tn: 0, next: [0, 0, 0], dbl: 0 };
+    for (let c = 0; c < w.cols; c++) m.H[RAIL][c] = 1;
+    K.everyone(w, () => [3, RAIL], () => ({ row: 0 }));
+    // Evenly along the counter; who stands where turns round each round.
+    w.ac.forEach((a, i) => { a.x = (W * (((i + w.round - 1) % n) + 0.5)) / n; a.y = (RAIL + 0.5) * CELL; a.a = -Math.PI / 2; a.home = [a.x, a.y]; });
+    // The shelves start full.
+    SHELF.forEach((s, k) => { for (let x = GAP / 2 + C.rnd(w) * 30; x < W; x += GAP) target(w, k, x); });
+    C.say(w, w.round === 1 ? 'Pop the tin ducks. Mind the skunks!' : 'Step right up: next round!');
+  },
+
+  speed: (w, a) => K.run(w, a, 150),
+  button: () => 'Pop',
+  action(w, a) {
+    if (a.cd > 0 || a.frozen) return;
+    a.cd = CD;
+    S.fire(w, a, { a: -Math.PI / 2, speed: CORK, life: 1.45, rad: 5 });
+    C.fx(w, 'pew', a.x, a.y - R - 6, '#c9a36b', { d: -Math.PI / 2 });
+  },
+
+  bot(w, a, dt) {
+    const W = w.cols * CELL;
+    a.rest = Math.max(0, (a.rest || 0) - dt);
+    // Pick a target and keep it until it is gone: the best one I can get under in time.
+    let tg = w.ac.find((q) => q.id === a.tg);
+    const spot = (q) => q.x + q.vx * ((a.y - q.y) / CORK);
+    // Each bot keeps to its own stretch of the counter, so they do not all stand on one spot.
+    const zone = Math.max(70, (W / w.people.length) * 0.8), mine = (q) => Math.abs(spot(q) - a.home[0]) < zone;
+    if (!tg || spot(tg) < 10 || spot(tg) > W - 10 || Math.abs(spot(tg) - a.home[0]) > zone + 24) {
+      const skunkOk = a.bot === 'easy' && C.rnd(w) < 0.25; // an easy bot sometimes goes for the wrong one
+      const can = w.ac.filter((q) => q.kind === 't' && (skunkOk || KINDS[q.tk].pts > 0) && spot(q) > 20 && spot(q) < W - 20 && mine(q));
+      const worth = (q) => KINDS[q.tk].pts * 60 - Math.abs(spot(q) - a.x) - (w.ac.some((p) => p !== a && p.tg === q.id) ? 80 : 0);
+      tg = can.sort((p, q) => worth(q) - worth(p))[0];
+      a.tg = tg?.id; a.err = (C.rnd(w) * 2 - 1) * ({ easy: 36, medium: 25, hard: 15 }[a.bot] ?? 25);
+    }
+    if (!tg) return Math.abs(a.home[0] - a.x) < 8 ? [0, 0] : [Math.sign(a.home[0] - a.x) * 0.6, 0];
+    const x = Math.max(R + 2, Math.min(W - R - 2, spot(tg) + a.err)), dx = x - a.x;
+    if (Math.abs(dx) < 5 && a.cd <= 0 && !a.rest) { a.shoot = 1; a.rest = ({ easy: 3, medium: 2.1, hard: 1.4 }[a.bot] ?? 2.1) * (0.6 + C.rnd(w) * 0.8); a.tg = null; }
+    if (K.dawdle(w, a, dt)) return [0, 0];
+    return Math.abs(dx) < 3 ? [0, 0] : [Math.sign(dx) * Math.min(1, Math.abs(dx) / 20 + 0.3), 0];
+  },
+
+  tick(w, dt) {
+    K.cool(w, dt);
+    let changed = false;
+    const W = w.cols * CELL, ex = w.ex, people = w.ac.filter((a) => a.kind === 'p'), dbl = w.clock >= ROUND - DOUBLE ? 2 : 1;
+    if (dbl === 2 && !ex.dbl) { ex.dbl = 1; C.fx(w, 'horn', W / 2, 40, '#f2cf6b'); C.say(w, 'Last 10 seconds: double points!'); }
+    // Bots that chose to pop this step do it now, in a turn order that moves round the counter.
+    for (const a of turns(w, people)) if (a.shoot) { a.shoot = 0; G.action(w, a); }
+    // The shelves roll on: targets leave at one end and new ones come in at the other.
+    for (let k = 0; k < SHELF.length; k++) {
+      const s = SHELF[k], v = s.v * K.pace(w);
+      ex.next[k] -= v * dt;
+      if (ex.next[k] <= 0) { ex.next[k] += GAP; target(w, k, s.dir > 0 ? -T_R : W + T_R); }
+    }
+    for (const q of w.ac) if (q.kind === 't') { q.x += q.vx * K.pace(w) * dt; if (q.x < -T_R - 4 || q.x > W + T_R + 4) q.gone = 1; }
+    const room = w.maze; w.maze = ex.open;
+    S.step(w, dt, {
+      targets: () => w.ac.filter((q) => q.kind === 't' && !q.gone),
+      hit(s, q) {
+        const by = w.ac.find((p) => p.id === s.o), kind = KINDS[q.tk];
+        q.gone = 1; changed = true;
+        if (!by) return;
+        if (kind.pts < 0) {
+          by.row = 0;
+          if (w.points[by.id] > 0) C.addPoints(w, by.id, -1);
+          C.fx(w, 'splat', q.x, q.y, '#6b6f7a', { s: 2 }); C.say(w, `${C.nameOf(w, by)} popped a skunk! Pew`);
+          return;
+        }
+        C.addPoints(w, by.id, kind.pts * dbl);
+        C.fx(w, kind.k === 'gold' ? 'score' : 'pop', q.x, q.y, kind.k === 'duck' ? '#f2cf6b' : '#f6dd96', { s: kind.pts });
+        if (kind.k === 'gold') C.say(w, `${C.nameOf(w, by)} got the gold duck! +${kind.pts * dbl}`);
+        // Three in a row with no miss: a bonus point, and the count starts again.
+        if (++by.row >= ROW) { by.row = 0; C.addPoints(w, by.id, 1); C.fx(w, 'power', by.x, by.y, by.col); C.say(w, `${C.nameOf(w, by)}: three in a row! +1`); }
+      },
+      wall(s) { miss(w, s); },
+      fade(s) { miss(w, s); },
+    });
+    w.maze = room;
+    w.ac = w.ac.filter((q) => !q.gone);
+    if (w.clock >= ROUND) {
+      C.endRound(w, 'Time! The stall is closed');
+      changed = true;
+    }
+    return changed;
+  },
+
+  pack: (a) => (a.kind === 't' ? [0, a.tk] : K.pack(a, a.row || 0)),
+  extra(w) { return { left: K.left(w, ROUND), dbl: w.ex.dbl }; },
+  line: (w) => `Round ${w.round} of ${w.opts.rounds}`,
+
+  draw(c, sc) {
+    const W = sc.b.cols * CELL, H = sc.b.rows * CELL, t = sc.time, y0 = RAIL * CELL, dbl = sc.s.x.dbl;
+    // The stall: a striped back wall, three shelves, and the counter along the bottom.
+    c.fillStyle = '#7b4a52'; c.fillRect(-CELL, -CELL, W + 2 * CELL, H + 2 * CELL);
+    for (let k = 0; k < 7; k++) { c.fillStyle = k % 2 ? '#8d5560' : '#814e58'; c.fillRect((k * W) / 7, 0, W / 7, y0); }
+    c.fillStyle = dbl ? '#f2cf6b' : '#fbf8f2';
+    for (let x = 0; x < W; x += 42) { c.beginPath(); c.arc(x + 21, 0, 21, 0, Math.PI); c.fill(); }
+    for (let k = 0; k < 10; k++) { const on = sc.calm ? 1 : (Math.floor(t * (dbl ? 6 : 2)) + k) % 2; c.fillStyle = on ? '#f6dd96' : '#b9866a'; C.circ(c, 21 + k * 42, 27, 4); }
+    for (const s of SHELF) { c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, s.y + T_R + 9, W, 5); c.fillStyle = '#c9a36b'; c.fillRect(0, s.y + T_R + 2, W, 8); c.fillStyle = '#e3c08f'; c.fillRect(0, s.y + T_R + 2, W, 3); }
+    c.fillStyle = '#4d2f35'; c.fillRect(0, y0 - 30, W, 30);
+    c.fillStyle = '#c9a36b'; c.fillRect(0, y0 - 9, W, 14); c.fillStyle = '#e3c08f'; c.fillRect(0, y0 - 9, W, 4);
+    c.fillStyle = '#5f8f4e'; c.fillRect(0, y0 + 5, W, H - y0 - 5);
+    c.fillStyle = 'rgba(255,255,255,.06)'; for (let x = 0; x < W; x += 30) c.fillRect(x, y0 + 5, 15, H - y0 - 5);
+    for (const p of sc.ac) if (p.kind === 't') tin(c, KINDS[p.v]?.k || 'duck', p.x, p.y, SHELF.find((s) => Math.abs(s.y - p.y) < 2)?.dir || 1);
+    S.draw(c, sc, { 1: { r: 5, trail: 14, col: '#c9a36b', draw: (cc) => { cc.fillStyle = '#8f6a3c'; C.rr(cc, -5, -4, 10, 8, 2.5); cc.fillStyle = '#c9a36b'; C.rr(cc, -4, -3, 8, 5, 2); } } });
+    K.people(c, sc, {
+      skip: (p) => p.kind !== 'p',
+      under: (p) => { c.fillStyle = '#6b4f38'; C.rr(c, p.x - 3.5, p.y - R - 12, 7, 16, 3); c.fillStyle = '#3b3f46'; C.rr(c, p.x - 5, p.y - R - 14, 10, 5, 2); },
+      over: (p) => {
+        // Hits in a row so far: little pips over your head.
+        for (let k = 0; k < ROW - 1; k++) { c.fillStyle = k < p.v ? '#f2cf6b' : 'rgba(0,0,0,.25)'; C.circ(c, p.x - 5 + k * 10, p.y + R + 8, 3.2); }
+      },
+    });
+    C.drawFx(c, sc.parts);
+  },
+
+  hud(sc) {
+    const me = sc.ac[sc.me];
+    const tip = !me ? '' : sc.s.x.dbl ? 'Double points!' : 'Slide along the counter and pop a cork straight up. Mind the skunks';
+    return { chips: [...(me ? [['#f2cf6b', 'In a row', `${me.v} of ${ROW}`, true]] : []), K.timeChip(sc.s.x)], btn: { label: 'Pop' }, tip };
+  },
+};
+
+/** Whose turn comes first moves round the counter every step, so no seat wins the ties. */
+function turns(w, list) { const k = Math.round(w.time * 20) % (list.length || 1); return list.slice(k).concat(list.slice(0, k)); }
+function miss(w, s) {
+  const by = w.ac.find((p) => p.id === s.o);
+  if (by) by.row = 0;
+  if (s.y < 30) C.fx(w, 'thud', s.x, 8, '#fbf8f2');
+}
+/** A new target on shelf k at x: what it is comes off the shelf's mix. */
+function target(w, k, x) {
+  const s = SHELF[k], roll = C.rnd(w) * 100;
+  let tk = 0, sum = 0;
+  for (let j = 0; j < 4; j++) { sum += MIX[k][j]; if (roll < sum) { tk = j; break; } }
+  w.ac.push({ id: `t${++w.ex.tn}`, kind: 't', phys: 1, tk, r: T_R, col: '#f2cf6b', x, y: s.y, a: 0, vx: s.v * s.dir, vy: 0, alive: 1, fix: 0 });
+}
+/** A tin target on its little stand, facing the way its shelf rolls. */
+function tin(c, kind, x, y, dir = 1) {
+  c.fillStyle = '#6b6f7a'; c.fillRect(x - 1.5, y + 6, 3, T_R - 3);
+  c.save(); c.translate(x, y); c.scale(dir, 1);
+  if (kind === 'star') { K.star(c, 0, 0, 14, '#d9dde6'); K.star(c, 0, 0, 10, '#f6dd96'); c.restore(); return; }
+  const body = kind === 'gold' ? '#f2cf6b' : kind === 'skunk' ? '#3b3f46' : '#f0a15b', rim = kind === 'gold' ? '#c9952b' : kind === 'skunk' ? '#17181a' : '#c97b38';
+  c.fillStyle = rim; c.beginPath(); c.ellipse(-1, 3, 14, 10, 0, 0, 7); c.fill(); C.circ(c, 8, -6, 8);
+  c.fillStyle = body; c.beginPath(); c.ellipse(-1, 3, 12, 8, 0, 0, 7); c.fill(); C.circ(c, 8, -6, 6.4);
+  if (kind === 'skunk') {
+    c.fillStyle = '#fbf8f2'; c.beginPath(); c.ellipse(-2, -1, 9, 2.6, -0.1, 0, 7); c.fill(); C.rr(c, 4, -11, 6, 3, 1.5);
+    c.fillStyle = '#3b3f46'; c.beginPath(); c.ellipse(-13, -5, 5, 9, -0.5, 0, 7); c.fill(); c.fillStyle = '#fbf8f2'; c.beginPath(); c.ellipse(-13, -5, 2, 7, -0.5, 0, 7); c.fill();
+    c.fillStyle = '#e8735f'; C.circ(c, 14.5, -5, 1.8);
+  } else {
+    c.fillStyle = kind === 'gold' ? '#e8735f' : '#e9b949'; c.beginPath(); c.moveTo(13, -8); c.lineTo(20, -5.5); c.lineTo(13, -3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(-3, 0, 6, 3, -0.3, 0, 7); c.fill();
+    if (kind === 'gold') { c.fillStyle = '#fff'; C.circ(c, -6, 6, 1.5); C.circ(c, 2, 8, 1.2); }
+  }
+  c.fillStyle = kind === 'skunk' ? '#fff' : K.INK; C.circ(c, 9.5, -7.5, 1.7);
+  c.restore();
+}
+
+/** Pictures for the rules chart: duck, gold, skunk, row. */
+function icon(c, kind = 'duck') {
+  c.scale(1.7, 1.7);
+  if (kind === 'row') { for (let k = 0; k < 3; k++) { c.fillStyle = '#8f6a3c'; C.rr(c, -22 + k * 17, -5, 10, 9, 2.5); c.fillStyle = '#c9a36b'; C.rr(c, -21 + k * 17, -4, 8, 6, 2); } return; }
+  if (kind === 'prizes') { tin(c, 'star', -14, 2); tin(c, 'gold', 14, 0); return; }
+  tin(c, kind, 0, 0);
+}
+
+G.icon = icon; // the rules pictures find it on the game
+
+return { icon, default: G };
+})();
+
 // ---- public/arena/action.js
-const __m2 = (() => {
-const crownKeeper = __m3.default;
-const hotSprout = __m7.default;
-const paintParade = __m8.default;
-const bumperBlobs = __m9.default;
-const seedPoppers = __m10.default;
-const blobChase = __m11.default;
-const tailTuggers = __m12.default;
-const munchMeadow = __m13.default;
-const pelletPatrol = __m14.default;
-const snowballShowdown = __m15.default;
-const puckPals = __m16.default;
-const sheepShuffle = __m17.default;
-const hopAcross = __m18.default;
-const puddleKarts = __m19.default;
-const slideStones = __m20.default;
-const statueSprint = __m21.default;
-const glowTrails = __m22.default;
-const parcelPanic = __m23.default;
-const fortFriends = __m24.default;
-const shapeShifters = __m25.default;
+const __m4 = (() => {
+const crownKeeper = __m5.default;
+const hotSprout = __m9.default;
+const paintParade = __m10.default;
+const bumperBlobs = __m11.default;
+const seedPoppers = __m12.default;
+const blobChase = __m13.default;
+const tailTuggers = __m14.default;
+const munchMeadow = __m15.default;
+const pelletPatrol = __m16.default;
+const snowballShowdown = __m17.default;
+const puckPals = __m18.default;
+const sheepShuffle = __m19.default;
+const hopAcross = __m20.default;
+const puddleKarts = __m21.default;
+const slideStones = __m22.default;
+const statueSprint = __m23.default;
+const glowTrails = __m24.default;
+const parcelPanic = __m25.default;
+const fortFriends = __m26.default;
+const shapeShifters = __m27.default;
+const splashCannons = __m28.default;
+const cometScuffle = __m30.default;
+const rubberBallRuckus = __m31.default;
+const fizzFight = __m32.default;
+const treadTurf = __m33.default;
+const corkCarnival = __m34.default;
 // The action games (December 2026): twenty original arcade games on the maze chase rules
 // (chase.js) and the shared kit (kit.js). One line per game here puts it on every phone, in the
 // rules pictures and in the scorekeeper build.
@@ -3340,14 +5402,20 @@ const shapeShifters = __m25.default;
 const ACTION = [crownKeeper, hotSprout, paintParade, bumperBlobs, seedPoppers,
   blobChase, tailTuggers, munchMeadow, pelletPatrol, snowballShowdown,
   puckPals, sheepShuffle, hopAcross, puddleKarts, slideStones,
-  statueSprint, glowTrails, parcelPanic, fortFriends, shapeShifters];
+  statueSprint, glowTrails, parcelPanic, fortFriends, shapeShifters,
+  splashCannons,
+  cometScuffle,
+  rubberBallRuckus,
+  fizzFight,
+  treadTurf,
+  corkCarnival];
 
 return { ACTION };
 })();
 
 // ---- public/arena/zombie-escape.js
-const __m26 = (() => {
-const C = __m4;
+const __m35 = (() => {
+const C = __m6;
 // Zombie Escape: an original Arcade maze game. Night in a graveyard maze: find the key to open the
 // gate and get out. Find a blaster to defend yourself; a blasted zombie flops over and snores for a
 // while. Get caught and you become a zombie yourself and chase your friends. Cartoon, not gory.
@@ -3594,13 +5662,14 @@ function icon(c, kind = 'zombie') {
   else drawItem(c, { k: kind, x: 0, y: 0 }, 0, true);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawZombie, icon, default: G };
 })();
 
 // ---- public/arena/gem-heist.js
-const __m27 = (() => {
-const C = __m4;
+const __m36 = (() => {
+const C = __m6;
 // Gem Heist: an original Arcade maze game. Sneak past guard robots and their flashlights, grab gems
 // and carry them back to the van. Stepping into a flashlight sends you back to the van and drops
 // what you carry. Throw a decoy pebble to send the guards off to check the noise.
@@ -3784,13 +5853,14 @@ function icon(c, kind = 'gem') {
   else drawGem(c, { x: 0, y: 0, k: kind, n: 0 }, 0, true);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { cone, icon, default: G };
 })();
 
 // ---- public/arena/yeti-tag.js
-const __m28 = (() => {
-const C = __m4;
+const __m37 = (() => {
+const C = __m6;
 // Yeti Tag: freeze tag in a snowy maze, an original Arcade game. One player is the Yeti; a touch
 // freezes you into an ice block. Stand next to a frozen friend for a second to thaw them. The Yeti
 // wins the round by freezing everyone; runners still free when time runs out score. Everyone gets
@@ -3915,13 +5985,14 @@ function icon(c, kind = 'yeti') {
   if (kind === 'frozen') { c.fillStyle = 'rgba(170,220,240,.72)'; C.rr(c, -17, -17, 34, 34, 8); c.fillStyle = 'rgba(255,255,255,.7)'; C.rr(c, -12, -13, 6, 14, 3); }
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { drawYeti, icon, default: G };
 })();
 
 // ---- public/arena/flag-raid.js
-const __m29 = (() => {
-const C = __m4;
+const __m38 = (() => {
+const C = __m6;
 // Flag Raid: capture the flag in a maze, an original Arcade game. Two teams, a flag at each end.
 // Sneak into the other half, grab their flag and carry it home. On their side a tag sends you back
 // to your base and their flag goes home; on your own side you do the tagging.
@@ -4072,6 +6143,7 @@ function icon(c, kind = 'flag') {
   else drawFlag(c, -4, 2, 1, 0, true);
 }
 
+G.icon = icon; // the rules pictures find it on the game
 
 return { TEAM, drawFlag, icon, default: G };
 })();
@@ -4079,12 +6151,14 @@ return { TEAM, drawFlag, icon, default: G };
 // ---- scripts/scorekeeper-chase/entry.js
 const __m0 = (() => {
 const { floatStick, readPad, buzz } = __m1;
-const { ACTION } = __m2;
-const C = __m4;
-const zombie = __m26.default;
-const heist = __m27.default;
-const yeti = __m28.default;
-const flag = __m29.default;
+const { makeJuice } = __m2;
+const { player } = __m3;
+const { ACTION } = __m4;
+const C = __m6;
+const zombie = __m35.default;
+const heist = __m36.default;
+const yeti = __m37.default;
+const flag = __m38.default;
 // The maze chase games (Zombie Escape, Gem Heist, Yeti Tag, Flag Raid) on one tablet or phone, for
 // the scorekeeper's "Play on this phone": 1 to 4 people round the same screen, each with their own
 // pad and action button (players 2 and 4 sit across, so their buttons are upside down for them).
@@ -4092,6 +6166,9 @@ const flag = __m29.default;
 // Built into the scorekeeper's maze-chase.js by scripts/scorekeeper-chase/build.mjs.
 // window.MazeChase.play(container, { game, names, rounds, speed, bots, onDone(result) })
 //   result: { points: [per person], winners: [indexes], botWon }
+//   auto: true, or one true/false per seat, turns on auto-fire (the button presses itself) in games that offer it;
+//   a thumb held on the button repeats it in those games anyway.
+//   demo: true lets the computer play every seat (for screenshots and checks; the pads still show).
 
 const GAMES = { 'zombie-escape': zombie, 'gem-heist': heist, 'yeti-tag': yeti, 'flag-raid': flag, ...Object.fromEntries(ACTION.map((g) => [g.id, g])) };
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4100,14 +6177,15 @@ const KEYS = [
   { up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright', fire: ['enter', '/'] },
 ];
 const BOT_NAMES = ['Rex', 'Pip', 'Juno', 'Ziggy', 'Moss'];
-const FX = { ring: 0, thaw: 0, splat: 6, zap: 14, eaten: 18, rise: 10, caught: 14, bank: 16, freeze: 14, score: 20, tag: 12 };
+// Sound: the action games' own synth (public/arena/sound.js), asking the scorekeeper's speaker switch (fx.js) every time.
+const sfx = player(() => !window.FX || !window.FX.soundOn || window.FX.soundOn());
 
 function play(container, o) {
   const G = GAMES[o.game];
   const humans = o.names.slice(0, 4);
   const want = G.want || { 'zombie-escape': 2, 'gem-heist': 2, 'yeti-tag': 4, 'flag-raid': 4 }[G.id];
   const botCount = o.bots != null ? o.bots : Math.max(0, want - humans.length);
-  const people = [...humans.map((n, i) => ({ id: `p${i}`, name: n })), ...Array.from({ length: botCount }, (_, i) => ({ id: `bot${i}`, name: BOT_NAMES[i] || 'Bot', bot: o.botLevel || 'easy' }))];
+  const people = [...humans.map((n, i) => ({ id: `p${i}`, name: n, ...(o.demo ? { bot: o.botLevel || 'medium' } : {}) })), ...Array.from({ length: botCount }, (_, i) => ({ id: `bot${i}`, name: BOT_NAMES[i] || 'Bot', bot: o.botLevel || 'easy' }))];
   const w = C.create(G, people, { rounds: o.rounds, speed: o.speed, night: 'off', finder: 'computer' }, Math.floor(Math.random() * 1e9));
   w.clock = -1;
   container.textContent = '';
@@ -4143,8 +6221,9 @@ function play(container, o) {
     try { c.classList.toggle('swap', localStorage.getItem(key) === '1'); } catch { /* private mode */ }
     c.querySelector('.ska-swap').addEventListener('click', () => { const on = !c.classList.contains('swap'); c.classList.toggle('swap', on); try { localStorage.setItem(key, on ? '1' : '0'); } catch { /* private mode */ } });
     const fb = c.querySelector('.ska-fire');
+    fb.classList.toggle('hold', !!G.hold);
     fb.addEventListener('pointerdown', (e) => { e.preventDefault(); fb.classList.add('on'); buzz(); press(i); });
-    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => fb.classList.remove('on'));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fb.addEventListener(ev, () => { fb.classList.remove('on'); letGo(i); });
   });
   const onKey = (e) => {
     if (!box.isConnected) return;
@@ -4153,17 +6232,34 @@ function play(container, o) {
     if (who < 0) return;
     e.preventDefault();
     if (e.type === 'keydown') { if (KEYS[who].fire.includes(k)) { if (!e.repeat) press(who); } else keys.add(k); }
+    else if (KEYS[who].fire.includes(k)) letGo(who);
     else keys.delete(k);
   };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   const actorOf = (i) => w.ac.find((a) => a.id === `p${i}`);
-  function press(i) { const a = actorOf(i); if (a && a.alive && w.phase === 'play') G.action(w, a); }
+  // The button: most games act at once. A hold game charges until you let go; a thumb kept down repeats in games that allow it.
+  const down = humans.map(() => false), autoOn = (i) => (Array.isArray(o.auto) ? !!o.auto[i] : !!o.auto);
+  function press(i) {
+    const a = actorOf(i);
+    if (!a || down[i]) return;
+    down[i] = true;
+    C.press(G, w, a);
+    if (G.auto && !G.hold) setTimeout(() => { if (down[i]) C.setAuto(G, w, actorOf(i), true); }, 320);
+  }
+  function letGo(i) {
+    if (!down[i]) return;
+    down[i] = false;
+    const a = actorOf(i);
+    C.release(G, w, a);
+    if (!autoOn(i)) C.setAuto(G, w, a, false);
+  }
+  humans.forEach((_, i) => { if (autoOn(i)) C.setAuto(G, w, { id: `p${i}` }, true); });
   const padWas = humans.map(() => false);
   function inputFor(i) {
     let [x, y] = sticks[i];
     // Controller i steers player i (left stick or d-pad; A, a shoulder or a trigger for the button).
     const gp = readPad(i);
-    if (gp) { x += gp.x; y += gp.y; if (gp.act && !padWas[i]) press(i); padWas[i] = gp.act; }
+    if (gp) { x += gp.x; y += gp.y; if (gp.act && !padWas[i]) press(i); if (!gp.act && padWas[i]) letGo(i); padWas[i] = gp.act; }
     const m = KEYS[i];
     if (m) { if (keys.has(m.left)) x -= 1; if (keys.has(m.right)) x += 1; if (keys.has(m.up)) y -= 1; if (keys.has(m.down)) y += 1; }
     const d = Math.hypot(x, y);
@@ -4171,32 +6267,32 @@ function play(container, o) {
   }
   const still = (a) => a.frozen || a.jail > 0 || a.out || (a.kind === 'z' && a.down > 0);
 
-  let last = 0, lastFx = 0, parts = [], done = false, raf = 0;
+  // The juice (arena/juice.js): one screen for everybody, so nothing is "mine" and only the biggest moments freeze it.
+  const juice = makeJuice({ sfx, sounds: G.sounds, reduce, shared: true });
+  let last = 0, lastFx = 0, done = false, raf = 0, heldSc = null, lastPh = null, lastCount = 0;
   function frame(now) {
     raf = 0;
     if (!box.isConnected) { removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); return; }
     fit();
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
-    if (w.phase === 'play') humans.forEach((_, i) => { const a = actorOf(i); if (a && a.alive && !still(a)) { const [ix, iy] = inputFor(i); a.moving = ix || iy ? 1 : 0; C.steer(G, w, a, ix, iy, dt); } });
+    if (w.phase === 'play' && !o.demo) humans.forEach((_, i) => { const a = actorOf(i); if (a && a.alive && !still(a)) { const [ix, iy] = inputFor(i); a.moving = ix || iy ? 1 : 0; C.steer(G, w, a, ix, iy, dt); } });
     C.step(G, w, dt);
-    for (const f of w.fx) if (f.n > lastFx) { lastFx = f.n; burst(f); }
+    for (const f of w.fx) if (f.n > lastFx) { lastFx = f.n; juice.burst([f.n, f.k, f.x, f.y, f.c, f.s, f.d], now); }
+    if (w.phase === 'count') { const n = w.clock < 0 ? 0 : Math.max(1, Math.ceil(3 - w.clock)); if (n !== lastCount) { lastCount = n; if (n) juice.count(n); } }
+    else { lastCount = 0; if (w.phase === 'play' && lastPh === 'count') juice.count(0); if (w.phase === 'end' && lastPh === 'play') juice.cheer(w.cols * C.CELL, w.rows * C.CELL); }
+    lastPh = w.phase;
     paint(now, dt);
     hud();
     if (w.over && !done) { done = true; setTimeout(finish, 600); }
     raf = requestAnimationFrame(frame);
   }
-  function burst(f) {
-    parts.push({ ring: true, x: f.x, y: f.y, r: 4, c: f.c || '#ffffff', life: 0.45 });
-    const n = f.k in FX ? FX[f.k] : 10;
-    if (!n || reduce()) return;
-    for (let j = 0; j < n; j++) { const a = Math.random() * 7, v = 50 + Math.random() * 130; parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: j % 3 ? f.c : '#ffffff', life: 0.4 + Math.random() * 0.4, r: 2.5 + Math.random() * 3 }); }
-  }
   function scene(now) {
-    const s = C.snap(G, w), b = C.board(G, w);
+    const s = C.open(C.snap(G, w, true)), b = C.board(G, w);
     b.ex = { ...b.ex, night: false };
-    const ac = s.ac.map((t) => ({ x: t[0], y: t[1], a: t[2], kind: t[4], col: t[5], alive: t[6], f: t[7] || 0, v: t[8] || 0, w: t[9] || 0, moving: (t[7] || 0) & 64 }));
+    const { ac, sh, it } = C.things(s);
     humans.forEach((_, i) => { const k = w.ac.findIndex((a) => a.id === `p${i}`); if (k >= 0) { ac[k].moving = w.ac[k].moving; if (w.phase === 'count') ac[k].me = true; } });
-    return { b, s, ac, sh: s.sh.map(([, x, y]) => ({ x, y })), it: s.it.map(([n, k, x, y]) => ({ n, k, x, y })), me: -1, time: now / 1000, calm: reduce() };
+    // Everyone's own charge shows from the world itself (a.hold), so the scene needs no "my hold".
+    return { b, s, ac, sh, it, me: -1, time: now / 1000, calm: reduce(), hold: 0 };
   }
   function paint(now, dt) {
     const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
@@ -4204,10 +6300,17 @@ function play(container, o) {
     const W = w.cols * C.CELL, H = w.rows * C.CELL, s = Math.min(b.width / W, b.height / H);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(d * s, 0, 0, d * s, (d * (b.width - W * s)) / 2, (d * (b.height - H * s)) / 2);
-    for (const p of parts) { p.life -= dt; if (p.ring) p.r += 160 * dt; else { p.x += p.vx * dt; p.y += p.vy * dt; } }
-    parts = parts.filter((p) => p.life > 0);
-    const sc = scene(now); sc.parts = parts;
+    juice.tick(dt);
+    const sc = juice.frozen(now) && heldSc ? heldSc : scene(now); // a hit freeze holds the picture, not the game
+    heldSc = sc; sc.parts = juice.parts;
+    for (const p of sc.ac) p.sq = juice.squash(p.x, p.y, now);
+    // Only the room and a thin margin are drawn (as in House Rules): no strips of floor beside it.
+    const mg = C.CELL * 0.2;
+    ctx.save(); ctx.beginPath(); ctx.rect(-mg, -mg, W + 2 * mg, H + 2 * mg); ctx.clip();
+    const [jx, jy] = juice.offset(now);
+    if (jx || jy) ctx.translate(jx, jy);
     G.draw(ctx, sc);
+    ctx.restore();
   }
   let hudKey = '', sayKey = '';
   function hud() {
@@ -4217,6 +6320,8 @@ function play(container, o) {
       c.classList.toggle('out', !!a && !!still(a));
       const fb = c.querySelector('.ska-fire'), label = buttonFor(a);
       if (fb.textContent !== label) { fb.textContent = label; fb.setAttribute('aria-label', `${label} for ${humans[i]}`); }
+      // A hold game: the button fills like a ring while that player's thumb is down (the same ring as House Rules' button).
+      if (G.hold) { const ch = a && a.hold > 0 ? Math.min(1, a.hold / G.hold).toFixed(2) : '0'; if (fb.dataset.ch !== ch) { fb.dataset.ch = ch; fb.style.setProperty('--charge', ch); } }
     });
     let m = '';
     if (w.phase === 'count') m = `<div class="ska-count">${w.clock < 0 ? '' : Math.max(1, Math.ceil(3 - w.clock))}</div><div class="ska-tip">${esc(line())}</div>`;
