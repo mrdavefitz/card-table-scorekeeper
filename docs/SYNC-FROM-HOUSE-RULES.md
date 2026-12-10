@@ -10,7 +10,7 @@ Rules that hold for every sync:
 - The shared look is the family dashboard standard (flat cards, magenta `--attn` for attention, 44 px touch targets, amber with Reset for a changed setting). See section 2a of `docs/SYNC-SCOREKEEPER.md` in House Rules.
 - Raise `APP_VERSION` in `sw.js` with every release, and run `node scripts/spelling.mjs`.
 
-## Dec 10 tune-up (House Rules PR 387 → scorekeeper PR SKPR)
+## Dec 10 tune-up (House Rules PR 387 → scorekeeper PR 73)
 
 Taken, for play at a real table:
 
