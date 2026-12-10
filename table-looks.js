@@ -15,7 +15,7 @@ const TABLE_COLORS = ['#1f5a40', '#0f6b4a', '#1f6b6b', '#1f4d7a', '#1b3f8f', '#2
 const BACK_COLORS = ['#9e1f2a', '#c8462e', '#d6a13a', '#20563c', '#1f6b6b', '#1f3a6b', '#2563c9', '#3b1f5e',
   '#7a2f7a', '#d0587e', '#5a3a22', '#17181a'];
 
-// Each pattern is a background layer drawn over the table's own colour: [image, size].
+// Each pattern is a background layer drawn over the table's own color: [image, size].
 const PATTERNS = [
   { id: 'plain', name: 'Plain', layers: [] },
   { id: 'wood', name: 'Wood', layers: [['repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 3px, transparent 3px 11px, rgba(255,255,255,.05) 11px 13px, transparent 13px 19px)', 'auto']] },
@@ -115,7 +115,7 @@ function markImage(mark, opacity = 0.12) {
   return `url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}')`;
 }
 
-/** The CSS for a table: colour, the pattern and mark as background layers, and the edge. */
+/** The CSS for a table: color, the pattern and mark as background layers, and the edge. */
 function tableStyle(t) {
   const p = PATTERNS.find((x) => x.id === t.pattern) || PATTERNS[0];
   const layers = [...p.layers];
