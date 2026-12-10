@@ -7463,6 +7463,52 @@ const GAME_RULES = {
   }
 };
 
+/* How to hold your cards, game by game: the same order House Rules' Auto sort puts a hand in (Dec 10), so a real
+   hand at the table looks like the one on the screen. Shown as the "Hold your cards" step of the rules. */
+const HOLD_TRICK = "Sort each suit from weakest to strongest, red and black suits taking turns, with trumps on the right.";
+const HOLD_MELD = "Sets and runs together on the left, then cards one away from a set or run, then the rest by suit.";
+const HAND_HOLD = {
+  hearts: "Sort each suit from weakest to strongest, red and black suits taking turns.",
+  spades: "Sort each suit from weakest to strongest, red and black suits taking turns, with your spades (trumps) on the right.",
+  euchre: "Sort each suit from weakest to strongest, red and black suits taking turns, with trumps on the right. Both bowers go with your trumps: the jack of trump on top, then the other jack of the same color.",
+  whist: HOLD_TRICK, ohHell: HOLD_TRICK, pitch: HOLD_TRICK,
+  bidWhist: HOLD_TRICK + " The big and little jokers go on top of your trumps.",
+  fiveHundred: HOLD_TRICK + " The joker, then both bowers, go on top of your trumps.",
+  pinochle: "Sort each suit from weakest to strongest (9, J, Q, K, 10, A), red and black suits taking turns, with trumps on the right.",
+  bigTwo: "Low to high in Big Two order (3 lowest, 2 highest), with pairs and threes side by side.",
+  president: "Low to high in President order (3 lowest, 2 highest), with pairs and threes side by side.",
+  cheat: "Same ranks together, ace to king, so the rank you must play is easy to find.",
+  goFish: "The ranks you have most of first: they are closest to a book.",
+  spoons: "The rank you have most of first: that is your four of a kind. Pass from the other end.",
+  oldMaid: "Matching pairs together, then singles low to high.",
+  crazyEights: "By suit, low to high, with your 8s (wild) at the end.",
+  kingsCorner: "Kings first (they start a corner), then high to low.",
+  lineup: "By suit, low to high, like the rows on the board. Jacks at the end.",
+  thirtyOne: "Your best suit first, so you can see what it adds up to.",
+  casino: "Low to high, ace as 1, so adding up captures is easy.",
+  cribbage: "Low to high, ace as 1, so 15s, pairs and runs stand out.",
+  speed: "Low to high, so one up or one down sits side by side.",
+  rummy: "Sets and runs together on the left, then the leftover cards by suit.",
+  tonk: "Spreads together on the left, then the leftover cards by suit.",
+  ginRummy: "Your melds on the left, then the deadwood by suit. Knock at 10 or less.",
+  yaniv: "Cards you can throw together first (pairs, sets, runs), then the rest. Keep your total low.",
+  rummy500: HOLD_MELD + " Jokers after them.",
+  liverpoolRummy: "This round's contract first when you have it, then " + HOLD_MELD.charAt(0).toLowerCase() + HOLD_MELD.slice(1) + " Jokers after them. Runs need 4 here.",
+  shanghaiRummy: "This round's contract first when you have it, then " + HOLD_MELD.charAt(0).toLowerCase() + HOLD_MELD.slice(1) + " Jokers after them. Runs need 4 here.",
+  canasta: "Group by rank, biggest groups first (3 or more are ready to meld), then wilds (2s and jokers), then black 3s.",
+  handAndFoot: "Group by rank, biggest groups first (3 or more are ready to meld), then wilds (2s and jokers), then black 3s.",
+  colorClash: "By color, numbers low to high, then action cards. Wilds at the end.",
+  colorClashDare: "By color, numbers low to high, then action cards. Wilds at the end.",
+  uno: "By color, numbers low to high, then action cards. Wilds at the end.",
+  tenSteps: "The cards for your step first, then wilds, then the rest. Skips last.",
+  phase10: "The cards for your phase first, then wilds, then the rest. Skips last.",
+  skipBo: "Low to high, with Skip-Bo wild cards at the end.",
+  rummikub: "On your rack: tiles that make runs and groups first, then pairs and two-in-a-rows, then jokers, then the rest by color, low to high.",
+  scrabble: "Vowels first, then the other letters A to Z. Shuffle when you're stuck.",
+  mexicanTrain: "Stand up the longest chain you can lay on your train first, in playing order. Then the rest, heaviest first.",
+  dominoesAllFives: "Heaviest dominoes first (doubles first on a tie): get rid of big ones early.",
+};
+
 /*
   Worked hands for the "Scoring a real hand" guide step, one list per game (see workedExamplesHtml).
   Each example lays out every player's hand at the end of a round, grouped the way it scores, then the sum.
@@ -26363,6 +26409,9 @@ function buildGuideSteps(libraryKey, finishInfo) {
   });
   if (Array.isArray(guide.tips) && guide.tips.length > 0) {
     steps.push({ title: "Tips", visualHtml: "", textHtml: bulletList(guide.tips) });
+  }
+  if (HAND_HOLD[libraryKey]) {
+    steps.push({ title: "Hold your cards", visualHtml: "", textHtml: paragraph("✨ " + HAND_HOLD[libraryKey]) });
   }
   steps.push({
     title: "Winning",
