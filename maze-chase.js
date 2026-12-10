@@ -1718,35 +1718,40 @@ const K = __m8;
 // Bumper Blobs: bumping on a melting ice floe, an original Arcade game. Tap Bump to charge:
 // hit another blob while you charge and they slide. Slide off the ice and you splash, then hop
 // straight back on. The ice shrinks all round. Nobody is ever out.
+// Round 2 Dec 10 (Leo on the iPad: "blobs about 25 px on a 450 px white rink"): a smaller floe (5 by 8 tiles, so it
+// fills a phone at a bigger scale), blobs drawn and bumping at 1.6 times a person's size, a blue floe on deep water,
+// and every bump, charge and splash sent through the juice pack (juice.js kinds: bonk, zip, splash) with its size and
+// direction, so it shakes, squashes, sparkles and sounds.
 
 const { CELL, R } = K;
-const ROUND = 60, SHRINK_FROM = 8, SHRINK_FOR = 44, IN_MIN = 30, IN_MAX = 100, SHOVE = 440, BLAME = 4, CD = 2;
+const BIG = 1.6, BR = R * BIG; // a blob's radius in the arena
+const ROUND = 60, SHRINK_FROM = 8, SHRINK_FOR = 44, IN_MIN = 30, IN_MAX = 66, SHOVE = 440, BLAME = 4, CD = 2;
 
 const G = {
-  id: 'bumper-blobs', name: 'Bumper Blobs', cols: 7, rows: 11, open: 1, kit: true, want: 4,
+  id: 'bumper-blobs', name: 'Bumper Blobs', cols: 5, rows: 8, open: 1, kit: true, want: 4,
   defaults: {}, choices: {},
 
   setup(w) {
     const W = w.cols * CELL, H = w.rows * CELL, n = w.people.length;
     K.everyone(w, () => [3, 5], () => ({ falls: 0, by: null, byT: 0 }));
-    w.ac.forEach((a, i) => { const t = (i / n) * Math.PI * 2; a.x = W / 2 + Math.cos(t) * 110; a.y = H / 2 + Math.sin(t) * 190; a.a = t + Math.PI; });
+    w.ac.forEach((a, i) => { const t = (i / n) * Math.PI * 2; a.x = W / 2 + Math.cos(t) * W * 0.26; a.y = H / 2 + Math.sin(t) * H * 0.29; a.a = t + Math.PI; });
     w.ex = { in: IN_MIN };
     C.say(w, 'Bump the others off the ice!');
   },
 
   speed: (w, a) => K.run(w, a, 110),
-  action(w, a) { K.dash(a, CD); },
+  action(w, a) { if (K.dash(a, CD)) C.fx(w, 'zip', a.x, a.y, a.col, { d: a.a + Math.PI }); },
   button: () => 'Bump',
 
   bot(w, a, dt) {
     if (a.frozen) return [0, 0];
     const W = w.cols * CELL, H = w.rows * CELL, m = w.ex.in, edge = Math.min(a.x - m, W - m - a.x, a.y - m, H - m - a.y);
-    if (edge < 34) return K.toward(a, W / 2, H / 2);
-    if (K.dawdle(w, a, dt)) return K.toward(a, W / 2 + Math.sin(w.time + a.seat) * 60, H / 2 + Math.cos(w.time * 0.7 + a.seat) * 90);
+    if (edge < BR + 14) return K.toward(a, W / 2, H / 2);
+    if (K.dawdle(w, a, dt)) return K.toward(a, W / 2 + Math.sin(w.time + a.seat) * W * 0.15, H / 2 + Math.cos(w.time * 0.7 + a.seat) * H * 0.15);
     const tg = K.nearest(a, w.ac.filter((q) => !q.frozen && !q.imm));
     if (!tg) return K.toward(a, W / 2, H / 2);
     const d = C.dist(a, tg), aim = Math.abs(C.angDiff(Math.atan2(tg.y - a.y, tg.x - a.x) - a.a));
-    if (a.cd <= 0 && d < CELL * 1.5 && aim < 0.5) K.dash(a, CD);
+    if (a.cd <= 0 && d < BR * 2 + CELL * 0.8 && aim < 0.5 && K.dash(a, CD)) C.fx(w, 'zip', a.x, a.y, a.col, { d: a.a + Math.PI });
     return K.toward(a, tg.x, tg.y);
   },
 
@@ -1758,20 +1763,20 @@ const G = {
     for (const a of w.ac) {
       if (!(a.dash > 0)) continue;
       for (const b of w.ac) {
-        if (b === a || b.imm > 0 || b.stun > 0 || C.dist(a, b) > R * 2 + 4) continue;
+        if (b === a || b.imm > 0 || b.stun > 0 || C.dist(a, b) > BR * 2 + 4) continue;
         const ang = Math.atan2(b.y - a.y, b.x - a.x);
         K.daze(b, 0.6, Math.cos(ang) * SHOVE, Math.sin(ang) * SHOVE);
         b.by = a.id; b.byT = w.time; a.dash = 0;
-        C.fx(w, 'tag', (a.x + b.x) / 2, (a.y + b.y) / 2, a.col);
+        C.fx(w, 'bonk', (a.x + b.x) / 2, (a.y + b.y) / 2, a.col, { s: 2, d: ang });
       }
     }
     for (const a of w.ac) {
       if (a.imm > 0 || (a.x > ex.in && a.x < W - ex.in && a.y > ex.in && a.y < H - ex.in)) continue;
       const by = a.by && w.time - a.byT < BLAME ? w.ac.find((q) => q.id === a.by) : null;
-      C.fx(w, 'splash', a.x, a.y, '#7fb0d6');
+      C.fx(w, 'splash', a.x, a.y, '#bfe3f5', { s: 2, d: -Math.PI / 2 });
       a.falls++; a.by = null;
       if (by) { C.addPoints(w, by.id, 2); C.say(w, `${C.nameOf(w, by)} bumped ${C.nameOf(w, a)} in! +2`); changed = true; } else C.say(w, `Splash! ${C.nameOf(w, a)} slipped in`);
-      K.placeAt(w, a, W / 2 + (C.rnd(w) - 0.5) * 80, H / 2 + (C.rnd(w) - 0.5) * 160, 2);
+      K.placeAt(w, a, W / 2 + (C.rnd(w) - 0.5) * W * 0.25, H / 2 + (C.rnd(w) - 0.5) * H * 0.3, 2);
     }
     if (w.clock >= ROUND) {
       const low = Math.min(...w.ac.map((a) => a.falls)), dry = w.ac.filter((a) => a.falls === low);
@@ -1787,14 +1792,18 @@ const G = {
 
   draw(c, sc) {
     const W = sc.b.cols * CELL, H = sc.b.rows * CELL, m = sc.s.x.in;
-    c.fillStyle = '#7fb0d6'; c.fillRect(-CELL, -CELL, W + 2 * CELL, H + 2 * CELL);
-    c.fillStyle = 'rgba(255,255,255,.25)';
+    // Deep water all round, with slow ripples.
+    c.fillStyle = '#2f6c9f'; c.fillRect(-CELL, -CELL, W + 2 * CELL, H + 2 * CELL);
+    c.fillStyle = 'rgba(255,255,255,.18)';
     for (let k = 0; k < 9; k++) { const wx = ((k * 97) % W), wy = ((k * 211) % H) + (sc.calm ? 0 : Math.sin(sc.time * 2 + k) * 3); C.rr(c, wx, wy, 26, 4, 2); }
-    c.fillStyle = 'rgba(255,255,255,.55)'; C.rr(c, m - 6, m - 6, W - 2 * m + 12, H - 2 * m + 12, 30);
-    c.fillStyle = '#f4f9fb'; C.rr(c, m, m, W - 2 * m, H - 2 * m, 26);
-    c.strokeStyle = 'rgba(127,176,214,.5)'; c.lineWidth = 2;
+    // The floe: a snowy rim, then blue ice with a few cracks.
+    c.fillStyle = '#eaf7fc'; C.rr(c, m - 7, m - 7, W - 2 * m + 14, H - 2 * m + 14, 30);
+    c.fillStyle = '#8fcfe8'; C.rr(c, m, m, W - 2 * m, H - 2 * m, 24);
+    c.fillStyle = 'rgba(255,255,255,.22)'; C.rr(c, m + 12, m + 12, (W - 2 * m) * 0.45, 10, 5);
+    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2;
     for (const [x1, y1, x2, y2] of [[0.3, 0.2, 0.42, 0.3], [0.7, 0.62, 0.6, 0.7], [0.4, 0.8, 0.5, 0.74], [0.62, 0.3, 0.7, 0.36]]) { c.beginPath(); c.moveTo(m + (W - 2 * m) * x1, m + (H - 2 * m) * y1); c.lineTo(m + (W - 2 * m) * x2, m + (H - 2 * m) * y2); c.stroke(); }
-    K.people(c, sc);
+    // Big blobs: each one drawn at BIG times a person's size about its middle (it bumps at that size too).
+    K.people(c, sc, { body: (cc, p, s2) => { cc.save(); cc.translate(p.x, p.y); cc.scale(BIG, BIG); cc.translate(-p.x, -p.y); C.drawPerson(cc, p, s2.time, { you: p.me, calm: s2.calm }); cc.restore(); } });
     C.drawFx(c, sc.parts);
   },
 

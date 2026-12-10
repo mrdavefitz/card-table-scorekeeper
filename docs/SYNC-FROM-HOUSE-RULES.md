@@ -26,3 +26,21 @@ Not taken, with the reason:
 - **Kid-friendly leaderboard words** (turtle for last place, "Take off" the board, parked people off the podium): the scorekeeper's standings are one game's players, with no poop, parking or house leaderboard, so nothing to change.
 - **Gentle Easy, hints, the rating sheet waiting for the celebration, Gin end shouts, Control hub, Game manager, Kid Home, Family Quest, challenges**: House Rules only (bots, accounts, server). The scorekeeper's rating sheet already opens only after the winner screen is closed.
 - **Pig's aim to 50**: the scorekeeper has no Pig.
+
+## Dec 10 round 2 and 3 (House Rules PRs 392–395 and 398)
+
+Taken:
+
+- **Lengths say how long.** Gin Rummy's chips read "50 points (about 15 min)" and "100 points (about 30 min)" (House Rules' stopwatch); Briscola's read "One deal (about 5 min)", "Best of 3 deals (about 12 min)" and "Best of 5 deals (about 20 min)". The scorekeeper shows no minutes line elsewhere, so the chips carry it, as Backgammon's "1 game (about 15 min)" already did.
+- **War tiebreak.** A tie on cards when time runs out plays tiebreak battles until someone is ahead: in the rules guide (Good to know and Scoring), the game note and the round hint.
+- **Match scores read like a score.** A game counted in wins, deals, games, rounds, hands or matches says "Pip won 2–0" on the winner screen (it said "Pip won with 2 deals · Bo 0"). `MATCH_TALLY_UNITS` and `finalScoreLine()` in index.html.
+- **No Best of 3 on a match.** When the chosen end is already a match (Briscola's "Best of 3 deals", Four of a Kind Race's "Best of 3"), the winner screen offers a plain "↻ Rematch" and the rematch carries no tally. `isSelfMatch()` in index.html, the same test as House Rules' `selfMatch()` (a "Best of N" or "First to N wins" choice label).
+- **High contrast: empty goal tracks.** High contrast darkened `--divider`, the goal bar's track, so an empty track read as full. Under High contrast the track is the card color with a thin edge.
+- **Bumper Blobs** (`maze-chase.js`): the House Rules round 2 version, a 5 by 8 blue floe on deep water, blobs drawn and bumping at 1.6 times a person's size, and bonk, zip and splash juice. Only this module was swapped in: a full rebuild with `scripts/scorekeeper-chase/build.mjs` would also bundle 17 new House Rules arena games the scorekeeper doesn't list.
+
+Not taken, with the reason:
+
+- **Team games drop the seat place ("Tied 3rd")**: the scorekeeper's team games add each team as one player, so places are already team places.
+- **High contrast light `--panel-2` and light quiet text on the felt**: the scorekeeper's High contrast light already uses a light muted surface (`#dcdcd5`) and has no dark felt in the light theme.
+- **Control, Family Quest, the rating row, cookies, the poop hat, Practice shelves, gentle bots, Backgammon and Word Board layouts, Chess, Memory, Go Fish books**: House Rules only (accounts, bots, server, or games the scorekeeper doesn't play on the phone).
+- **`arcade-games.js`**: no `public/arcade/` file changed in these PRs.
