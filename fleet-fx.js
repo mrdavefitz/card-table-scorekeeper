@@ -464,10 +464,13 @@
           const rocket = svgEl('circle', { cx: cx, cy: W + 6, r: '.8', fill: '#fff3c4' }, L.el);
           A(rocket, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(0,' + (cy - W - 6) + 'px)', opacity: 1 }], { duration: 380, delay: delay, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
           A(rocket, [{ opacity: 1 }, { opacity: 0 }], { duration: 60, delay: delay + 380, fill: 'forwards' });
-          for (let i = 0; i < 16; i++) {
-            const a = (i / 16) * Math.PI * 2; const d = 11 + (i % 3) * 3;
-            const p = svgEl('circle', { cx: cx, cy: cy, r: '.9', fill: cols[(k + i) % cols.length], opacity: '0' }, L.el);
-            A(p, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + f1(Math.cos(a) * d) + 'px,' + f1(Math.sin(a) * d + 3) + 'px) scale(.4)', opacity: 0 }], { duration: 900, delay: delay + 380, easing: 'cubic-bezier(.1,.7,.4,1)', fill: 'forwards' });
+          // The burst: a white flash, then sparks with short trails that fall a little as they fade.
+          const fl = svgEl('circle', { cx: cx, cy: cy, r: '1', fill: '#fffbe0', opacity: '0' }, L.el);
+          A(fl, [{ r: 1, opacity: 1 }, { r: 7, opacity: 0 }], { duration: 260, delay: delay + 380, fill: 'forwards' });
+          for (let i = 0; i < 22; i++) {
+            const a = (i / 22) * Math.PI * 2; const d = 15 + (i % 3) * 4; const col = cols[(k + i) % cols.length];
+            const p = svgEl('line', { x1: cx, y1: cy, x2: f1(cx - Math.cos(a) * 3), y2: f1(cy - Math.sin(a) * 3), stroke: col, 'stroke-width': '1.3', 'stroke-linecap': 'round', opacity: '0' }, L.el);
+            A(p, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + f1(Math.cos(a) * d) + 'px,' + f1(Math.sin(a) * d + 5) + 'px)', opacity: 0 }], { duration: 1000, delay: delay + 380, easing: 'cubic-bezier(.1,.7,.4,1)', fill: 'forwards' });
           }
         }
       } else {
