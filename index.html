@@ -71,8 +71,8 @@
   .rate-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .rate-chip { min-height: 44px; border-radius: 999px; padding: 0 16px; }
   .rate-comment { position: relative; display: block; }
-  .rate-comment textarea { width: 100%; box-sizing: border-box; min-height: 64px; resize: none; padding: 12px 12px 24px; border-radius: 12px; font: inherit; }
-  .rate-count { position: absolute; right: 12px; bottom: 8px; font-size: 12px; color: var(--text-secondary); }
+  .rate-comment textarea { width: 100%; box-sizing: border-box; min-height: 64px; max-height: 40dvh; field-sizing: content; resize: vertical; padding: 12px; border-radius: 12px; font: inherit; font-size: 16px; }
+  .rate-more { width: 100%; min-height: 48px; margin-top: 8px; }
   .rate-buttons { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: inherit; border-top: 1px solid rgba(127,127,127,.25); }
   .rate-buttons button { min-height: 56px; font-size: 18px; width: 100%; }
   .rate-send:disabled { opacity: .5; }
@@ -27997,8 +27997,7 @@ function renderRateSheet() {
     sheet.addEventListener("click", onRateClick);
     sheet.addEventListener("input", function (inputEvent) {
       if (inputEvent.target.id !== "rate-comment" || !rateDraft) return;
-      rateDraft.comment = inputEvent.target.value.slice(0, 200);
-      sheet.querySelector(".rate-count").textContent = String(200 - rateDraft.comment.length);
+      rateDraft.comment = inputEvent.target.value; // no length cap (Dave, Dec 10), same as House Rules
       sheet.querySelector('[data-rate="send"]').disabled = !rateReady();
     });
   }
@@ -28023,7 +28022,7 @@ function renderRateSheet() {
       rank +
       '<div class="rate-label"><span class="section-label">' + (draft.faces ? "Anything else?" : "Comment") + '</span><span>optional</span></div>' +
       '<div class="rate-chips" role="group" aria-label="Quick comments">' + RATE_CHIPS.map(function (chip) { return '<button type="button" class="rate-chip' + (draft.chips.indexOf(chip) >= 0 ? " is-on" : "") + '" data-rate="chip" data-value="' + chip + '" aria-pressed="' + (draft.chips.indexOf(chip) >= 0) + '">' + chip + "</button>"; }).join("") + "</div>" +
-      (draft.faces ? "" : '<label class="rate-comment"><span class="visually-hidden">Comment</span><textarea id="rate-comment" maxlength="200" rows="2" placeholder="What made it fun, or not?">' + escapeHtml(draft.comment) + '</textarea><span class="rate-count tabular">' + (200 - draft.comment.length) + "</span></label>") +
+      (draft.faces && !draft.more ? '<button type="button" class="rate-more" data-rate="more"><span aria-hidden="true">✏️</span> Say more</button>' : '<label class="rate-comment"><span class="visually-hidden">Comment</span><textarea id="rate-comment" rows="2" placeholder="' + (draft.faces ? "Tell us anything" : "What made it fun, or not? Say as much as you like.") + '">' + escapeHtml(draft.comment) + "</textarea></label>") +
       '<div class="rate-buttons"><button type="button" class="rate-skip" data-rate="skip">Skip</button><button type="button" class="primary rate-send" data-rate="send"' + (rateReady() ? "" : " disabled") + ">Send</button></div>" +
     "</div>";
   if (fresh) {
@@ -28049,6 +28048,10 @@ function onRateClick(clickEvent) {
   } else if (kind === "move") {
     const from = draft.rank.indexOf(draft.key); const to = from + Number(button.dataset.value);
     if (to >= 0 && to < draft.rank.length) { draft.rank[from] = draft.rank[to]; draft.rank[to] = draft.key; draft.moved = true; }
+  } else if (kind === "more") {
+    draft.more = true; renderRateSheet();
+    const box = document.getElementById("rate-comment"); if (box) box.focus();
+    return;
   } else if (kind === "chip") {
     const chip = button.dataset.value;
     draft.chips = draft.chips.indexOf(chip) >= 0 ? draft.chips.filter(function (c) { return c !== chip; }) : draft.chips.concat([chip]);
