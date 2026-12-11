@@ -1,0 +1,26 @@
+# Checks every pull request and every push to main. GitHub Pages still publishes main on its own;
+# a red check on a pull request means: don't merge it yet.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Every script parses
+        run: for f in *.js; do node --check "$f" || exit 1; done
+      - name: Spelling and wording
+        run: node scripts/spelling.mjs
+      - name: Opens with no script errors on phone and laptop
+        run: |
+          npm install --no-save --no-audit --no-fund --silent playwright-core@1
+          node scripts/check-load.mjs
