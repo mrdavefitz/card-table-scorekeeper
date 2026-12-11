@@ -31061,10 +31061,25 @@ function renderHomeHero() {
   const libraryCount = Object.keys(GAME_LIBRARY).length;
   document.getElementById("home-context").textContent = describeNow() + " · this device · " + libraryCount + " games";
   /* One count, taken from the library itself: the search box used to say 91 under a header that said 148. */
-  document.getElementById("game-search-input").placeholder = "Search " + libraryCount + " games";
+  fitSearchPlaceholder(libraryCount);
   if (!show) return;
   heroElement.innerHTML = playSummaryHtml(game, calculateGameView(game), true);
 }
+/* The longest search hint that fits the box: "Search 210 games" was cut to "Search 210 game" on a 390 px phone.
+   Each hint is tried as the box's text (set in code, so no input event) and kept if the box doesn't scroll. */
+function fitSearchPlaceholder(libraryCount) {
+  const input = document.getElementById("game-search-input");
+  const choices = ["Search " + libraryCount + " games", "Search games", "Search"];
+  if (input.value !== "" || input.clientWidth === 0) { input.placeholder = choices[0]; return; }
+  let chosen = choices[choices.length - 1];
+  for (const text of choices) {
+    input.value = text;
+    if (input.scrollWidth <= input.clientWidth) { chosen = text; break; }
+  }
+  input.value = "";
+  input.placeholder = chosen;
+}
+window.addEventListener("resize", function () { fitSearchPlaceholder(Object.keys(GAME_LIBRARY).length); });
 document.getElementById("home-hero").addEventListener("click", function (clickEvent) {
   if (!clickEvent.target.closest("[data-resume-current]")) return;
   appState.screen = "play";
