@@ -77,6 +77,30 @@
   .rate-buttons button { min-height: 56px; font-size: 18px; width: 100%; }
   .rate-send:disabled { opacity: .5; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Player profile (Dec 12, same layout as House Rules' profile card): picture, four numbers, plays most. */
+  .pf { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 0 32px; max-width: 640px; margin: 0 auto; width: 100%; }
+  .pf-pic { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 600; color: #17181a; flex-shrink: 0; }
+  .pf-name { font-family: var(--font-display); font-size: 32px; font-weight: 600; margin-top: 16px; line-height: 1.1; overflow-wrap: anywhere; }
+  .pf-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 24px; }
+  .pf-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 4px 8px; border-radius: 12px; background: var(--surface-muted); min-width: 0; }
+  .pf-tile .pf-ico { font-size: 18px; line-height: 1; }
+  .pf-tile b { font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .pf-tile span:last-child { font-size: 12px; color: var(--text-secondary); }
+  .pf-line { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+  .pf-hot { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; min-height: 32px; padding: 0 16px; border-radius: 999px; background: color-mix(in srgb, #f0a15b 22%, var(--surface)); font-size: 13px; }
+  .pf-lab { align-self: flex-start; margin: 24px 0 8px; font-size: 13px; color: var(--text-secondary); }
+  .pf-favs { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
+  .pf-fav { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 16px 8px 8px; border-radius: 12px; background: var(--surface-muted); }
+  .pf-fav .game-badge { flex-shrink: 0; width: 32px; height: 32px; }
+  .pf-fav .game-badge svg { width: 32px; height: 32px; }
+  .pf-fav-name { font-size: 15px; font-weight: 600; }
+  .pf-fav-sub { font-size: 12px; color: var(--text-secondary); font-family: var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+  .pf-tile { animation: pfRise 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .pf-tile:nth-child(2) { animation-delay: 40ms; } .pf-tile:nth-child(3) { animation-delay: 80ms; } .pf-tile:nth-child(4) { animation-delay: 120ms; }
+  @keyframes pfRise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+  @media (prefers-reduced-motion: reduce) { .pf-tile { animation: none; } }
+  @media (max-width: 340px) { .pf-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .player-link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; min-width: 0; }
 </style>
 </head>
 <body>
@@ -1948,6 +1972,15 @@
 
 <!-- Tell Dave (Dec 2026, shared with House Rules' Tell Dave): a bug, a feature idea or a game idea, ready to
      paste into a chat or file as a GitHub issue. The scorekeeper has no server, so nothing is sent by itself. -->
+<!-- A player's profile (Dec 12, same as House Rules): tap a name on a leaderboard to see their games on this phone. -->
+<div id="player-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="player-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="player-sheet-title">Player</h2>
+    <button id="close-player-sheet" type="button">Close</button>
+  </div>
+  <div id="player-sheet-body" class="rules-sheet-body"></div>
+</div>
+
 <div id="report-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="report-sheet-title" hidden>
   <div class="rules-sheet-header">
     <h2 id="report-sheet-title">Tell Dave</h2>
@@ -27354,13 +27387,82 @@ function renderGameBoard(libraryKey) {
   } else {
     html += data.board.slice(0, 10).map(function (row, index) {
       return '<div class="game-board-row"><span class="game-board-rank">' + (index === 0 ? "👑" : index + 1) + '</span>' +
-        '<span class="game-board-name">' + escapeHtml(row.name) + '<span class="game-board-detail tabular">won ' + row.wins + " of " + row.played + " · " + row.rate + "%" + (row.streak > 1 ? " · 🔥 " + row.streak + " in a row" : "") + "</span></span>" +
+        '<span class="game-board-name"><button type="button" class="player-link" data-player-profile="' + escapeHtml(row.name) + '">' + escapeHtml(row.name) + '</button>' + '<span class="game-board-detail tabular">won ' + row.wins + " of " + row.played + " · " + row.rate + "%" + (row.streak > 1 ? " · 🔥 " + row.streak + " in a row" : "") + "</span></span>" +
         '<span class="game-board-wins tabular">🏆 ' + row.wins + "</span></div>";
     }).join("");
   }
   element.innerHTML = html;
   element.hidden = false;
 }
+
+/*
+ * A player's profile (Dave, Dec 12; same card as House Rules): tap a name on a leaderboard to see their finished
+ * games kept on this phone. Played, won, win rate, best run, a streak going now, and the games they play most.
+ * Players are matched by name, like the per-game board. A tie isn't a win.
+ */
+function playerProfileData(name) {
+  const key = String(name || "").trim().toLowerCase();
+  const out = { name: String(name || "").trim(), color: null, played: 0, wins: 0, best: 0, streak: 0, since: null, perGame: {} };
+  getAllKeptGames().filter(function (game) { return game.rounds.length > 0; })
+    .map(function (game) { return { game: game, view: calculateGameView(game) }; })
+    .filter(function (entry) { return entry.view.isLocked; })
+    .sort(function (first, second) { return first.game.updatedAt - second.game.updatedAt; })
+    .forEach(function (entry) {
+      const ranked = rankPlayers(entry.game, entry.view.standingsScoresByPlayer, entry.view.phasesCompletedByPlayer);
+      const mine = ranked.find(function (rankedEntry) { return String(rankedEntry.player.name || "").trim().toLowerCase() === key; });
+      if (!mine) return;
+      const firsts = ranked.filter(function (rankedEntry) { return rankedEntry.rank === 1; });
+      const tied = mine.rank === 1 && firsts.length > 1;
+      const won = mine.rank === 1 && firsts.length === 1;
+      out.played += 1; if (won) out.wins += 1;
+      out.color = mine.player.color || out.color;
+      if (!out.since) out.since = entry.game.updatedAt;
+      if (!tied) { out.streak = won ? out.streak + 1 : 0; out.best = Math.max(out.best, out.streak); }
+      const title = entry.game.libraryKey && GAME_LIBRARY[entry.game.libraryKey] ? GAME_LIBRARY[entry.game.libraryKey].title : (entry.game.name || "Custom game");
+      const gameKey = entry.game.libraryKey || title;
+      const row = out.perGame[gameKey] || (out.perGame[gameKey] = { key: entry.game.libraryKey || null, title: title, played: 0, wins: 0, last: 0 });
+      row.played += 1; if (won) row.wins += 1; row.last = entry.game.updatedAt;
+    });
+  out.rate = out.played ? Math.round((out.wins / out.played) * 100) : null;
+  out.favorites = Object.values(out.perGame).sort(function (first, second) { return second.played - first.played || second.last - first.last; }).slice(0, 3);
+  return out;
+}
+function playerProfileHtml(data) {
+  const count = function (n, one) { return n + " " + (n === 1 ? one : one + "s"); };
+  const tile = function (icon, value, label) { return '<div class="pf-tile"><span class="pf-ico" aria-hidden="true">' + icon + '</span><b class="tabular">' + value + "</b><span>" + label + "</span></div>"; };
+  const initial = (data.name.match(/\S/u) || ["?"])[0].toUpperCase();
+  let html = '<div class="pf"><div class="pf-pic" style="background:' + (data.color || "var(--surface-muted)") + '" aria-hidden="true">' + escapeHtml(initial) + "</div>" +
+    '<div class="pf-name">' + escapeHtml(data.name) + "</div>" +
+    '<div class="pf-tiles">' + tile("🎲", data.played, "Played") + tile("🏆", data.wins, "Won") + tile("🎯", data.rate === null ? "–" : data.rate + "%", "Win rate") + tile("🔥", data.best, "Best run") + "</div>" +
+    '<div class="pf-line">Finished games kept on this phone' + (data.since ? ', since <span class="tabular">' + new Date(data.since).toLocaleDateString("en-US", { month: "short", day: "numeric" }) + "</span>" : "") + ".</div>" +
+    (data.streak >= 2 ? '<div class="pf-hot">🔥 On a run: <b class="tabular">' + data.streak + "</b> wins in a row</div>" : "") +
+    '<div class="pf-lab">Plays most</div>';
+  if (!data.favorites.length) html += '<p class="pf-line" style="align-self:flex-start;margin:0">' + escapeHtml(data.name) + " hasn't finished a game on this phone yet.</p>";
+  else html += '<div class="pf-favs">' + data.favorites.map(function (row) {
+    const hrId = row.key && window.GameArt ? window.GameArt.hrIdFor(row.key) : null;
+    return '<div class="pf-fav">' + (hrId ? '<span class="game-badge has-art" aria-hidden="true">' + window.GameArt.gameArt(hrId, 32) + "</span>" : '<span class="game-badge" aria-hidden="true">🎴</span>') +
+      '<div style="min-width:0"><div class="pf-fav-name">' + escapeHtml(row.title) + '</div><div class="pf-fav-sub">won ' + row.wins + " of " + count(row.played, "game") + "</div></div></div>";
+  }).join("") + "</div>";
+  return html + "</div>";
+}
+function openPlayerSheet(name) {
+  const data = playerProfileData(name);
+  document.getElementById("player-sheet-title").textContent = data.name || "Player";
+  document.getElementById("player-sheet-body").innerHTML = playerProfileHtml(data);
+  document.getElementById("player-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+}
+function closePlayerSheet() {
+  document.getElementById("player-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+}
+document.addEventListener("click", function (clickEvent) {
+  const link = clickEvent.target.closest && clickEvent.target.closest("[data-player-profile]");
+  if (!link) return;
+  clickEvent.preventDefault();
+  clickEvent.stopPropagation();
+  openPlayerSheet(link.getAttribute("data-player-profile"));
+}, true);
 
 /** The chosen game's title: a library game's name, or the scoring style's name for a custom game. */
 function getSetupGameTitle() {
@@ -27897,7 +27999,7 @@ function renderLeaderboard(game, view) {
     return (
       '<div class="leaderboard-row' + (isLeader ? " is-leader" : "") + '" style="--player-color:' + player.color + '">' +
         '<span class="rank tabular">' + rankedEntry.rank + "</span>" +
-        '<span class="leaderboard-name-block"><span class="leaderboard-name"><span class="color-dot" style="background:' + player.color + '"></span>' + escapeHtml(player.name) + "</span>" +
+        '<span class="leaderboard-name-block"><span class="leaderboard-name"><span class="color-dot" style="background:' + player.color + '"></span><button type="button" class="player-link" data-player-profile="' + escapeHtml(player.name) + '">' + escapeHtml(player.name) + "</button></span>" +
           '<span class="leaderboard-detail tabular">' + (game.rules.modeKey === "chips"
             ? describeChipStanding(rankedEntry.score, game.rules.moneyPerChip) + " · stack " + formatScore(view.scoresByPlayer[player.identifier])
             : (isLeader && game.rounds.length > 0 ? '<span class="okdot"></span>' : "") + describeLeaderboardDetail(game, rankedEntry.score, isLeader, leaderScore, rankedEntry.phasesCompleted)) + "</span></span>" +
@@ -29296,6 +29398,8 @@ function reportSaySomethingFirst() {
 }
 document.querySelectorAll("[data-open-report]").forEach(function (button) { button.addEventListener("click", openReportSheet); });
 document.getElementById("close-report-sheet").addEventListener("click", closeReportSheet);
+document.getElementById("close-player-sheet").addEventListener("click", closePlayerSheet);
+document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("player-sheet").hidden) closePlayerSheet(); });
 document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("report-sheet").hidden) closeReportSheet(); });
 document.querySelector(".report-kinds").addEventListener("click", function (clickEvent) {
   const b = clickEvent.target.closest("[data-report-kind]"); if (!b) return;
@@ -31225,6 +31329,7 @@ function goBackInsideApp() {
   /* Every overlay closes on Back, top one first. Four of them did not: Back moved the page behind them, or left the app. */
   if (document.getElementById("rate-sheet")) { closeRateSheet(); return true; }
   if (document.getElementById("finish-show")) { document.getElementById("finish-show").click(); return true; }
+  if (!document.getElementById("player-sheet").hidden) { closePlayerSheet(); return true; }
   if (!document.getElementById("report-sheet").hidden) { closeReportSheet(); return true; }
   if (!document.getElementById("games-sheet").hidden) { closeGamesSheet(); return true; }
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }

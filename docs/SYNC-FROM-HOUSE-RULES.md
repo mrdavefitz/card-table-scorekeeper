@@ -68,3 +68,14 @@ is generated from House Rules' `public/table-looks.js` by its `scripts/sync-tabl
 Dec 10: House Rules added the Warlord admin skin and its admin-only table look. The scorekeeper has no characters or
 accounts, so nothing to mirror. The regenerated `table-looks.js` carries it, but Settings › Table still lists only the
 public patterns.
+
+## Player profiles (Dec 12)
+Dave: "Allow other players to see each other's profile ... their icon and their avatar and game stats." Tapping any
+person opens one profile card in both apps, same order: picture, name, four numbers (Played, Won, Win rate, Best run),
+a "On a run" pill when 2+ wins in a row, then "Plays most" (top 3 games, won X of Y). A tie is not a win.
+House Rules: profile.open (server/shop.js profile()) adds the skin worn and the look-alike side by side, level, ladder
+tier, border, "You and them" head to head, and the room numbers. Played/Won count games with people; bots and solo
+show as "N games in all". A grown-up game never shows its name to a kid who can't play it. Desktop: two columns, no scroll.
+Scorekeeper: tap a name on the play-screen leaderboard or a game's leaderboard. No accounts or pictures, so the
+picture is the player's color with their initial, and the numbers come from finished games kept on that phone, matched
+by name.
