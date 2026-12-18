@@ -423,6 +423,9 @@
   .finish-series .fsp .color-dot { display: inline-block; }
   .finish-actions .primary.is-series { background: var(--attn); color: #FFFFFF; }
   .finish-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .finish-hr { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; padding: 8px 16px; border-radius: 12px; background: var(--surface-muted); color: inherit; font-weight: 600; text-decoration: none; }
+  .hr-link-input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; padding: 8px 16px; border-radius: 12px; }
+  .setting-note { margin: 8px 0 0; font-size: 13px; opacity: .75; }
   .finish-actions .primary { flex: 1; }
   .finish-actions button { min-height: 48px; }
   /* Scrollbars that match the theme, same as House Rules (Dave, Dec 5): thin, rounded, accent-tinted thumb, no track. */
@@ -1732,6 +1735,7 @@
         <button type="button" data-ratings-choice="off">Off</button>
       </div><button type="button" class="reset-setting" data-reset-setting="ratings" hidden>Reset</button></div>
       <div class="setting-row"><button type="button" class="report-open" data-copy-ratings hidden>📋 Copy ratings</button></div></div>
+      <div class="setting" data-setting="hrlink"><span class="section-label">House Rules link</span><div class="setting-row"><input type="url" class="hr-link-input" inputmode="url" autocomplete="off" placeholder="https://your House Rules address" aria-label="Your House Rules web address"><button type="button" class="reset-setting" data-hr-reset hidden>Reset</button></div><p class="setting-note">Paste your House Rules address. A finished game then shows a button to count it as family time there.</p></div>
       <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
     </div>
 
@@ -1907,6 +1911,7 @@
         <button type="button" data-ratings-choice="off">Off</button>
       </div><button type="button" class="reset-setting" data-reset-setting="ratings" hidden>Reset</button></div>
       <div class="setting-row"><button type="button" class="report-open" data-copy-ratings hidden>📋 Copy ratings</button></div></div>
+      <div class="setting" data-setting="hrlink"><span class="section-label">House Rules link</span><div class="setting-row"><input type="url" class="hr-link-input" inputmode="url" autocomplete="off" placeholder="https://your House Rules address" aria-label="Your House Rules web address"><button type="button" class="reset-setting" data-hr-reset hidden>Reset</button></div><p class="setting-note">Paste your House Rules address. A finished game then shows a button to count it as family time there.</p></div>
       <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
         </div>
       </section>
@@ -29397,6 +29402,7 @@ function reportSaySomethingFirst() {
   return true;
 }
 document.querySelectorAll("[data-open-report]").forEach(function (button) { button.addEventListener("click", openReportSheet); });
+setupHouseRulesLink();
 document.getElementById("close-report-sheet").addEventListener("click", closeReportSheet);
 document.getElementById("close-player-sheet").addEventListener("click", closePlayerSheet);
 document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("player-sheet").hidden) closePlayerSheet(); });
@@ -29879,6 +29885,38 @@ function rematchLabel(tally) {
  * The winner screen, as in House Rules: confetti, the winner big with their total counting up from 0,
  * then everyone else under "Nice try!" with their place, total and rounds won. Rematch, standings or close.
  */
+function houseRulesLink() {
+  let url = "";
+  try { url = (localStorage.getItem("cts.hrUrl") || "").trim(); } catch (error) { url = ""; }
+  return /^https?:\/\/[^\s]+$/i.test(url) ? url : "";
+}
+
+function setupHouseRulesLink() {
+  document.querySelectorAll(".hr-link-input").forEach(function (input) {
+    const reset = input.parentNode.querySelector("[data-hr-reset]");
+    const sync = function () {
+      const value = houseRulesLink();
+      document.querySelectorAll(".hr-link-input").forEach(function (other) { if (other !== document.activeElement) other.value = value; });
+      document.querySelectorAll("[data-hr-reset]").forEach(function (button) { button.hidden = !value; });
+    };
+    input.addEventListener("change", function () {
+      const value = input.value.trim();
+      try {
+        if (!value) localStorage.removeItem("cts.hrUrl");
+        else if (/^https?:\/\/[^\s]+$/i.test(value)) localStorage.setItem("cts.hrUrl", value);
+      } catch (error) { /* storage blocked */ }
+      input.setCustomValidity(value && !houseRulesLink() ? "Start with https://" : "");
+      sync();
+    });
+    if (reset) reset.addEventListener("click", function () {
+      try { localStorage.removeItem("cts.hrUrl"); } catch (error) { /* storage blocked */ }
+      document.querySelectorAll(".hr-link-input").forEach(function (other) { other.value = ""; });
+      sync();
+    });
+    sync();
+  });
+}
+
 function showFinishScreen(game, view) {
   const oldFinish = document.getElementById("finish-show");
   if (oldFinish) oldFinish.remove();
@@ -29915,6 +29953,7 @@ function showFinishScreen(game, view) {
           '<b>' + escapeHtml(entry.player.name) + "</b>" +
           '<span class="finish-stat tabular">' + escapeHtml(scoreText(entry)) + (isTallyOnlyGame(game) || game.rounds.length < 2 ? "" : " · " + wonText(entry.player.identifier)) + "</span></div>";
       }).join("") + "</div>" : "") +
+      (houseRulesLink() ? '<a class="finish-hr" href="' + escapeHtml(houseRulesLink() + (houseRulesLink().indexOf("?") < 0 ? "?" : "&") + "together=1") + '" target="_blank" rel="noopener">🏡 Good game! Count it in House Rules</a>' : "") +
       '<div class="finish-actions">' +
         '<button type="button" class="primary' + (!tally.self && tally.n < 3 && rematchLabel(tally) !== "↻ Rematch" ? " is-series" : "") + '" data-finish="rematch">' + (tally.self ? "↻ Rematch" : rematchLabel(tally)) + "</button>" +
         '<button type="button" data-finish="standings">🏆 Standings</button>' +
