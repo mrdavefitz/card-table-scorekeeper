@@ -25852,7 +25852,12 @@ function loadState() {
       }
     }
   } catch (storageError) {
-    /* Storage can be blocked (private windows, previews). The page still works without it. */
+    /* Storage can be blocked (private windows, previews). The page still works without it.
+       Text that is there but can't be read is copied aside first, so the next save never erases the only copy. */
+    try {
+      const unreadableText = localStorage.getItem(STORAGE_KEY);
+      if (unreadableText) localStorage.setItem(STORAGE_KEY + "-unreadable", unreadableText);
+    } catch (copyError) { /* blocked: nothing to keep */ }
   }
   return createDefaultState();
 }
@@ -25899,11 +25904,35 @@ function saveState() {
     appState.game.newRoundDraft = copyDraft(entryFormState.newRoundDraft);
     appState.game.updatedAt = Date.now();
   }
+  rescueGameFromAnotherCopy();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (storageError) {
     /* Ignore: the game simply will not survive a refresh in this browser. */
   }
+}
+
+/**
+ * If another copy of the app (another tab, or a page the phone kept asleep) has a different game on
+ * screen, that game goes to Your games before this copy writes its own, so neither game is lost (Dec 21).
+ */
+function rescueGameFromAnotherCopy() {
+  let storedGame = null;
+  try {
+    const storedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    storedGame = storedState && storedState.game;
+  } catch (readError) { return; }
+  if (!storedGame || !storedGame.id) return;
+  if (appState.game && appState.game.id === storedGame.id) return;
+  if (gameIdsTakenOffSavedList.has(storedGame.id)) return;
+  if (!(Array.isArray(storedGame.players) && Array.isArray(storedGame.rounds) && storedGame.rules && GAME_MODES[storedGame.rules.modeKey])) return;
+  if (!gameIsWorthKeeping(storedGame)) return;
+  try { migrateSavedState({ game: storedGame }); } catch (migrateError) { return; }
+  const index = savedGames.findIndex(function (game) { return game.id === storedGame.id; });
+  if (index === -1) savedGames.unshift(storedGame);
+  else if ((storedGame.updatedAt || 0) > (savedGames[index].updatedAt || 0)) savedGames[index] = storedGame;
+  else return;
+  persistSavedGames();
 }
 
 /** A deep copy of a draft ({ playerIdentifier: { sign, text, madePhase } }), so saved games never share objects with the screen. */
@@ -25923,30 +25952,72 @@ function giveGameAnIdentity(game) {
 
 /* ---------- Saved games: every game other than the one on screen ---------- */
 
-function loadSavedGames() {
-  try {
-    const savedText = localStorage.getItem(SAVED_GAMES_STORAGE_KEY);
-    if (savedText) {
-      const savedList = JSON.parse(savedText);
-      if (Array.isArray(savedList)) {
-        const usableGames = savedList.filter(function (game) {
-          return game && Array.isArray(game.players) && Array.isArray(game.rounds) && game.rules && GAME_MODES[game.rules.modeKey];
-        });
-        usableGames.forEach(function (game) { migrateSavedState({ game: game }); });
-        return usableGames;
-      }
-    }
-  } catch (storageError) {
-    /* Storage can be blocked or the saved text damaged. Start with an empty list rather than failing. */
+/*
+ * Dec 21 (Dave: "only our game of Swoop was left over"): the saved list is never thrown away whole.
+ *   - Each game is read on its own, so one damaged game can't empty the list.
+ *   - Text that can't be read at all is copied aside (…-unreadable) before anything is written over it.
+ *   - Before writing, the list is merged with what storage holds now, so a second copy of the app
+ *     (another tab, or a page the phone kept asleep) can't write an older list over a newer one.
+ */
+const SAVED_GAMES_UNREADABLE_KEY = SAVED_GAMES_STORAGE_KEY + "-unreadable";
+/* Games deleted or resumed on this screen: the merge must not bring them back from storage. */
+const gameIdsTakenOffSavedList = new Set();
+/* Games in storage that this version can't show (damaged, or from a newer version): written back untouched. */
+let unusableStoredGames = [];
+
+/** Reads the saved list from storage: the usable games, or null when storage can't be read. */
+function readSavedGamesFromStorage() {
+  let savedText = null;
+  try { savedText = localStorage.getItem(SAVED_GAMES_STORAGE_KEY); } catch (storageError) { return null; }
+  if (!savedText) return [];
+  let savedList = null;
+  try { savedList = JSON.parse(savedText); } catch (parseError) { savedList = null; }
+  if (!Array.isArray(savedList)) {
+    try { localStorage.setItem(SAVED_GAMES_UNREADABLE_KEY, savedText); } catch (storageError) { /* full: nothing more to do */ }
+    return null;
   }
-  return [];
+  const usableGames = [];
+  const unusableGames = [];
+  savedList.forEach(function (game) {
+    const rawCopy = JSON.stringify(game);
+    try {
+      if (!(game && Array.isArray(game.players) && Array.isArray(game.rounds) && game.rules && GAME_MODES[game.rules.modeKey])) throw new Error("not a game this version can show");
+      migrateSavedState({ game: game });
+      usableGames.push(game);
+    } catch (migrateError) {
+      /* Skipped on screen, but kept in storage as it was. */
+      if (game) unusableGames.push(JSON.parse(rawCopy));
+    }
+  });
+  unusableStoredGames = unusableGames;
+  return usableGames;
+}
+
+function loadSavedGames() {
+  return readSavedGamesFromStorage() || [];
+}
+
+/** Adds games that storage has and this screen doesn't (or has an older copy of). */
+function mergeWithStoredGames() {
+  const storedGames = readSavedGamesFromStorage();
+  if (!storedGames) return;
+  const activeId = appState && appState.game ? appState.game.id : null;
+  storedGames.forEach(function (storedGame) {
+    if (storedGame.id === activeId || gameIdsTakenOffSavedList.has(storedGame.id)) return;
+    const index = savedGames.findIndex(function (game) { return game.id === storedGame.id; });
+    if (index === -1) savedGames.push(storedGame);
+    else if ((storedGame.updatedAt || 0) > (savedGames[index].updatedAt || 0)) savedGames[index] = storedGame;
+  });
+  savedGames.sort(function (first, second) { return (second.updatedAt || 0) - (first.updatedAt || 0); });
 }
 
 /** Writes the saved-games list. If the phone's storage is full, drops the oldest games until it fits. */
 function persistSavedGames() {
+  mergeWithStoredGames();
+  while (savedGames.length > MAXIMUM_SAVED_GAMES) removeOldestSavedGame();
   while (true) {
     try {
-      localStorage.setItem(SAVED_GAMES_STORAGE_KEY, JSON.stringify(savedGames));
+      localStorage.setItem(SAVED_GAMES_STORAGE_KEY, JSON.stringify(savedGames.concat(unusableStoredGames)));
       return;
     } catch (storageError) {
       const isStorageFull = storageError && (storageError.name === "QuotaExceededError" || storageError.code === 22);
@@ -26003,6 +26074,7 @@ function setActiveGameAside() {
   if (!game) return;
   game.newRoundDraft = copyDraft(entryFormState.newRoundDraft);
   if (gameIsWorthKeeping(game)) {
+    gameIdsTakenOffSavedList.delete(game.id);
     savedGames = savedGames.filter(function (savedGame) { return savedGame.id !== game.id; });
     savedGames.unshift(game);
     while (savedGames.length > MAXIMUM_SAVED_GAMES) removeOldestSavedGame();
@@ -26038,9 +26110,10 @@ function resumeGame(gameId) {
   const gameToResume = savedGames.find(function (game) { return game.id === gameId; });
   if (!gameToResume) return;
   setActiveGameAside();
+  gameIdsTakenOffSavedList.add(gameId);
   savedGames = savedGames.filter(function (game) { return game.id !== gameId; });
-  persistSavedGames();
   appState.game = gameToResume;
+  persistSavedGames();
   appState.screen = "play";
   closeEditing();
   restoreDraftFromGame(gameToResume);
@@ -26052,10 +26125,12 @@ function resumeGame(gameId) {
 /** Deletes a game for good, whether it is the one on screen or one in the saved list. */
 function deleteGame(gameId) {
   if (appState.game && appState.game.id === gameId) {
+    gameIdsTakenOffSavedList.add(gameId);
     appState.game = null;
     resetNewRoundDraft();
     saveState();
   } else {
+    gameIdsTakenOffSavedList.add(gameId);
     savedGames = savedGames.filter(function (game) { return game.id !== gameId; });
     persistSavedGames();
   }
@@ -26073,6 +26148,13 @@ function getAllKeptGames() {
 
 let appState = loadState();
 let savedGames = loadSavedGames();
+/* Another copy of the app may have saved games meanwhile: pick them up when this one comes back into view. */
+function pickUpGamesSavedElsewhere() {
+  mergeWithStoredGames();
+  if (appState.screen === "setup") renderSavedGames();
+}
+window.addEventListener("storage", function (storageEvent) { if (storageEvent.key === SAVED_GAMES_STORAGE_KEY) pickUpGamesSavedElsewhere(); });
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") pickUpGamesSavedElsewhere(); });
 /* Your games list: whether every game is shown, and which game is asking "Delete this game?". */
 let showAllSavedGames = false;
 let savedGameAwaitingDeleteId = null;
