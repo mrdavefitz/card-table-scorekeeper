@@ -25961,9 +25961,17 @@ function isGameFinished(game) {
   return game.rounds.length > 0 && calculateGameView(game).isLocked;
 }
 
-/** True when a game has anything worth keeping: a saved round, or scores typed for the next one. */
+/**
+ * True when a game should be kept in Your games. Every game that was started is kept (Dave, Dec 21):
+ * a long table game is often set up first and only scored at the end, and starting a quick game in
+ * between used to throw the unscored one away. A game nobody wants is removed with its ✕.
+ */
 function gameIsWorthKeeping(game) {
-  if (game.rounds.length > 0) return true;
+  return Boolean(game && Array.isArray(game.players) && game.players.length > 0);
+}
+
+/** True when scores are typed for the next round but not saved yet. */
+function gameHasTypedScores(game) {
   const draft = game.newRoundDraft || {};
   /* Only the per-player entries (the draft also holds scorerChoice). */
   return Object.keys(draft).some(function (draftKey) {
@@ -27267,7 +27275,7 @@ document.getElementById("game-list").addEventListener("click", function (clickEv
  *   "Dave won · 312 · 9 rounds"           (finished)
  */
 function summarizeKeptGame(game) {
-  if (game.rounds.length === 0) return { text: capitalize(getRoundWord(game)) + " 1 · scores started", isFinished: false };
+  if (game.rounds.length === 0) return { text: capitalize(getRoundWord(game)) + " 1 · " + (gameHasTypedScores(game) ? "scores started" : "not scored yet"), isFinished: false };
   const view = calculateGameView(game);
   if (view.isLocked) {
     const playedCount = view.finish.roundNumber;
