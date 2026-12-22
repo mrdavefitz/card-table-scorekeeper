@@ -153,7 +153,7 @@
 .hype .hy-vs { position: relative; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 22px); max-width: 100%; }
 .hype .hy-side { display: flex; gap: 6px; align-items: flex-start; justify-content: center; }
 .hype .hy-lineup { flex-wrap: wrap; gap: 10px 12px; max-width: min(94vw, 560px); }
-.hype .hy-p { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--body, var(--font-body, Inter, system-ui, sans-serif)); font-weight: 700; font-size: 13px; line-height: 1.15; }
+.hype .hy-p { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--body, var(--font-body, Inter, system-ui, sans-serif)); font-weight: 700; font-size: 14px; line-height: 1.15; }
 .hype .hy-p > span:last-child { max-width: 76px; overflow-wrap: anywhere; text-shadow: 0 1px 2px #000a; }
 .hype .hy-p .avatar, .hype .hy-p .hy-seat { width: clamp(44px, 9vh, 64px); height: clamp(44px, 9vh, 64px); font-size: clamp(18px, 3.6vh, 26px); border-radius: 50%; box-shadow: 0 0 0 3px #fff3, 0 6px 14px #0008; }
 .hype .hy-p.s .avatar, .hype .hy-p.s .hy-seat { width: clamp(38px, 7vh, 52px); height: clamp(38px, 7vh, 52px); font-size: clamp(16px, 3vh, 22px); }
@@ -164,7 +164,7 @@
 .hype .hy-count { position: relative; height: clamp(48px, 10vh, 76px); width: 100%; }
 .hype .hy-count b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: clamp(34px, min(9vh, 14vw), 68px); line-height: 1; opacity: 0; text-shadow: 0 4px 0 #0008; white-space: nowrap; }
 .hype .hy-count b.go { color: var(--hy); font-size: clamp(36px, min(10.5vh, 15vw), 80px); text-shadow: 0 4px 0 #000a, 0 0 30px color-mix(in srgb, var(--hy) 70%, transparent); }
-.hype .hy-skip { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: #0007; color: #fffd; font-family: var(--body, var(--font-body, Inter, system-ui, sans-serif)); font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid #fff3; }
+.hype .hy-skip { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: #0007; color: #fffd; font-family: var(--body, var(--font-body, Inter, system-ui, sans-serif)); font-size: 14px; font-weight: 600; white-space: nowrap; border: 1px solid #fff3; }
 .hype .hy-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 /* Battle: a radar sweep with blips, a red klaxon pulse at the edges, a reticle on the badge. */
 .hype .hy-radar { position: absolute; left: 50%; top: 42%; width: min(150vw, 150vh, 900px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; opacity: .55;

@@ -10,6 +10,15 @@ Rules that hold for every sync:
 - The shared look is the family dashboard standard (flat cards, magenta `--attn` for attention, 44 px touch targets, amber with Reset for a changed setting). See section 2a of `docs/SYNC-SCOREKEEPER.md` in House Rules.
 - Raise `APP_VERSION` in `sw.js` with every release, and run `node scripts/spelling.mjs`.
 
+## Dec 22: easier to find your way (app rules)
+
+Both apps follow Dave's app rules now, with the same shapes: one menu with words, the next step first, one solid button on a screen with every other one tinted, an edge around each choice and a tick on the picked one, "Back" in words, nothing smaller than 14 px. House Rules keeps this in `public/places.css`, the scorekeeper in `places.css`; keep the two alike.
+
+- **Scorekeeper's places**: Score (the round's boxes come first, the leader is one line, Standings, Rounds and Rules open from rows), Games (games still going, then the picker; finished games fold away), Dice and timer, Settings (everything that used to sit under the games list and under Standings).
+- **Opening the app** lands on the scores of a game touched in the last 12 hours, otherwise on Games.
+- **Favorites** are a worded button on the chosen game, as in House Rules' game sheet; tiles say "3 to 6 players" and how the game ends.
+- **`jobs.json` and `scripts/walk-jobs.mjs`** carry out each job on phones and a computer, day and night. The Check workflow runs them.
+
 ## Dec 10 tune-up (House Rules PR 387 → scorekeeper PR 73)
 
 Taken, for play at a real table:

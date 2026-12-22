@@ -2,6 +2,15 @@
 
 The full history of this document lives in the House Rules repository (`docs/SYNC-SCOREKEEPER.md` there). This copy carries the entries from the Dec 10 sync on, in the same words.
 
+## Dec 22: easier to find your way (app rules)
+
+Both apps follow Dave's app rules now, with the same shapes: one menu with words, the next step first, one solid button on a screen with every other one tinted, an edge around each choice and a tick on the picked one, "Back" in words, nothing smaller than 14 px. House Rules keeps this in `public/places.css`, the scorekeeper in `places.css`; keep the two alike.
+
+- **Scorekeeper's places**: Score (the round's boxes come first, the leader is one line, Standings, Rounds and Rules open from rows), Games (games still going, then the picker; finished games fold away), Dice and timer, Settings (everything that used to sit under the games list and under Standings).
+- **Opening the app** lands on the scores of a game touched in the last 12 hours, otherwise on Games.
+- **Favorites** are a worded button on the chosen game, as in House Rules' game sheet; tiles say "3 to 6 players" and how the game ends.
+- **`jobs.json` and `scripts/walk-jobs.mjs`** carry out each job on phones and a computer, day and night. The Check workflow runs them.
+
 ## Dec 10 sync (2026-12-10)
 
 The rule for this batch: if a family can play it at a real table with things they own (a deck or two, dice), the scorekeeper gets it. The scorekeeper side is on its branch `claude/project-thread-uv63xx`, built on its main at `8525c12` (the "Hold your cards" step). Raise `APP_VERSION` there with every change (now `2026-12-10-new-games-2`).

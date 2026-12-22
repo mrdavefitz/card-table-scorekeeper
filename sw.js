@@ -26,6 +26,7 @@ const WORD_LIST_PATH = "/dictionary/word-list.txt";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./places.css",
   "./manifest.webmanifest",
   "./fx.js",
   "./season.js",

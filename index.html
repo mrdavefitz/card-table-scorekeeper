@@ -50,7 +50,7 @@
   @media (min-width: 700px) { .rate-sheet { align-items: center; } .rate-card { border-radius: 24px; } }
   .rate-card h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
   .rate-kicker { margin: 0; color: var(--text-secondary); font-size: 14px; }
-  .rate-label { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; color: var(--text-secondary); font-size: 12px; }
+  .rate-label { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; color: var(--text-secondary); font-size: 14px; }
   .rate-numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   @media (min-width: 520px) { .rate-numbers { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
   .rate-number, .rate-face { min-height: 52px; min-width: 0; padding: 0; border-radius: 14px; font-size: 20px; font-weight: 600; }
@@ -58,7 +58,7 @@
   @media (min-width: 400px) { .rate-face { font-size: 40px; } }
   .rate-faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .rate-number.is-on, .rate-face.is-on, .rate-chip.is-on { background: var(--accent); color: var(--accent-text-on); border-color: var(--accent); }
-  .rate-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); padding: 0 4px; }
+  .rate-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-secondary); padding: 0 4px; }
   .rate-list { list-style: none; margin: 0; padding: 4px; max-height: 236px; overflow-y: auto; border-radius: 14px; background: rgba(127,127,127,.12); }
   .rate-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border-radius: 10px; }
   .rate-row.is-mine { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 600; }
@@ -85,16 +85,16 @@
   .pf-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 4px 8px; border-radius: 12px; background: var(--surface-muted); min-width: 0; }
   .pf-tile .pf-ico { font-size: 18px; line-height: 1; }
   .pf-tile b { font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .pf-tile span:last-child { font-size: 12px; color: var(--text-secondary); }
-  .pf-line { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
-  .pf-hot { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; min-height: 32px; padding: 0 16px; border-radius: 999px; background: color-mix(in srgb, #f0a15b 22%, var(--surface)); font-size: 13px; }
-  .pf-lab { align-self: flex-start; margin: 24px 0 8px; font-size: 13px; color: var(--text-secondary); }
+  .pf-tile span:last-child { font-size: 14px; color: var(--text-secondary); }
+  .pf-line { margin-top: 8px; font-size: 14px; color: var(--text-secondary); }
+  .pf-hot { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; min-height: 32px; padding: 0 16px; border-radius: 999px; background: color-mix(in srgb, #f0a15b 22%, var(--surface)); font-size: 14px; }
+  .pf-lab { align-self: flex-start; margin: 24px 0 8px; font-size: 14px; color: var(--text-secondary); }
   .pf-favs { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
   .pf-fav { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 16px 8px 8px; border-radius: 12px; background: var(--surface-muted); }
   .pf-fav .game-badge { flex-shrink: 0; width: 32px; height: 32px; }
   .pf-fav .game-badge svg { width: 32px; height: 32px; }
   .pf-fav-name { font-size: 15px; font-weight: 600; }
-  .pf-fav-sub { font-size: 12px; color: var(--text-secondary); font-family: var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+  .pf-fav-sub { font-size: 14px; color: var(--text-secondary); font-family: var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
   .pf-tile { animation: pfRise 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
   .pf-tile:nth-child(2) { animation-delay: 40ms; } .pf-tile:nth-child(3) { animation-delay: 80ms; } .pf-tile:nth-child(4) { animation-delay: 120ms; }
   @keyframes pfRise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
@@ -222,7 +222,7 @@
   h1 { font-size: 1.6rem; font-weight: 700; }
   h2 { font-size: 1.05rem; font-weight: 700; }
   .section-label {
-    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--text-secondary);
   }
   .tabular { font-variant-numeric: tabular-nums; }
@@ -256,8 +256,8 @@
     padding: 12px 14px; background: var(--surface-muted); font-weight: 400;
   }
   .mode-option .mode-title { font-weight: 600; font-size: 0.98rem; }
-  .mode-option .mode-summary { font-size: 0.85rem; color: var(--text-secondary); }
-  .mode-option .mode-example { font-size: 0.78rem; color: var(--text-secondary); }
+  .mode-option .mode-summary { font-size: 14px; color: var(--text-secondary); }
+  .mode-option .mode-example { font-size: 14px; color: var(--text-secondary); }
   .mode-option[aria-checked="true"] { background: var(--accent); color: var(--accent-text-on); }
   .mode-option[aria-checked="true"] .mode-summary,
   .mode-option[aria-checked="true"] .mode-example { color: var(--accent-text-on); opacity: 0.85; }
@@ -281,7 +281,7 @@
   .status-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .chip {
     background: var(--surface-muted); border-radius: 999px; padding: 4px 12px;
-    font-size: 0.85rem; font-weight: 600;
+    font-size: 14px; font-weight: 600;
   }
   .chip.accent { background: var(--accent-soft); color: var(--accent); }
   .result-banner { background: var(--accent); color: var(--accent-text-on); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -293,7 +293,7 @@
   .leaderboard-rows { display: flex; flex-direction: column; gap: 6px; }
   .game-board { margin: 16px 0 8px; }
   .game-board-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; margin-bottom: 8px; }
-  .game-board-sub, .game-board-empty, .game-board-detail { color: var(--text-secondary); font-size: 0.85rem; font-weight: 400; }
+  .game-board-sub, .game-board-empty, .game-board-detail { color: var(--text-secondary); font-size: 14px; font-weight: 400; }
   .game-board-empty { margin: 0; }
   .game-board-row { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--surface-muted); }
   .game-board-rank { width: 24px; text-align: center; font-weight: 600; flex-shrink: 0; }
@@ -307,7 +307,7 @@
   .rank { font-family: var(--font-display); font-weight: 700; color: var(--text-secondary); }
   .is-leader .rank { color: var(--accent); }
   .leaderboard-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  .leaderboard-detail { color: var(--text-secondary); font-size: 0.85rem; text-align: right; }
+  .leaderboard-detail { color: var(--text-secondary); font-size: 14px; text-align: right; }
   .leaderboard-score { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-width: 3.5rem; text-align: right; }
 
   .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
@@ -318,7 +318,7 @@
   .player-name { font-weight: 600; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .score-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-left: 16px; }
   .player-score { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; }
-  .round-total { font-size: 0.85rem; color: var(--text-secondary); }
+  .round-total { font-size: 14px; color: var(--text-secondary); }
   .quick-buttons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
   .quick-buttons button { padding: 8px 0; }
   .quick-buttons .minus { color: var(--negative); }
@@ -328,7 +328,7 @@
 
   .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; }
   .history-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 0.9rem; }
-  .history-list li.round-divider { color: var(--text-secondary); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 10px; }
+  .history-list li.round-divider { color: var(--text-secondary); font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 10px; }
   .amount-positive { color: var(--positive); font-weight: 600; }
   .amount-negative { color: var(--negative); font-weight: 600; }
   .empty-note { color: var(--text-secondary); font-size: 0.9rem; }
@@ -365,18 +365,18 @@
   /* Cribbage pegboard (renderPegboard), the same board as House Rules: a wooden plank, front and back pegs. */
   .pegboard { margin-top: 12px; padding: 8px 14px 8px 12px; border-radius: 14px; background: #6b4a2b; box-shadow: inset 0 2px 0 #ffffff22, 0 1px 2px #0003; display: flex; flex-direction: column; gap: 6px; }
   .pegboard[hidden] { display: none; }
-  .pegboard .pblane { display: grid; grid-template-columns: minmax(44px, 72px) 1fr 34px; align-items: center; gap: 10px; }
-  .pegboard .pbn { font-size: 12px; font-weight: 600; color: #f6e7d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pegboard .pblane { display: grid; grid-template-columns: minmax(44px, 96px) 1fr 34px; align-items: center; gap: 10px; }
+  .pegboard .pbn { font-size: 14px; font-weight: 600; color: #f6e7d0; overflow-wrap: anywhere; line-height: 1.2; }
   .pegboard .pbv { font-size: 14px; font-weight: 700; color: #fff3dc; text-align: right; }
   .pegboard .ptrack { position: relative; height: 12px; margin-right: 14px; border-radius: 6px; background: #4b321c repeating-linear-gradient(90deg, #0000 0 calc(100% / 24 - 2px), #f6e7d044 calc(100% / 24 - 2px) calc(100% / 24)); }
-  .pegboard .ptrack::after { content: "🏁"; position: absolute; right: -4px; top: 50%; transform: translate(100%, -50%); font-size: 11px; }
+  .pegboard .ptrack::after { content: "🏁"; position: absolute; right: -4px; top: 50%; transform: translate(100%, -50%); font-size: 14px; }
   .pegboard .peg { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--pc); box-shadow: 0 0 0 2px #fff, 0 2px 4px #0008; }
   .pegboard .peg.back { width: 9px; height: 9px; opacity: .55; box-shadow: 0 0 0 1px #fff8; }
   /* Winner screen (showFinishScreen), the same beats as House Rules: crown, name, total counting up, Nice try! */
   .finish-show { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: minmax(0, 420px); place-content: center; align-items: center; padding: 16px; background: #0000008c; }
   .finish-card { box-sizing: border-box; width: 100%; min-width: 0; max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--surface); color: var(--text-primary); border-radius: 16px; padding: 24px 20px 16px; text-align: center; }
   .finish-crown { font-size: 56px; line-height: 1; }
-  .finish-kicker { margin: 8px 0 0; font: 600 0.8rem/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+  .finish-kicker { margin: 8px 0 0; font: 600 14px/1.2 var(--font-body); color: var(--text-secondary); }
   .finish-name { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 4px; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
   .finish-name span { display: inline-flex; align-items: center; gap: 8px; }
   .finish-name .color-dot { width: 14px; height: 14px; display: inline-block; }
@@ -391,7 +391,7 @@
   .finish-row .color-dot { display: inline-block; }
   .finish-row b { overflow-wrap: anywhere; }
   .finish-place { color: var(--text-secondary); text-align: center; }
-  .finish-stat { color: var(--text-secondary); font-size: 0.85rem; text-align: right; }
+  .finish-stat { color: var(--text-secondary); font-size: 14px; text-align: right; }
   /* The podium reveal (House Rules PR 387): with 3 or more players and one winner, 3rd, then 2nd, then 1st step up
      (about 1.5 s). Reduce motion shows it all at once. Flat blocks: gold, silver, bronze. */
   .finish-podium { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 28px auto 4px; max-width: 320px; }
@@ -425,7 +425,7 @@
   .finish-actions { display: flex; gap: 8px; margin-top: 16px; }
   .finish-hr { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; padding: 8px 16px; border-radius: 12px; background: var(--surface-muted); color: inherit; font-weight: 600; text-decoration: none; }
   .hr-link-input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; padding: 8px 16px; border-radius: 12px; }
-  .setting-note { margin: 8px 0 0; font-size: 13px; opacity: .75; }
+  .setting-note { margin: 8px 0 0; font-size: 14px; opacity: .75; }
   .finish-actions .primary { flex: 1; }
   .finish-actions button { min-height: 48px; }
   /* Scrollbars that match the theme, same as House Rules (Dave, Dec 5): thin, rounded, accent-tinted thumb, no track. */
@@ -455,7 +455,7 @@
   .entry-row .color-bar { align-self: stretch; border-radius: 3px; background: var(--player-color); }
   .entry-name { display: flex; flex-direction: column; min-width: 0; }
   .entry-name strong { color: var(--player-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .entry-name span { font-size: 0.8rem; color: var(--text-secondary); }
+  .entry-name span { font-size: 14px; color: var(--text-secondary); }
   .entry-current { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; text-align: right; min-width: 3ch; }
   .sign-toggle { min-width: 52px; font-size: 1.3rem; padding: 6px 0; }
   .sign-toggle[data-sign="plus"] { background: color-mix(in srgb, var(--positive) 22%, var(--surface)); color: var(--positive); }
@@ -482,16 +482,16 @@
   }
 
   .table-scroll { overflow-x: auto; }
-  .table-more-hint { margin: 4px 0 0; font-size: 0.85rem; font-weight: 600; color: var(--accent); text-align: right; }
+  .table-more-hint { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--accent); text-align: right; }
   .color-palette { scroll-margin-bottom: 110px; }   /* scrolled into view above the sticky Start button */
   .round-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   .round-table th, .round-table td { padding: 8px 8px; text-align: right; white-space: nowrap; }
   .round-table th:first-child, .round-table td:first-child { text-align: left; }
-  .round-table thead th { font-size: 0.78rem; font-weight: 600; color: var(--player-color, var(--text-secondary)); }
+  .round-table thead th { font-size: 14px; font-weight: 600; color: var(--player-color, var(--text-secondary)); }
   .round-table tbody tr:nth-child(odd) { background: var(--surface-muted); }
   .round-table tbody tr.is-being-edited { background: color-mix(in srgb, #C9A227 22%, var(--surface)); }
   .round-table tfoot td { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
-  .round-table .edit-round-button { min-height: 32px; padding: 4px 10px; font-size: 0.85rem; }
+  .round-table .edit-round-button { min-height: 32px; padding: 4px 10px; font-size: 14px; }
   .points-negative { color: var(--negative); }
 
   /* ---------- Readable numbers ----------
@@ -530,7 +530,7 @@
     background: var(--swatch-color); color: #FFFFFF; font-size: 1.1rem; font-weight: 700;
   }
   .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
-  .theme-switch button { min-height: 36px; padding: 4px 10px; font-size: 0.85rem; }
+  .theme-switch button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
 </style>
 
 <style>
@@ -545,7 +545,7 @@
   .entry-row { grid-template-columns: 6px minmax(0, 1fr) 52px 96px; }
   .entry-current { display: none !important; }
   .entry-row input::placeholder { color: transparent; }
-  .needs-score { display: none; font-size: 0.82rem; font-weight: 700; color: var(--negative); }
+  .needs-score { display: none; font-size: 14px; font-weight: 700; color: var(--negative); }
   .entry-row.is-missing { background: color-mix(in srgb, var(--player-color) 10%, var(--surface)); }
   .entry-row.is-missing .needs-score { display: block; }
   .entry-row.is-missing input { background: color-mix(in srgb, var(--negative) 22%, var(--surface)); }
@@ -592,7 +592,7 @@
   .saved-game.is-confirming { grid-template-columns: minmax(0, 1fr); background: var(--surface-muted); padding: 12px; }
   .saved-game-text { min-width: 0; }
   .saved-game-name { display: block; font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
-  .saved-game-status, .saved-game-when { display: block; font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .saved-game-status, .saved-game-when { display: block; font-size: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
   .saved-game-status.is-finished { color: var(--positive); font-weight: 600; }
   .saved-game .delete-saved-button { min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: var(--text-secondary); font-size: 1.1rem; }
   .saved-game .confirm-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -608,10 +608,10 @@
   .round-table tbody tr.is-being-edited .sticky-column { background: color-mix(in srgb, #C9A227 22%, var(--surface)); }
   .round-table .edit-round-button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 0.95rem; background: var(--surface); }
   .round-table tbody tr:nth-child(even) .edit-round-button { background: var(--surface-muted); }
-  .round-table .edit-round-button .edit-word { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
+  .round-table .edit-round-button .edit-word { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
   .round-table td.empty-note { white-space: normal; text-align: left; font-size: 0.9rem; font-weight: 400; }
   .round-table tbody tr:has(td.empty-note) { background: transparent; }
-  .clamped-note { display: block; font-size: 0.72rem; font-weight: 500; color: var(--text-secondary); }
+  .clamped-note { display: block; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
 
   /* Podium (top three) at the top of the leaderboard: 2nd, 1st, 3rd on flat steps in each player's color. */
   .podium { display: grid; grid-template-columns: repeat(var(--podium-columns, 3), minmax(0, 1fr)); gap: 8px; align-items: end; padding-top: 4px; }
@@ -635,7 +635,7 @@
   /* A section heading in the full list: the name, then how many games it holds. */
   .game-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 14px; }
   .game-section-heading h3 { margin: 0; }
-  .game-section-heading .section-count { color: var(--text-secondary); font-size: 0.85rem; }
+  .game-section-heading .section-count { color: var(--text-secondary); font-size: 14px; }
   /* Section chips scroll sideways inside their own row; the page itself never scrolls sideways. */
   .category-chips {
     display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 2px;
@@ -652,13 +652,13 @@
   /* The line above the list: a hint on the left, A–Z or Most played on the right. */
   .game-list-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
   .game-list-tools .segmented { width: auto; flex: 0 0 auto; display: inline-flex; }
-  .game-list-tools .segmented button { min-height: 36px; padding: 4px 12px; font-size: 0.85rem; }
+  .game-list-tools .segmented button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
   .game-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
     text-align: left; padding: 10px 14px; min-height: 56px; font-weight: 400; background: var(--surface-muted);
   }
   .game-row .game-title { display: block; font-weight: 700; font-size: 1rem; }
-  .game-row .game-summary { display: block; font-size: 0.85rem; color: var(--text-secondary); }
+  .game-row .game-summary { display: block; font-size: 14px; color: var(--text-secondary); }
   .game-row .game-check { font-weight: 800; font-size: 1.1rem; }
   .game-row[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
   .game-row[aria-pressed="true"] .game-summary { color: var(--accent-text-on); opacity: 0.85; }
@@ -676,7 +676,7 @@
   .entry-row.has-phase { grid-template-columns: 6px minmax(0, 1fr) 92px 80px; }
   .phase-toggle { min-height: 52px; padding: 4px 6px; font-size: 0.9rem; line-height: 1.15; background: var(--surface); color: var(--text-secondary); }
   .phase-toggle[aria-pressed="true"] { background: var(--positive); color: #FFFFFF; }
-  .entry-name .phase-description { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
+  .entry-name .phase-description { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
 
   /* ---------- Inviting look: colored header bands, game badges, stronger tints (all flat) ---------- */
   .card { border-radius: 16px; }
@@ -686,7 +686,7 @@
   }
   .setup-hero { --hero-color: var(--accent); --hero-text: var(--accent-text-on); }
   .hero h1 { font-size: 1.9rem; line-height: 1.1; color: inherit; overflow-wrap: break-word; }
-  .hero-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .hero-kicker { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .hero-lead { margin: 6px 0 0; font-size: 1rem; opacity: 0.9; max-width: 40ch; }
   .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .hero button { background: rgba(255, 255, 255, 0.22); color: inherit; flex-shrink: 0; }
@@ -729,7 +729,6 @@
   .leaderboard-row.is-leader { background: color-mix(in srgb, var(--player-color) 34%, var(--surface)); }
   .entry-row, .entry-row.is-missing { background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); }
   .name-entry input { background: color-mix(in srgb, var(--player-color) 18%, var(--surface)); }
-  .setup-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
   /* ---------- Play screen as a one-screen app: status, tabs, swipeable panels ---------- */
   html.play-mode, html.play-mode body { height: 100%; overflow: hidden; }
@@ -745,7 +744,7 @@
   .play-status { padding: 12px 14px; gap: 8px; border-radius: 16px; }
   .play-status h1 { font-size: 1.35rem; }
   .play-status .status-line { gap: 6px; }
-  .play-status .chip { font-size: 0.85rem; }
+  .play-status .chip { font-size: 14px; }
   .play-tabs {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
     background: var(--surface-muted); border-radius: 12px; padding: 4px;
@@ -756,7 +755,7 @@
   /* Keyboard up while typing a score: the header and tabs step aside so the boxes and the Next round button fit above the keys. */
   html.is-keyboard-open.is-typing-score #play-hero, html.is-keyboard-open.is-typing-score .play-tabs,
   html.is-keyboard-open.is-typing-score #open-word-check-button { display: none; }
-  .play-tabs button[aria-selected="true"] { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .play-tabs button[aria-selected="true"] { background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); }
   .play-panels {
     flex: 1; min-height: 0; display: flex;
     overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
@@ -782,18 +781,11 @@
   /* ---------- Favorites star beside each game ---------- */
   .game-row-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; }
   .game-row-wrap.is-custom { grid-template-columns: minmax(0, 1fr); }
-  .favorite-toggle {
-    min-height: 56px; padding: 0; font-size: 1.5rem; line-height: 1;
-    background: color-mix(in srgb, var(--game-color) 15%, var(--surface)); color: var(--text-secondary);
-  }
-  .favorite-toggle[aria-pressed="true"] { color: #e9b949; }
-  .favorite-toggle.just-starred { animation: favorite-pop 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
   @keyframes favorite-pop { 0% { transform: scale(.5) rotate(-30deg); } 60% { transform: scale(1.3) rotate(8deg); } 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .favorite-toggle.just-starred { animation: none; } }
   .favorites-star, .favorites-chip-star { color: #e9b949; }
   .favorites-hint { display: flex; gap: 16px; align-items: center; margin: 8px 0 0; padding: 16px; border-radius: 16px; background: var(--surface-muted); color: var(--text-secondary); font-size: 0.92rem; }
   .favorites-hint b { display: block; color: var(--text-primary); font-family: var(--font-display); font-size: 1rem; margin-bottom: 2px; }
-  .favorites-hint-star { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; color: #e9b949; background: rgba(233, 185, 73, .16); }
   /* Search and the Players pill on one line. */
   .finder-bar { display: flex; gap: 8px; align-items: stretch; }
   .finder-bar .search-field { flex: 1; min-width: 0; }
@@ -805,7 +797,7 @@
   .player-pill.is-set { background: var(--accent); color: var(--accent-text-on); }
   .player-pill.is-set select { color: var(--accent-text-on); }
   .player-pill-icon { width: 20px; height: 20px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .game-badge.is-long { font-size: 0.72rem; letter-spacing: -0.03em; }
+  .game-badge.is-long { font-size: 14px; letter-spacing: -0.03em; }
 
   /* ---------- Four tabs ---------- */
   .play-tabs { grid-template-columns: repeat(4, 1fr); }
@@ -834,13 +826,13 @@
   /* ---------- Tell Dave report sheet ---------- */
   .report-body { display: flex; flex-direction: column; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
   .report-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .report-kinds button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px 4px; font-size: 0.85rem; line-height: 1.2; white-space: normal; }
+  .report-kinds button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; padding: 8px 4px; font-size: 14px; line-height: 1.2; white-space: normal; }
   .report-kinds button span { font-size: 1.4rem; }
   .report-kinds button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
   #report-text { box-sizing: border-box; width: 100%; min-height: 120px; font: inherit; font-size: 16px; line-height: 1.5; padding: 12px; border: none; border-radius: 12px; background: var(--surface-muted); color: inherit; resize: vertical; }
-  .report-sent-with { font-size: 0.8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .report-sent-with { font-size: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
   .report-wide { width: 100%; min-height: 48px; }
-  .report-note { margin: 0; font-size: 0.85rem; }
+  .report-note { margin: 0; font-size: 14px; }
   .report-open { min-height: 44px; }
 
   /* ---------- Play on this phone, and table tools ---------- */
@@ -861,7 +853,7 @@
   .ex-worked-groups { display: flex; flex-wrap: wrap; gap: 8px; }
   .ex-worked-group { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; background: var(--surface-muted); }
   .ex-worked-group.is-counted { background: color-mix(in srgb, var(--negative) 18%, var(--surface)); }
-  .ex-worked-label { font-size: 0.78rem; font-weight: 600; text-align: center; }
+  .ex-worked-label { font-size: 14px; font-weight: 600; text-align: center; }
   .ex-worked-group.is-counted .ex-worked-label b { color: var(--negative); }
   .ex-worked-math { border-radius: 10px; padding: 10px 12px; background: color-mix(in srgb, var(--game-color, var(--accent)) 14%, var(--surface)); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 2px; }
   .ex-worked-result { font-weight: 800; font-size: 1.05rem; }
@@ -873,7 +865,7 @@
   .goal-distance { color: var(--text-primary); font-weight: 600; }
   .goal-progress { display: flex; align-items: center; gap: 6px; margin-top: 5px; max-width: 190px; }
   .goal-bar { flex: 1 1 auto; display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--player-color) 22%, var(--surface)); overflow: hidden; }
-  .goal-finish { flex: 0 0 auto; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+  .goal-finish { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--text-secondary); }
   .goal-bar > span { display: block; height: 100%; background: var(--player-color); border-radius: 3px; }
   .entry-picker { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface-muted); }
   .picker-choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -903,7 +895,7 @@
   .pick-row .color-bar { align-self: stretch; border-radius: 3px; background: var(--player-color); }
   .pick-row .pick-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .pick-row .pick-name strong { font-size: 1.05rem; overflow-wrap: anywhere; }
-  .pick-row .pick-name span { font-size: 0.85rem; color: var(--text-secondary); }
+  .pick-row .pick-name span { font-size: 14px; color: var(--text-secondary); }
   .pick-row .pick-mark { min-width: 88px; text-align: center; border-radius: 999px; padding: 6px 12px; font-weight: 700; background: var(--surface); color: var(--text-secondary); }
   .pick-row[aria-pressed="true"] { background: var(--player-color); color: var(--player-text, #FFFFFF); }
   .pick-row[aria-pressed="true"] .pick-name span { color: inherit; opacity: 0.9; }
@@ -936,15 +928,15 @@
   .word-meaning-button { align-self: flex-start; min-height: 40px; background: var(--surface-muted); }
   .word-meaning { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; max-width: 65ch; }
   .word-meaning .part-of-speech { color: var(--text-secondary); font-style: italic; }
-  .word-check-about { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.45; max-width: 65ch; margin: 6px 0 0; }
+  .word-check-about { color: var(--text-secondary); font-size: 14px; line-height: 1.45; max-width: 65ch; margin: 6px 0 0; }
 
   /* ---------- Visual how-to-play guide (flat drawings of cards, piles, turns and values) ---------- */
   .guide { display: flex; flex-direction: column; gap: 12px; }
-  button.teach-button { width: 100%; min-height: 52px; font-size: 1.02rem; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  button.teach-button { width: 100%; min-height: 52px; font-size: 1.02rem; background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); }
   .guide-step h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-display); font-size: 1.1rem; }
   .guide-step-number {
     width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
-    background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); font-family: var(--font-body); font-weight: 800; font-size: 0.95rem;
+    background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); font-family: var(--font-body); font-weight: 800; font-size: 0.95rem;
   }
   .guide-visual { background: color-mix(in srgb, var(--game-color, var(--accent)) 18%, var(--surface)); border-radius: 12px; padding: 16px 12px; overflow-x: auto; }
   .guide-text { display: flex; flex-direction: column; gap: 8px; }
@@ -1000,15 +992,15 @@
   .mini-tile:not(.tone-dark).ink-blue { color: #1F5FCC; }
   .mini-tile:not(.tone-dark).ink-purple { color: #7B2CB3; }
   .mini-tile.ink-black { color: #1C211E; }
-  .mini-token { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
-  .mini-tile.is-long { font-size: 11px; letter-spacing: -0.05em; }
-  .mini-card.is-long { font-size: 11px; letter-spacing: -0.06em; }
+  .mini-token { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); }
+  .mini-tile.is-long { font-size: 14px; letter-spacing: -0.05em; }
+  .mini-card.is-long { font-size: 14px; letter-spacing: -0.06em; }
   .ex-stage { display: flex; flex-wrap: wrap; gap: 22px 26px; align-items: flex-end; justify-content: center; }
   .ex-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .ex-caption { font-size: 0.82rem; font-weight: 600; text-align: center; max-width: 17ch; }
+  .ex-caption { font-size: 14px; font-weight: 600; text-align: center; max-width: 17ch; }
   .ex-count {
     position: absolute; top: -10px; right: -12px; z-index: 2; border-radius: 999px; padding: 2px 8px;
-    background: var(--text-primary); color: var(--page-background); font-weight: 800; font-size: 0.75rem; font-variant-numeric: tabular-nums;
+    background: var(--text-primary); color: var(--page-background); font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums;
   }
   .ex-fan { display: flex; align-items: flex-end; height: 64px; padding: 6px 12px 0; }
   .fan-slot { display: inline-block; margin-left: -12px; transform-origin: 50% 200%; }
@@ -1023,8 +1015,8 @@
   .ex-note { align-self: center; font-weight: 600; }
   .mini-die { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; }
   /* Dice beside a point value are smaller so a five-dice roll fits a phone row. */
-  .ex-faces .mini-die, .ex-list-row > .mini-die { width: 28px; height: 28px; border-radius: 7px; font-size: 0.8rem; }
-  .mini-tile { width: 26px; height: 36px; border-radius: 5px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; font-size: 0.8rem; }
+  .ex-faces .mini-die, .ex-list-row > .mini-die { width: 28px; height: 28px; border-radius: 7px; font-size: 14px; }
+  .mini-tile { width: 26px; height: 36px; border-radius: 5px; display: grid; place-items: center; background: #FFFFFF; color: #1C211E; font-weight: 800; font-size: 14px; }
   .ex-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .ex-chip { background: var(--surface); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 0.92rem; }
   .ex-chip b { color: color-mix(in srgb, var(--game-color, var(--accent)) 50%, var(--text-primary)); }
@@ -1034,7 +1026,7 @@
   /* Value rows sit on a soft gray, so white cards, tiles and dice stand out in both themes. */
   .ex-value-row { justify-content: space-between; background: var(--surface-muted); border-radius: 10px; padding: 6px 10px; min-height: 44px; }
   .ex-faces { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  .ex-faces .mini-card { width: 28px; height: 40px; font-size: 0.85rem; }
+  .ex-faces .mini-card { width: 28px; height: 40px; font-size: 14px; }
   .ex-dots { font-weight: 800; color: var(--text-secondary); padding: 0 2px; }
   .ex-points { font-weight: 800; font-size: 1.02rem; text-align: right; font-variant-numeric: tabular-nums; }
   .ex-list-text { font-weight: 600; min-width: 0; }
@@ -1044,10 +1036,10 @@
   .ex-bar-flag { position: absolute; right: 0; top: -24px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .ex-finish-line { margin: 10px 0 0; font-size: 1rem; }
   .ex-rounds { display: flex; flex-wrap: wrap; gap: 6px; }
-  .ex-round-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-weight: 700; font-size: 0.85rem; }
-  .ex-round-dot:last-of-type { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .ex-round-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-weight: 700; font-size: 14px; }
+  .ex-round-dot:last-of-type { background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); }
   .ex-hero { display: flex; align-items: center; gap: 14px; }
-  .ex-badge { width: 60px; height: 60px; border-radius: 16px; font-size: 1.15rem; flex-shrink: 0; background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  .ex-badge { width: 60px; height: 60px; border-radius: 16px; font-size: 1.15rem; flex-shrink: 0; background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); }
   .ex-hero-title { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
   .ex-hero-goal { margin-top: 2px; line-height: 1.4; }
 
@@ -1062,22 +1054,20 @@
   .teach-visual { padding: 22px 16px; flex-shrink: 0; }   /* long step text scrolls; the picture is never squeezed */
   .teach-visual .mini-card { width: 40px; height: 56px; font-size: 1.05rem; }
   /* Score rows keep the guide's card size in Teach the table, so five cards stay on one line. */
-  .teach-visual .ex-faces .mini-card { width: 28px; height: 40px; font-size: 0.85rem; }
-  .teach-visual .ex-faces .mini-card.is-long, .ex-faces .mini-card.is-long { font-size: 11px; letter-spacing: -0.07em; }
+  .teach-visual .ex-faces .mini-card { width: 28px; height: 40px; font-size: 14px; }
+  .teach-visual .ex-faces .mini-card.is-long, .ex-faces .mini-card.is-long { font-size: 14px; letter-spacing: -0.07em; }
   .teach-text { font-size: 1.12rem; }
   .teach-nav {
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
     padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 720px; width: 100%; margin: 0 auto;
   }
   .teach-nav button { min-height: 52px; font-size: 1.05rem; }
-  #teach-next { background: var(--game-color, var(--accent)); color: var(--game-text, #FFFFFF); }
+  #teach-next { background: var(--game-color, var(--accent)); color: var(--game-text, var(--accent-text-on)); }
   #teach-dots { display: flex; justify-content: center; gap: 6px; }
   .teach-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-muted); }
   .teach-dot.is-current { background: var(--game-color, var(--accent)); }
 
   /* ---------- Setup steps ---------- */
-  .setup-steps { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .setup-back { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 1.1rem; }
   .setup-step-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
   .setup-step > span, .setup-step > button {
     display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 4px; white-space: nowrap;
@@ -1085,7 +1075,7 @@
   }
   .setup-step-number {
     width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
-    background: var(--surface-muted); color: var(--text-secondary); font-weight: 800; font-size: 0.82rem;
+    background: var(--surface-muted); color: var(--text-secondary); font-weight: 800; font-size: 14px;
   }
   .setup-step.is-current > span { color: var(--text-primary); background: var(--surface); }
   .setup-step.is-current .setup-step-number { background: var(--accent); color: var(--accent-text-on); }
@@ -1111,15 +1101,14 @@
   /* Trend chart: one flat line per player, totals after each round. */
   .trend-chart { width: 100%; display: block; }
   .trend-chart .grid-line { stroke: var(--surface-muted); stroke-width: 1; }
-  .trend-chart .axis-text { fill: var(--text-secondary); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
-  .trend-chart .end-label { font-size: 12px; font-weight: 700; font-family: var(--font-body); font-variant-numeric: tabular-nums; fill: var(--text-primary); }
+  .trend-chart .axis-text { fill: var(--text-secondary); font-size: 14px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+  .trend-chart .end-label { font-size: 14px; font-weight: 700; font-family: var(--font-body); font-variant-numeric: tabular-nums; fill: var(--text-primary); }
   .trend-chart .goal-line { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 5 4; }
   .trend-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; font-weight: 600; }
   .trend-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .trend-legend i { width: 14px; height: 4px; border-radius: 2px; background: var(--player-color); display: inline-block; }
 
   /* Play screen footer with the light/dark switch. */
-  .play-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
   /*
     ---------------------------------------------------------------------------
@@ -1227,12 +1216,7 @@
   .search-custom-hint { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.92rem; }
   .link-button { background: none; padding: 0; min-height: 0; color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .custom-from-search { width: 100%; margin-top: 4px; }
-  .favorite-toggle[aria-pressed="true"] { color: #e9b949; }
 
-  .setup-steps { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
-  .setup-step-heading { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; row-gap: 8px; }
-  .setup-step-count { font-family: var(--mono); font-size: 0.8rem; color: var(--text-secondary); }
-  .setup-step-name { font-weight: 600; font-size: 1.05rem; }
   .category-chips { padding-block: 4px 8px; margin-block: -4px -8px; }
 
   /* ===================================================================
@@ -1244,7 +1228,7 @@
   .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   h1 { font-weight: 500; letter-spacing: -0.01em; }
   h2 { font-weight: 600; font-size: 15px; }
-  .section-label, .hero-kicker, .history-list li.round-divider { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+  .section-label, .hero-kicker, .history-list li.round-divider { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; }
   .word-result-word { text-transform: none; letter-spacing: 0; }
   .card { border-radius: 16px; gap: 16px; }
   .screen { gap: 16px; }
@@ -1272,7 +1256,7 @@
   #game-card .link-button { color: var(--text-primary); }
   .saved-game-action { color: var(--text-primary); }
   .saved-game { background: var(--surface-muted); }
-  .saved-game-when { font-family: var(--mono); font-size: 12px; }
+  .saved-game-when { font-family: var(--mono); font-size: 14px; }
   .saved-game-status.is-finished { color: var(--text-secondary); }
 
   /* Players and score entry: one seat colour bar per player, rows on neutral fill. */
@@ -1297,22 +1281,17 @@
   .hero-kicker { opacity: 1; color: var(--text-secondary); }
   .hero-lead { opacity: 1; color: var(--text-secondary); font-size: 14px; }
   .hero button, .hero .chip, .hero .chip.mode, .hero .chip.accent { background: var(--surface-muted); color: var(--text-primary); }
-  .crumb { font-size: 13px; color: var(--text-secondary); display: flex; gap: 4px; align-items: center; min-width: 0; }
-  .crumb button { background: none; padding: 0; min-height: 0; color: var(--text-secondary); font-weight: 400; font-size: 13px; position: relative; }
-  .crumb button::after { content: ""; position: absolute; inset: -14px -6px; }
-  .crumb b { color: var(--text-primary); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ctx { font-family: var(--mono); font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .back-button { width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: 22px; line-height: 1; flex-shrink: 0; }
+  .ctx { font-family: var(--mono); font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
   /* Hero: one large light number, a gap chip, a plain sentence, then label/value rows. */
   .sk-hero { gap: 8px; }
-  .sk-hero .k { font-size: 13px; color: var(--text-secondary); }
+  .sk-hero .k { font-size: 14px; color: var(--text-secondary); }
   .sk-hero .hn { font-size: 64px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
   .sk-hero .hn small { font-size: 20px; letter-spacing: 0; color: var(--text-secondary); margin-left: 8px; font-weight: 400; }
-  .delta { align-self: flex-start; background: var(--surface-muted); border-radius: 999px; padding: 4px 8px; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .delta { align-self: flex-start; background: var(--surface-muted); border-radius: 999px; padding: 4px 8px; font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
   .expl { margin: 0; color: var(--text-secondary); font-size: 14px; }
   .kv { display: flex; flex-direction: column; }
-  .kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; box-shadow: inset 0 1px 0 var(--divider); font-size: 13px; }
+  .kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; box-shadow: inset 0 1px 0 var(--divider); font-size: 14px; }
   .kv > div span:first-child { color: var(--text-secondary); }
   .kv > div span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
   .sk-hero .actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -1320,8 +1299,8 @@
   /* Anomaly line: one sentence with the cause and numbers, then actions. */
   .anom { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; background: var(--surface-muted); border-radius: 12px; padding: 8px 16px; }
   .anom p { flex: 1 1 220px; margin: 0; font-size: 14px; }
-  .anom .mono { font-size: 13px; }
-  .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 600; color: #17181a; flex-shrink: 0; }
+  .anom .mono { font-size: 14px; }
+  .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 14px; font-weight: 600; color: #17181a; flex-shrink: 0; }
   .pill.caution { background: var(--caution); }
   .pill.fault { background: var(--fault); }
   .anom button { min-height: 44px; }
@@ -1330,12 +1309,12 @@
   .leaderboard-rows { gap: 0; }
   .leaderboard-row { background: transparent !important; grid-template-columns: 24px minmax(0, 1fr) auto 64px; gap: 8px 16px; padding: 8px 0; border-radius: 0; box-shadow: inset 0 1px 0 var(--divider); }
   .leaderboard-row:first-child { box-shadow: none; }
-  .leaderboard-row .rank { font-family: var(--mono); font-weight: 400; font-size: 13px; color: var(--text-secondary); }
+  .leaderboard-row .rank { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--text-secondary); }
   .is-leader .rank { color: var(--text-secondary); }
   .leaderboard-name-block { min-width: 0; display: flex; flex-direction: column; }
   .leaderboard-name { display: flex; align-items: center; gap: 8px; }
   .leaderboard-name .color-dot { flex-shrink: 0; }
-  .leaderboard-detail { text-align: left; font-size: 12px; font-family: var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .leaderboard-detail { text-align: left; font-size: 14px; font-family: var(--mono); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .leaderboard-detail .okdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 4px; vertical-align: 0; }
   .leaderboard-score { font-family: var(--mono); font-weight: 400; font-size: 18px; min-width: 0; }
   .ticks { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
@@ -1351,10 +1330,9 @@
   .sys button:first-child { box-shadow: none; }
   .sys .gr { flex: 1; min-width: 0; }
   .sys .gr b { display: block; font-weight: 500; }
-  .sys .gr span { display: block; font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sys .gr span { display: block; font-size: 14px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sys .chev { color: var(--text-secondary); font-size: 20px; flex-shrink: 0; }
   .panel-back { display: flex; align-items: center; gap: 8px; }
-  .panel-back .crumb { flex: 1; }
 
   /* App colour picker: six swatches, the same as House Rules. */
   .accent-switch, .table-felt-switch { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -1412,30 +1390,29 @@
 
   /* Your games switcher (matches House Rules): rail pictures on a laptop, play-bar switch on a phone, Your games sheet. */
   .mini-badge { display: block; flex: none; }
-  .mini-badge .game-badge { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; font-size: 0.72rem; }
+  .mini-badge .game-badge { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; font-size: 14px; }
   .mini-badge .game-badge svg { width: 100%; height: 100%; display: block; }
   .games-switch { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border-radius: 12px; }
   .games-switch .switch-stack { display: flex; }
   .games-switch .mini-badge .game-badge { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
   .games-switch .mini-badge + .mini-badge { margin-left: -12px; }
-  .games-switch b { font-size: 12px; min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px; background: rgba(255,255,255,.22); padding: 0 4px; text-align: center; }
+  .games-switch b { font-size: 14px; min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px; background: rgba(255,255,255,.22); padding: 0 4px; text-align: center; }
   .games-switch:active, .switch-row:active, .rail-game:active { transform: scale(.97); }
   .switch-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--surface); text-align: left; -webkit-tap-highlight-color: transparent; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
   .switch-row .mini-badge .game-badge { width: 44px; height: 44px; }
   .switch-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .switch-row-text b { font-family: var(--font-display); font-size: 16px; overflow-wrap: break-word; }
-  .switch-row-text span { font-size: 13px; color: var(--text-secondary); overflow-wrap: break-word; }
-  .switch-row-go { flex: none; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .switch-row-text span { font-size: 14px; color: var(--text-secondary); overflow-wrap: break-word; }
+  .switch-row-go { flex: none; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
   .rail-playing { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--divider); }
-  .rail-playing-label { font: 600 11px/1 ui-monospace, "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); padding: 4px 0; }
+  .rail-playing-label { font: 600 14px/1 var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); padding: 4px 0; }
   .sk-rail .rail-game { width: 64px; height: auto; min-height: 60px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .rail-game-name { font-size: 11px; line-height: 1.15; max-width: 62px; text-align: center; overflow-wrap: break-word; color: var(--text-secondary); }
+  .rail-game-name { font-size: 14px; line-height: 1.15; max-width: 62px; text-align: center; overflow-wrap: break-word; color: var(--text-secondary); }
   .rail-game.on .mini-badge .game-badge { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .sk-rail .rail-all { width: 48px; height: 32px; min-height: 32px; border-radius: 999px; background: var(--surface-muted); font: 600 12px/1 ui-monospace, "JetBrains Mono", monospace; }
+  .sk-rail .rail-all { width: 48px; height: 32px; min-height: 32px; border-radius: 999px; background: var(--surface-muted); font: 600 14px/1 var(--font-body); }
   .games-switch[hidden] { display: none; }
   @media (min-width: 900px) { .games-switch { display: none !important; } }
   .sk-rail { display: none; }
-  #play-top { display: contents; }
   @media (min-width: 900px) {
     body { padding-left: 72px; }
     .sk-rail {
@@ -1447,17 +1424,11 @@
     .sk-rail button.on { background: var(--surface-muted); color: var(--accent); }
     .sk-rail svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
     .page { max-width: 1280px; padding-inline: 32px; padding-block: 32px 48px; }
-    .back-button { display: none; }
 
     /* Play screen fills the window: header, then hero and chart, then entry beside standings. */
     html.play-mode .page { padding-block: 24px 24px; }
     #play-screen.play-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 16px; }
     #play-hero { grid-column: 1 / -1; }
-    #play-top { display: grid; grid-column: 1 / -1; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; }
-    #play-top > .card { min-height: 0; }
-    #play-top > .pegboard { grid-column: 1 / -1; margin-top: 0; }
-    #play-top #trend-card { overflow: hidden; }
-    #play-top #trend-chart-holder svg { max-height: 168px; }
     .play-panels { grid-column: 1 / -1; margin: 0; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
     .play-panel { min-width: 0; padding: 0; overflow-y: auto; }
     .play-panel::after { flex-basis: 0; }
@@ -1467,11 +1438,7 @@
     #play-screen[data-view="1"] .play-panel, #play-screen[data-view="3"] .play-panel { grid-column: 1 / -1; }
     .phone-only, .panel-back { display: none !important; }
     .sk-hero .hn { font-size: 64px; }
-    #play-top #trend-chart-holder svg { max-height: 152px; }
     /* Home hero: the number and sentence on the left, label/value rows on the right. */
-    #home-hero:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; row-gap: 8px; align-items: start; }
-    #home-hero > * { grid-column: 1; }
-    #home-hero > .kv { grid-column: 2; grid-row: 1 / span 5; align-self: center; }
     /* Entry rows: one line each, so four to six players fit beside the standings. */
     .entry-card { gap: 8px; }
     .entry-row { padding: 4px 8px 4px 4px; }
@@ -1479,7 +1446,7 @@
     .entry-name { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
     .entry-row input, .sign-toggle, .phase-toggle { min-height: 44px; }
     .entry-row input { font-size: 1.25rem; }
-    .entry-hint { font-size: 13px; }
+    .entry-hint { font-size: 14px; }
   }
   @media (max-width: 899px) {
     .desk-only { display: none !important; }
@@ -1535,14 +1502,8 @@
   .game-section .game-row .game-words { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
   .game-section .game-row .game-title { font-size: 1rem; line-height: 1.15; overflow-wrap: break-word; }
   .game-section .game-row .game-summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .game-section .game-row .game-check { position: absolute; left: 12px; top: 8px; }
-  .game-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; font-size: 0.8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .game-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; font-size: 14px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .game-meta > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .meta-ppl { width: 14px; height: 14px; display: inline-block; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='3.4'/%3E%3Cpath d='M2.5 20c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3z'/%3E%3Ccircle cx='17' cy='9' r='2.6' opacity='.6'/%3E%3Cpath d='M15.5 13.6c3.4-.4 6 1.8 6 5.4h-4.5' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .game-section .favorite-toggle { position: absolute; right: 0; top: 0; width: 44px; min-height: 44px; height: 44px; background: none; font-size: 1.3rem; border-radius: 12px; }
-  .favorites-hint.slim { padding: 8px 16px; gap: 8px; }
-  .favorites-hint.slim .favorites-hint-star { width: 32px; height: 32px; border-radius: 10px; font-size: 1.1rem; }
-  .favorites-hint.slim b { margin: 0; font-size: 0.95rem; }
   @media (prefers-reduced-motion: reduce) { .game-section .game-row { transition: none; } .game-section .game-row:active { transform: none; } }
 
   /* Button pass (Dave, Dec 5), same rules as House Rules: every button 44px or more, corners 12px,
@@ -1568,8 +1529,6 @@
   .entry-hint .hint-fold { flex: none; margin-left: auto; min-height: 44px; min-width: 44px; padding: 0; background: none; color: var(--text-secondary); }
   .entry-hint .hint-chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--surface-muted); color: var(--text-primary); font-size: 0.9rem; }
   /* Small-looking text buttons still get a 44px place to touch. */
-  .crumb button, .link-button { position: relative; }
-  .crumb button::after, .link-button::after { content: ""; position: absolute; inset: -12px -6px; }
   /* No clipped words (2026-12-05, kept in step with House Rules): text wraps instead of ending in "…".
      Player names are capped when they're typed, so a name takes at most two lines; long words break. */
   .leaderboard-name, .player-name, .entry-name strong, .round-table thead th, .podium-name, .crumb b,
@@ -1579,41 +1538,19 @@
   .round-table thead th { max-width: 7.5em; vertical-align: bottom; }
 </style>
 
-<!-- Left rail (desktop only): Home, the game in progress, rounds, rules, dice and timer. Drawn by renderRail(). -->
-<nav id="sk-rail" class="sk-rail" aria-label="Sections"></nav>
+<link rel="stylesheet" href="places.css">
+
+<!-- The one menu: Score, Games, Dice and timer, Settings. Along the bottom on a phone, down the left on a computer. Drawn by renderRail(). -->
+<nav id="sk-rail" class="sk-rail" aria-label="Menu"></nav>
 
 <div class="page">
 
   <!-- ===================== SETUP SCREEN ===================== -->
   <section id="setup-screen" class="screen" aria-label="Game setup">
     <header class="hero setup-hero">
-      <div class="hero-top">
-        <div style="min-width:0;">
-          <nav class="crumb" aria-label="Breadcrumb"><b>Home</b></nav>
-          <h1>Game night</h1>
-          <div id="home-context" class="ctx"></div>
-        </div>
-        <div class="hero-buttons">
-          <button id="setup-tools-button" type="button" class="tools-button" data-open-tools hidden>Dice &amp; timer</button>
-          <button id="back-to-game-button" type="button" hidden>Back to game</button>
-        </div>
-      </div>
+      <button id="setup-back" type="button" class="back-word" hidden>Back</button>
+      <h1 id="setup-title">Games</h1>
     </header>
-
-    <!-- The game in progress, as the hero: leader, gap to second, Resume. Filled in by renderHomeHero(). -->
-    <section id="home-hero" class="card sk-hero" aria-label="Game in progress" hidden></section>
-
-    <!-- Install offer: shown in a browser tab (never inside the installed app). Filled in by the install script at the end. -->
-    <div id="install-card" class="install-card" hidden>
-      <p id="install-text"></p>
-      <div class="install-actions">
-        <button id="install-button" type="button" class="primary" hidden>Install app</button>
-        <button id="install-dismiss-button" type="button">Not now</button>
-      </div>
-    </div>
-
-    <!-- Where you are in setup: Back, then the steps (Game → Rules for custom games → Players). -->
-    <nav id="setup-steps" class="setup-steps" aria-label="Setup steps"></nav>
 
     <div id="game-card" class="card">
       <!-- Picker: search box and game list. Shown until a game is chosen, or after "Change game". -->
@@ -1621,7 +1558,7 @@
         <!-- Your games: games in progress (Resume) and finished games, newest first. Filled in by renderSavedGames(). -->
         <div id="saved-games" class="saved-games" hidden></div>
         <div class="header">
-          <h2>What are we playing?</h2>
+          <h2>Start a new game</h2>
           <button id="close-picker-button" type="button" hidden>Cancel</button>
         </div>
         <!--
@@ -1661,12 +1598,13 @@
         <div id="game-ends" class="setting game-ends" hidden></div>
         <!-- The scoring sentence and the game's tip fold away behind one tap (Dave, Dec 5: fewer words). A custom game opens it. -->
         <details id="rule-more" class="morebox">
-          <summary>ⓘ Scoring details</summary>
+          <summary>Scoring details</summary>
           <p id="rule-explanation" class="rule-explanation"></p>
           <p id="game-note" class="game-note" hidden></p>
         </details>
         <div class="chosen-actions">
-          <button id="how-to-play-button" type="button" class="how-to-play-button"><span aria-hidden="true">📖</span> How to play</button>
+          <button id="how-to-play-button" type="button" class="how-to-play-button">How to play</button>
+          <button id="favorite-button" type="button" class="chip-button" aria-pressed="false">Add to favorites</button>
           <button id="adjust-rules-button" type="button" class="chip-button" aria-expanded="false">Adjust rules or name</button>
         </div>
         <div id="rules-panel" class="rules-panel" hidden>
@@ -1685,7 +1623,7 @@
 
     <div id="players-card" class="card">
       <div class="header">
-        <h2>Who's playing?</h2>
+        <h2>How many players?</h2>
         <div class="stepper" aria-label="Number of players">
           <button id="fewer-players-button" type="button" aria-label="Remove a player">−</button>
           <span id="player-count-value" class="stepper-value tabular">4</span>
@@ -1695,7 +1633,37 @@
       <div id="name-grid" class="name-grid"></div>
     </div>
 
-    <div class="setup-footer display-settings">
+    <div class="start-bar">
+      <button id="setup-next-button" type="button" class="primary" hidden>Next</button>
+      <button id="start-game-button" type="button" class="primary">Start game</button>
+    </div>
+  </section>
+
+  <!-- ===================== NO GAME YET =====================
+       The menu's Score place before any game is started. -->
+  <section id="no-game-screen" class="screen" aria-label="Score" hidden>
+    <header class="hero setup-hero"><h1>Score</h1></header>
+    <div class="card no-game-card">
+      <h2>No game is going</h2>
+      <p>Pick a game, type who is playing, and put the scores in here.</p>
+      <button type="button" class="primary" data-place="games">Pick a game</button>
+    </div>
+  </section>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <section id="settings-screen" class="screen" aria-label="Settings" hidden>
+    <header class="hero setup-hero"><h1>Settings</h1></header>
+
+    <!-- Install offer: shown in a browser tab (never inside the installed app). Filled in by the install script at the end. -->
+    <div id="install-card" class="install-card" hidden>
+      <p id="install-text"></p>
+      <div class="install-actions">
+        <button id="install-button" type="button" class="primary" hidden>Install app</button>
+        <button id="install-dismiss-button" type="button">Not now</button>
+      </div>
+    </div>
+
+    <div class="card display-settings">
       <div class="setting" data-setting="theme"><span class="section-label">Display</span>
       <div class="setting-row"><div class="segmented theme-switch" role="group" aria-label="Light or dark">
         <button type="button" data-theme-choice="light">Light</button>
@@ -1738,11 +1706,6 @@
       <div class="setting" data-setting="hrlink"><span class="section-label">House Rules link</span><div class="setting-row"><input type="url" class="hr-link-input" inputmode="url" autocomplete="off" placeholder="https://your House Rules address" aria-label="Your House Rules web address"><button type="button" class="reset-setting" data-hr-reset hidden>Reset</button></div><p class="setting-note">Paste your House Rules address. A finished game then shows a button to count it as family time there.</p></div>
       <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
     </div>
-
-    <div class="start-bar">
-      <button id="setup-next-button" type="button" class="primary" hidden>Next</button>
-      <button id="start-game-button" type="button" class="primary">Start game</button>
-    </div>
   </section>
 
   <!-- ===================== PLAY SCREEN =====================
@@ -1751,28 +1714,17 @@
   <section id="play-screen" class="screen play-app" aria-label="Game in progress" hidden>
     <header id="play-hero" class="hero play-status">
       <div class="hero-top">
-        <button type="button" class="back-button" data-go-home aria-label="Home">‹</button>
         <div style="min-width:0;flex:1;">
-          <nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><b id="crumb-game-name"></b></nav>
           <div id="play-mode-label" class="hero-kicker" hidden></div>
           <h1 id="play-game-name">Card Table Scorekeeper</h1>
-          <div id="play-context" class="ctx"></div>
         </div>
         <div class="hero-buttons">
           <button id="play-games-button" type="button" class="games-switch" data-open-games hidden></button>
-          <button id="play-tools-button" type="button" class="tools-button" data-open-tools hidden>Tools</button>
-          <button id="open-setup-button" type="button">New game</button>
         </div>
       </div>
+      <div id="play-context" class="ctx"></div>
       <div id="status-line" class="status-line" hidden></div>
     </header>
-
-    <!-- Hero and running totals. On a laptop they sit in a row above entry and standings;
-         on a phone the hero leads the scoring view and the chart lives under Standings (placePlayCards()). -->
-    <div id="play-top">
-      <section id="play-summary" class="card sk-hero" aria-label="Who leads"></section>
-      <div id="pegboard" class="pegboard" role="img" hidden></div>
-    </div>
 
     <nav class="play-tabs" role="tablist" aria-label="Game views">
       <button type="button" role="tab" id="tab-score" data-tab-index="0" aria-controls="panel-score">Score</button>
@@ -1792,8 +1744,8 @@
           <p id="result-reason"></p>
           <div class="row">
             <button id="see-standings-button" type="button">See standings</button>
-            <button id="rematch-button" type="button">Rematch, same players</button>
-            <button id="change-setup-button" type="button">Change setup</button>
+            <button id="rematch-button" type="button" class="primary">Rematch, same players</button>
+            <button id="change-setup-button" type="button">Start another game</button>
             <button id="keep-playing-button" type="button" class="quiet">Keep playing</button>
           </div>
         </div>
@@ -1815,6 +1767,8 @@
           <h2 id="entry-title">Round 1</h2>
           <!-- How the game ends, always in view while scoring: "First to 100 wins". -->
           <p id="entry-goal" class="entry-goal"></p>
+          <!-- Who is ahead, in one line. The rest is under Standings. -->
+          <p id="leader-line" class="leader-line" hidden></p>
           <!-- oneScorer / outGetsZero: "Who won the hand?" with one button per player. -->
           <div id="entry-picker" class="entry-picker" hidden></div>
           <p id="entry-hint" class="entry-hint"></p>
@@ -1831,17 +1785,19 @@
           </div>
         </form>
 
-        <!-- Phone: one row per section that drills down, instead of a tab bar. Filled in by renderPlaySections(). -->
-        <nav id="play-sections" class="sys phone-only" aria-label="More about this game"></nav>
+        <div id="pegboard" class="pegboard" role="img" hidden></div>
+
+        <!-- One row per section that opens. Filled in by renderPlaySections(). -->
+        <nav id="play-sections" class="sys" aria-label="More about this game"></nav>
       </section>
 
       <!-- Panel 2: every round's scores, tap a round number to fix it. -->
       <section id="panel-rounds" class="play-panel" role="tabpanel" aria-labelledby="tab-rounds">
-        <div class="panel-back"><button type="button" class="back-button" data-tab-index="0" aria-label="Back to scoring">‹</button><nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><button type="button" data-tab-index="0" class="crumb-game-link"></button><span aria-hidden="true">›</span><b>Rounds</b></nav></div>
+        <div class="panel-back"><button type="button" class="back-word" data-tab-index="0">Back</button></div>
         <section class="card" aria-label="Rounds">
           <div class="header">
             <h2>Rounds</h2>
-            <span class="section-label">Tap a round number to fix it</span>
+            <span class="section-label">Tap a round to fix it</span>
           </div>
           <div class="table-scroll" id="round-table-scroll">
             <table id="round-table" class="round-table"></table>
@@ -1852,7 +1808,7 @@
 
       <!-- Panel 3: podium, leaderboard and trend chart. -->
       <section id="panel-standings" class="play-panel" role="tabpanel" aria-labelledby="tab-standings">
-        <div class="panel-back"><button type="button" class="back-button" data-tab-index="0" aria-label="Back to scoring">‹</button><nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><button type="button" data-tab-index="0" class="crumb-game-link"></button><span aria-hidden="true">›</span><b>Standings</b></nav></div>
+        <div class="panel-back"><button type="button" class="back-word" data-tab-index="0">Back</button></div>
         <section class="card" aria-label="Leaderboard">
           <h2>Leaderboard</h2>
           <div id="podium" class="podium" hidden></div>
@@ -1871,54 +1827,12 @@
           <div id="trend-legend" class="trend-legend"></div>
         </section>
 
-        <div class="play-footer display-settings">
-          <div class="setting" data-setting="theme"><span class="section-label">Display</span>
-          <div class="setting-row"><div class="segmented theme-switch" role="group" aria-label="Light or dark">
-            <button type="button" data-theme-choice="light">Light</button>
-            <button type="button" data-theme-choice="dark">Dark</button>
-            <button type="button" data-theme-choice="auto">Auto</button>
-          </div><button type="button" class="reset-setting" data-reset-setting="theme" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="accent"><span class="section-label">App color</span><div class="setting-row"><div class="accent-switch" role="group" aria-label="App color"></div><button type="button" class="reset-setting" data-reset-setting="accent" hidden>Reset</button></div></div>
-      <div class="setting" data-setting="table"><span class="section-label">Table</span><div class="setting-row table-look-rows"><div class="table-felt-switch" role="group" aria-label="Table color"></div><div class="segmented table-pattern-switch" role="group" aria-label="Table pattern"></div><button type="button" class="reset-setting" data-reset-setting="table" hidden>Reset</button></div></div>
-      <div class="setting" data-setting="season"><span class="section-label">Season</span><div class="setting-row"><div class="season-switch" role="group" aria-label="Season"></div><button type="button" class="reset-setting" data-reset-setting="season" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="simple"><span class="section-label">Simple mode</span>
-          <div class="setting-row"><div class="segmented simple-switch" role="group" aria-label="Simple mode: bigger buttons">
-            <button type="button" data-simple-choice="off">Off</button>
-            <button type="button" data-simple-choice="on">Bigger buttons</button>
-          </div><button type="button" class="reset-setting" data-reset-setting="simple" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="ease"><span class="section-label">Easier to play</span>
-          <div class="setting-row ease-rows"><div class="segmented text-size-switch" role="group" aria-label="Text size">
-            <button type="button" data-text-size="n">Aa Normal</button>
-            <button type="button" data-text-size="l">Big</button>
-            <button type="button" data-text-size="xl">Bigger</button>
-          </div><div class="segmented ease-toggles" role="group" aria-label="Easier to see and hear">
-            <button type="button" data-ease-toggle="contrast" aria-pressed="false">High contrast</button>
-            <button type="button" data-ease-toggle="read" aria-pressed="false">🗣️ Read to me</button>
-          </div><button type="button" class="reset-setting" data-reset-setting="ease" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="sound"><span class="section-label">Sound</span>
-          <div class="setting-row"><div class="segmented sound-switch" role="group" aria-label="Game sounds on this device">
-            <button type="button" data-sound-choice="on">🔊 On</button>
-            <button type="button" data-sound-choice="off">🔇 Off</button>
-          </div><button type="button" class="reset-setting" data-reset-setting="sound" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="intros"><span class="section-label">Game intros</span>
-          <div class="setting-row"><div class="segmented intros-switch" role="group" aria-label="A two-second get-ready intro when a game starts">
-            <button type="button" data-intros-choice="on">🎬 On</button>
-            <button type="button" data-intros-choice="off">Off</button>
-          </div><button type="button" class="reset-setting" data-reset-setting="intros" hidden>Reset</button></div></div>
-          <div class="setting" data-setting="ratings"><span class="section-label">Game ratings</span>
-      <div class="setting-row"><div class="segmented ratings-switch" role="group" aria-label="Ask to rate each game when it ends">
-        <button type="button" data-ratings-choice="on">⭐ Ask after each game</button>
-        <button type="button" data-ratings-choice="off">Off</button>
-      </div><button type="button" class="reset-setting" data-reset-setting="ratings" hidden>Reset</button></div>
-      <div class="setting-row"><button type="button" class="report-open" data-copy-ratings hidden>📋 Copy ratings</button></div></div>
-      <div class="setting" data-setting="hrlink"><span class="section-label">House Rules link</span><div class="setting-row"><input type="url" class="hr-link-input" inputmode="url" autocomplete="off" placeholder="https://your House Rules address" aria-label="Your House Rules web address"><button type="button" class="reset-setting" data-hr-reset hidden>Reset</button></div><p class="setting-note">Paste your House Rules address. A finished game then shows a button to count it as family time there.</p></div>
-      <div class="setting"><span class="section-label">Tell Dave</span><div class="setting-row"><button type="button" class="report-open" data-open-report><span aria-hidden="true">🐞</span> A bug or an idea</button></div></div>
-        </div>
+        <section id="play-summary" class="card sk-hero" aria-label="Who leads"></section>
       </section>
 
       <!-- Panel 4: how to play this game. -->
       <section id="panel-rules" class="play-panel" role="tabpanel" aria-labelledby="tab-rules">
-        <div class="panel-back"><button type="button" class="back-button" data-tab-index="0" aria-label="Back to scoring">‹</button><nav class="crumb" aria-label="Breadcrumb"><button type="button" data-go-home>Home</button><span aria-hidden="true">›</span><button type="button" data-tab-index="0" class="crumb-game-link"></button><span aria-hidden="true">›</span><b>Rules</b></nav></div>
+        <div class="panel-back"><button type="button" class="back-word" data-tab-index="0">Back</button></div>
         <div id="play-rules-body"></div>
       </section>
     </div>
@@ -1955,7 +1869,7 @@
 
 <div id="tools-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="tools-title" hidden>
   <div class="rules-sheet-header">
-    <h2 id="tools-title">Table tools</h2>
+    <h2 id="tools-title">Dice and timer</h2>
     <button id="close-tools" type="button">Close</button>
   </div>
   <div id="tools-chips" class="category-chips tools-chips" role="group" aria-label="Choose a tool"></div>
@@ -2086,7 +2000,7 @@ const SAVED_GAMES_STORAGE_KEY = "card-table-scorekeeper-saved-games-v1";
 /* The most games kept. When there are more, the oldest finished games go first, then the oldest paused ones. */
 const MAXIMUM_SAVED_GAMES = 100;
 /* How many saved games show before "Show all". */
-const SAVED_GAMES_SHOWN_AT_FIRST = 3;
+
 
 /* Seat colours: the family dashboard standard's data pastels plus sage, rose and sand for big tables.
    The same eight, in the same order, as House Rules. Names are shown in the normal text colour. */
@@ -4453,9 +4367,9 @@ function getPlayerRange(gameKey) {
 /** "2–4 players", "2+ players", "4 players". */
 function describePlayerRange(range) {
   if (!range) return "";
-  if (range[1] >= 99) return range[0] + "+ players";
+  if (range[1] >= 99) return range[0] + " or more players";
   if (range[0] === range[1]) return range[0] + (range[0] === 1 ? " player" : " players");
-  return range[0] + "–" + range[1] + " players";
+  return range[0] + " to " + range[1] + " players";
 }
 /** Whether a game works for the chosen number of players. 0 means any; 8 means 8 or more. Unknown ranges always show. */
 function gameFitsPlayerCount(gameKey, playerCount) {
@@ -26100,6 +26014,7 @@ function restoreDraftFromGame(game) {
 
 /** Opens a game from the Your games list on the play screen, exactly where it was left. */
 function resumeGame(gameId) {
+  placeOnTop = "";
   if (appState.game && appState.game.id === gameId) {
     appState.screen = "play";
     saveState();
@@ -26156,7 +26071,8 @@ function pickUpGamesSavedElsewhere() {
 window.addEventListener("storage", function (storageEvent) { if (storageEvent.key === SAVED_GAMES_STORAGE_KEY) pickUpGamesSavedElsewhere(); });
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") pickUpGamesSavedElsewhere(); });
 /* Your games list: whether every game is shown, and which game is asking "Delete this game?". */
-let showAllSavedGames = false;
+let showAllSavedGames = false;    // the finished games are unfolded
+let isDeletingSavedGames = false; // "Delete games" was tapped: every row shows Delete
 let savedGameAwaitingDeleteId = null;
 
 /*
@@ -27024,21 +26940,11 @@ function goToSetupStep(step) {
   window.scrollTo(0, 0);
 }
 
-/*
-  Step bar: Back, "Step 2 of 3" and the step's name. Words only, no progress line: a line under the
-  heading looked like a slider you could swipe (House Rules dropped its line for the same reason).
-  (Numbered pills read like a player count, "3 Players", so the numbers only appear in "Step 2 of 3".)
-*/
+/* The setup screen's title and Back. Picking a game is the menu's Games place, so it has no Back. */
+const SETUP_STEP_TITLES = { game: "Games", rules: "Set the scoring", players: "Who's playing?" };
 function renderSetupSteps() {
-  const steps = getSetupSteps();
-  const currentIndex = steps.indexOf(setupStep);
-  const stepNames = { game: "Pick a game", rules: "Set the scoring", players: "Who's playing" };
-  const backButton = currentIndex > 0
-    ? '<button type="button" class="setup-back" aria-label="Back to ' + stepNames[steps[currentIndex - 1]] + '" data-setup-step="' + steps[currentIndex - 1] + '">←</button>'
-    : "";
-  document.getElementById("setup-steps").innerHTML = backButton +
-    '<div class="setup-step-heading"><span class="setup-step-count">Step ' + (currentIndex + 1) + " of " + steps.length + "</span>" +
-    '<span class="setup-step-name">' + stepNames[setupStep] + "</span></div>";
+  document.getElementById("setup-title").textContent = SETUP_STEP_TITLES[setupStep];
+  document.getElementById("setup-back").hidden = setupStep === "game";
   document.getElementById("setup-screen").dataset.step = setupStep;
 }
 let rulesPanelOpen = false;
@@ -27115,12 +27021,8 @@ function toggleFavorite(gameKey) {
   saveState();
 }
 
-/**
- * One row in the game list: a big button that picks the game, and (for library games)
- * a star button beside it that pins the game to Favorites.
- */
+/** One game in the list: a big button that picks it. Favorites are added on the next screen, in words. */
 function gameRowHtml(gameKey) {
-  const isChosen = appState.setup.presetKey === gameKey;
   const isCustom = gameKey === "custom";
   const title = isCustom ? "Custom game" : GAME_LIBRARY[gameKey].title;
   const playerRangeText = isCustom ? "" : describePlayerRange(getPlayerRange(gameKey));
@@ -27129,22 +27031,18 @@ function gameRowHtml(gameKey) {
       ((GAME_RULES[gameKey] || {}).like ? " · Plays like " + GAME_RULES[gameKey].like : "");
   const color = isCustom ? "#6B7A86" : getLibraryGameColor(gameKey);
   const badgeText = isCustom ? "+" : getGameBadgeText(title);
-  const isFavorite = !isCustom && (appState.favoriteGameKeys || []).includes(gameKey);
   return '<div class="game-row-wrap' + (isCustom ? " is-custom" : "") + '" style="--game-color:' + color + ";--game-text:" + chooseTextColorFor(color) + '">' +
-    '<button type="button" class="game-row' + (isCustom ? " is-custom" : "") + '" data-game-key="' + gameKey + '" aria-pressed="' + isChosen + '" title="' + escapeHtml(summary) + '">' +
+    '<button type="button" class="game-row' + (isCustom ? " is-custom" : "") + '" data-game-key="' + gameKey + '" title="' + escapeHtml(summary) + '">' +
       (isCustom ? '<span class="game-badge" aria-hidden="true">+</span>' : gameBadgeHTML(gameKey, title)) +
       '<span class="game-words"><span class="game-title">' + escapeHtml(title) + '</span><span class="game-summary">' + escapeHtml(summary) + "</span>" +
-      (isCustom ? '<span class="game-meta"><span>✏️ your own scoring</span></span>' : gameMetaHtml(gameKey)) + "</span>" +
-      '<span class="game-check" aria-hidden="true">' + (isChosen ? "✓" : "") + "</span>" +
+      (isCustom ? '<span class="game-meta"><span>Your own scoring</span></span>' : gameMetaHtml(gameKey)) + "</span>" +
     "</button>" +
-    (isCustom ? "" : '<button type="button" class="favorite-toggle" data-favorite-key="' + gameKey + '" aria-pressed="' + isFavorite +
-      '" aria-label="' + (isFavorite ? "Remove " : "Add ") + escapeHtml(title) + (isFavorite ? " from favorites" : " to favorites") + '">' + (isFavorite ? "★" : "☆") + "</button>") +
   "</div>";
 }
 
 /**
- * A game's tile shows icons and numbers, not a sentence (Dave, Dec 5: "reads like a book"):
- * who can play, how it ends, and whether high or low wins. Same look as House Rules' picker tiles.
+ * Two short lines under a game's name (Dave, Dec 5: a sentence "reads like a book"): how many can play, and
+ * how it ends with who wins. Words, not symbols, the same as House Rules' picker tiles.
  */
 function gameMetaHtml(gameKey, fromSetup) {
   const libraryGame = GAME_LIBRARY[gameKey];
@@ -27156,19 +27054,21 @@ function gameMetaHtml(gameKey, fromSetup) {
   const settings = setupField
     ? Object.assign({}, libraryGame.settings, gameEndsChoiceSettings(libraryGame, endsChoice), { [setupField]: appState.setup[setupField] }) : (libraryGame.settings || {});
   const range = getPlayerRange(gameKey);
-  const players = range ? (range[1] >= 99 ? range[0] + "+" : range[0] === range[1] ? String(range[0]) : range[0] + "–" + range[1]) : "";
+  const players = !range ? "" : range[1] >= 99 ? range[0] + " or more players" : range[0] === range[1] ? range[0] + (range[0] === 1 ? " player" : " players")
+    : range[0] + " to " + range[1] + " players";
   let goal = "";
-  if (settings.modeKey === "target") goal = "🏁 " + formatScore(settings.targetScore);
-  else if (settings.modeKey === "limit") goal = "🏁 " + formatScore(settings.limitScore);
-  else if (settings.modeKey === "countdown") goal = "⏬ " + formatScore(settings.countdownStartingScore);
-  else if (settings.modeKey === "phases") goal = phaseCountOf(settings) === PHASE_10_PHASES.length ? "🔟 phases" : "🔁 " + phaseCountOf(settings) + " phases";
-  else if (settings.modeKey === "rounds") goal = "🔁 " + (libraryGame.roundsPerPlayers ? "rounds" : settings.roundLimit + (libraryGame.roundLabelStyle === "holes" ? " holes" : ""));
-  const low = settings.winningRule === "lowest" || settings.modeKey === "limit" || settings.modeKey === "countdown";
-  return '<span class="game-meta">' +
-    (players ? '<span><span class="meta-ppl" aria-hidden="true"></span>' + players + "</span>" : "") +
-    (goal ? "<span>" + escapeHtml(goal) + "</span>" : "") +
-    (settings.modeKey === "phases" || settings.modeKey === "letters" ? "" : '<span title="' + (low ? "Lowest score wins" : "Highest score wins") + '">' + (low ? "⬇ low wins" : "⬆ high wins") + "</span>") +
-  "</span>";
+  if (settings.modeKey === "target") goal = "First to " + formatScore(settings.targetScore);
+  else if (settings.modeKey === "limit") goal = "Ends at " + formatScore(settings.limitScore) + ", low wins";
+  else if (settings.modeKey === "countdown") goal = formatScore(settings.countdownStartingScore) + " down to 0";
+  else if (settings.modeKey === "phases") goal = phaseCountOf(settings) + " phases";
+  else if (settings.modeKey === "letters") goal = "Last one in wins";
+  else {
+    const winner = settings.winningRule === "lowest" ? "low wins" : "high wins";
+    const roundCount = settings.modeKey !== "rounds" ? "" : libraryGame.roundsPerPlayers ? "Set rounds, "
+      : settings.roundLimit + (libraryGame.roundLabelStyle === "holes" ? " hole" : " round") + (settings.roundLimit === 1 ? "" : "s") + ", ";
+    goal = roundCount + (roundCount ? winner : capitalize(winner));
+  }
+  return '<span class="game-meta">' + (players ? "<span>" + players + "</span>" : "") + "<span>" + escapeHtml(goal) + "</span></span>";
 }
 
 /** The color of the game chosen on the setup screen (a custom game uses its scoring style's color). */
@@ -27201,12 +27101,11 @@ function renderGameList() {
     /* Every section is listed, each with its own heading; the chips above jump between them. */
     const shownFavorites = favoriteKeys.filter(fitsCount);
     const shownRecent = recentKeys.filter(fitsCount);
-    /* Favorites always lead: the starred games, or a short note on how to star one. */
-    html += '<div class="game-section favorites-section" data-section="favorites" id="game-section-favorites">' +
+    /* Favorites lead, once there are any. */
+    if (favoriteKeys.length > 0) html += '<div class="game-section favorites-section" data-section="favorites" id="game-section-favorites">' +
       (shownFavorites.length > 0
         ? '<div class="game-section-heading"><h3 class="section-label"><span class="favorites-star" aria-hidden="true">★</span> Favorites</h3><span class="section-count">' + shownFavorites.length + "</span></div>" + shownFavorites.map(gameRowHtml).join("")
-        : favoriteKeys.length > 0 ? '<p class="favorites-hint">None of your favorites fit that many players.</p>'
-        : '<div class="favorites-hint slim"><span class="favorites-hint-star" aria-hidden="true">★</span><b>Tap ☆ to pin a game here</b></div>') + "</div>";
+        : '<p class="favorites-hint">None of your favorites fit that many players.</p>') + "</div>";
     if (shownRecent.length > 0) html += '<div class="game-section" data-section="recent">' + groupLabel("Played lately") + shownRecent.map(gameRowHtml).join("") + "</div>";
     html += '<div class="game-list-tools"><span class="section-label">' +
       (chosenPlayerCountFilter ? "For " + (chosenPlayerCountFilter >= 8 ? "8 or more" : chosenPlayerCountFilter) + " players" : "All games") + "</span>" +
@@ -27221,7 +27120,7 @@ function renderGameList() {
       html += '<div class="game-section" data-section="' + category.key + '" id="game-section-' + category.key + '">' +
         gameSectionHeadingHtml(category, gameKeys.length) + gameKeys.map(gameRowHtml).join("") + "</div>";
     });
-    if (shownCount === 0) html += '<p class="no-results">🔍 No games for that many players</p>';
+    if (shownCount === 0) html += '<p class="no-results">No games for that many players</p>';
     /* Custom game last: for anything not in the list. */
     html += '<div class="game-section" data-section="custom">' + groupLabel("Not in the list?") + gameRowHtml("custom") + "</div>";
   } else {
@@ -27231,7 +27130,7 @@ function renderGameList() {
         '<button type="button" class="primary custom-from-search" data-custom-named="' + escapeHtml(searchText.trim()) + '">Keep score for \u201C' +
         escapeHtml(searchText.trim()) + "\u201D as a custom game</button>";
     } else {
-      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + favoritesFirst(matches).map(gameRowHtml).join("");
+      html += groupLabel(matches.length === 1 ? "1 match" : matches.length + " matches") + '<div class="game-section">' + favoritesFirst(matches).map(gameRowHtml).join("") + "</div>";
       html += '<p class="search-custom-hint">Not it? <button type="button" class="link-button" data-custom-named="' + escapeHtml(searchText.trim()) +
         '">Make \u201C' + escapeHtml(searchText.trim()) + "\u201D a custom game</button></p>";
     }
@@ -27261,7 +27160,7 @@ function gameSectionHeadingHtml(category, gameCount) {
 
 /** The chip row: one chip per section, which jumps to it. The section in view is highlighted (see highlightSectionInView). */
 function renderCategoryChips() {
-  const chips = [{ key: "favorites", label: "Favorites" }].concat(getCategoriesForList());
+  const chips = (getFavoriteKeys().length > 0 ? [{ key: "favorites", label: "Favorites" }] : []).concat(getCategoriesForList());
   document.getElementById("game-category-chips").innerHTML = chips.map(function (chip) {
     return '<button type="button" data-category="' + chip.key + '" aria-pressed="' + (chip.key === chosenGameCategoryKey) + '">' +
       (chip.key === "favorites" ? '<span class="favorites-chip-star" aria-hidden="true">★</span> ' : "") + escapeHtml(chip.label) + "</button>";
@@ -27397,7 +27296,6 @@ function keptGameRowHtml(game) {
   }
   const summary = summarizeKeptGame(game);
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
-  const badgeText = libraryGame ? getGameBadgeText(libraryGame.title) : "+";
   return '<div class="saved-game"' + style + ">" +
     '<button type="button" class="saved-game-open" data-resume-game="' + game.id + '">' +
       (libraryGame ? gameBadgeHTML(game.libraryKey, libraryGame.title) : '<span class="game-badge" aria-hidden="true">+</span>') +
@@ -27406,9 +27304,9 @@ function keptGameRowHtml(game) {
         '<span class="saved-game-status tabular' + (summary.isFinished ? " is-finished" : "") + '">' + escapeHtml(summary.text) + "</span>" +
         '<span class="saved-game-when">' + escapeHtml(describeWhenPlayed(game.updatedAt)) + " · " + escapeHtml(listPlayerNames(game)) + "</span>" +
       "</span>" +
-      '<span class="saved-game-action">' + (summary.isFinished ? "View ›" : "Resume ›") + "</span>" +
+      '<span class="chev" aria-hidden="true">›</span>' +
     "</button>" +
-    '<button type="button" class="delete-saved-button" data-delete-game="' + game.id + '" aria-label="Delete ' + escapeHtml(game.name) + '">✕</button>' +
+    (isDeletingSavedGames ? '<button type="button" class="delete-saved-button" data-delete-game="' + game.id + '" aria-label="Delete ' + escapeHtml(game.name) + '">Delete</button>' : "") +
   "</div>";
 }
 
@@ -27422,13 +27320,19 @@ function renderSavedGames() {
     container.innerHTML = "";
     return;
   }
-  const shownGames = showAllSavedGames ? keptGames : keptGames.slice(0, SAVED_GAMES_SHOWN_AT_FIRST);
-  /* A game waiting on "Delete?" stays visible even if it would otherwise be folded away. */
-  const hiddenCount = keptGames.length - shownGames.length;
-  let html = '<div class="saved-games-header"><h2>Your games</h2></div>';
-  html += shownGames.map(keptGameRowHtml).join("");
-  if (hiddenCount > 0) html += '<button type="button" class="show-all-saved-button" data-show-all-saved>Show all ' + keptGames.length + " games</button>";
-  else if (showAllSavedGames && keptGames.length > SAVED_GAMES_SHOWN_AT_FIRST) html += '<button type="button" class="show-all-saved-button" data-show-fewer-saved>Show fewer</button>';
+  /* Games still going come first; finished ones fold under one button. */
+  const finishedGames = keptGames.filter(function (game) { return summarizeKeptGame(game).isFinished; });
+  const openGames = keptGames.filter(function (game) { return !finishedGames.includes(game); });
+  const waitingForDelete = finishedGames.some(function (game) { return game.id === savedGameAwaitingDeleteId; });
+  let html = '<div class="saved-games-header"><h2>' + (openGames.length > 0 ? "Keep playing" : "Finished games") + "</h2>" +
+    '<button type="button" data-delete-mode aria-pressed="' + isDeletingSavedGames + '">' + (isDeletingSavedGames ? "Done deleting" : "Delete games") + "</button></div>";
+  html += openGames.map(keptGameRowHtml).join("");
+  if (finishedGames.length > 0) {
+    const isOpen = showAllSavedGames || waitingForDelete;
+    html += '<button type="button" class="show-all-saved-button" ' + (isOpen ? "data-show-fewer-saved" : "data-show-all-saved") + ' aria-expanded="' + isOpen + '">' +
+      (isOpen ? "Hide finished games" : "Show finished games (" + finishedGames.length + ")") + "</button>";
+    if (isOpen) html += finishedGames.map(keptGameRowHtml).join("");
+  }
   container.innerHTML = html;
   container.hidden = false;
 }
@@ -27566,6 +27470,16 @@ function getSetupGameTitle() {
 }
 
 /** Shows either the picker or the chosen game, and the adjustable rules when open. */
+/** The chosen game's "Add to favorites": a favorite leads the list of games. A custom game has no place in that list. */
+function renderFavoriteButton() {
+  const button = document.getElementById("favorite-button");
+  const gameKey = appState.setup.presetKey;
+  const isFavorite = (appState.favoriteGameKeys || []).includes(gameKey);
+  button.hidden = !GAME_LIBRARY[gameKey];
+  button.setAttribute("aria-pressed", String(isFavorite));
+  button.textContent = isFavorite ? "Remove from favorites" : "Add to favorites";
+}
+
 function renderGameCard() {
   const setup = appState.setup;
   const libraryGame = GAME_LIBRARY[setup.presetKey] || null;
@@ -27595,6 +27509,7 @@ function renderGameCard() {
   chosenBadge.classList.toggle("has-art", !!chosenArt);
   chosenBadge.classList.toggle("is-long", !chosenArt && chosenBadgeText.length >= 4);
   document.getElementById("chosen-meta").innerHTML = isCustom ? "" : gameMetaHtml(setup.presetKey, true);
+  renderFavoriteButton();
   renderGameBoard(isCustom ? null : setup.presetKey);
   renderGameEnds();
   if (isCustom) document.getElementById("rule-more").open = true;
@@ -27606,7 +27521,7 @@ function renderGameCard() {
   const panelIsOpen = (isCustom && setupStep === "rules") || rulesPanelOpen;
   const adjustButton = document.getElementById("adjust-rules-button");
   adjustButton.hidden = isCustom && setupStep === "rules";
-  adjustButton.textContent = rulesPanelOpen ? "✕ Hide rules" : (libraryGame && libraryGame.fixedRules ? "✏️ Name this game" : "⚙️ Adjust rules or name");
+  adjustButton.textContent = rulesPanelOpen ? "Hide rules" : (libraryGame && libraryGame.fixedRules ? "Name this game" : "Adjust rules or name");
   adjustButton.setAttribute("aria-expanded", String(rulesPanelOpen));
   document.getElementById("rules-panel").hidden = !panelIsOpen;
   document.getElementById("mode-grid-wrap").hidden = !isCustom;
@@ -27756,25 +27671,16 @@ function renderSetupScreen() {
   renderSetupSteps();
   renderGameCard();
   renderPlayerNameInputs();
-  document.getElementById("back-to-game-button").hidden = !appState.game;
-  renderHomeHero();
+  fitSearchPlaceholder(Object.keys(GAME_LIBRARY).length);
 
   const isPlayersStep = setupStep === "players";
   document.getElementById("players-card").hidden = !isPlayersStep;
   document.getElementById("start-game-button").hidden = !isPlayersStep;
   const nextButton = document.getElementById("setup-next-button");
-  if (setupStep === "game") {
-    nextButton.hidden = !appState.setup.presetKey;
-    nextButton.textContent = "Continue with " + (appState.setup.presetKey === "custom" ? "Custom game" : getSetupGameTitle()) + " →";
-  } else if (setupStep === "rules") {
-    nextButton.hidden = false;
-    nextButton.textContent = "Next: who's playing →";
-  } else {
-    nextButton.hidden = true;
-  }
+  nextButton.hidden = setupStep !== "rules";
+  nextButton.textContent = "Next: who's playing";
   /* The bottom bar only shows when it has a button in it. */
-  document.querySelector("#setup-screen .start-bar").hidden = setupStep === "game" &&
-    (!appState.setup.presetKey || document.documentElement.classList.contains("is-searching-games"));
+  document.querySelector("#setup-screen .start-bar").hidden = setupStep === "game";
 }
 
 /* ---------- Rendering: play screen ---------- */
@@ -27873,9 +27779,8 @@ function renderStatusLine(game, view) {
   const roundText = view.isLocked ? "Game over after " + getRoundWord(game) + " " + view.finish.roundNumber : describeRoundNumber(game, view.currentRoundNumber);
   document.getElementById("play-mode-label").textContent = GAME_MODES[rules.modeKey].title;
   document.getElementById("play-game-name").textContent = game.name || "Card Table Scorekeeper";
-  document.getElementById("crumb-game-name").textContent = game.name || "Game";
-  /* Context line in mono: round, how it ends, the time. No per-game header colour (dashboard standard). */
-  document.getElementById("play-context").textContent = roundText.toLowerCase() + " · " + describeGoalLine(game, view).toLowerCase() + " · " + describeNow().split(" · ")[1];
+  /* The scoring card says the round and who leads, so under the title is only how the game ends. */
+  document.getElementById("play-context").textContent = describeGoalLine(game, view);
   document.getElementById("status-line").innerHTML =
     '<span class="chip tabular">' + roundText + "</span>" +
     (game.rounds.length > 0 ? '<span class="chip tabular">' + escapeHtml(describeLeaderForStatus(game, view)) + "</span>" : '<span class="chip">' + describeModeForStatus(rules) + "</span>");
@@ -29368,6 +29273,7 @@ function openToolsSheet() {
   if (!tableToolsAreAvailable) return;
   if (!chosenToolKey) chosenToolKey = window.TableTools.list[0].key;
   document.getElementById("tools-sheet").hidden = false;
+  renderRail();
   document.documentElement.classList.add("sheet-open");
   /* A timer or chess clock that was left running is still there, exactly as it was. */
   const runningToolKey = window.TableTools.busy ? window.TableTools.busy() : null;
@@ -29412,6 +29318,7 @@ function renderToolsSheet() {
 }
 function closeToolsSheet() {
   document.getElementById("tools-sheet").hidden = true;
+  renderRail();
   document.documentElement.classList.remove("sheet-open");
   toolSwitchArmedFor = null;
   /* A running timer or a chess game in progress keeps going behind the closed sheet (closing used to wipe it with
@@ -29676,7 +29583,6 @@ function renderPlayScreen() {
   renderPlaySummary(game, view);
   renderPegboard(game, view);
   renderPlaySections(game, view);
-  placePlayCards();
   renderPlayRules(game);
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
   document.getElementById("open-word-check-button").hidden = !(libraryGame && libraryGame.wordCheck);
@@ -30047,7 +29953,7 @@ function showFinishScreen(game, view) {
       '<div class="finish-actions">' +
         '<button type="button" class="primary' + (!tally.self && tally.n < 3 && rematchLabel(tally) !== "↻ Rematch" ? " is-series" : "") + '" data-finish="rematch">' + (tally.self ? "↻ Rematch" : rematchLabel(tally)) + "</button>" +
         '<button type="button" data-finish="standings">🏆 Standings</button>' +
-        '<button type="button" class="quiet" data-finish="close" aria-label="Close">✕</button>' +
+        '<button type="button" class="quiet" data-finish="close">Close</button>' +
       "</div>" +
     "</div>";
   document.body.appendChild(overlay);
@@ -30077,7 +29983,45 @@ function showFinishScreen(game, view) {
   }
 }
 
+/*
+  The menu's places. Score and Games are the two screens appState.screen remembers; Settings, and Score before
+  any game is started, are shown over them, so leaving Settings goes back to where you were.
+*/
+let placeOnTop = "";   // "", "settings" or "no-game"
+function goToPlace(place) {
+  if (!document.getElementById("tools-sheet").hidden) closeToolsSheet();
+  if (place === "tools") { openToolsSheet(); return; }
+  if (place === "games") { openSetupScreen(); return; }
+  placeOnTop = place === "settings" ? "settings" : appState.game ? "" : "no-game";
+  if (place === "score" && appState.game) { appState.screen = "play"; saveState(); closeEditing(); }
+  renderEverything();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", function (clickEvent) {
+  const placeButton = clickEvent.target.closest("[data-place]");
+  if (placeButton) goToPlace(placeButton.dataset.place);
+});
+
+/* Opening the app lands on the next step: the scores of a game touched in the last 12 hours, otherwise picking a game. */
+const GAME_STILL_ON_MILLISECONDS = 12 * 60 * 60 * 1000;
+function chooseFirstScreen() {
+  const game = appState.game;
+  const isStillOn = Boolean(game) && Date.now() - (game.updatedAt || 0) < GAME_STILL_ON_MILLISECONDS;
+  appState.screen = isStillOn && !summarizeKeptGame(game).isFinished ? "play" : "setup";
+  setupStep = "game";
+}
+
 function renderEverything() {
+  document.getElementById("settings-screen").hidden = placeOnTop !== "settings";
+  document.getElementById("no-game-screen").hidden = placeOnTop !== "no-game";
+  if (placeOnTop) {
+    document.getElementById("setup-screen").hidden = true;
+    document.getElementById("play-screen").hidden = true;
+    document.documentElement.classList.remove("play-mode");
+    renderRail();
+    updateScreenWakeLock();
+    return;
+  }
   const showPlayScreen = appState.screen === "play" && Boolean(appState.game);
   const gameOnScreen = appState.game ? appState.game.id : null;
   if (gameOnScreen !== lastGameOnScreen) { lastGameOnScreen = gameOnScreen; forgetPendingTaps(); }
@@ -30116,17 +30060,6 @@ document.getElementById("game-search-input").addEventListener("keydown", functio
 });
 
 document.getElementById("game-list").addEventListener("click", function (clickEvent) {
-  /* The star pins or unpins a favorite without picking the game. */
-  const favoriteButton = clickEvent.target.closest("[data-favorite-key]");
-  if (favoriteButton) {
-    const starredKey = favoriteButton.dataset.favoriteKey;
-    const adding = !(appState.favoriteGameKeys || []).includes(starredKey);
-    toggleFavorite(starredKey);
-    renderGameList();
-    /* The star pops where you tapped it; the game is already waiting in Favorites at the top. */
-    if (adding) document.querySelectorAll('[data-favorite-key="' + starredKey + '"]').forEach(function (star) { star.classList.add("just-starred"); });
-    return;
-  }
   const gameRow = clickEvent.target.closest("[data-game-key]");
   if (gameRow) chooseGame(gameRow.dataset.gameKey);
 });
@@ -30144,14 +30077,19 @@ document.getElementById("saved-games").addEventListener("click", function (click
   else if (clickedButton.dataset.confirmDelete) {
     deleteGame(clickedButton.dataset.confirmDelete);
     savedGameAwaitingDeleteId = null;
-    /* The hero's "Back to game" button disappears if the deleted game was the one on screen, and so do its
-       Resume card, rail icon and switcher row (they used to stay and do nothing when tapped). */
-    document.getElementById("back-to-game-button").hidden = !appState.game;
+    if (getAllKeptGames().length === 0) isDeletingSavedGames = false;
+    /* The menu's rows for that game go too (they used to stay and do nothing when tapped). */
     renderEverything();
   }
+  else if (clickedButton.hasAttribute("data-delete-mode")) { isDeletingSavedGames = !isDeletingSavedGames; savedGameAwaitingDeleteId = null; }
   else if (clickedButton.hasAttribute("data-show-all-saved")) showAllSavedGames = true;
   else if (clickedButton.hasAttribute("data-show-fewer-saved")) showAllSavedGames = false;
   renderSavedGames();
+});
+
+document.getElementById("favorite-button").addEventListener("click", function () {
+  toggleFavorite(appState.setup.presetKey);
+  renderFavoriteButton();
 });
 
 document.getElementById("change-game-button").addEventListener("click", function () {
@@ -30162,15 +30100,11 @@ document.getElementById("close-picker-button").addEventListener("click", functio
   goToSetupStep("players");
 });
 
-/* Step bar: Back and the finished steps jump to that step. */
-document.getElementById("setup-steps").addEventListener("click", function (clickEvent) {
-  const stepButton = clickEvent.target.closest("[data-setup-step]");
-  if (stepButton) goToSetupStep(stepButton.dataset.setupStep);
-});
+/* Back: the step before this one, the same as the phone's own Back. */
+document.getElementById("setup-back").addEventListener("click", goBackInsideApp);
 
 /*
   Bottom button on the first steps:
-    Game step   "Continue with <game>" when a game is already picked (one tap for a rematch of last time)
     Rules step  "Next: who's playing"
 */
 document.getElementById("setup-next-button").addEventListener("click", function () {
@@ -30292,13 +30226,6 @@ document.getElementById("fewer-players-button").addEventListener("click", functi
 
 /* Start game. Any game already in progress is kept in Your games, so there is nothing to confirm. */
 document.getElementById("start-game-button").addEventListener("click", startGameFromSetup);
-
-document.getElementById("back-to-game-button").addEventListener("click", function () {
-  appState.screen = "play";
-  saveState();
-  renderEverything();
-  window.scrollTo(0, 0);
-});
 
 /* ---------- Event wiring: play screen ---------- */
 
@@ -30594,6 +30521,7 @@ document.getElementById("round-table").addEventListener("click", function (click
 
 /* New game goes to setup with the last players and rules filled in. The current game stays until a new one starts. */
 function openSetupScreen() {
+  placeOnTop = "";
   setupStep = "game";
   appState.screen = "setup";
   saveState();
@@ -30601,7 +30529,6 @@ function openSetupScreen() {
   renderEverything();
   window.scrollTo(0, 0);
 }
-document.getElementById("open-setup-button").addEventListener("click", openSetupScreen);
 document.getElementById("change-setup-button").addEventListener("click", openSetupScreen);
 document.getElementById("rematch-button").addEventListener("click", startRematch);
 document.getElementById("keep-playing-button").addEventListener("click", function () {
@@ -31083,25 +31010,21 @@ const wideScreenQuery = window.matchMedia("(min-width: 900px)");
 function isWideScreen() { return wideScreenQuery.matches; }
 
 const RAIL_ICONS = {
-  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-  game: '<rect x="4" y="5" width="10" height="15" rx="2"/><path d="M14 7l5 1.5-3 12-4-1"/>',
-  rounds: '<path d="M4 6h16M4 12h16M4 18h10"/>',
-  rules: '<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/>',
-  tools: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>'
+  score: '<path d="M4 20h16"/><path d="M6 20v-7h4v7M10 20V6h4v14M14 20v-9h4v9"/>',
+  games: '<rect x="4" y="5" width="10" height="15" rx="2"/><path d="M14 7l5 1.5-3 12-4-1"/>',
+  tools: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+  settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
 };
+/** The one menu: the same places in the same order, along the bottom on a phone and down the left on a computer. */
 function renderRail() {
   const railElement = document.getElementById("sk-rail");
-  const onPlay = appState.screen === "play" && Boolean(appState.game);
-  const items = [["home", "Home", "data-go-home", onPlay ? "" : "home"]];
-  if (appState.game) {
-    items.push(["game", "Scores and standings", 'data-tab-index="0"', onPlay && (activePlayTab === 0 || activePlayTab === 2) ? "game" : ""]);
-    items.push(["rounds", "Rounds", 'data-tab-index="1"', onPlay && activePlayTab === 1 ? "rounds" : ""]);
-    items.push(["rules", "Rules", 'data-tab-index="3"', onPlay && activePlayTab === 3 ? "rules" : ""]);
-  }
-  items.push(["tools", "Dice and timer", "data-open-tools", ""]);
+  const onPlay = !placeOnTop && appState.screen === "play" && Boolean(appState.game);
+  const placeNow = !document.getElementById("tools-sheet").hidden ? "tools" : placeOnTop === "settings" ? "settings" : placeOnTop === "no-game" || onPlay ? "score" : "games";
+  const items = [["score", "Score"], ["games", "Games"]].concat(tableToolsAreAvailable ? [["tools", "Dice, timer"]] : [], [["settings", "Settings"]]);
   railElement.innerHTML = '<img src="icons/icon-192.png" alt="">' + items.map(function (item) {
-    return '<button type="button" class="' + (item[3] ? "on" : "") + '" ' + item[2] + ' aria-label="' + item[1] + '" title="' + item[1] + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true">' + RAIL_ICONS[item[0]] + "</svg></button>";
+    const isHere = item[0] === placeNow;
+    return '<button type="button" class="rail-place' + (isHere ? " on" : "") + '" data-place="' + item[0] + '"' + (isHere ? ' aria-current="page"' : "") + ">" +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + RAIL_ICONS[item[0]] + "</svg><span>" + item[1] + "</span></button>";
   }).join("") + railPlayingHtml(onPlay);
 }
 
@@ -31110,7 +31033,7 @@ function renderRail() {
 function getGamesInProgress() {
   return getAllKeptGames().filter(function (game) { return !summarizeKeptGame(game).isFinished; });
 }
-function isOnScreenGame(game) { return appState.screen === "play" && appState.game && appState.game.id === game.id; }
+function isOnScreenGame(game) { return !placeOnTop && appState.screen === "play" && appState.game && appState.game.id === game.id; }
 function smallGameBadgeHtml(game) {
   const color = game.color || GAME_MODES[game.rules.modeKey].color;
   const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
@@ -31124,7 +31047,7 @@ function railPlayingHtml(onPlay) {
   return '<div class="rail-playing"><span class="rail-playing-label" aria-hidden="true">Playing</span>' + shown.map(function (game) {
     return '<button type="button" class="rail-game' + (isOnScreenGame(game) ? " on" : "") + '" data-resume-game="' + game.id + '" aria-label="' + escapeHtml(game.name) + " with " + escapeHtml(listPlayerNames(game)) + '">' +
       smallGameBadgeHtml(game) + '<span class="rail-game-name">' + escapeHtml(game.name) + "</span></button>";
-  }).join("") + (games.length > 5 ? '<button type="button" class="rail-all" data-open-games aria-label="All your games">+' + (games.length - 5) + "</button>" : "") + "</div>";
+  }).join("") + (games.length > 5 ? '<button type="button" class="rail-all" data-open-games>All ' + games.length + "</button>" : "") + "</div>";
 }
 /** The play bar's switch button: the other games in progress, stacked. Hidden when this is the only one. */
 function renderGamesSwitch() {
@@ -31134,7 +31057,7 @@ function renderGamesSwitch() {
   button.hidden = others.length === 0;
   if (!others.length) { button.innerHTML = ""; return; }
   button.setAttribute("aria-label", "Your other games: " + others.length);
-  button.innerHTML = '<span class="switch-stack">' + others.slice(0, 2).map(smallGameBadgeHtml).join("") + '</span><b class="tabular">' + others.length + "</b>";
+  button.innerHTML = '<span class="switch-stack">' + others.slice(0, 2).map(smallGameBadgeHtml).join("") + "</span>" + others.length + (others.length === 1 ? " other game" : " other games");
 }
 function renderGamesSheet() {
   const games = getGamesInProgress();
@@ -31145,7 +31068,7 @@ function renderGamesSheet() {
       '<span class="switch-row-text"><b>' + escapeHtml(game.name) + "</b>" +
       '<span class="tabular">' + escapeHtml(summarizeKeptGame(game).text) + "</span>" +
       "<span>" + escapeHtml(describeWhenPlayed(game.updatedAt)) + " · " + escapeHtml(listPlayerNames(game)) + "</span></span>" +
-      '<span class="switch-row-go">' + (isOnScreenGame(game) ? "Here now" : "Play ›") + "</span></button>";
+      '<span class="switch-row-go">' + (isOnScreenGame(game) ? "Here now" : '<span class="chev" aria-hidden="true">›</span>') + "</span></button>";
   }).join("");
 }
 function openGamesSheet() {
@@ -31167,10 +31090,7 @@ document.addEventListener("click", function (clickEvent) {
   resumeGame(switchButton.dataset.resumeGame);
 });
 
-/* Home from anywhere: the start screen, with the game in progress as its hero. */
 document.addEventListener("click", function (clickEvent) {
-  const homeButton = clickEvent.target.closest("[data-go-home]");
-  if (homeButton) { openSetupScreen(); return; }
   const tabButton = clickEvent.target.closest("[data-tab-index]");
   if (tabButton && !tabButton.closest(".play-tabs") && appState.game) {
     if (appState.screen !== "play") { appState.screen = "play"; saveState(); renderEverything(); }
@@ -31178,20 +31098,13 @@ document.addEventListener("click", function (clickEvent) {
   }
 });
 document.addEventListener("click", function (clickEvent) {
-  const toolsButton = clickEvent.target.closest("#sk-rail [data-open-tools], #play-sections [data-open-tools]");
+  const toolsButton = clickEvent.target.closest("#play-sections [data-open-tools]");
   if (toolsButton && typeof openToolsSheet === "function") {
     /* The Chess clock and Challenge cards rows open that tool directly. */
     if (toolsButton.dataset.toolKey) chosenToolKey = toolsButton.dataset.toolKey;
     openToolsSheet();
   }
 });
-
-/** "Thu, Dec 3 · 7:47 PM": the context line's date and time. */
-function describeNow() {
-  const now = new Date();
-  return now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " · " +
-    now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-}
 
 /** "pts", "chips" or "" for the hero number's unit. */
 /** True when a round is only a tap or a 1 (a win, a loss): "biggest round" and "won N rounds" would only repeat the total. */
@@ -31217,14 +31130,13 @@ function heroUnitFor(game) {
  * The hero for a game: who leads, the big number, the gap to second place, one sentence, and two label/value rows.
  * Used on the play screen and, for the game in progress, on Home.
  */
-function playSummaryHtml(game, view, forHome) {
+function playSummaryHtml(game, view) {
   const roundWord = getRoundWord(game);
   const savedCount = game.rounds.length;
   if (savedCount === 0) {
-    return '<div class="k">' + (forHome ? escapeHtml(game.name) + " · ready to start" : "No scores yet") + "</div>" +
+    return '<div class="k">' + "No scores yet" + "</div>" +
       '<div class="hn">0<small>' + roundWord + "s</small></div>" +
-      '<p class="expl">' + escapeHtml(describeGoalLine(game, view)) + ".</p>" +
-      (forHome ? '<div class="actions"><button type="button" class="primary" data-resume-current>Resume</button></div>' : "");
+      '<p class="expl">' + escapeHtml(describeGoalLine(game, view)) + ".</p>";
   }
   const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
   const leaders = ranked.filter(function (entry) { return entry.rank === 1; });
@@ -31232,8 +31144,7 @@ function playSummaryHtml(game, view, forHome) {
   const runnerUp = ranked.find(function (entry) { return entry.rank > 1; });
   const modeKey = game.rules.modeKey;
   const leaderNames = joinNames(leaders.map(function (entry) { return entry.player.name; }));
-  const kicker = (forHome ? escapeHtml(game.name) + (view.isLocked ? " · finished · " : " in progress · ") : "") +
-    escapeHtml(view.isLocked ? (leaders.length > 1 ? "Tie: " + leaderNames : finalScoreLine(game, view) || leaderNames + " won") : (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads"));
+  const kicker = escapeHtml(view.isLocked ? (leaders.length > 1 ? "Tie: " + leaderNames : finalScoreLine(game, view) || leaderNames + " won") : (leaders.length > 1 ? "Tied: " + leaderNames : leaderNames + " leads"));
   let bigNumber;
   if (modeKey === "phases") bigNumber = leader.phasesCompleted >= phaseCountOf(game.rules) ? "Done" : "Phase " + (leader.phasesCompleted + 1);
   else if (modeKey === "chips") bigNumber = formatSignedNumber(leader.score);
@@ -31268,36 +31179,21 @@ function playSummaryHtml(game, view, forHome) {
   });
   const rows = [[capitalize(roundWord) + "s saved", String(savedCount) + " · " + game.players.length + (game.players.length === 1 ? " player" : " players")]];
   if (biggest && biggest.points > 0 && !isTallyOnlyGame(game)) rows.push(["Biggest " + roundWord, biggest.name + " " + formatScore(biggest.signed) + " · R" + biggest.roundNumber]);
-  if (forHome) rows.push(["Last saved", describeWhenPlayed(game.updatedAt || Date.now())]);
   return '<div class="k">' + kicker + "</div>" +
     '<div class="hn">' + escapeHtml(bigNumber) + (heroUnitFor(game) ? "<small>" + heroUnitFor(game) + "</small>" : "") + "</div>" +
     (gapText ? '<span class="delta">' + escapeHtml(gapText) + "</span>" : "") +
     '<p class="expl">' + escapeHtml(sentence) + "</p>" +
-    '<div class="kv">' + rows.map(function (row) { return "<div><span>" + escapeHtml(row[0]) + "</span><span>" + escapeHtml(row[1]) + "</span></div>"; }).join("") + "</div>" +
-    (forHome ? '<div class="actions"><button type="button" class="primary" data-resume-current>' + (view.isLocked ? "See the result" : "Resume") + "</button></div>" : "");
+    '<div class="kv">' + rows.map(function (row) { return "<div><span>" + escapeHtml(row[0]) + "</span><span>" + escapeHtml(row[1]) + "</span></div>"; }).join("") + "</div>";
 }
 
 function renderPlaySummary(game, view) {
-  document.getElementById("play-summary").innerHTML = playSummaryHtml(game, view, false);
+  document.getElementById("play-summary").innerHTML = playSummaryHtml(game, view);
+  /* On the scoring screen the same news is one line: "Alex leads · 7". */
+  const leaderLine = document.getElementById("leader-line");
+  leaderLine.hidden = game.rounds.length === 0 || view.isLocked;
+  leaderLine.textContent = leaderLine.hidden ? "" : describeLeaderForStatus(game, view);
 }
 
-/* Home: the game in progress is the hero, with Resume as the one main button. */
-function renderHomeHero() {
-  const heroElement = document.getElementById("home-hero");
-  const game = appState.game;
-  const show = Boolean(game) && setupStep === "game" && !document.documentElement.classList.contains("is-searching-games");
-  heroElement.hidden = !show;
-  document.getElementById("back-to-game-button").hidden = true;
-  /* Resume is the one main button while a game is in progress; Continue steps back. */
-  document.getElementById("setup-next-button").classList.toggle("primary", !show);
-  document.getElementById("install-button").classList.toggle("primary", !show);
-  const libraryCount = Object.keys(GAME_LIBRARY).length;
-  document.getElementById("home-context").textContent = describeNow() + " · this device · " + libraryCount + " games";
-  /* One count, taken from the library itself: the search box used to say 91 under a header that said 148. */
-  fitSearchPlaceholder(libraryCount);
-  if (!show) return;
-  heroElement.innerHTML = playSummaryHtml(game, calculateGameView(game), true);
-}
 /* The longest search hint that fits the box: "Search 210 games" was cut to "Search 210 game" on a 390 px phone.
    Each hint is tried as the box's text (set in code, so no input event) and kept if the box doesn't scroll. */
 function fitSearchPlaceholder(libraryCount) {
@@ -31313,14 +31209,6 @@ function fitSearchPlaceholder(libraryCount) {
   input.placeholder = chosen;
 }
 window.addEventListener("resize", function () { fitSearchPlaceholder(Object.keys(GAME_LIBRARY).length); });
-document.getElementById("home-hero").addEventListener("click", function (clickEvent) {
-  if (!clickEvent.target.closest("[data-resume-current]")) return;
-  appState.screen = "play";
-  saveState();
-  renderEverything();
-  window.scrollTo(0, 0);
-});
-
 /*
   Hand check: games where every hand has a fixed number of points. Hearts has 26
   (13 hearts and the queen of spades). Shooting the moon (0 for one player, 26 for the rest) is also right.
@@ -31406,12 +31294,12 @@ function renderPlaySections(game, view) {
     : ranked.map(function (entry) { return entry.player.name + " " + (game.rules.modeKey === "chips" ? formatSignedNumber(entry.score) : formatGameScore(game, entry.score)); }).join(" · ");
   const rows = [
     ["2", "Standings", standingsText],
-    ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : game.rounds.length + " saved · tap one to fix it"],
+    ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : "See every " + getRoundWord(game) + ", or fix a wrong score"],
     ["3", "Rules", "How to play " + (game.name || "this game")]
   ];
   /* Before the first round: a who-goes-first mini game, as House Rules plays at the start of every game. */
   const whoFirst = game.rounds.length === 0 && game.players.length >= 2 && window.FirstPick
-    ? '<button type="button" data-open-tools data-tool-key="firstPlayer"><span class="gr"><b>🎲 Who goes first?</b><span>Spin, high card, dice, rock paper scissors or straws</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    ? '<button type="button" data-open-tools data-tool-key="firstPlayer"><span class="gr"><b>Who goes first?</b><span>Spin, high card, dice, rock paper scissors or straws</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "";
   document.getElementById("play-sections").innerHTML = whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
@@ -31419,31 +31307,10 @@ function renderPlaySections(game, view) {
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "") + (game.libraryKey === "ringRush"
     ? '<button type="button" data-open-tools data-tool-key="patternCards"><span class="gr"><b>Challenge cards</b><span>Deal a card to set up · race clock</span></span><span class="chev" aria-hidden="true">›</span></button>'
-    : "") + '<button type="button" data-open-tools><span class="gr"><b>Dice and timer</b><span>Roll, flip, who goes first, timer</span></span><span class="chev" aria-hidden="true">›</span></button>';
-  document.querySelectorAll(".crumb-game-link").forEach(function (link) { link.textContent = game.name || "Game"; });
+    : "");
 }
 
-/* Hero and chart: a row of their own on a laptop; on a phone the hero leads scoring and the chart sits under Standings. */
-function placePlayCards() {
-  const summary = document.getElementById("play-summary");
-  const trend = document.getElementById("trend-card");
-  const top = document.getElementById("play-top");
-  const pegboard = document.getElementById("pegboard");
-  if (isWideScreen()) {
-    if (summary.parentElement !== top) top.appendChild(summary);
-    if (trend.parentElement !== top) top.appendChild(trend);
-    top.appendChild(pegboard);
-  } else {
-    const scorePanel = document.getElementById("panel-score");
-    const afterBack = scorePanel.querySelector("#game-notice");
-    if (summary.parentElement !== scorePanel) scorePanel.insertBefore(summary, afterBack);
-    if (summary.nextElementSibling !== pegboard) summary.after(pegboard);
-    const standings = document.getElementById("panel-standings");
-    if (trend.parentElement !== standings) standings.insertBefore(trend, standings.querySelector(".play-footer"));
-  }
-}
 wideScreenQuery.addEventListener("change", function () {
-  placePlayCards();
   renderRail();
   if (appState.screen === "play" && appState.game) showPlayTab(activePlayTab);
 });
@@ -31466,6 +31333,7 @@ function goBackInsideApp() {
   if (!document.getElementById("word-sheet").hidden) { closeWordSheet(); return true; }
   if (!document.getElementById("mini-game-sheet").hidden) { askToCloseMiniGame(); return true; }
   if (!document.getElementById("tools-sheet").hidden) { closeToolsSheet(); return true; }
+  if (placeOnTop) { placeOnTop = ""; renderEverything(); window.scrollTo(0, 0); return true; }
   const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
   if (isOnPlayScreen) {
     if (isEditing()) { closeEditing(); renderPlayScreen(); return true; }
@@ -31500,6 +31368,7 @@ applyIntrosChoice();
 /* Opening the app: bring back a half-typed round for the game on screen, or start with empty boxes. */
 if (appState.game) restoreDraftFromGame(appState.game);
 else resetNewRoundDraft();
+chooseFirstScreen();
 renderEverything();
 </script>
 

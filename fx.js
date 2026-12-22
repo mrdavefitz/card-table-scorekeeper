@@ -36,7 +36,7 @@
       '.fx-callout small { display: block; font: 600 15px/1.3 var(--font-body, Inter), system-ui, sans-serif; opacity: .92; }',
       '.fx-callout.boom { background: #e255b4; }',
       '.fx-callout.bust { background: #e8735f; letter-spacing: .02em; }',
-      '.fx-callout.long { font-size: clamp(22px, 6vw, 30px); }'
+      '.fx-callout.long { width: max-content; font-size: clamp(22px, 6vw, 30px); }'
     ].join('\n');
     document.head.appendChild(st);
   }
