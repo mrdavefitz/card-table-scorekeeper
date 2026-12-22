@@ -156,7 +156,7 @@
 .fp-seat{display:flex;flex-direction:column;align-items:center;gap:8px;width:84px;transition:opacity .25s}
 .fp-seat.out{opacity:.35}
 .fp-who{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;max-width:100%}
-.fp-name{font-size:13px;font-weight:600;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fp-name{font-size:14px;font-weight:600;max-width:84px;overflow-wrap:anywhere;line-height:1.2;text-align:center}
 .fp-face{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex-shrink:0;overflow:hidden}
 .fp-face>*{max-width:100%;max-height:100%}
 .fp-seat.win .fp-face,.fp-ring .win .fp-face{box-shadow:0 0 0 3px var(--fp-gold)}
@@ -188,7 +188,7 @@
 .fp-btn:active{transform:scale(.97)}
 .fp-btn.go{background:var(--fp-gold);color:#17181a}
 .fp-btn:focus-visible{outline:2px solid var(--fp-gold);outline-offset:2px}
-@media (max-width:420px){.fp{padding:16px 8px}.fp-seats{gap:16px 4px}.fp-seat{width:68px}.fp-name{max-width:68px}.fp-card{width:48px;height:68px}.fp-die{width:28px;height:28px;padding:4px}.fp-die span{width:5px;height:5px}.fp-hand{font-size:38px}}
+@media (max-width:420px){.fp{padding:16px 8px}.fp-seats{gap:16px 4px}.fp-seat{width:78px}.fp-name{max-width:78px}.fp-card{width:48px;height:68px}.fp-die{width:28px;height:28px;padding:4px}.fp-die span{width:5px;height:5px}.fp-hand{font-size:38px}}
 @media (prefers-reduced-motion:reduce){.fp *{transition:none!important}}
 `;
   function addStyles(doc) {

@@ -18,18 +18,18 @@ A free scorekeeper for card, dice and table games, for 1 to 8 players. Open it o
 - Easier to play, per device: bigger text, high contrast, and a read-to-me speaker on every rules step. The rules always say the game length you picked (Farkle to 3,000 says 3,000).
 - A podium on the winner screen (3rd, 2nd, then 1st) and a Best of 3 tally when you rematch.
 - Light, Dark and Auto themes and six app colors, the same as House Rules. Scores are saved on the device; nothing is sent anywhere.
-- Soft game sounds (on by default, Display › Sound to mute this device), a versus splash when a game starts, callouts for Farkle rolls in the dice tool and for Gin, Blackjack and bust hands, and a gold ring on whoever's turn it is in the pass-the-phone games, all matching House Rules. A Display setting changed from its default shows amber with a Reset.
+- Soft game sounds (on by default, Settings › Sound to mute this device), a versus splash when a game starts, callouts for Farkle rolls in the dice tool and for Gin, Blackjack and bust hands, and a gold ring on whoever's turn it is in the pass-the-phone games, all matching House Rules. A Display setting changed from its default shows amber with a Reset.
 
 ## Look
 
-The app follows the family dashboard standard, shared with House Rules (see `docs/SYNC-SCOREKEEPER.md` in that repository): flat neutral grounds, Inter with a mono face for numbers, the app color only on the main button and the selected rail item, pastel seat colors, a left icon rail on laptops and drill-down rows on phones. Game pieces in the guides keep their faces and a hairline shadow.
+The app follows the family dashboard standard, shared with House Rules (see `docs/SYNC-SCOREKEEPER.md` in that repository): flat neutral grounds, Inter with a mono face for numbers, the app color only on the main button and the selected rail item, pastel seat colors, one menu with words (Score, Games, Dice and timer, Settings) along the bottom on phones and down the left on laptops, with its styles in `places.css`. Game pieces in the guides keep their faces and a hairline shadow.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole app: styles, screens and scoring logic, with comments throughout |
-| `fx.js` | Game feel shared with House Rules (`public/fx.js` there): scores count up with a floating +N, the winner screen's confetti, the gold stroke through a winning line (motion off under Reduce motion), and the same short Web Audio sounds (`sfx`) and event stamps (`callout`: "Three 5s!", "Gin!", "Bust!"). Sound is on and soft by default, starts on the first tap, is muted while the app is hidden, stays on under Reduce motion, and can be switched off per device under Display › Sound |
+| `fx.js` | Game feel shared with House Rules (`public/fx.js` there): scores count up with a floating +N, the winner screen's confetti, the gold stroke through a winning line (motion off under Reduce motion), and the same short Web Audio sounds (`sfx`) and event stamps (`callout`: "Three 5s!", "Gin!", "Bust!"). Sound is on and soft by default, starts on the first tap, is muted while the app is hidden, stays on under Reduce motion, and can be switched off per device under Settings › Sound |
 | `fleet-fx.js` | Hidden Fleet's battle effects, the same file as House Rules' `public/fleet-fx.js` (copy it word for word): the sonar sweep while you hide your boats (drag them into place), "Battle stations!", shells that arc in with a whistle, splashes, fireballs and sinking boats, the ending. Its sounds are in `fx.js`; still under Reduce motion |
 | `sw.js` | Offline support. Raise `APP_VERSION` when releasing changes |
 | `manifest.webmanifest` | Name, icons and colors used when the app is installed |

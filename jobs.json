@@ -1,0 +1,17 @@
+{
+  "app": "card-table-scorekeeper",
+  "note": "What a person opens this app to do, most frequent first. node scripts/walk-jobs.mjs carries each one out on a phone and a computer, in day and night, with long names.",
+  "jobs": [
+    { "id": "score", "job": "Put in this round's scores", "from": "the app, with a game going", "maxTaps": 1 },
+    { "id": "start", "job": "Start scoring a new game", "from": "the app, with no game going", "maxTaps": 2 },
+    { "id": "ahead", "job": "See who is ahead", "from": "the app, with a game going", "maxTaps": 0 },
+    { "id": "fix", "job": "Fix a wrong score", "from": "the app, with a game going", "maxTaps": 3 },
+    { "id": "winner", "job": "See who won, and play again", "from": "the last round", "maxTaps": 2 },
+    { "id": "switch", "job": "Go to another game that is going", "from": "the app, with two games going", "maxTaps": 2 },
+    { "id": "rules", "job": "Read how to play", "from": "the app, with a game going", "maxTaps": 1 },
+    { "id": "dice", "job": "Roll the dice", "from": "anywhere", "maxTaps": 2 },
+    { "id": "find", "job": "Find a game by name", "from": "the menu", "maxTaps": 2 },
+    { "id": "setting", "job": "Change how the app looks", "from": "anywhere", "maxTaps": 2 },
+    { "id": "back", "job": "Go back with the phone's own Back", "from": "any screen that opens", "maxTaps": 1 }
+  ]
+}

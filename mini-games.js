@@ -202,7 +202,7 @@
 }
 .mini-game-section-label {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -505,7 +505,7 @@
   text-align: center;
 }
 .mini-game-mancala-store-label {
-  font-size: 0.8125rem;
+  font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -612,7 +612,7 @@
 .mini-game-keyboard { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; }
 .mini-game-keyboard-row { display: flex; gap: 4px; justify-content: center; }
 .mini-game-key { -webkit-appearance: none; appearance: none; border: 0; margin: 0; flex: 1 1 0; max-width: 46px; min-width: 0; height: 48px; padding: 0; border-radius: 8px; background: var(--surface-muted); color: var(--text-primary); font: inherit; font-size: 16px; font-weight: 600; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.mini-game-key-wide { flex: 1.6 1 0; max-width: 70px; font-size: 13px; }
+.mini-game-key-wide { flex: 1.6 1 0; max-width: 70px; font-size: 14px; }
 .mini-game-key[disabled] { opacity: 1; }
 .mini-game-key-hit, .mini-game-key-right { background: #86c9bb; color: #17181a; }
 .mini-game-key-elsewhere { background: #f2cf6b; color: #17181a; }

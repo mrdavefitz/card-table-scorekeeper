@@ -270,7 +270,7 @@
     min-width: 0;
 }
 .table-tool-field-label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: var(--text-secondary);
 }
@@ -474,7 +474,7 @@
 }
 .table-tool-tally-label {
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: 14px;
 }
 
 /* ---------- First player ---------- */
@@ -611,7 +611,7 @@
 .table-tool-team-heading-count {
     color: var(--text-secondary);
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 14px;
 }
 .table-tool-team-members {
     list-style: none;

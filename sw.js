@@ -17,7 +17,7 @@
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-21-never-lose-games";
+const APP_VERSION = "2026-12-22-find-your-way";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
@@ -26,6 +26,7 @@ const WORD_LIST_PATH = "/dictionary/word-list.txt";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./places.css",
   "./manifest.webmanifest",
   "./fx.js",
   "./season.js",
