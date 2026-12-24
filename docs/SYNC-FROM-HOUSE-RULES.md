@@ -108,3 +108,8 @@ No mic on purpose: PINs, keys, sign-in names (exact spelling) and word-game answ
 Android, Chrome and Edge listen in the app. iPhone and iPad open the keyboard and point at its own mic: WebKit bugs 225298 (no
 recognition in Home Screen apps) and 321436 (deaf after the first go on iOS 27).
 Checks: `scripts/playtest/talk-check.mjs` here in House Rules, `scripts/talk-check.mjs` in the scorekeeper (in its CI).
+
+## Players and scores you can change (Dec 24)
+Dave: "I need to be able to edit delete and add a player to any game new and in progress as well as edit the score for
+each round." Scorekeeper only: House Rules deals the cards and keeps the score itself, so its seats and rounds are not
+typed by anyone.

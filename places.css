@@ -56,7 +56,7 @@
 .back-word, .chip-button, .setup-hero button, .games-switch, .show-all-saved-button, .saved-games-header button, .result-banner button:not(.primary),
 .entry-actions button:not(.primary), .entry-hint .hint-chip, .word-check-button, .play-on-phone-button, .undo-bar button, .rules-sheet-header button,
 .finish-actions button:not(.primary), .report-open, .install-actions button:not(.primary), .confirm-row button:not(.danger), .delete-saved-button,
-#game-card .chosen-actions button, #game-card #change-game-button, .stepper button, .rate-tell:not(.is-on), .anom button, .table-tool-button, .rate-send {
+#game-card .chosen-actions button, #game-card #change-game-button, .rate-tell:not(.is-on), .anom button, .table-tool-button, .rate-send {
   background: var(--tint); color: var(--text-primary); font-weight: 600; }
 .games-switch { background: var(--tint); }
 .undo-bar button { min-height: 44px; }
@@ -144,3 +144,86 @@
 @media (max-width: 359px) { .game-section { grid-template-columns: repeat(2, minmax(0, 1fr)); } .game-section .game-row { padding: 12px 4px; } .rail-place { letter-spacing: -0.02em; } }
 /* A short phone keeps the tool's own button in view, so the row of tools slides instead of wrapping. */
 @media (max-height: 699px) and (max-width: 899px) { .tools-chips { flex-wrap: nowrap; overflow-x: auto; } }
+
+/* ---- Players: the same row while setting up and in a game that is going ---- */
+.name-entry { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
+.remove-player-button { width: 44px; min-width: 44px; height: 44px; padding: 0; background: var(--tint); color: var(--text-primary); font-size: 16px; font-weight: 600; }
+.add-player-button { width: 100%; min-height: 48px; background: var(--tint); color: var(--text-primary); font-size: 16px; font-weight: 600; }
+.hero-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#play-hero .hero-buttons > .players-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; background: var(--tint); color: var(--text-primary); font-size: 16px; font-weight: 600; }
+.players-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.players-body { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.players-body .card { flex: none; }
+.player-edit { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; }
+.player-edit > input, .add-player-form > input, .player-start :is(input, select) { width: 100%; min-width: 0; min-height: 48px; box-sizing: border-box; background: var(--surface-muted); box-shadow: inset 0 0 0 1.5px var(--control-line); font-size: 16px; }
+.player-start select { width: auto; border: 0; border-radius: 12px; padding: 0 12px; color: var(--text-primary); font-family: inherit; }
+.player-edit-score { min-width: 40px; text-align: right; font-size: 20px; font-weight: 700; }
+.player-edit-score small { display: block; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.player-start { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.player-start > span:first-child { flex: 1 1 120px; }
+.player-start:has(select) > span:first-child { flex-basis: 100%; }
+.join-number { display: inline-flex; gap: 8px; }
+.join-number .sign-toggle { min-height: 48px; }
+.join-number input { width: 96px; text-align: right; font-weight: 700; }
+.join-error { flex: 1 1 100%; margin: 0; color: var(--text-primary); font-size: 14px; font-weight: 600; }
+.add-player-form { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; box-shadow: inset 0 1px 0 var(--divider); }
+.add-player-form .player-start { justify-content: space-between; }
+.add-player-form .picker-choice { --player-color: var(--accent); --player-text: var(--accent-text-on); min-height: 44px; }
+.add-player-actions { display: flex; gap: 8px; padding-top: 8px; }
+.add-player-actions button { flex: 1; min-height: 48px; }
+.add-player-actions button:not(.primary), .removed-player button { background: var(--tint); color: var(--text-primary); font-weight: 600; }
+.removed-players h3 { margin: 0; font-size: 15px; }
+.removed-players p { margin: 0; font-size: 14px; }
+.removed-player { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.removed-player .color-dot { flex: none; }
+.removed-name { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--text-secondary); }
+
+/* ---- Scoring: every round one tap away, and totals you can read across the table ---- */
+.round-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; }
+.round-strip[hidden] { display: none; }
+.round-strip::-webkit-scrollbar { display: none; }
+.round-strip button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--control-line); color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.round-strip button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); box-shadow: none; }
+.entry-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.entry-head .round-strip { flex: 1 1 100%; min-width: 0; }
+.entry-heading { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* The folded tip sits beside the title; an open tip or a warning takes the full line. */
+.entry-head .entry-hint { flex: 1 1 100%; }
+.entry-head .entry-hint.is-folded { flex: none; }
+#entry-title { font-size: 20px; }
+.entry-name .entry-total-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.entry-name .entry-total.is-long { font-size: 22px; }
+.entry-total { font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.entry-name .entry-total-line span, .entry-name .entry-before { font-size: 14px; font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.entry-row .goal-finish { display: none; }
+.entry-name .crown { font-size: 16px; }
+.round-table td:has(.score-cell) { padding: 0; }
+.round-table .score-cell { width: 100%; min-width: 44px; min-height: 48px; padding: 4px 8px; background: none; color: inherit; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
+.round-table .edit-round-button .edit-word:empty { display: none; }
+#play-hero .hero-top { align-items: center; margin-bottom: -8px; }
+@media (max-width: 899px) { .entry-actions .primary { flex: 1 1 160px; } }
+/* Desktop rows are one line: totals line up in a column. */
+@media (min-width: 900px) {
+  .entry-name:has(.entry-total):not(:has(.phase-description)) { flex-wrap: nowrap; align-items: center; }
+  .entry-name:has(.entry-total) strong { flex: 1; min-width: 0; }
+  .entry-name .entry-total-line { justify-content: flex-end; }
+  .entry-name .entry-last { min-width: 40px; }
+}
+/* A phone on its side: rounds and title share a line, and players sit two across. */
+@media (max-height: 480px) and (min-width: 600px) {
+  html.play-mode #play-context { display: none; }
+  .entry-head { flex-wrap: nowrap; }
+  .entry-head:has(.entry-hint:not(.is-folded)) { flex-wrap: wrap; }
+  .entry-head .round-strip { flex: 0 1 auto; }
+  .entry-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .entry-card { gap: 8px; }
+  .entry-actions .primary { min-height: 44px; padding-block: 8px; }
+}
+/* The smallest phones: names keep their room; the scores are on the game's own screen. */
+@media (max-width: 359px) {
+  .player-edit { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .player-edit-score { display: none; }
+  .player-edit > input { padding-inline: 8px; }
+  .entry-row:not(.has-phase) { grid-template-columns: 6px minmax(0, 1fr) 44px 72px; gap: 8px; }
+  .entry-row .sign-toggle { min-width: 44px; }
+}

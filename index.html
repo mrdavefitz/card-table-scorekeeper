@@ -286,9 +286,6 @@
   .segmented button { background: transparent; min-height: 36px; padding: 6px 12px; }
   .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); }
   .rule-explanation { color: var(--text-secondary); font-size: 0.9rem; max-width: 65ch; margin: 0; }
-  .stepper { display: flex; align-items: center; gap: 4px; background: var(--surface-muted); border-radius: 10px; padding: 4px; }
-  .stepper button { background: var(--surface); min-width: 44px; padding: 6px; }
-  .stepper .stepper-value { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-width: 2.2rem; text-align: center; }
   .name-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
   .name-entry { display: grid; grid-template-columns: 10px 1fr; gap: 10px; align-items: center; }
   .color-dot { width: 10px; height: 10px; border-radius: 50%; }
@@ -515,7 +512,7 @@
   /* ---------- Readable numbers ----------
      Numbers use Inter with fixed-width digits at heavier weights and larger sizes,
      because Space Grotesk's narrow 1 and 7 are hard to read at a glance across a table. */
-  .leaderboard-score, .entry-current, .player-score, .rank, .round-table td, .entry-row input, .stepper-value {
+  .leaderboard-score, .entry-current, .player-score, .rank, .round-table td, .entry-row input {
     font-family: var(--font-body); font-variant-numeric: tabular-nums lining-nums;
   }
   .leaderboard-row { padding: 10px 12px; }
@@ -1395,7 +1392,7 @@
   :root.ease-contrast { --text-secondary: #34363a; --divider: #55585e; --surface-muted: #dcdcd5; }
   @media (prefers-color-scheme: dark) { :root.ease-contrast:not([data-theme="light"]) { --text-secondary: #d4d6da; --divider: #8a8d93; --surface-muted: #33353a; } }
   :root.ease-contrast[data-theme="dark"] { --text-secondary: #d4d6da; --divider: #8a8d93; --surface-muted: #33353a; }
-  :where(:root.ease-contrast) :where(.card, .segmented button, .game-row, .stepper button) { outline: 1px solid var(--divider); outline-offset: -1px; }
+  :where(:root.ease-contrast) :where(.card, .segmented button, .game-row) { outline: 1px solid var(--divider); outline-offset: -1px; }
   /* Progress tracks (House Rules PR 398): high contrast darkens --divider, so an empty goal track read as a full bar.
      The track takes the light card color with a thin edge; the fill keeps the player's color. */
   :root.ease-contrast .goal-bar { background: var(--surface); box-shadow: inset 0 0 0 1px var(--divider); }
@@ -1641,14 +1638,10 @@
 
     <div id="players-card" class="card">
       <div class="header">
-        <h2>How many players?</h2>
-        <div class="stepper" aria-label="Number of players">
-          <button id="fewer-players-button" type="button" aria-label="Remove a player">−</button>
-          <span id="player-count-value" class="stepper-value tabular">4</span>
-          <button id="more-players-button" type="button" aria-label="Add a player">+</button>
-        </div>
+        <h2 id="player-count-value" class="tabular">4 players</h2>
       </div>
       <div id="name-grid" class="name-grid"></div>
+      <button id="more-players-button" type="button" class="add-player-button"><span aria-hidden="true">+</span> Add a player</button>
     </div>
 
     <div class="start-bar">
@@ -1737,6 +1730,7 @@
           <h1 id="play-game-name">Card Table Scorekeeper</h1>
         </div>
         <div class="hero-buttons">
+          <button id="play-players-button" type="button" class="players-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .8 3.2 2.7 3.5 5.5"/></svg><span>Players</span></button>
           <button id="play-games-button" type="button" class="games-switch" data-open-games hidden></button>
         </div>
       </div>
@@ -1782,14 +1776,20 @@
 
         <!-- Score entry: one row per player. Also used to fix a saved round. -->
         <form id="entry-card" class="card entry-card" aria-label="Enter round scores" novalidate>
-          <h2 id="entry-title">Round 1</h2>
-          <!-- How the game ends, always in view while scoring: "First to 100 wins". -->
-          <p id="entry-goal" class="entry-goal"></p>
-          <!-- Who is ahead, in one line. The rest is under Standings. -->
-          <p id="leader-line" class="leader-line" hidden></p>
+          <div class="entry-head">
+            <!-- The rounds so far: tap one to change its scores in these same boxes. Filled in by renderRoundStrip(). -->
+            <div id="round-strip" class="round-strip" role="group" aria-label="Rounds: tap one to change its scores" hidden></div>
+            <div class="entry-heading">
+              <h2 id="entry-title">Round 1</h2>
+              <!-- How the game ends, always in view while scoring: "First to 100 wins". -->
+              <p id="entry-goal" class="entry-goal"></p>
+              <!-- Who is ahead, in one line. The rest is under Standings. -->
+              <p id="leader-line" class="leader-line" hidden></p>
+            </div>
+            <p id="entry-hint" class="entry-hint"></p>
+          </div>
           <!-- oneScorer / outGetsZero: "Who won the hand?" with one button per player. -->
           <div id="entry-picker" class="entry-picker" hidden></div>
-          <p id="entry-hint" class="entry-hint"></p>
           <!-- Hearts and other fixed-total games: a hand that doesn't add up, said in one sentence. -->
           <div id="hand-check" class="anom" role="status" hidden></div>
           <div id="entry-rows" class="entry-rows"></div>
@@ -1809,13 +1809,13 @@
         <nav id="play-sections" class="sys" aria-label="More about this game"></nav>
       </section>
 
-      <!-- Panel 2: every round's scores, tap a round number to fix it. -->
+      <!-- Panel 2: every round's scores, tap any score to change it. -->
       <section id="panel-rounds" class="play-panel" role="tabpanel" aria-labelledby="tab-rounds">
         <div class="panel-back"><button type="button" class="back-word" data-tab-index="0">Back</button></div>
         <section class="card" aria-label="Rounds">
           <div class="header">
             <h2>Rounds</h2>
-            <span class="section-label">Tap a round to fix it</span>
+            <span class="section-label">Tap any score to change it</span>
           </div>
           <div class="table-scroll" id="round-table-scroll">
             <table id="round-table" class="round-table"></table>
@@ -1916,6 +1916,15 @@
     <button id="close-player-sheet" type="button">Close</button>
   </div>
   <div id="player-sheet-body" class="rules-sheet-body"></div>
+</div>
+
+<!-- Players in the game on screen: rename, recolor, remove, put back or add, at any point. Filled in by renderPlayersSheet(). -->
+<div id="players-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="players-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="players-sheet-title">Players</h2>
+    <button id="close-players-sheet" type="button">Done</button>
+  </div>
+  <div id="players-sheet-body" class="rules-sheet-body players-body"></div>
 </div>
 
 <div id="report-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="report-sheet-title" hidden>
@@ -26114,7 +26123,7 @@ let entryFormState = { newRoundDraft: {}, editDraft: null, editingRoundIndex: nu
 
 /* Which setup seat has its color palette open, or null. Not saved. */
 let openColorPaletteSeat = null;
-/* Names taken off by "fewer players", most recent last, so adding the seat back restores them (kept only while the page is open). */
+/* Names taken off by picking a smaller table in the game list, most recent last, so a bigger one restores them (kept only while the page is open). */
 const namesRemovedFromSeats = [];
 
 /* ---------- Player colors in setup ---------- */
@@ -26343,6 +26352,15 @@ function applyPoints(rules, scoreBefore, typedPoints) {
   return { scoreAfter: scoreAfter, appliedPoints: scoreAfter - scoreBefore };
 }
 
+/** What a player starts the game with: the game's own start, unless they joined part way with a score of their own. */
+function startScoreOf(game, player) {
+  return typeof player.startScore === "number" ? player.startScore : game.rules.startingScore;
+}
+/** False for a round saved before this player joined (it has no entry for them, which is not the same as a 0). */
+function wasInRound(round, player) {
+  return Object.prototype.hasOwnProperty.call(round.pointsByPlayer, player.identifier);
+}
+
 /**
  * Replays all rounds and returns everything the play screen needs.
  * @returns {{
@@ -26359,7 +26377,7 @@ function calculateGameView(game) {
   const rules = game.rules;
   const scoresByPlayer = {};
   for (const player of game.players) {
-    scoresByPlayer[player.identifier] = rules.startingScore;
+    scoresByPlayer[player.identifier] = startScoreOf(game, player);
   }
   const scoresBeforeRound = [];
   const appliedPointsByRound = [];
@@ -26367,13 +26385,13 @@ function calculateGameView(game) {
   const isPhaseGame = rules.modeKey === "phases";
   const phasesCompletedByPlayer = {};
   for (const player of game.players) {
-    phasesCompletedByPlayer[player.identifier] = 0;
+    phasesCompletedByPlayer[player.identifier] = player.startPhases || 0;
   }
   const phasesBeforeRound = [];
   /* Chips: what each player has put in (the buy-in plus any rebuys), for settling up. */
   const chipsBoughtByPlayer = {};
   for (const player of game.players) {
-    chipsBoughtByPlayer[player.identifier] = rules.modeKey === "chips" ? rules.startingScore : 0;
+    chipsBoughtByPlayer[player.identifier] = rules.modeKey === "chips" ? startScoreOf(game, player) : 0;
   }
   let finish = null;
   /* Cribbage: you peg out in the game hole, so the board, the total and the result all stop at the target
@@ -26552,6 +26570,7 @@ function closeEditing() {
   if (isEditing()) entryFormState.isRebuyEntry = false;
   entryFormState.balanceWarningShown = false;
   entryFormState.editDraft = null;
+  entryFormState.editStart = "";
   entryFormState.editingRoundIndex = null;
   entryFormState.showMissing = false;
   entryFormState.bustWarning = null;
@@ -26566,11 +26585,20 @@ function getActiveDraft() {
   return isEditing() ? entryFormState.editDraft : entryFormState.newRoundDraft;
 }
 
-/** Loads a saved round into the edit draft. A half-typed new round is kept and comes back after. */
-function startEditingRound(roundIndex) {
+/** True when something in the round being fixed was changed and not saved yet. */
+function editHasChanges() {
+  return isEditing() && JSON.stringify(entryFormState.editDraft) !== entryFormState.editStart;
+}
+
+/**
+ * Loads a saved round into the edit draft. A half-typed new round is kept and comes back after.
+ * tabToReturnTo: the view to show again after saving or canceling (0 scoring, 1 the Rounds table).
+ */
+function startEditingRound(roundIndex, tabToReturnTo) {
   const game = appState.game;
   const round = game.rounds[roundIndex];
   if (!round) return;
+  entryFormState.tabAfterEdit = tabToReturnTo || 0;
   entryFormState.editingRoundIndex = roundIndex;
   entryFormState.showMissing = false;
   entryFormState.bustWarning = null;
@@ -26579,7 +26607,9 @@ function startEditingRound(roundIndex) {
     const points = round.pointsByPlayer[player.identifier] || 0;
     entryFormState.editDraft[player.identifier] = {
       sign: points < 0 ? "minus" : (points === 0 ? GAME_MODES[game.rules.modeKey].defaultSign : "plus"),
-      text: String(Math.abs(points)),
+      text: wasInRound(round, player) ? String(Math.abs(points)) : "",
+      /* Joined after this round: the box may stay empty, or be filled in if they did play it. */
+      notInRound: !wasInRound(round, player),
       madePhase: Boolean(round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier]),
       picked: points > 0
     };
@@ -26593,9 +26623,10 @@ function startEditingRound(roundIndex) {
     const scorer = game.players.find(function (player) { return (round.pointsByPlayer[player.identifier] || 0) !== 0; });
     entryFormState.editDraft.scorerChoice = scorer ? scorer.identifier : "nobody";
   } else if (editStyle === "outGetsZero") {
-    const wentOut = game.players.find(function (player) { return (round.pointsByPlayer[player.identifier] || 0) === 0; });
+    const wentOut = game.players.find(function (player) { return wasInRound(round, player) && round.pointsByPlayer[player.identifier] === 0; });
     entryFormState.editDraft.scorerChoice = wentOut ? wentOut.identifier : null;
   }
+  entryFormState.editStart = JSON.stringify(entryFormState.editDraft);
   renderPlayScreen();
   showPlayTab(0);
   document.getElementById("panel-score").scrollTop = 0;
@@ -26629,11 +26660,11 @@ function findPlayersMissingAScore() {
   if (getRoundEntryInfo(appState.game).emptyMeansZero) return [];
   if (currentStyle === "outGetsZero") {
     return appState.game.players.filter(function (player) {
-      return player.identifier !== draft.scorerChoice && parseTypedNumber(draft[player.identifier].text) === null;
+      return player.identifier !== draft.scorerChoice && !draft[player.identifier].notInRound && parseTypedNumber(draft[player.identifier].text) === null;
     });
   }
   return appState.game.players.filter(function (player) {
-    return parseTypedNumber(draft[player.identifier].text) === null;
+    return !draft[player.identifier].notInRound && parseTypedNumber(draft[player.identifier].text) === null;
   });
 }
 
@@ -26734,6 +26765,9 @@ function submitEntryForm() {
   const draft = getActiveDraft();
   const pointsByPlayer = {};
   for (const player of game.players) {
+    /* Still not part of this round: nobody tapped them and their box is empty, so the round keeps no entry for them. */
+    if (draft[player.identifier].notInRound && !draft[player.identifier].picked && draft.scorerChoice !== player.identifier
+        && parseTypedNumber(draft[player.identifier].text) === null) continue;
     if (isTapOnlyEntryStyle(entryStyle)) {
       /* A tapped winner gets 1 (a win); a tapped loser gets 1 (a letter).
          Games with drawSplits (Chess): everyone tapped means a draw, ½ each. */
@@ -26772,7 +26806,15 @@ function submitEntryForm() {
       roundRecord.madePhaseByPlayer[player.identifier] = Boolean(draft[player.identifier].madePhase);
     }
   }
+  const tabToShow = isEditing() ? entryFormState.tabAfterEdit || 0 : 0;
   if (isEditing()) {
+    /* Points of players taken out of the game stay in the round, so putting them back brings their scores back. */
+    const roundBefore = game.rounds[entryFormState.editingRoundIndex];
+    (game.removedPlayers || []).forEach(function (removed) {
+      const id = removed.identifier;
+      if (wasInRound(roundBefore, removed)) pointsByPlayer[id] = roundBefore.pointsByPlayer[id];
+      if (roundRecord.madePhaseByPlayer && roundBefore.madePhaseByPlayer) roundRecord.madePhaseByPlayer[id] = Boolean(roundBefore.madePhaseByPlayer[id]);
+    });
     game.rounds[entryFormState.editingRoundIndex] = roundRecord;
     closeEditing();
   } else {
@@ -26787,10 +26829,335 @@ function submitEntryForm() {
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   renderPlayScreen();
 
-  /* Stay on the Score tab, back at its top (the winner banner shows there when the game ends). */
-  showPlayTab(0);
+  /* Stay on the Score tab, back at its top (the winner banner shows there when the game ends).
+     A score fixed from the Rounds table goes back to the table. */
+  showPlayTab(tabToShow);
   document.getElementById("panel-score").scrollTop = 0;
 }
+
+/* ---------- Players in a game that is going (Dave, Dec 24): rename, recolor, remove, put back, add ----------
+   Rounds hold points by player identifier, and identifiers are never reused, so:
+     - Removing someone only moves them to game.removedPlayers. Their points stay in the rounds, uncounted, and
+       Put back brings everything back.
+     - Someone added part way has no entry in the earlier rounds (shown as "–") and carries a startScore of their
+       own. Tapping a "–" fills that round in, for a player who was there all along. */
+let addingPlayer = null;          // the open "Add a player" form: { name, sign, text, phase, error }, or null
+let openPaletteForPlayer = null;  // identifier of the player whose colors are open
+
+/** What a player who joins part way can start with in this game: the words, the limits, and typed number <-> score. */
+function joinScoreRules(game) {
+  const rules = game.rules;
+  const plain = { label: "Points to start with", minimum: -Infinity, maximum: Infinity, toScore: Number, fromScore: Number };
+  if (rules.modeKey === "target") {
+    const word = getEntryStyle(rules) === "winners" ? "Wins" : "Points";
+    return Object.assign(plain, { label: word + " to start with", maximum: rules.targetScore - 1 });
+  }
+  if (rules.modeKey === "limit") return Object.assign(plain, { maximum: rules.limitScore - 1 });
+  if (rules.modeKey === "countdown") return Object.assign(plain, { label: "Points left", minimum: 1 });
+  if (rules.modeKey === "chips") return Object.assign(plain, { label: "Chips to buy in with", minimum: 0 });
+  if (rules.modeKey === "phases") return Object.assign(plain, { label: "Phase and points to start with", minimum: 0 });
+  if (rules.modeKey === "letters") {
+    const length = cleanLettersWord(rules.lettersWord).length;
+    if (livesOf(rules) > 0) return { label: "Lives to start with", minimum: 1, maximum: length, toScore: function (lives) { return length - lives; }, fromScore: function (score) { return length - score; } };
+    return Object.assign(plain, { label: "Letters to start with", minimum: 0, maximum: length - 1 });
+  }
+  if (getEntryStyle(rules) === "winners") plain.label = "Wins to start with";
+  return plain;
+}
+/** The last-place player's score as a number to type, kept inside what a new player may start with; null when it can't help. */
+function lastPlaceStart(game) {
+  if (game.rules.modeKey === "chips" || game.rounds.length === 0) return null;
+  const view = calculateGameView(game);
+  const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  const last = ranked[ranked.length - 1];
+  const joinRules = joinScoreRules(game);
+  return { number: Math.max(joinRules.minimum, Math.min(joinRules.maximum, Math.floor(joinRules.fromScore(last.score)))),
+    phase: Math.min(phaseCountOf(game.rules) || 1, last.phasesCompleted + 1) };
+}
+/** Reads a start number. Returns { number } or { error: "…" }. */
+function readJoinNumber(game, sign, text) {
+  const joinRules = joinScoreRules(game);
+  const typed = parseTypedNumber(text);
+  if (typed === null) return { error: "Type a number, or 0." };
+  const number = sign === "minus" ? -typed : typed;
+  if (number > joinRules.maximum) return { error: "That would end the game. The most is " + formatScore(joinRules.maximum) + "." };
+  if (number < joinRules.minimum) return { error: "The least is " + formatScore(joinRules.minimum) + "." };
+  return { number: number };
+}
+
+/** Wizard's rounds and Love Letter's tokens depend on how many play: follow the table, unless the number was set by hand. */
+function followPlayerCount(game, countBefore) {
+  const libraryGame = game.libraryKey ? GAME_LIBRARY[game.libraryKey] : null;
+  if (!libraryGame || calculateGameView(game).isLocked) return;
+  const countNow = game.players.length;
+  if (libraryGame.roundsPerPlayers && game.rules.modeKey === "rounds") {
+    const roundsFor = function (count) { return Math.max(1, Math.floor(libraryGame.roundsPerPlayers / count)); };
+    if (game.rules.autoRounds || game.rules.roundLimit === roundsFor(countBefore)) {
+      game.rules.autoRounds = true;
+      /* Never fewer than the round being played, or the game would end with nobody finishing it. */
+      game.rules.roundLimit = Math.max(roundsFor(countNow), game.rounds.length + 1);
+    }
+  }
+  if (libraryGame.targetByPlayers && game.rules.modeKey === "target") {
+    const targetFor = function (count) { return libraryGame.targetByPlayers[count] || libraryGame.settings.targetScore; };
+    const view = calculateGameView(game);
+    const highest = Math.max.apply(null, game.players.map(function (player) { return view.scoresByPlayer[player.identifier]; }));
+    if (game.rules.targetScore === targetFor(countBefore) && targetFor(countNow) > highest) game.rules.targetScore = targetFor(countNow);
+  }
+}
+
+/** Saves and redraws after the players changed. What was typed for this round stays for everyone still in. */
+function playersChanged(countBefore) {
+  const game = appState.game;
+  if (countBefore !== undefined) followPlayerCount(game, countBefore);
+  const draft = entryFormState.newRoundDraft;
+  game.players.forEach(function (player) {
+    if (!draft[player.identifier]) draft[player.identifier] = { sign: GAME_MODES[game.rules.modeKey].defaultSign, text: "", madePhase: false, picked: false };
+  });
+  if (typeof draft.scorerChoice === "number" && !game.players.some(function (player) { return player.identifier === draft.scorerChoice; })) draft.scorerChoice = null;
+  (game.removedPlayers || []).forEach(function (removed) { delete draft[removed.identifier]; if (draft.tagByPlayer) delete draft.tagByPlayer[removed.identifier]; });
+  entryFormState.balanceWarningShown = false;
+  entryFormState.bustWarning = null;
+  entryFormState.showMissing = false;
+  saveState();
+  renderPlayScreen();
+  renderRail();
+}
+
+function addPlayerToGame(name, startScore, startPhases) {
+  const game = appState.game;
+  const everyone = game.players.concat(game.removedPlayers || []);
+  const identifier = Math.max.apply(null, everyone.map(function (player) { return player.identifier; })) + 1;
+  const colorsUsed = game.players.map(function (player) { return player.color; });
+  const player = { identifier: identifier, name: name, color: PLAYER_COLORS.find(function (color) { return !colorsUsed.includes(color); }) || PLAYER_COLORS[game.players.length % PLAYER_COLORS.length] };
+  if (typeof startScore === "number") player.startScore = startScore;
+  if (startPhases) player.startPhases = startPhases;
+  game.players.push(player);
+  playersChanged(game.players.length - 1);
+}
+function removePlayerFromGame(identifier) {
+  const game = appState.game;
+  const seat = game.players.findIndex(function (player) { return player.identifier === identifier; });
+  if (seat === -1 || game.players.length <= MINIMUM_PLAYER_COUNT) return;
+  const wasLocked = calculateGameView(game).isLocked;
+  const removed = game.players.splice(seat, 1)[0];
+  game.removedPlayers = (game.removedPlayers || []).concat(Object.assign({}, removed, { seat: seat }));
+  playersChanged(game.players.length + 1);
+  /* Taking someone out can end the game (the last one in wins): the winner screen needs the room. */
+  if (!wasLocked && calculateGameView(game).isLocked) closePlayersSheet();
+}
+function putPlayerBack(identifier) {
+  const game = appState.game;
+  const removed = (game.removedPlayers || []).find(function (player) { return player.identifier === identifier; });
+  if (!removed || game.players.length >= MAXIMUM_PLAYER_COUNT) return;
+  game.removedPlayers = game.removedPlayers.filter(function (player) { return player !== removed; });
+  const player = Object.assign({}, removed);
+  delete player.seat;
+  /* Someone may have taken their color since. */
+  if (game.players.some(function (other) { return other.color === player.color; })) {
+    player.color = PLAYER_COLORS.find(function (color) { return !game.players.some(function (other) { return other.color === color; }); }) || player.color;
+  }
+  game.players.splice(Math.min(removed.seat, game.players.length), 0, player);
+  playersChanged(game.players.length - 1);
+}
+
+function phaseChoicesHtml(game, chosenPhase, attributes) {
+  let options = "";
+  for (let phase = 1; phase <= phaseCountOf(game.rules); phase++) options += '<option value="' + phase + '"' + (phase === chosenPhase ? " selected" : "") + ">Phase " + phase + "</option>";
+  return "<select " + attributes + ' aria-label="Phase to start on">' + options + "</select>";
+}
+/** The number box a start is typed in, with a +/− only where a score can go below zero. */
+function joinNumberHtml(game, sign, text, forPlayer) {
+  const canBeNegative = joinScoreRules(game).minimum < 0;
+  return '<span class="join-number">' + (canBeNegative ? '<button type="button" class="sign-toggle" data-join-sign="' + forPlayer + '" data-sign="' + sign + '" aria-label="' + (sign === "plus" ? "Above zero" : "Below zero") + '. Tap to switch">' + (sign === "plus" ? "+" : "−") + "</button>" : "") +
+    '<input type="text" class="tabular" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS + '" data-join-number="' + forPlayer + '" value="' + escapeHtml(text) + '" aria-label="' + escapeHtml(joinScoreRules(game).label) + '"></span>';
+}
+
+function renderPlayersSheet() {
+  const game = appState.game;
+  if (!game) return;
+  const view = calculateGameView(game);
+  const isPhaseGame = game.rules.modeKey === "phases";
+  const scoreOf = function (player) {
+    const total = escapeHtml(formatGameScore(game, view.scoresByPlayer[player.identifier]));
+    return isPhaseGame ? total + "<small>Phase " + Math.min(phaseCountOf(game.rules), view.phasesCompletedByPlayer[player.identifier] + 1) + "</small>" : total;
+  };
+  const rows = game.players.map(function (player) {
+    const id = player.identifier;
+    let startHtml = "";
+    if (typeof player.startScore === "number") {
+      const number = joinScoreRules(game).fromScore(player.startScore);
+      startHtml = '<div class="player-start"><span>' + escapeHtml(joinScoreRules(game).label) + "</span>" +
+        (isPhaseGame ? phaseChoicesHtml(game, (player.startPhases || 0) + 1, 'data-start-phase="' + id + '"') : "") +
+        joinNumberHtml(game, number < 0 ? "minus" : "plus", String(Math.abs(number)), id) + '<p class="join-error" role="alert" hidden></p></div>';
+    }
+    return '<div class="player-edit" style="--player-color:' + player.color + '">' +
+      '<button type="button" class="color-swatch-button" data-player-swatch="' + id + '" aria-expanded="' + (openPaletteForPlayer === id) + '" aria-label="Choose a color for ' + escapeHtml(player.name) + '"></button>' +
+      '<input type="text" maxlength="' + MAXIMUM_PLAYER_NAME_LENGTH + '" autocomplete="off" enterkeyhint="done" value="' + escapeHtml(player.name) + '" data-player-name="' + id + '" aria-label="Name">' +
+      '<span class="player-edit-score tabular">' + scoreOf(player) + "</span>" +
+      '<button type="button" class="remove-player-button" data-remove-player="' + id + '"' + (game.players.length <= MINIMUM_PLAYER_COUNT ? " disabled" : "") + ' aria-label="Remove ' + escapeHtml(player.name) + '">✕</button>' +
+      startHtml +
+      (openPaletteForPlayer === id ? '<div class="color-palette" role="group" aria-label="Colors for ' + escapeHtml(player.name) + '">' + PLAYER_COLORS.map(function (color, position) {
+        const isCurrent = color === player.color;
+        return '<button type="button" class="palette-swatch" style="--swatch-color:' + color + '" data-player-color="' + color + '" aria-pressed="' + isCurrent + '" aria-label="' + PLAYER_COLOR_NAMES[position] + '">' + (isCurrent ? "✓" : "") + "</button>";
+      }).join("") + "</div>" : "") + "</div>";
+  }).join("");
+
+  const isFull = game.players.length >= MAXIMUM_PLAYER_COUNT;
+  let addHtml;
+  if (isFull) addHtml = '<p class="rules-muted">The table is full: ' + MAXIMUM_PLAYER_COUNT + " players.</p>";
+  else if (!addingPlayer) addHtml = '<button type="button" class="add-player-button" data-open-add><span aria-hidden="true">+</span> Add a player</button>';
+  else {
+    const last = lastPlaceStart(game);
+    const normal = joinScoreRules(game).fromScore(game.rules.startingScore);
+    const typed = (addingPlayer.sign === "minus" ? -1 : 1) * Number(addingPlayer.text);
+    const pick = function (label, number, phase) {
+      const isOn = addingPlayer.text !== "" && typed === number && (!isPhaseGame || addingPlayer.phase === phase);
+      return '<button type="button" class="picker-choice" data-start-pick="' + number + '" data-pick-phase="' + phase + '" aria-pressed="' + isOn + '">' + escapeHtml(label) + " · " + (isPhaseGame ? "Phase " + phase + ", " : "") + formatScore(number) + "</button>";
+    };
+    addHtml = '<form class="add-player-form" novalidate><label class="section-label" for="add-player-name">New player</label>' +
+      '<input id="add-player-name" type="text" maxlength="' + MAXIMUM_PLAYER_NAME_LENGTH + '" autocomplete="off" enterkeyhint="done" placeholder="Player ' + (game.players.length + 1) + '" value="' + escapeHtml(addingPlayer.name) + '">' +
+      (game.rounds.length === 0 ? "" :
+        '<div class="player-start"><span>' + escapeHtml(joinScoreRules(game).label) + "</span>" + (isPhaseGame ? phaseChoicesHtml(game, addingPlayer.phase, "data-add-phase") : "") +
+          joinNumberHtml(game, addingPlayer.sign, addingPlayer.text, "new") + "</div>" +
+        '<div class="picker-choices">' + pick("Fresh start", normal, 1) + (last ? pick("Same as last place", last.number, last.phase) : "") + "</div>") +
+      '<p class="join-error" role="alert"' + (addingPlayer.error ? "" : " hidden") + ">" + escapeHtml(addingPlayer.error || "") + "</p>" +
+      '<div class="add-player-actions"><button type="button" data-cancel-add>Cancel</button><button type="submit" class="primary">Add player</button></div></form>';
+  }
+
+  const removed = game.removedPlayers || [];
+  const removedHtml = removed.length === 0 ? "" : '<div class="card removed-players"><h3>Removed</h3>' +
+    (game.rules.modeKey === "chips" ? '<p class="rules-muted">Their chips are out of the settling up too.</p>' : "") + removed.map(function (player) {
+    return '<div class="removed-player"><span class="color-dot" style="background:' + player.color + '"></span><span class="removed-name">' + escapeHtml(player.name) + "</span>" +
+      '<button type="button" data-put-back="' + player.identifier + '"' + (isFull ? " disabled" : "") + ">Put back</button></div>";
+  }).join("") + "</div>";
+
+  document.getElementById("players-sheet-body").innerHTML = '<div class="card players-list">' + rows + addHtml + "</div>" + removedHtml;
+}
+function openPlayersSheet() {
+  if (!appState.game) return;
+  addingPlayer = null;
+  openPaletteForPlayer = null;
+  renderPlayersSheet();
+  document.getElementById("players-sheet").hidden = false;
+  document.documentElement.classList.add("sheet-open");
+  document.getElementById("players-sheet-body").scrollTop = 0;
+}
+function closePlayersSheet() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  document.getElementById("players-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+}
+document.getElementById("play-players-button").addEventListener("click", function () {
+  /* A round being fixed is saved or left first, so its boxes always match the players. */
+  if (editHasChanges()) { submitEntryForm(); if (isEditing()) return; }
+  if (isEditing()) { closeEditing(); renderPlayScreen(); }
+  openPlayersSheet();
+});
+document.getElementById("close-players-sheet").addEventListener("click", closePlayersSheet);
+document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("players-sheet").hidden) closePlayersSheet(); });
+
+(function wirePlayersSheet() {
+  const body = document.getElementById("players-sheet-body");
+  const findPlayer = function (identifier) { return appState.game.players.find(function (player) { return player.identifier === Number(identifier); }); };
+
+  /** Saves a changed start for someone who joined part way, or says why not. */
+  const saveStart = function (player, sign, box) {
+    const result = readJoinNumber(appState.game, sign, box.value);
+    const errorElement = box.closest(".player-start").querySelector(".join-error");
+    errorElement.hidden = !result.error;
+    errorElement.textContent = result.error || "";
+    if (result.error) return;
+    player.startScore = joinScoreRules(appState.game).toScore(result.number);
+    playersChanged();
+    renderPlayersSheet();
+  };
+
+  body.addEventListener("input", function (inputEvent) {
+    const box = inputEvent.target;
+    if (box.dataset.playerName) {
+      const typedName = box.value.trim();
+      if (typedName) { findPlayer(box.dataset.playerName).name = typedName; saveState(); }
+    } else if (box.id === "add-player-name") addingPlayer.name = box.value;
+    else if (box.dataset.joinNumber) {
+      const digits = box.value.replace(/\D/g, "");
+      if (digits !== box.value) box.value = digits;
+      if (box.dataset.joinNumber !== "new") return;
+      addingPlayer.text = digits;
+      body.querySelectorAll("[data-start-pick]").forEach(function (pick) { pick.setAttribute("aria-pressed", "false"); });
+    }
+  });
+  body.addEventListener("change", function (changeEvent) {
+    const box = changeEvent.target;
+    if (box.dataset.playerName) {
+      /* An emptied box goes back to the name it had. */
+      box.value = findPlayer(box.dataset.playerName).name;
+      renderPlayScreen();
+      renderRail();
+    } else if (box.dataset.startPhase) {
+      findPlayer(box.dataset.startPhase).startPhases = Number(box.value) - 1;
+      playersChanged();
+      renderPlayersSheet();
+    } else if (box.hasAttribute("data-add-phase")) addingPlayer.phase = Number(box.value);
+    else if (box.dataset.joinNumber && box.dataset.joinNumber !== "new") {
+      const player = findPlayer(box.dataset.joinNumber);
+      const signButton = box.parentElement.querySelector("[data-join-sign]");
+      saveStart(player, signButton ? signButton.dataset.sign : "plus", box);
+    }
+  });
+  body.addEventListener("keydown", function (keyEvent) {
+    if (keyEvent.key === "Enter" && keyEvent.target.matches("[data-player-name], [data-join-number]:not([data-join-number='new'])")) { keyEvent.preventDefault(); keyEvent.target.blur(); }
+  });
+  body.addEventListener("submit", function (submitEvent) {
+    submitEvent.preventDefault();
+    const game = appState.game;
+    const name = addingPlayer.name.trim() || "Player " + (game.players.length + 1);
+    if (game.rounds.length === 0) addPlayerToGame(name);
+    else {
+      const result = readJoinNumber(game, addingPlayer.sign, addingPlayer.text);
+      if (result.error) { addingPlayer.error = result.error; renderPlayersSheet(); playSound("error"); return; }
+      addPlayerToGame(name, joinScoreRules(game).toScore(result.number), game.rules.modeKey === "phases" ? addingPlayer.phase - 1 : 0);
+    }
+    addingPlayer = null;
+    playSound("pop");
+    renderPlayersSheet();
+  });
+  body.addEventListener("click", function (clickEvent) {
+    const button = clickEvent.target.closest("button");
+    if (!button || button.type === "submit") return;
+    const data = button.dataset;
+    if (data.removePlayer) removePlayerFromGame(Number(data.removePlayer));
+    else if (data.putBack) putPlayerBack(Number(data.putBack));
+    else if (data.playerSwatch) openPaletteForPlayer = openPaletteForPlayer === Number(data.playerSwatch) ? null : Number(data.playerSwatch);
+    else if (data.playerColor) {
+      /* Two players never share a color by accident: if it is taken, the two swap. */
+      const player = findPlayer(openPaletteForPlayer);
+      const other = appState.game.players.find(function (entry) { return entry !== player && entry.color === data.playerColor; });
+      if (other) other.color = player.color;
+      player.color = data.playerColor;
+      openPaletteForPlayer = null;
+      playersChanged();
+    } else if (data.joinSign && data.joinSign !== "new") {
+      saveStart(findPlayer(data.joinSign), data.sign === "plus" ? "minus" : "plus", button.parentElement.querySelector("input"));
+      return;
+    } else if (data.joinSign) addingPlayer.sign = addingPlayer.sign === "plus" ? "minus" : "plus";
+    else if (data.startPick) {
+      addingPlayer.sign = Number(data.startPick) < 0 ? "minus" : "plus";
+      addingPlayer.text = String(Math.abs(Number(data.startPick)));
+      addingPlayer.phase = Number(data.pickPhase);
+      addingPlayer.error = "";
+    } else if (button.hasAttribute("data-open-add")) {
+      const game = appState.game;
+      /* Where a low score wins, a newcomer on 0 would take the lead, so they start level with last place. */
+      const last = game.rules.winningRule === "lowest" && !["letters", "countdown", "phases"].includes(game.rules.modeKey) ? lastPlaceStart(game) : null;
+      const number = last ? last.number : joinScoreRules(game).fromScore(game.rules.startingScore);
+      addingPlayer = { name: "", sign: number < 0 ? "minus" : "plus", text: String(Math.abs(number)), phase: 1, error: "" };
+    } else if (button.hasAttribute("data-cancel-add")) addingPlayer = null;
+    else return;
+    renderPlayersSheet();
+    if (button.hasAttribute("data-open-add")) document.getElementById("add-player-name").focus();
+  });
+})();
 
 /* ---------- Formatting helpers ---------- */
 
@@ -26917,9 +27284,8 @@ function renderColorPalette(seatIndex) {
 
 function renderPlayerNameInputs() {
   const playerNames = appState.setup.playerNames;
-  document.getElementById("player-count-value").textContent = playerNames.length;
+  document.getElementById("player-count-value").textContent = playerNames.length + (playerNames.length === 1 ? " player" : " players");
   document.getElementById("start-game-button").textContent = "Start game · " + playerNames.length + (playerNames.length === 1 ? " player" : " players");
-  document.getElementById("fewer-players-button").disabled = playerNames.length <= MINIMUM_PLAYER_COUNT;
   document.getElementById("more-players-button").disabled = playerNames.length >= MAXIMUM_PLAYER_COUNT;
   document.getElementById("name-grid").innerHTML = playerNames.map(function (playerName, seatIndex) {
     return (
@@ -26928,6 +27294,8 @@ function renderPlayerNameInputs() {
           '" aria-label="Choose a color for player ' + (seatIndex + 1) + '"></button>' +
         '<input id="setup-player-name-' + seatIndex + '" type="text" maxlength="' + MAXIMUM_PLAYER_NAME_LENGTH + '" value="' + escapeHtml(playerName) +
         '" placeholder="Player ' + (seatIndex + 1) + '" data-seat="' + seatIndex + '" aria-label="Name for player ' + (seatIndex + 1) + '">' +
+        '<button type="button" class="remove-player-button" data-remove-seat="' + seatIndex + '"' + (playerNames.length <= MINIMUM_PLAYER_COUNT ? " disabled" : "") +
+          ' aria-label="Remove ' + escapeHtml(playerName.trim() || "player " + (seatIndex + 1)) + '">✕</button>' +
         (openColorPaletteSeat === seatIndex ? renderColorPalette(seatIndex) : "") +
       "</div>"
     );
@@ -27826,9 +28194,11 @@ function renderGameNotice(game, view) {
 function kingsCornerHandLine(game, view) {
   const last = view.appliedPointsByRound[game.rounds.length - 1];
   if (!last || game.players.length < 2) return "";
-  const outPlayer = game.players.find(function (player) { return (last[player.identifier] || 0) === 0; });
+  const lastRound = game.rounds[game.rounds.length - 1];
+  const playersIn = game.players.filter(function (player) { return wasInRound(lastRound, player); });
+  const outPlayer = playersIn.find(function (player) { return (last[player.identifier] || 0) === 0; });
   const head = outPlayer ? outPlayer.name + " went out" : "Nobody could play";
-  const took = game.players.filter(function (player) { return player !== outPlayer; })
+  const took = playersIn.filter(function (player) { return player !== outPlayer; })
     .map(function (player, index) { return player.name + (index ? " " : " takes ") + formatScore(last[player.identifier] || 0); }).join(", ");
   const ranked = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
   const first = ranked[0];
@@ -27862,7 +28232,7 @@ function renderResultBanner(game, view) {
     : game.rules.modeKey === "chips" ? winnerNames[0] + " is up " + formatScore(winners[0].score) + " chips" +
         (game.rules.moneyPerChip > 0 ? " (" + formatMoney(winners[0].score * game.rules.moneyPerChip) + ")" : "")
     : finalScoreLine(game, view) || winnerNames[0] + " wins with " + describeScoreWithUnit(game, winners[0].score);
-  document.getElementById("result-reason").textContent = (game.libraryKey === "oldMaid" ? oldMaidLossLine(game, view) : "") + view.finish.reason + " To fix a mistake, open Rounds and tap the round number.";
+  document.getElementById("result-reason").textContent = (game.libraryKey === "oldMaid" ? oldMaidLossLine(game, view) : "") + view.finish.reason + " To fix a mistake, open Rounds and tap the wrong score.";
   bannerElement.hidden = false;
 }
 
@@ -28135,6 +28505,48 @@ function renderEntryHintText() {
   }
 }
 
+/** Beside a player's total: what the last round did to it ("+12"), and what the number counts when it isn't points. */
+function lastRoundPointsHtml(game, view, player) {
+  const unit = game.rules.modeKey === "countdown" ? "left" : game.rules.modeKey === "phases" ? "pts" : "";
+  const lastRound = game.rounds[game.rounds.length - 1];
+  const change = lastRound && wasInRound(lastRound, player) ? formatSignedNumber(view.appliedPointsByRound[game.rounds.length - 1][player.identifier]) : "";
+  return (unit ? "<span>" + unit + "</span>" : "") + (change ? '<span class="entry-last" aria-label="last ' + getRoundWord(game) + " " + change + '">' + change + "</span>" : "");
+}
+
+/** A player's total, big enough to read across the table (a long one, 1,050,000, a little smaller so it fits). */
+function entryTotalHtml(game, view, player, total) {
+  const text = formatScore(total);
+  return '<span class="entry-total-line"><b class="entry-total' + (text.length > 6 ? " is-long" : "") + '" data-total-for="' + player.identifier + '" data-total-of="stack">' + text + "</b>" +
+    lastRoundPointsHtml(game, view, player) + "</span>";
+}
+
+/** The rounds so far as numbered buttons, then the one being played. The round whose scores are in the boxes is lit. */
+function renderRoundStrip(game, view) {
+  const strip = document.getElementById("round-strip");
+  strip.hidden = game.rounds.length === 0;
+  if (strip.hidden) { strip.innerHTML = ""; return; }
+  const word = getRoundWord(game);
+  const shownIndex = isEditing() ? entryFormState.editingRoundIndex : game.rounds.length;
+  strip.innerHTML = game.rounds.map(function (round, roundIndex) {
+    return '<button type="button" data-strip-round="' + roundIndex + '" aria-pressed="' + (roundIndex === shownIndex) + '" aria-label="' + (roundIndex === shownIndex ? "Changing " : "Change ") + word + " " + (roundIndex + 1) + '">' + (roundIndex + 1) + "</button>";
+  }).join("") + (view.isLocked ? "" : '<button type="button" data-strip-round="now" aria-pressed="' + !isEditing() + '" aria-label="The ' + word + ' being played now">' + (game.rounds.length + 1) + " now</button>");
+  const lit = strip.querySelector('[aria-pressed="true"]');
+  if (lit) strip.scrollLeft = lit.offsetLeft - strip.offsetLeft - (strip.clientWidth - lit.offsetWidth) / 2;
+}
+document.getElementById("round-strip").addEventListener("click", function (clickEvent) {
+  const chip = clickEvent.target.closest("[data-strip-round]");
+  if (!chip || !appState.game || chip.getAttribute("aria-pressed") === "true") return;
+  const wanted = chip.dataset.stripRound;
+  /* Moving on with a change typed saves it first; if it can't be saved, the card says what is missing and stays. */
+  if (editHasChanges()) {
+    entryFormState.tabAfterEdit = 0;
+    submitEntryForm();
+    if (isEditing()) return;
+  }
+  if (wanted === "now") { closeEditing(); renderPlayScreen(); }
+  else startEditingRound(Number(wanted));
+});
+
 /**
  * The entry card. One row per player: name, score going into this round,
  * +/− toggle and number box. In edit mode the same rows show the chosen round.
@@ -28148,7 +28560,7 @@ function renderEntryCard(game, view) {
   const roundIndex = editing ? entryFormState.editingRoundIndex : game.rounds.length;
   const scoresGoingIn = view.scoresBeforeRound[roundIndex];
   document.getElementById("entry-title").textContent = editing
-    ? "Fixing " + getRoundWord(game) + " " + (roundIndex + 1)
+    ? "Changing " + getRoundWord(game) + " " + (roundIndex + 1)
     : describeRoundNumber(game, view.currentRoundNumber);
   const isChipsGame = game.rules.modeKey === "chips";
   if (entryFormState.isRebuyEntry) document.getElementById("entry-title").textContent = editing ? "Fixing a chip purchase" : "Buy more chips";
@@ -28166,6 +28578,14 @@ function renderEntryCard(game, view) {
   document.getElementById("rebuy-button").hidden = !isChipsGame || editing || entryFormState.isRebuyEntry;
   document.getElementById("entry-goal").textContent = describeGoalLine(game, view);
   renderEntryHint();
+  renderRoundStrip(game, view);
+  /* 👑 on whoever leads (more than one when they are tied, none while everyone is level). */
+  const ranking = rankPlayers(game, view.standingsScoresByPlayer, view.phasesCompletedByPlayer);
+  const someoneLeads = !editing && game.rounds.length > 0 && ranking.some(function (entry) { return entry.rank > 1; });
+  const crownHtml = function (player) {
+    return someoneLeads && ranking.some(function (entry) { return entry.rank === 1 && entry.player === player; })
+      ? ' <span class="crown" role="img" aria-label="in the lead">👑</span>' : "";
+  };
 
   /* "Who won the hand?" / "Who went out?" */
   const entryStyle = getEntryStyle(game.rules);
@@ -28198,7 +28618,7 @@ function renderEntryCard(game, view) {
       const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
       return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
         ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
-        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + '</strong><span data-total-for="' + player.identifier + '" data-total-of="stack">' + escapeHtml(standing) + "</span>" +
+        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + crownHtml(player) + '</strong><span data-total-for="' + player.identifier + '" data-total-of="stack">' + escapeHtml(standing) + "</span>" +
           goalProgressBarHtml(game, scoresGoingIn[player.identifier]) + "</span>" +
         '<span class="pick-mark">' + mark + "</span></button>";
     }).join("");
@@ -28211,13 +28631,14 @@ function renderEntryCard(game, view) {
   const phasesGoingIn = view.phasesBeforeRound[roundIndex];
   document.getElementById("entry-rows").innerHTML = game.players.map(function (player) {
     const playerDraft = draft[player.identifier];
-    const isMissing = entryFormState.showMissing && parseTypedNumber(playerDraft.text) === null;
+    const isMissing = entryFormState.showMissing && !playerDraft.notInRound && parseTypedNumber(playerDraft.text) === null;
     const isLastBox = player.identifier === lastPlayerIdentifier;
 
     /* Under the name: the score going in. Phase 10 also shows which phase and what it needs. */
-    let nameDetailsHtml = '<span class="tabular"' + (isEditing() ? "" : ' data-total-for="' + player.identifier + '" data-total-of="stack"') + '>' + (isEditing() ? "Before this " + getRoundWord(game) + ": " : (game.rules.modeKey === "chips" ? "Stack " : "Score ")) +
-      formatScore(scoresGoingIn[player.identifier]) + "</span>" +
-      (isEditing() ? "" : goalProgressBarHtml(game, scoresGoingIn[player.identifier]));
+    let nameDetailsHtml = isEditing()
+      ? '<span class="entry-before">' + (playerDraft.notInRound ? "Joined after this " + getRoundWord(game) : "Before: " + formatScore(scoresGoingIn[player.identifier])) + "</span>"
+      : entryTotalHtml(game, view, player, scoresGoingIn[player.identifier]);
+    nameDetailsHtml += (isEditing() ? "" : goalProgressBarHtml(game, scoresGoingIn[player.identifier]));
     /* oneScorer: only the winner's box is open. outGetsZero: the player who went out is locked at 0. */
     const pickedScorer = draft.scorerChoice;
     const isLockedAtZero = (entryStyle === "oneScorer" && pickedScorer !== player.identifier)
@@ -28228,7 +28649,7 @@ function renderEntryCard(game, view) {
       const phasesDone = phasesGoingIn[player.identifier];
       const isAllDone = phasesDone >= phaseCountOf(game.rules);
       const phaseNumber = Math.min(phasesDone + 1, phaseCountOf(game.rules));
-      nameDetailsHtml = '<span class="tabular">' + formatScore(scoresGoingIn[player.identifier]) + " pts</span>" +
+      nameDetailsHtml = (isEditing() ? '<span class="entry-before">Before: ' + formatScore(scoresGoingIn[player.identifier]) + " pts</span>" : entryTotalHtml(game, view, player, scoresGoingIn[player.identifier])) +
         '<span class="phase-description">' + (isAllDone ? "Finished all " + phaseCountOf(game.rules) + " phases" : "Phase " + phaseNumber + ": " + PHASE_10_PHASES[phaseNumber - 1]) + "</span>";
       middleControlHtml = isAllDone
         ? '<span></span>'
@@ -28243,7 +28664,7 @@ function renderEntryCard(game, view) {
       '<div class="entry-row' + (isPhaseGame ? " has-phase" : "") + (isMissing && !isLockedAtZero ? " is-missing" : "") + (isLockedAtZero ? " is-locked-zero" : "") +
         (hasScorerPicker(entryStyle) && pickedScorer === player.identifier ? " is-scorer" : "") + '" style="--player-color:' + player.color + '">' +
         '<span class="color-bar"></span>' +
-        '<label class="entry-name" for="entry-points-' + player.identifier + '"><strong>' + escapeHtml(player.name) + "</strong>" +
+        '<label class="entry-name" for="entry-points-' + player.identifier + '"><strong>' + escapeHtml(player.name) + crownHtml(player) + "</strong>" +
           nameDetailsHtml +
           '<span class="needs-score">Needs a score</span></label>' +
         (isLockedAtZero && !isPhaseGame ? "<span></span>" : middleControlHtml) +
@@ -28281,13 +28702,16 @@ function renderRoundTable(game, view) {
       const clampedNote = appliedPoints !== typedPoints ? '<span class="clamped-note">of ' + formatSignedNumber(typedPoints) + "</span>" : "";
       const madePhase = game.rules.modeKey === "phases" && round.madePhaseByPlayer && round.madePhaseByPlayer[player.identifier];
       const phaseNote = madePhase ? '<span class="clamped-note">✓ phase ' + (view.phasesBeforeRound[roundIndex][player.identifier] + 1) + "</span>" : "";
-      return '<td class="' + (appliedPoints < 0 ? "points-negative" : "") + '">' + formatSignedNumber(appliedPoints) + clampedNote + phaseNote + "</td>";
+      const isIn = wasInRound(round, player);
+      return '<td class="' + (appliedPoints < 0 ? "points-negative" : "") + '"><button type="button" class="score-cell" data-round="' + roundIndex + '" data-cell-player="' + player.identifier +
+        '" aria-label="' + escapeHtml(player.name) + ", " + getRoundWord(game) + " " + (roundIndex + 1) + ": " + (isIn ? formatSignedNumber(appliedPoints) : "not in yet") + '. Tap to change">' +
+        (isIn ? formatSignedNumber(appliedPoints) + clampedNote + phaseNote : "–") + "</button></td>";
     }).join("");
     const isBeingEdited = entryFormState.editingRoundIndex === roundIndex;
     return (
       '<tr class="' + (isBeingEdited ? "is-being-edited" : "") + '">' +
-        '<td class="sticky-column"><button type="button" class="edit-round-button" data-round="' + roundIndex + '" aria-label="Fix round ' + (roundIndex + 1) + '">' +
-          (roundIndex + 1) + ' <span class="edit-word">' + (round.isRebuy ? "chips bought" : isBeingEdited ? "fixing" : "fix") + "</span></button></td>" +
+        '<td class="sticky-column"><button type="button" class="edit-round-button" data-round="' + roundIndex + '" aria-label="Change round ' + (roundIndex + 1) + '">' +
+          (roundIndex + 1) + ' <span class="edit-word">' + (round.isRebuy ? "chips bought" : isBeingEdited ? "changing" : "") + "</span></button></td>" +
         pointCells +
       "</tr>"
     );
@@ -28390,12 +28814,15 @@ function renderTrendChart(game, view) {
   }
   /* One line per player, with a dot on each round. */
   game.players.forEach(function (player) {
-    const points = totalsByStep.map(function (totals, stepIndex) {
-      return xForStep(stepIndex).toFixed(1) + "," + yForValue(totals[player.identifier]).toFixed(1);
+    /* Someone who joined part way: their line starts at the round they joined. */
+    const firstRound = game.rounds.findIndex(function (round) { return wasInRound(round, player); });
+    const firstStep = firstRound === -1 ? stepCount - 1 : firstRound;
+    const points = totalsByStep.slice(firstStep).map(function (totals, index) {
+      return xForStep(firstStep + index).toFixed(1) + "," + yForValue(totals[player.identifier]).toFixed(1);
     });
     parts.push('<polyline fill="none" stroke="' + player.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + points.join(" ") + '"></polyline>');
     totalsByStep.forEach(function (totals, stepIndex) {
-      if (stepIndex === 0) return;
+      if (stepIndex === 0 || stepIndex < firstStep) return;
       parts.push('<circle fill="' + player.color + '" r="' + (stepIndex === stepCount - 1 ? 4 : 2.5) + '" cx="' + xForStep(stepIndex).toFixed(1) + '" cy="' + yForValue(totals[player.identifier]).toFixed(1) + '"></circle>');
     });
   });
@@ -29533,7 +29960,7 @@ function undoLastRound() {
   resetNewRoundDraft();
   for (const player of game.players) {
     const points = removedRound.pointsByPlayer[player.identifier] || 0;
-    entryFormState.newRoundDraft[player.identifier].text = removedRound.isRebuy || points !== 0 || getEntryStyle(game.rules) === "numbers" ? String(Math.abs(points)) : "";
+    entryFormState.newRoundDraft[player.identifier].text = wasInRound(removedRound, player) && (removedRound.isRebuy || points !== 0 || getEntryStyle(game.rules) === "numbers") ? String(Math.abs(points)) : "";
     entryFormState.newRoundDraft[player.identifier].sign = points < 0 ? "minus" : "plus";
     entryFormState.newRoundDraft[player.identifier].picked = points > 0;
     entryFormState.newRoundDraft[player.identifier].madePhase = Boolean(removedRound.madePhaseByPlayer && removedRound.madePhaseByPlayer[player.identifier]);
@@ -29543,7 +29970,7 @@ function undoLastRound() {
     const scorer = game.players.find(function (player) { return (removedRound.pointsByPlayer[player.identifier] || 0) !== 0; });
     entryFormState.newRoundDraft.scorerChoice = scorer ? scorer.identifier : "nobody";
   } else if (style === "outGetsZero") {
-    const wentOut = game.players.find(function (player) { return (removedRound.pointsByPlayer[player.identifier] || 0) === 0; });
+    const wentOut = game.players.find(function (player) { return wasInRound(removedRound, player) && removedRound.pointsByPlayer[player.identifier] === 0; });
     entryFormState.newRoundDraft.scorerChoice = wentOut ? wentOut.identifier : null;
   }
   entryFormState.isRebuyEntry = Boolean(removedRound.isRebuy);
@@ -29838,9 +30265,10 @@ function countRoundsWonByPlayer(game, view) {
   game.rounds.forEach(function (round, roundIndex) {
     if (round.isRebuy) return;
     const points = view.appliedPointsByRound[roundIndex];
-    const values = game.players.map(function (player) { return points[player.identifier] || 0; });
+    const playersIn = game.players.filter(function (player) { return wasInRound(round, player); });
+    const values = playersIn.map(function (player) { return points[player.identifier] || 0; });
     const best = lowest ? Math.min.apply(null, values) : Math.max.apply(null, values);
-    const leaders = game.players.filter(function (player) { return (points[player.identifier] || 0) === best; });
+    const leaders = playersIn.filter(function (player) { return (points[player.identifier] || 0) === best; });
     if (leaders.length === 1) wins[leaders[0].identifier] += 1;
   });
   return wins;
@@ -30232,19 +30660,24 @@ document.getElementById("name-grid").addEventListener("click", function (clickEv
 document.getElementById("more-players-button").addEventListener("click", function () {
   const playerNames = appState.setup.playerNames;
   if (playerNames.length >= MAXIMUM_PLAYER_COUNT) return;
-  /* A name removed by "fewer players" comes back when the seat is added again. */
-  playerNames.push(namesRemovedFromSeats.length > 0 ? namesRemovedFromSeats.pop() : "");
+  playerNames.push("");
+  openColorPaletteSeat = null;
   syncAutomaticRules();
   saveState();
   renderPlayerNameInputs();
   if (setupStep !== "game") renderRuleFields();
+  document.getElementById("setup-player-name-" + (playerNames.length - 1)).focus();
 });
 
-document.getElementById("fewer-players-button").addEventListener("click", function () {
-  const playerNames = appState.setup.playerNames;
-  if (playerNames.length <= MINIMUM_PLAYER_COUNT) return;
-  namesRemovedFromSeats.push(playerNames.pop());
-  if (Array.isArray(appState.setup.playerColors)) appState.setup.playerColors.length = playerNames.length;
+/* ✕ beside a name takes that player out, whichever seat they are in. */
+document.getElementById("name-grid").addEventListener("click", function (clickEvent) {
+  const removeButton = clickEvent.target.closest("[data-remove-seat]");
+  const setup = appState.setup;
+  if (!removeButton || setup.playerNames.length <= MINIMUM_PLAYER_COUNT) return;
+  const seatIndex = Number(removeButton.dataset.removeSeat);
+  setup.playerNames.forEach(function (unusedName, seat) { getSetupSeatColor(seat); });   // everyone else keeps the color they had
+  setup.playerNames.splice(seatIndex, 1);
+  setup.playerColors.splice(seatIndex, 1);
   openColorPaletteSeat = null;
   syncAutomaticRules();
   saveState();
@@ -30481,8 +30914,10 @@ document.getElementById("cancel-edit-button").addEventListener("click", function
     entryFormState.isRebuyEntry = false;
     resetNewRoundDraft();
   }
+  const tabToShow = isEditing() ? entryFormState.tabAfterEdit || 0 : 0;
   closeEditing();
   renderPlayScreen();
+  showPlayTab(tabToShow);
 });
 
 /* "Who won the hand?": one tap opens the winner's box and sets everyone else to 0. Tapping again clears it. */
@@ -30542,9 +30977,12 @@ document.getElementById("end-game-button").addEventListener("click", function ()
 });
 
 document.getElementById("round-table").addEventListener("click", function (clickEvent) {
-  const editButton = clickEvent.target.closest(".edit-round-button");
+  const editButton = clickEvent.target.closest("[data-round]");
   if (!editButton) return;
-  startEditingRound(Number(editButton.dataset.round));
+  startEditingRound(Number(editButton.dataset.round), 1);
+  /* A tapped score puts the cursor in that player's box, with the number selected to type over. */
+  const box = document.getElementById("entry-points-" + editButton.dataset.cellPlayer);
+  if (box) box.focus();
 });
 
 /* New game goes to setup with the last players and rules filled in. The current game stays until a new one starts. */
@@ -31339,7 +31777,7 @@ function renderPlaySummary(game, view) {
   document.getElementById("play-summary").innerHTML = playSummaryHtml(game, view);
   /* On the scoring screen the same news is one line: "Alex leads · 7". */
   const leaderLine = document.getElementById("leader-line");
-  leaderLine.hidden = game.rounds.length === 0 || view.isLocked;
+  leaderLine.hidden = game.rounds.length === 0 || view.isLocked || isEditing();
   leaderLine.textContent = leaderLine.hidden ? "" : describeLeaderForStatus(game, view);
 }
 
@@ -31369,7 +31807,8 @@ function renderHandCheck() {
   const handTotal = game && game.libraryKey ? HAND_TOTALS[game.libraryKey] : null;
   if (!handTotal || getEntryStyle(game.rules) !== "numbers") { checkElement.hidden = true; return; }
   const draft = getActiveDraft();
-  const typed = game.players.map(function (player) {
+  const playersTyping = game.players.filter(function (player) { return !(draft[player.identifier] && draft[player.identifier].notInRound && draft[player.identifier].text === ""); });
+  const typed = playersTyping.map(function (player) {
     const playerDraft = draft[player.identifier];
     const value = playerDraft ? parseTypedNumber(playerDraft.text) : null;
     return value === null ? null : (playerDraft.sign === "minus" ? -value : value);
@@ -31380,8 +31819,8 @@ function renderHandCheck() {
   const shotTheMoon = zeroCount === 1 && typed.every(function (value) { return value === 0 || value === handTotal; });
   /* House Rules round 20: a moon shot shows 0 for the shooter and 26 for everyone else, never +26 for the shooter.
      One player typed with all 26 and the rest 0 is that shot written the other way round: offer to turn it. */
-  const allTakenBy = game.players.length >= 3 && typed.filter(function (value) { return value === handTotal; }).length === 1 && zeroCount === typed.length - 1
-    ? game.players[typed.indexOf(handTotal)] : null;
+  const allTakenBy = playersTyping.length >= 3 && typed.filter(function (value) { return value === handTotal; }).length === 1 && zeroCount === typed.length - 1
+    ? playersTyping[typed.indexOf(handTotal)] : null;
   if (allTakenBy) {
     checkElement.innerHTML = '<span class="pill caution">Moon</span><p>' + escapeHtml(allTakenBy.name) + ' took all <span class="mono">' + handTotal +
       "</span>: that's shooting the moon, so " + escapeHtml(allTakenBy.name) + ' scores <span class="mono">0</span> and everyone else <span class="mono">' + handTotal + "</span>.</p>" +
@@ -31405,6 +31844,7 @@ document.getElementById("hand-check").addEventListener("click", function (clickE
     const handTotal = HAND_TOTALS[appState.game.libraryKey];
     const draft = getActiveDraft();
     appState.game.players.forEach(function (player) {
+      if (draft[player.identifier].notInRound && draft[player.identifier].text === "") return;
       draft[player.identifier].text = String(player.identifier === shooter ? 0 : handTotal);
       draft[player.identifier].sign = "plus";
     });
@@ -31443,7 +31883,7 @@ function renderPlaySections(game, view) {
     : ranked.map(function (entry) { return entry.player.name + " " + (game.rules.modeKey === "chips" ? formatSignedNumber(entry.score) : formatGameScore(game, entry.score)); }).join(" · ");
   const rows = [
     ["2", "Standings", standingsText],
-    ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : "See every " + getRoundWord(game) + ", or fix a wrong score"],
+    ["1", capitalize(getRoundWord(game)) + "s", game.rounds.length === 0 ? "None saved yet" : "See every " + getRoundWord(game) + ", and tap a score to change it"],
     ["3", "Rules", "How to play " + (game.name || "this game")]
   ];
   /* Before the first round: a who-goes-first mini game, as House Rules plays at the start of every game. */
@@ -31475,6 +31915,7 @@ function goBackInsideApp() {
   if (backFromRateSheet()) return true;
   if (document.getElementById("finish-show")) { document.getElementById("finish-show").click(); return true; }
   if (!document.getElementById("player-sheet").hidden) { closePlayerSheet(); return true; }
+  if (!document.getElementById("players-sheet").hidden) { closePlayersSheet(); return true; }
   if (!document.getElementById("report-sheet").hidden) { closeReportSheet(); return true; }
   if (!document.getElementById("games-sheet").hidden) { closeGamesSheet(); return true; }
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
@@ -31485,7 +31926,7 @@ function goBackInsideApp() {
   if (placeOnTop) { placeOnTop = ""; renderEverything(); window.scrollTo(0, 0); return true; }
   const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
   if (isOnPlayScreen) {
-    if (isEditing()) { closeEditing(); renderPlayScreen(); return true; }
+    if (isEditing()) { document.getElementById("cancel-edit-button").click(); return true; }
     if (activePlayTab !== 0) { showPlayTab(0); return true; }
     openSetupScreen();
     return true;
