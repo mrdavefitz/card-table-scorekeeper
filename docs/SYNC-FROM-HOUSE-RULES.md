@@ -88,3 +88,11 @@ show as "N games in all". A grown-up game never shows its name to a kid who can'
 Scorekeeper: tap a name on the play-screen leaderboard or a game's leaderboard. No accounts or pictures, so the
 picture is the player's color with their initial, and the numbers come from finished games kept on that phone, matched
 by name.
+
+## Game debrief (Dec 24)
+Dave: "pop up a debrief at the end of the game, even if they decide to quit ... report bugs, request changes, and give a
+rating out of 5 stars ... half stars. And make them explain why. They can skip it, but recommend that they don't."
+Same sheet in both apps: stars in halves, a required why, Something broke, Change something, Skip. Here it comes after the
+winner screen, after deleting an unfinished game played in the last 6 hours, and after leaving a "Play on this phone" game
+part way; once per game. Answers stay on the phone, so the thank-you offers Send to Dave (the phone's share sheet, or copy).
+No accounts here, so House Rules' switch per person (Robbie is off there) has no match; Settings › Game debrief is per phone.

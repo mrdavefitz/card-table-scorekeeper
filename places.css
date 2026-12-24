@@ -56,7 +56,7 @@
 .back-word, .chip-button, .setup-hero button, .games-switch, .show-all-saved-button, .saved-games-header button, .result-banner button:not(.primary),
 .entry-actions button:not(.primary), .entry-hint .hint-chip, .word-check-button, .play-on-phone-button, .undo-bar button, .rules-sheet-header button,
 .finish-actions button:not(.primary), .report-open, .install-actions button:not(.primary), .confirm-row button:not(.danger), .delete-saved-button,
-#game-card .chosen-actions button, #game-card #change-game-button, .stepper button, .rate-buttons button:not(.primary), .anom button, .table-tool-button, .rate-send {
+#game-card .chosen-actions button, #game-card #change-game-button, .stepper button, .rate-tell:not(.is-on), .anom button, .table-tool-button, .rate-send {
   background: var(--tint); color: var(--text-primary); font-weight: 600; }
 .games-switch { background: var(--tint); }
 .undo-bar button { min-height: 44px; }
@@ -85,8 +85,8 @@
 .season-switch button[aria-pressed="true"] { background: var(--season-color, var(--accent)); box-shadow: none; }
 .table-tool-choice-row > .table-tool-button[aria-pressed="true"]::before, .season-switch button[aria-pressed="true"]::before { content: "✓"; margin-right: 4px; }
 /* One tap that picks: the same edge as any other choice. */
-.picker-choice, .pick-row, .rate-number, .rate-face, .rate-chip, .callout-tag, .mode-option, .report-kinds button, .phase-toggle, .sign-toggle { box-shadow: inset 0 0 0 1.5px var(--control-line); }
-.rate-number:not(.is-on), .rate-chip:not(.is-on), .mode-option:not([aria-checked="true"]) { background: var(--surface); }
+.picker-choice, .pick-row, .rate-chip, .callout-tag, .mode-option, .report-kinds button, .phase-toggle, .sign-toggle { box-shadow: inset 0 0 0 1.5px var(--control-line); }
+.rate-chip:not(.is-on), .mode-option:not([aria-checked="true"]) { background: var(--surface); }
 /* Two switches that each go on or off by themselves, not one choice of two. */
 .ease-toggles { gap: 8px; padding: 0; background: none; box-shadow: none; }
 .ease-toggles button { box-shadow: inset 0 0 0 1.5px var(--control-line); background: var(--surface); }
