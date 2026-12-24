@@ -31644,7 +31644,7 @@ function renderGamesSwitch() {
   button.hidden = others.length === 0;
   if (!others.length) { button.innerHTML = ""; return; }
   button.setAttribute("aria-label", "Your other games: " + others.length);
-  button.innerHTML = '<span class="switch-stack">' + others.slice(0, 2).map(smallGameBadgeHtml).join("") + "</span>" + others.length + (others.length === 1 ? " other game" : " other games");
+  button.innerHTML = '<span class="switch-stack">' + others.slice(0, 2).map(smallGameBadgeHtml).join("") + "</span>" + '<span class="switch-plus">+</span>' + others.length + '<span class="switch-words">' + (others.length === 1 ? " other game" : " other games") + "</span>";
 }
 function renderGamesSheet() {
   const games = getGamesInProgress();

@@ -227,3 +227,8 @@
   .entry-row:not(.has-phase) { grid-template-columns: 6px minmax(0, 1fr) 44px 72px; gap: 8px; }
   .entry-row .sign-toggle { min-width: 44px; }
 }
+/* Players and the other games share the title's line on a phone, so a long game name keeps its room. */
+.hero-buttons { flex: none; max-width: 100%; }
+@media (max-width: 599px) { .switch-words { display: none; } }
+@media (min-width: 600px) { .switch-plus { display: none; } }
+@media (max-width: 359px) { #play-hero .hero-top { flex-wrap: wrap; } #play-hero .hero-top > :first-child { flex: 1 1 140px !important; } }
