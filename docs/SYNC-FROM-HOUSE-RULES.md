@@ -96,3 +96,15 @@ Same sheet in both apps: stars in halves, a required why, Something broke, Chang
 winner screen, after deleting an unfinished game played in the last 6 hours, and after leaving a "Play on this phone" game
 part way; once per game. Answers stay on the phone, so the thank-you offers Send to Dave (the phone's share sheet, or copy).
 No accounts here, so House Rules' switch per person (Robbie is off there) has no match; Settings › Game debrief is per phone.
+
+## Talk to type (Dec 24)
+Dave: "the kids need to have the voice to text option because some kids are really bad at typing ... bad at spelling, and some
+kids are just too lazy to add any detail." One file, `voice-type.js`, word for word the same in both apps: a mic on every box
+people write in. Change it in one, copy it to the other.
+House Rules: the debrief's why, Something broke and Change something, Tell Dave, the kind deed, room chat, Secret Face's own
+question, family questions and answers, nicknames, room, table, deck and tournament names, gift and prize notes, game searches.
+Scorekeeper: the debrief's three boxes, Tell Dave, the game search and the game's name.
+No mic on purpose: PINs, keys, sign-in names (exact spelling) and word-game answers (saying the secret word gives it away).
+Android, Chrome and Edge listen in the app. iPhone and iPad open the keyboard and point at its own mic: WebKit bugs 225298 (no
+recognition in Home Screen apps) and 321436 (deaf after the first go on iOS 27).
+Checks: `scripts/playtest/talk-check.mjs` here in House Rules, `scripts/talk-check.mjs` in the scorekeeper (in its CI).
