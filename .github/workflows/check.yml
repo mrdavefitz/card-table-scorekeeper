@@ -28,3 +28,5 @@ jobs:
         run: node scripts/walk-jobs.mjs
       - name: The game debrief comes up, and only when it should
         run: node scripts/debrief-check.mjs
+      - name: Talk to type fills the boxes
+        run: node scripts/talk-check.mjs

@@ -1588,7 +1588,7 @@
           <div class="finder-bar">
             <div class="search-field">
               <span class="search-icon" aria-hidden="true"></span>
-              <input id="game-search-input" type="search" placeholder="Search games" autocomplete="off" enterkeyhint="search" aria-label="Search games">
+              <span class="vt-w" data-mic="game-search-input" data-small><input id="game-search-input" type="search" placeholder="Search games" autocomplete="off" enterkeyhint="search" aria-label="Search games"></span>
             </div>
             <!-- How many are playing? Shows only games that work for that many (and sets the number of seats). -->
             <label id="player-count-chips" class="player-pill"><span class="player-pill-icon" aria-hidden="true"></span><select id="player-count-select" aria-label="How many players"></select></label>
@@ -1633,7 +1633,7 @@
           <div id="rules-card"><div id="rule-fields" class="rule-fields"></div></div>
           <div class="field">
             <label class="section-label" for="game-name-input">Name this game (optional)</label>
-            <input id="game-name-input" type="text" maxlength="40" autocomplete="off">
+            <span class="vt-w" data-mic="game-name-input" data-small><input id="game-name-input" type="text" maxlength="40" autocomplete="off"></span>
           </div>
         </div>
       </div>
@@ -1930,7 +1930,7 @@
       <button type="button" data-report-kind="game" aria-pressed="false"><span aria-hidden="true">🎲</span>A game idea</button>
     </div>
     <label class="section-label" for="report-text" id="report-question">What happened?</label>
-    <textarea id="report-text" rows="5" placeholder="The Next round button did nothing"></textarea>
+    <span class="vt-w" data-mic="report-text"><textarea id="report-text" rows="5" placeholder="The Next round button did nothing"></textarea></span>
     <div class="report-sent-with">Sent with it: <span id="report-context" class="mono"></span></div>
     <button id="report-copy" type="button" class="primary report-wide"><span aria-hidden="true">📋</span> Copy for Dave</button>
     <button id="report-github" type="button" class="report-wide"><span aria-hidden="true">🐙</span> Open GitHub</button>
@@ -1967,6 +1967,7 @@
 <script src="first-pick.js"></script>
 <script src="hype.js"></script>
 <script src="one-primary.js"></script>
+<script src="voice-type.js"></script>
 <script src="season.js"></script>
 <script src="bingo-caller.js"></script>
 <script src="table-tools.js"></script>
@@ -30070,6 +30071,8 @@ function renderEverything() {
 
 /* ---------- Game picker events ---------- */
 
+/* Talk to type (voice-type.js, shared with House Rules): the boxes written in the page get their mic here. */
+document.querySelectorAll("[data-mic]").forEach(function (wrap) { wrap.insertAdjacentHTML("beforeend", VoiceType.btn(wrap.dataset.mic, { small: "small" in wrap.dataset })); });
 document.getElementById("game-search-input").addEventListener("input", renderGameList);
 
 /* Enter / Search on the keyboard picks the top match. */
@@ -30879,7 +30882,7 @@ function renderRateSheet() {
     rateShownAt = Date.now();
   }
   const scrolledTo = fresh ? 0 : sheet.querySelector(".rate-card").scrollTop;
-  const box = function (name, labelId, placeholder) { return '<label class="rate-comment"><textarea id="rate-' + name + '" data-rate-box="' + name + '" rows="2" aria-labelledby="' + labelId + '" placeholder="' + placeholder + '">' + escapeHtml(draft[name]) + "</textarea></label>"; };
+  const box = function (name, labelId, placeholder) { return '<label class="rate-comment vt-w"><textarea id="rate-' + name + '" data-rate-box="' + name + '" rows="2" aria-labelledby="' + labelId + '" placeholder="' + placeholder + '">' + escapeHtml(draft[name]) + "</textarea>" + VoiceType.btn("rate-" + name) + "</label>"; };
   const tell = function (name, icon, label) { return '<button type="button" class="rate-tell' + (draft[name + "Open"] ? " is-on" : "") + '" data-rate="tell" data-value="' + name + '" aria-expanded="' + draft[name + "Open"] + '"><span aria-hidden="true">' + icon + "</span><span>" + label + "</span></button>"; };
   const missing = rateMissing(draft);
   sheet.innerHTML =
