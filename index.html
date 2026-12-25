@@ -30162,7 +30162,7 @@ const GAME_CARD_LOOKUP = {
       {"name": "Jacks, queens and kings", "short": "10 points each", "count": "4 of each in each deck", "art": {"face": "K", "color": "red", "icon": "burst", "faces": ["J", "Q", "K"]}, "does": "Good in sets and runs, expensive to be stuck with.", 
         "when": [["Left in your hand", "10 points each. Throw away the ones that don't fit early."], ["10, jack, queen", "A run, if they're one suit."], ["A jack and a queen", "Not a pair. Sets need the same rank."]], "worth": "10 each."}, 
       {"name": "The first face-up card", "short": "Take it or leave it", "count": "1 each hand", "art": {"face": "?", "color": "green", "icon": "eye"}, "does": "The player who didn't deal may take it. If they pass, the dealer may.", 
-        "when": [["Both pass", "The non-dealer draws from the stock."], ["You take it", "Throw away a different card, not the same one."], ["Oklahoma Gin", "It sets the highest deadwood you can knock with. A face card means 10, an ace means 1. A spade doubles the hand."]]}]}, 
+        "when": [["Both pass", "The non-dealer draws from the stock."], ["You take it", "Throw away a different card, not the same one."], ["Oklahoma Gin", "It sets the highest deadwood you can knock with. A face card means 10, an ace means 1. A spade doubles the hand."], ["Oklahoma Gin and it's an ace", "Some groups say you can only go out with gin. Agree first."]]}]}, 
     {"group": "Ways to end the hand", "cards": [
       {"name": "Knock", "short": "10 points or less", "count": "Your deadwood", "art": {"face": "10", "color": "gold", "icon": "hand"}, "does": "After you draw, throw one card face down and lay out your hand.", 
         "when": [["The other player", "They lay out their melds and may add spare cards to yours."], ["They have less than you, or the same", "That's an undercut: they score the difference plus 10."], ["Can you add cards to their melds", "No, the knocker never does."], ["Do you have to knock", "No. You can wait for gin."]], "worth": "The difference between your deadwood."}, 
@@ -30231,7 +30231,7 @@ const GAME_CARD_LOOKUP = {
       {"name": "Jacks, queens and kings", "short": "10 points each", "count": "4 of each in each deck", "art": {"face": "K", "color": "red", "icon": "burst", "faces": ["J", "Q", "K"]}, "does": "Good in sets and runs, expensive to be stuck with.", 
         "when": [["Left in your hand", "10 points each. They make it risky to drop."], ["10, jack, queen", "A run, if they're one suit."], ["A jack and a queen", "Not a pair. Sets need the same rank."]], "worth": "10 each."}, 
       {"name": "49 or 50 from the deal", "short": "Win right away", "count": "Your first 5 cards", "art": {"face": "50", "color": "purple", "icon": "crown"}, "does": "Show your hand before anyone plays. That's a tonk.", 
-        "when": [["What you win", "Double from everyone."], ["Two players have it", "The rules don't say here. Agree first."]], "worth": "2 from each player."}, 
+        "when": [["What you win", "Double from everyone."], ["Two players have it", "It's a draw. Nobody pays, and the next player deals."]], "worth": "2 from each player."}, 
       {"name": "Tonk", "short": "Your last card goes on the table", "count": "0 cards left", "art": {"face": "0", "color": "gold", "icon": "medal"}, "does": "Go out by laying down a spread or adding your last cards to one.", 
         "when": [["You go out by throwing your last card away", "That's an ordinary win: 1 from each player."]], "worth": "2 from each player."}, 
       {"name": "Hit", "short": "Add to any spread", "count": "Any card that fits", "art": {"face": "Q", "color": "orange", "icon": "plus"}, "does": "Add a card to any spread on the table, yours or theirs.", 
@@ -30279,13 +30279,13 @@ const GAME_CARD_LOOKUP = {
         "when": [["The same five in another suit", "Not a run. Only the marriage counts."]], "worth": "150.", 
         "show": {"rows": [{"who": "Trump ♥", "cards": [{"face": "A♥"}, {"face": "10♥"}, {"face": "K♥"}, {"face": "Q♥"}, {"face": "J♥"}]}], "result": "150 points"}}, 
       {"name": "One in every suit", "short": "Aces, kings, queens or jacks", "count": "4 cards", "art": {"face": "4", "color": "blue", "icon": "fan"}, "does": "The same rank in all four suits.", 
-        "when": [["Aces", "100."], ["Kings", "80."], ["Queens", "60."], ["Jacks", "40."], ["Two the same suit", "It doesn't count. You need all four."]], "worth": "100, 80, 60 or 40."}]}],
+        "when": [["Aces", "100."], ["Kings", "80."], ["Queens", "60."], ["Jacks", "40."], ["Two the same suit", "It doesn't count. You need all four."], ["You have all eight", "Many groups count ten times as much, like 1,000 for aces. Agree first."]], "worth": "100, 80, 60 or 40."}]}],
   "pitch": [
     {"group": "Trump cards", "cards": [
       {"name": "The highest trump", "short": "High: 1 point", "count": "1 each hand", "art": {"face": "A", "color": "red", "icon": "crown"}, "does": "Whoever was dealt the highest trump in play gets a point.", 
         "when": [["Nobody was dealt the ace", "The highest one that was dealt counts."], ["Can you lose it", "No."]], "worth": "1."}, 
       {"name": "The lowest trump", "short": "Low: 1 point", "count": "1 each hand", "art": {"face": "2", "color": "sky", "icon": "medal"}, "does": "Whoever was dealt the lowest trump in play gets a point.", 
-        "when": [["Someone else wins it in a trick", "The point stays with the player who was dealt it."], ["Nobody was dealt the 2", "The lowest one that was dealt counts."], ["There's only one trump in play", "It's both the highest and the lowest: 2 points."]], "worth": "1."}, 
+        "when": [["Someone else wins it in a trick", "The point stays with the player who was dealt it. Some groups give it to the winner instead."], ["Nobody was dealt the 2", "The lowest one that was dealt counts."], ["There's only one trump in play", "It's both the highest and the lowest: 2 points."]], "worth": "1."}, 
       {"name": "Jack of trump", "short": "1 point to whoever wins it", "count": "1 in the deck", "art": {"face": "J", "color": "orange", "icon": "swords"}, "does": "The player who wins the trick it's in gets the point.", 
         "when": [["You were dealt it", "Play it when you can win the trick with it."], ["Nobody was dealt it", "No jack point this hand."], ["A higher trump falls on it", "They get the point."]], "worth": "1."}]}, 
     {"group": "The Game point", "cards": [
