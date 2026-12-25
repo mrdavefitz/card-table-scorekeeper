@@ -2413,6 +2413,10 @@ const GAME_LIBRARY = {
   flip7: { title: "Flip 7", aliases: ["flip seven", "flip7"],
     settings: { modeKey: "target", targetScore: 200 },
     note: "A bust scores 0 for that round." },
+  flip7Vengeance: { title: "Flip 7 With a Vengeance", aliases: ["flip seven with a vengeance", "flip7 vengeance", "flip 7 vengeance", "flip 7 brutal mode", "flip 7 sequel"],
+    settings: { modeKey: "target", targetScore: 200 },
+    summary: "Minus cards and ÷2 · first to 200",
+    note: "Halve first (÷2, rounded down), then take off the minus cards. A round never goes below 0. Playing Brutal Mode? It can: switch +/− to −." },
   ginRummy: { title: "Gin Rummy", aliases: ["gin"],
     settings: { modeKey: "target", targetScore: 100 },
     /* House Rules round 19: a 50-point short game. House Rules PR 398 (Dec 10): a stopwatch put 50 points at about
@@ -4107,7 +4111,7 @@ const GAME_CATEGORIES = [
       "whist", "bidWhist", "casino", "president", "spiteAndMalice", "rummy", "cheat",
       "screwYourNeighbor", "ninetyNine", "goBoom", "myShipSails", "knockoutWhist", "nines", "fourOfAKindRace", "briscola", "scopa", "palace", "threeThirteen", "michigan", "callBreak", "tienLen"] },
   { key: "boxed-cards", label: "Card games in a box", description: "Games with their own special deck",
-    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "elimino", "fiveCrowns", "flip7", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
+    gameKeys: ["cabo", "coverYourAssets", "dutchBlitz", "elimino", "fiveCrowns", "flip7", "flip7Vengeance", "lostCities", "loveLetter", "milleBornes", "noThanks", "patternHunt", "phase10", "playNine", "racko", "rage", "rook", "sixNimmt", "skipBo", "skullKing", "skyjo", "sleepingQueens", "sushiGo", "uno", "wizard", "colorClash", "colorClashDare", "tenSteps", "flipStreak", "mainStreetDeal"] },
   { key: "word", label: "Word games", description: "Letters, words and talking",
     gameKeys: ["bananagrams", "boggle", "hangman", "letterLock", "quiddler", "scattergories", "scrabble", "secretFace", "taboo", "upwords", "wordGrid", "wordWheel", "littleStack", "tallTowers"] },
   { key: "tiles", label: "Tiles and dominoes", description: "Number, color and domino tiles",
@@ -4138,7 +4142,7 @@ const GAME_PLAYER_RANGES = {
   azul: [2, 4], backgammon: [2, 2], littleStack: [2, 4], tallTowers: [2, 4], bingo: [2, 99], cheat: [2, 10], familyTrivia: [2, 8], closestGuess: [2, 8], colorFlood: [2, 4], echo: [2, 6], patternHunt: [2, 6], wordGrid: [2, 6], bananagrams: [2, 8], bigTwo: [2, 4], boggle: [2, 99], bunco: [2, 99], cabo: [2, 4], canasta: [2, 6],
   carcassonne: [2, 5], catan: [3, 6], chess: [2, 2], connectFour: [2, 2], cornhole: [2, 4], coverYourAssets: [2, 6], crazyEights: [2, 8],
   cribbage: [2, 4], darts301: [2, 99], darts501: [2, 99], dominoesAllFives: [2, 4], dotsAndBoxes: [2, 4], dutchBlitz: [2, 8],
-  euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
+  euchre: [4, 4], farkle: [2, 99], fiveCrowns: [2, 7], fiveHundred: [2, 6], flip7: [3, 18], flip7Vengeance: [3, 18], ginRummy: [2, 2], goFish: [2, 99],
   golf: [2, 6], fairway: [2, 6], summit: [2, 6], handAndFoot: [4, 6], hearts: [3, 6], kingsCorner: [2, 6], liverpoolRummy: [3, 8], lostCities: [2, 2],
   loveLetter: [2, 6], mancala: [2, 2], mexicanTrain: [2, 8], milleBornes: [2, 6], nertz: [2, 8], noThanks: [3, 7],
   ohHell: [3, 7], phase10: [2, 6], pinochle: [4, 4], pitch: [2, 7], playNine: [2, 6], quiddler: [1, 8], qwirkle: [2, 4],
@@ -4282,6 +4286,7 @@ const GAME_ROUND_ENTRY = {
   fiveCrowns: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others add cards left: face value, J 11, Q 12, K 13, wild 20, joker 50." },
   fiveHundred: { pattern: "teams", roundHint: "Bidders: type the bid's value, or switch +/− to − if set. Other team: 10 per trick won." },
   flip7: { pattern: "everyone", roundHint: "Type each player's cards: number total (×2 if held), plus modifiers, plus 15 for Flip 7. Bust: 0." },
+  flip7Vengeance: { pattern: "everyone", roundHint: "Add the number cards, halve if ÷2 (round down), take off the minus cards (not below 0), then add 15 for Flip 7. Bust, or The Zero without Flip 7: 0. Brutal Mode can go below 0: switch +/− to −." },
   ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." },
   goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). A book is all 4 of one card, like four 7s. The books add up to 13." },
   golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −. Four-card Golf: 2s count 2 and pairs don't cancel." },
@@ -4492,7 +4497,7 @@ function getGameBadgeText(title) {
 }
 
 /* Badge text for titles whose automatic badge would match another game's. */
-const BADGE_TEXT_OVERRIDES = { "Cabo": "Cb", "Racko": "Rk", "Rage": "Rg", "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc",
+const BADGE_TEXT_OVERRIDES = { "Flip 7 With a Vengeance": "F7V", "Cabo": "Cb", "Racko": "Rk", "Rage": "Rg", "Pitch": "Pt", "Skyjo": "Sj", "Swoop": "Sw", "Skull King": "SK", "Scrabble": "Sc",
   "Carcassonne": "Cc", "Catan": "Ct", "Splendor": "Sl", "Yahtzee": "Yz", "Scattergories": "Sg",
   "Speed": "Spd", "California Speed": "CSp", "Spit": "Spt", "Spoons": "Spn", "Slapjack": "Slp", "Casino": "Cs", "Rummy (basic)": "Rmy", "Spite and Malice": "S&M" };
 
@@ -4997,6 +5002,32 @@ const GAME_RULES = {
       "Add up your number cards. If you have ×2, double that sum. Then add any +2 to +10 cards.",
       "Flip 7 (seven different numbers) adds 15 more.",
       "A bust scores 0 for the round, modifiers included."
+    ],
+    end: "When someone reaches 200 at the end of a round, the game ends and the highest total wins."
+  },
+  /* From The Op's printed rulebook for Flip 7: With a Vengeance. It gives no tie-breaker. */
+  flip7Vengeance: {
+    players: "3 or more players (up to 18 with one deck).",
+    needs: "A Flip 7 With a Vengeance deck (108 cards): number cards 0 to 13 (thirteen 13s, twelve 12s, down to one 1 and one 0), 10 action cards and 6 modifier cards.",
+    goal: "Push your luck: collect number cards without getting the same number twice, and wreck everyone else's.",
+    play: [
+      "Pick a dealer. The dealer deals one card face up to each player, starting on their left. If an action card comes up, use it right away, then keep dealing.",
+      "Then go around the table. Each player still in the round says “hit” (take another card) or “stay” (turn your leftmost card sideways and stop taking cards). Your cards can still be stolen, swapped or discarded after you stay.",
+      "Get a number you already have and you bust: turn your cards face down. You are out of the round and score nothing.",
+      "Special numbers. The Zero: your round is worth 0 unless you Flip 7, so you must keep hitting. Unlucky 7: throw away all your other number and modifier cards and keep only this 7; it can't bust you. Lucky 13: you may hold a second 13; a third one busts you.",
+      "Modifier cards (−2, −4, −6, −8, −10 and ÷2): give each one to any player who hasn't busted. They never bust anyone and don't count toward Flip 7.",
+      "Action cards: use each one right away on any player who hasn't busted, yourself included, even if they stayed. Just One More: they take one more card, then must stay. Flip Four: they take the next four cards, stopping if they bust or Flip 7.",
+      "Swap: trade any two face-up cards between two players. Steal: take any face-up card for yourself. Discard: make a player throw away one card you choose.",
+      "The round ends when everyone has stayed or busted, or right away when someone has seven number cards without busting (a Flip 7).",
+      "Set the used cards aside. The next player to the left deals from the rest of the deck. When the deck runs out, shuffle the set-aside cards into a new deck."
+    ],
+    scoring: [
+      "Add up your number cards. Two 13s with Lucky 13 both count.",
+      "If you have ÷2, halve that sum and round down. Then take off any −2 to −10 cards. The score can't go below 0.",
+      "Flip 7 adds 15 more, last of all.",
+      "The Zero makes your round 0, unless you Flip 7: then your other cards and the 15 count as usual.",
+      "A bust scores 0 for the round.",
+      "Brutal Mode (optional): a round can go below 0, so switch +/− to − for that player. Modifiers can go to busted players too. Whoever Flips 7 either adds 15 or takes 15 off another player: take it off that player's points for the round."
     ],
     end: "When someone reaches 200 at the end of a round, the game ends and the highest total wins."
   },
@@ -13313,6 +13344,57 @@ const GAME_EXAMPLES = {
         "Cy: 30 + 15 = 45; the round ends at once"
       ],
       "result": "Ann 48 · Ben 0 · Cy 45"
+    }
+  ],
+  flip7Vengeance: [
+    {
+      title: "÷2, minus cards and a Flip 7",
+      hands: [
+        { who: "Ann stays", total: "11", groups: [
+            { faces: [{ face: "8", ink: "green" }, { face: "11", ink: "blue" }, { face: "12", ink: "purple" }], label: "Numbers", counts: true, sum: "8 + 11 + 12 = 31" },
+            { faces: [{ face: "÷2", tone: "red" }], label: "Halve first, round down", counts: true, sum: "31 ÷ 2 = 15" },
+            { faces: [{ face: "−4", tone: "red" }], label: "Then take off", counts: true, sum: "−4" }
+        ] },
+        { who: "Ben stays", total: "0", groups: [
+            { faces: [{ face: "5", ink: "green" }, { face: "6", ink: "purple" }], label: "Numbers", counts: true, sum: "5 + 6 = 11" },
+            { faces: [{ face: "−2", tone: "red" }, { face: "−10", tone: "red" }], label: "Take off", counts: true, sum: "11 − 12, so 0" }
+        ] },
+        { who: "Cy: Flip 7", total: "53", groups: [
+            { faces: ["0", { face: "1", ink: "red" }, { face: "3", ink: "red" }, { face: "4", ink: "blue" }, { face: "8", ink: "green" }, { face: "10", ink: "red" }, { face: "12", ink: "purple" }], label: "Seven numbers", counts: true, sum: "38" },
+            { faces: [], label: "Flip 7 bonus", counts: true, sum: "+15" }
+        ] },
+        { who: "Dee has The Zero", total: "0", groups: [
+            { faces: ["0", { face: "9", ink: "gold" }, { face: "13", ink: "gold" }], label: "No Flip 7, so nothing counts" }
+        ] }
+      ],
+      math: [
+        "Ann: 31 ÷ 2 = 15, then 15 − 4 = 11",
+        "Ben: 11 − 12 is below 0, so 0",
+        "Cy: 38 + 15 = 53; The Zero is fine with a Flip 7",
+        "Dee: The Zero without a Flip 7, 0"
+      ],
+      result: "Ann 11 · Ben 0 · Cy 53 · Dee 0"
+    },
+    {
+      title: "The same round in Brutal Mode",
+      hands: [
+        { who: "Cy: Flip 7", total: "38", groups: [
+            { faces: ["0", { face: "1", ink: "red" }, { face: "3", ink: "red" }, { face: "4", ink: "blue" }, { face: "8", ink: "green" }, { face: "10", ink: "red" }, { face: "12", ink: "purple" }], label: "Takes 15 off Ann instead", counts: true, sum: "38" }
+        ] },
+        { who: "Ann", total: "−4", groups: [
+            { faces: [], label: "Cards", counts: true, sum: "11" },
+            { faces: [], label: "Hit by the Flip 7", counts: true, sum: "−15" }
+        ] },
+        { who: "Ben", total: "−1", groups: [
+            { faces: [{ face: "5", ink: "green" }, { face: "6", ink: "purple" }], label: "Numbers", counts: true, sum: "11" },
+            { faces: [{ face: "−2", tone: "red" }, { face: "−10", tone: "red" }], label: "Can go below 0", counts: true, sum: "−12" }
+        ] }
+      ],
+      math: [
+        "Ann: 11 − 15 = −4",
+        "Ben: 11 − 12 = −1"
+      ],
+      result: "Ann −4 · Ben −1 · Cy 38 · Dee 0"
     }
   ],
   ginRummy: [
@@ -22546,6 +22628,31 @@ const GAME_EXPLAINERS = {
       { faces: [{ face: "9", ink: "gold" }, { face: "4", ink: "blue" }, { face: "+4", tone: "gold" }], points: "9 + 4, then +4 = 17" },
       { faces: ["0", { face: "3", ink: "red" }, { face: "5", ink: "green" }, "…", { face: "11", ink: "blue" }], points: "Flip 7: +15" },
       { faces: [{ face: "7", ink: "red" }, { face: "7", ink: "red" }], points: "Twice: bust, 0" }
+    ]
+  },
+  flip7Vengeance: {
+    deck: [{ face: "7", ink: "red" }, { face: "9", ink: "gold" }, { face: "13", ink: "gold" }, { face: "8", ink: "green" }, { face: "10", ink: "red" }, { face: "4", ink: "blue" }, { face: "−4", tone: "red" }, { face: "3", ink: "red" }, { face: "5", ink: "green" }, { face: "11", ink: "blue" }, { face: "÷2", tone: "red" }],
+    setup: [{ row: 1, up: true, faces: [{ face: "8", ink: "green" }], label: "One card face up to each player" }, { stack: 108, label: "Shared deck" }],
+    turn: ["Hit: take another card", "or Stay: stop taking cards", "Same number twice = bust"],
+    special: [
+      { face: "0", label: "The Zero: your round is 0 unless you Flip 7. Keep hitting" },
+      { face: "7", tone: "red", label: "Unlucky 7: lose your other numbers and modifiers" },
+      { face: "13", tone: "gold", label: "Lucky 13: a second 13 is safe, a third busts" },
+      { face: "+1", tone: "sky", label: "Just One More: that player takes 1 card, then stays" },
+      { face: "F4", tone: "yellow", label: "Flip Four: that player takes 4 more cards" },
+      { face: "⇄", tone: "sky", label: "Swap: trade two face-up cards" },
+      { face: "✋", tone: "yellow", label: "Steal: take any face-up card" },
+      { face: "✕", tone: "red", label: "Discard: a player loses a card you pick" }
+    ],
+    values: [
+      { faces: [{ face: "8", ink: "green" }, { face: "11", ink: "blue" }, { face: "12", ink: "purple" }], points: "8 + 11 + 12 = 31" },
+      { faces: [{ face: "÷2", tone: "red" }, { face: "8", ink: "green" }, { face: "11", ink: "blue" }, { face: "12", ink: "purple" }], points: "31 halved, round down = 15" },
+      { faces: [{ face: "9", ink: "gold" }, { face: "4", ink: "blue" }, { face: "−6", tone: "red" }], points: "13 − 6 = 7" },
+      { faces: [{ face: "5", ink: "green" }, { face: "6", ink: "purple" }, { face: "−2", tone: "red" }, { face: "−10", tone: "red" }], points: "Below 0 counts as 0" },
+      { faces: [{ face: "13", ink: "gold" }, { face: "13", ink: "gold" }], points: "Lucky 13: both count, 26" },
+      { faces: ["0", { face: "3", ink: "red" }, "…", { face: "11", ink: "blue" }], points: "Flip 7: +15, even with The Zero" },
+      { faces: ["0", { face: "9", ink: "gold" }, { face: "13", ink: "gold" }], points: "The Zero, no Flip 7: 0" },
+      { faces: [{ face: "8", ink: "green" }, { face: "8", ink: "green" }], points: "Twice: bust, 0" }
     ]
   },
   ginRummy: {

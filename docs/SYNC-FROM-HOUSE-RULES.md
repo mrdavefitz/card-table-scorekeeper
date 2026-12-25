@@ -113,3 +113,7 @@ Checks: `scripts/playtest/talk-check.mjs` here in House Rules, `scripts/talk-che
 Dave: "I need to be able to edit delete and add a player to any game new and in progress as well as edit the score for
 each round." Scorekeeper only: House Rules deals the cards and keeps the score itself, so its seats and rounds are not
 typed by anyone.
+
+## Flip 7 With a Vengeance (Dec 24)
+Dave: "we just got flip 7 with a vengeance, will the app score it properly. If not add it!" Scorekeeper only: a real boxed game
+the family owns (`flip7Vengeance`), scored from The Op's rulebook. House Rules keeps its own Flip Streak, with no change.
