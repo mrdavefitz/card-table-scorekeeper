@@ -29464,7 +29464,8 @@ function specialCardsHtml(specialCards) {
   25-year edition. Dutch Blitz: the rules in the box. Swoop: pagat.com (it's played with ordinary cards). Elimino: the publisher's
   how-to-play page and FAQ, which don't explain the X card or say how many of each special card there are.
   Regular-deck games: pagat.com and Bicycle, and this app's own rules above wherever groups play differently.
-  Rummikub: rummikub.com's English rules (2600). Quiddler: the rules in the box.
+  Rummikub: rummikub.com's English rules (2600). Quiddler: the rules in the box. Catan: catan.com's rules and FAQ.
+  Ticket to Ride: Days of Wonder (7201). Splendor: Space Cowboys.
 */
 const GAME_CARD_LOOKUP = {
   "flip7Vengeance": [
@@ -30500,7 +30501,51 @@ const GAME_CARD_LOOKUP = {
       {"name": "The same number", "short": "Follow with another suit", "count": "Any number", "art": {"face": "8", "color": "orange", "icon": "swap"}, "does": "If you don't have the suit, play the same number as the first card.", 
         "when": [["Can it win the trick", "No. Only the suit that was led can."]]}, 
       {"name": "Jacks, queens and kings", "short": "10 points each", "count": "4 of each in each deck", "art": {"face": "K", "color": "red", "icon": "burst", "faces": ["J", "Q", "K"]}, "does": "Good in sets and runs, expensive to be stuck with.", 
-        "when": [["Left in your hand", "10 points each for the player who went out."], ["10, jack, queen", "A run, if they're one suit."], ["A jack and a queen", "Not a pair. Sets need the same rank."]], "worth": "10 each."}]}]
+        "when": [["Left in your hand", "10 points each for the player who went out."], ["10, jack, queen", "A run, if they're one suit."], ["A jack and a queen", "Not a pair. Sets need the same rank."]], "worth": "10 each."}]}],
+  "catan": [
+    {"group": "Development cards", "cards": [
+      {"name": "Knight", "short": "Move the robber and steal", "count": "14 in the deck", "art": {"face": "K", "color": "red", "icon": "sword"}, "does": "Move the robber to another hex, then steal 1 random card from a player with a building there.", 
+        "when": [["The turn you bought it", "Not yet. Wait for your next turn."], ["Before you roll", "Allowed."], ["You already played one this turn", "No. One development card a turn."], ["You play it before rolling, then roll a 7", "You move the robber again."], ["Do players with more than 7 cards lose half", "No. Only a rolled 7 does that."], ["It's in your hand, not played", "It doesn't count toward Largest Army."], ["After you play it", "It stays face up in front of you."]], "worth": "3 played knights can win Largest Army, worth 2."}, 
+      {"name": "Monopoly", "short": "Take all of one resource", "count": "2 in the deck", "art": {"face": "M", "color": "purple", "icon": "hand"}, "does": "Name a resource. Every other player gives you all of theirs.", 
+        "when": [["The turn you bought it", "Not yet. Wait for your next turn."], ["Before you roll", "Allowed."], ["You already played one this turn", "No. One development card a turn."], ["Someone has none", "They give you nothing."], ["After you traded", "A good moment. You can take back what you just traded away."]]}, 
+      {"name": "Year of Plenty", "short": "Any 2 resources", "count": "2 in the deck", "art": {"face": "+2", "color": "green", "icon": "plus"}, "does": "Take any 2 resource cards from the bank. Some newer sets call it Invention.", 
+        "when": [["The turn you bought it", "Not yet. Wait for your next turn."], ["Before you roll", "Allowed."], ["You already played one this turn", "No. One development card a turn."], ["Two the same", "Allowed, any 2."], ["You want to build with them", "You can, this same turn."]]}, 
+      {"name": "Road Building", "short": "2 free roads", "count": "2 in the deck", "art": {"face": "R", "color": "orange", "icon": "mountain"}, "does": "Put down 2 roads without paying.", 
+        "when": [["The turn you bought it", "Not yet. Wait for your next turn."], ["Before you roll", "Allowed."], ["You already played one this turn", "No. One development card a turn."], ["Where they go", "They follow the usual rules: joined to your own road, settlement or city."], ["You reach 5 in a row", "Take Longest Road if nobody has it."]]}, 
+      {"name": "Victory point card", "short": "1 point, kept secret", "count": "5 in the deck", "art": {"face": "1", "color": "gold", "icon": "medal"}, "does": "Keep it hidden until it wins you the game.", 
+        "when": [["The turn you bought it", "If it brings you to 10, show it and win right away."], ["You have several", "Show them all together."], ["Does it count as your one card for the turn", "No."], ["A Knight is used against you", "The robber steals resource cards, not these."]], "worth": "1."}]}, 
+    {"group": "Special cards", "cards": [
+      {"name": "Longest Road", "short": "First to 5 in a row", "count": "1 card", "art": {"face": "5", "color": "blue", "icon": "column"}, "does": "The first player with 5 roads in one unbroken line takes it.", 
+        "when": [["Someone else gets as long", "You keep it. They need a longer one."], ["Someone builds a settlement in the middle", "Your road is broken there. Count again."], ["Branches", "They don't add up. Only one line counts."]], "worth": "2, and minus 2 when you lose it."}, 
+      {"name": "Largest Army", "short": "First to 3 knights", "count": "1 card", "art": {"face": "3", "color": "ink", "icon": "swords"}, "does": "The first player to have played 3 knights takes it.", 
+        "when": [["Someone else gets as many", "You keep it. They need more."], ["Can you lose knights", "No, played knights stay."]], "worth": "2, and minus 2 when you lose it."}, 
+      {"name": "The robber", "short": "Blocks a hex", "count": "1 piece", "art": {"face": "7", "color": "pink", "icon": "mask"}, "does": "The hex it stands on pays nobody.", 
+        "when": [["You roll a 7", "Anyone with more than 7 resource cards gives back half, rounded down. Then you move the robber and steal 1 card."], ["You have exactly 7 cards", "You're safe."], ["You have 9", "Give back 4."], ["Can it stay where it is", "No. It must move to a different hex."]]}]}],
+  "ticketToRide": [
+    {"group": "Train cards", "cards": [
+      {"name": "Locomotive", "short": "Wild: any color", "count": "14 in the deck", "art": {"face": "★", "color": "purple", "icon": "wheel"}, "does": "It counts as any color when you claim a route.", 
+        "when": [["You take a face-up one first", "That's your whole draw. No second card."], ["You already took a card", "You can't take a face-up one now."], ["You draw one blind from the deck", "Lucky. It counts as one card, so take a second."], ["3 of the 5 face-up cards are locomotives", "Discard all 5 and turn up 5 new ones."], ["You mix it with a color", "Fine. Use as many as you like."], ["A gray route", "It joins whatever color you're using."]]}, 
+      {"name": "A color card", "short": "One of 8 colors", "count": "12 of each", "art": {"face": "▬", "color": "red", "icon": "fan"}, "does": "Collect as many as the route has spaces.", 
+        "when": [["The route is another color", "It doesn't count."], ["A gray route", "Any color, but all the same one."], ["How many you can hold", "No limit."], ["The deck runs out", "Shuffle the discards into a new deck."]]}]}, 
+    {"group": "Tickets and bonus", "cards": [
+      {"name": "Destination ticket", "short": "Adds or subtracts", "count": "Secret", "art": {"face": "A–B", "color": "blue", "icon": "compass"}, "does": "Join its two cities with your own trains to earn its number.", 
+        "when": [["You finish it", "It adds its number at the end."], ["You don't", "It takes its number off."], ["You draw more", "Take 3 and keep at least 1."], ["At the start", "Keep at least 2."], ["Can you give one back later", "No. Only right when you draw it."], ["Do you show it when it's done", "Not until the end."]], "worth": "Plus or minus its number."}, 
+      {"name": "Longest Path", "short": "10 extra points", "count": "1 card", "art": {"face": "+10", "color": "gold", "icon": "medal"}, "does": "For the longest unbroken path of your trains at the end.", 
+        "when": [["A tie", "Everyone who ties gets 10."], ["Loops", "Allowed. You can go through a city twice, but count each train once."]], "worth": "10."}, 
+      {"name": "A double route", "short": "One each", "count": "Two tracks side by side", "art": {"face": "=", "color": "orange", "icon": "versus"}, "does": "The same player can't claim both.", 
+        "when": [["2 or 3 players", "Once one is taken, the other is closed."], ["4 or 5 players", "Someone else may claim the second one."]]}]}],
+  "splendor": [
+    {"group": "Tokens and cards", "cards": [
+      {"name": "Gold", "short": "Wild gem", "count": "5 in the box", "art": {"face": "G", "color": "gold", "icon": "coin"}, "does": "It stands for any color when you buy a card.", 
+        "when": [["How to get one", "Only by reserving a card."], ["You take 3 gems", "None of them can be gold."], ["There's no gold left", "You can still reserve. You just don't get any."], ["You use it for a color you already have", "Allowed."], ["The 10-token limit", "Gold counts."]]}, 
+      {"name": "A reserved card", "short": "Only you can buy it", "count": "3 at most", "art": {"face": "3", "color": "purple", "icon": "lock"}, "does": "Take a face-up card, or the top of a deck, into your hand and get 1 gold.", 
+        "when": [["You have 3 already", "You can't reserve until you buy one."], ["You change your mind", "You can't put it back. You have to buy it."], ["You take the top of a deck", "Look at it, but don't show it."], ["It's still in your hand at the end", "It costs you nothing."]], "worth": "0 until you buy it."}, 
+      {"name": "A card you own", "short": "A discount for good", "count": "Every card you buy", "art": {"face": "◆", "color": "green", "icon": "gem"}, "does": "Its gem counts as one of that color every time you buy.", 
+        "when": [["Your cards cover the whole cost", "The card is free."], ["Do you spend it", "No. It stays with you."], ["Does it count toward the 10 tokens", "No."]], "worth": "The number in its corner, if it has one."}, 
+      {"name": "Two gems of one color", "short": "Only from a full pile", "count": "Your turn", "art": {"face": "2", "color": "blue", "icon": "drawtwo"}, "does": "Take 2 the same if there are at least 4 in that pile.", 
+        "when": [["There are 3 left", "No. Take three different colors instead."], ["You go over 10 tokens", "Give back extras, any you choose."]]}, 
+      {"name": "Noble", "short": "3 points", "count": "1 more than the players", "art": {"face": "N", "color": "pink", "icon": "crown"}, "does": "At the end of your turn, a noble visits if your cards show enough gems.", 
+        "when": [["Do gem tokens count", "No, only the cards you own."], ["Does gold count", "No."], ["Two nobles match", "Choose one. The other may come next turn."], ["Can you say no", "No."], ["Does it use up your turn", "No."]], "worth": "3."}]}]
 };
 
 /* Bold card pictures, drawn here so they work offline and stay sharp at any size. Original art, not the publishers'. */
