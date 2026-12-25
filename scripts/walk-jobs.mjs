@@ -95,15 +95,56 @@ const walks = {
     await setScene(page, [HEARTS]);
     await me.sees('#leader-line', 'Uncle Bartholomew leads · 7');
   },
-  async fix(page, me, wide) {
+  async fix(page, me) {
     await setScene(page, [HEARTS]);
+    /* From the Rounds table: tap the score itself, and the cursor is in that box. */
     await me.tap('#play-sections [data-tab-index="1"]');
-    await me.tap('.edit-round-button[data-round="1"]');
-    await me.sees('#entry-title', 'Fixing round 2');
+    await me.tap('.score-cell[data-round="1"][data-cell-player="3"]');
+    await me.sees('#entry-title', 'Changing round 2');
+    if (await page.evaluate(() => document.activeElement.id) !== 'entry-points-3') throw new Error('the cursor is not in the tapped score');
     await me.typeScores([3, 13, 0, 10]);
     await me.tap('#submit-entry-button', { withoutScrolling: true });
-    if (!wide) { await me.sees('#play-sections', 'Uncle Bartholomew 17'); return; }
-    await me.sees('#leaderboard-rows', '17');
+    await me.sees('#round-table tfoot', '17');
+    /* From the scoring screen: tap the round, type, and tap the round being played. */
+    await me.tap('.panel-back button');
+    me.taps = 0;
+    await me.tap('[data-strip-round="0"]', { withoutScrolling: true });
+    await me.typeScores([19, 6, 1, 0]);
+    await me.tap('[data-strip-round="now"]');
+    await me.sees('#entry-title', 'Round 4');
+    await me.sees('#entry-rows', '25');
+  },
+  async join(page, me) {
+    await setScene(page, [HEARTS]);
+    await me.tap('#play-players-button', { withoutScrolling: true });
+    await me.tap('[data-open-add]');
+    await page.locator('#add-player-name').fill('Cousin Wilhelmina');
+    await me.tap('.add-player-form [type="submit"]');
+    await me.tap('#close-players-sheet', { withoutScrolling: true });
+    await me.sees('#entry-rows', 'Cousin Wilhelmina');
+    const scores = await page.evaluate(() => { const view = calculateGameView(appState.game); return appState.game.players.map(player => view.scoresByPlayer[player.identifier]); });
+    if (String(scores) !== '24,24,23,7,24') throw new Error(`scores after joining: ${scores}`);
+  },
+  async leave(page, me) {
+    await setScene(page, [HEARTS]);
+    await me.tap('#play-players-button', { withoutScrolling: true });
+    await page.locator('[data-player-name="0"]').fill('Alexandra');
+    await me.tap('[data-remove-player="3"]');
+    await me.sees('.removed-players', 'Uncle Bartholomew');
+    await me.tap('[data-put-back="3"]');
+    await me.tap('#close-players-sheet', { withoutScrolling: true });
+    await me.sees('#entry-rows', 'Alexandra');
+    await me.sees('#leader-line', 'Uncle Bartholomew leads · 7');
+  },
+  async seats(page, me) {
+    await me.tap('[data-game-key="hearts"]');
+    for (const [seat, name] of FOUR.entries()) await page.locator('.name-grid input').nth(seat).fill(name);
+    await me.tap('[data-remove-seat="1"]');
+    await me.tap('#more-players-button');
+    await page.keyboard.type('Cousin Wilhelmina');
+    await me.tap('#start-game-button', { withoutScrolling: true });
+    const names = await page.evaluate(() => appState.game.players.map(player => player.name).join(', '));
+    if (names !== 'Alex, Grandma Josephine, Uncle Bartholomew, Cousin Wilhelmina') throw new Error(`players: ${names}`);
   },
   async winner(page, me) {
     await setScene(page, [HEARTS]);

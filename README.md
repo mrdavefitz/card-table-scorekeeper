@@ -13,7 +13,8 @@ A free scorekeeper for card, dice and table games, for 1 to 8 players. Open it o
 
 - Well over 100 built-in games with their usual scoring and a how-to-play guide for each, plus a custom game for anything else.
 - Search, favorites (tap ☆ to pin a game to the top) and recent games.
-- Score entry where everyone needs a score before the next round, rounds you can fix later, standings with one tick per round, and a trend chart.
+- Players at any point: name, add and remove them while setting up, or tap **Players** in a game that is going. Someone who joins part way starts fresh, level with last place, or on any score. Someone removed can be put back with their points.
+- Score entry where everyone needs a score before the next round, any score from any round changed by tapping it (the numbered rounds above the boxes, or the Rounds table), standings with one tick per round, and a trend chart.
 - A check that each Hearts hand adds up to 26 (shooting the moon counts too).
 - Easier to play, per device: bigger text, high contrast, and a read-to-me speaker on every rules step. The rules always say the game length you picked (Farkle to 3,000 says 3,000).
 - A podium on the winner screen (3rd, 2nd, then 1st) and a Best of 3 tally when you rematch.
