@@ -123,3 +123,6 @@ Dave: "When building card games like this, we need details on each fancy card fo
 complete." `GAME_CARD_LOOKUP` in `index.html` lists every special card of a game; a game in it shows "Look up a card" under
 scoring and the same list as "Cards to know" in its rules. Any new boxed card game with special cards needs an entry.
 Filled in: Flip 7 With a Vengeance, Flip 7.
+Same night, Dave: "all game circumstances need to be detailed for each card in every game" and "vivid": each card now answers every
+situation (dealt at the start, in a Flip Four, on someone who stayed...) with a bold drawn picture and a worked example. Flip 7 and
+Flip 7 With a Vengeance play another round when tied at the top past 200 (The Op's Flip 7 FAQ).
