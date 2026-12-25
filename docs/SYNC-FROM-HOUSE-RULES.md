@@ -117,3 +117,9 @@ typed by anyone.
 ## Flip 7 With a Vengeance (Dec 24)
 Dave: "we just got flip 7 with a vengeance, will the app score it properly. If not add it!" Scorekeeper only: a real boxed game
 the family owns (`flip7Vengeance`), scored from The Op's rulebook. House Rules keeps its own Flip Streak, with no change.
+
+## Look up a card (Dec 24)
+Dave: "When building card games like this, we need details on each fancy card for simple lookup and it needs to be clear and
+complete." `GAME_CARD_LOOKUP` in `index.html` lists every special card of a game; a game in it shows "Look up a card" under
+scoring and the same list as "Cards to know" in its rules. Any new boxed card game with special cards needs an entry.
+Filled in: Flip 7 With a Vengeance, Flip 7.
