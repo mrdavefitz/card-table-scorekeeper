@@ -26,6 +26,7 @@ const browser = await chromium.launch({ executablePath: chrome });
 
 // Made-up names, long ones included, because real ones are never all four letters.
 const FOUR = ['Alex', 'Robin', 'Grandma Josephine', 'Uncle Bartholomew'];
+const EIGHT = [...FOUR, 'Sam', 'Charlotte', 'Alexandra', 'Ben'];
 const TWO = ['Alex', 'Uncle Bartholomew'];
 
 /** Starts a game the quick way, to set the scene. What a job itself does is always done by tapping. */
@@ -70,6 +71,28 @@ function person(page) {
     const boxes = page.locator('#entry-rows input');
     for (let seat = 0; seat < scores.length; seat += 1) await boxes.nth(seat).fill(String(scores[seat]));
   };
+  /** The board: who has the crown, at the top, and their total. */
+  me.seesLeader = async (name, total) => {
+    const top = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('#entry-rows > *')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      return { crown: Boolean(rows[0].querySelector('.crown')), name: rows[0].querySelector('strong').textContent, total: rows[0].querySelector('.entry-total').textContent };
+    });
+    if (!top.crown || top.name !== name || top.total !== String(total)) throw new Error(`expected ${name} on top with ${total}, saw ${JSON.stringify(top)}`);
+  };
+  /** The phone sits open on the table: every player, every key and the save button in view, and nothing to scroll. */
+  me.seesWholeBoard = async () => {
+    const off = await page.evaluate(() => {
+      const shown = [...document.querySelectorAll('#entry-title, #entry-rows > *, #score-pad button, #submit-entry-button')].filter(element => element.getClientRects().length);
+      const hidden = shown.filter(element => { const r = element.getBoundingClientRect(); return r.top < 0 || r.left < 0 || r.bottom > innerHeight + 1 || r.right > innerWidth + 1; }).map(element => element.id || element.textContent);
+      for (const id of ['entry-rows', 'panel-score']) { const box = document.getElementById(id); if (box.scrollHeight > box.clientHeight + 1) hidden.push(`${id} scrolls`); }
+      return hidden;
+    });
+    if (off.length) throw new Error(`the board does not fit: ${off.join(', ').slice(0, 160)}`);
+  };
+  /** Next round: the button under the board, or the pad's own key while the pad is open. */
+  me.save = () => me.tap('#submit-entry-button, #score-pad .is-next.primary', { withoutScrolling: true });
+  /** The list of everything else about the game: under the board on a computer, behind More on a phone. */
+  me.openMore = async () => { if (await page.locator('#play-more-button').isVisible()) await me.tap('#play-more-button', { withoutScrolling: true }); };
   me.place = name => me.tap(`.rail-place[data-place="${name}"]`, { withoutScrolling: true });
   return me;
 }
@@ -79,8 +102,20 @@ const walks = {
     await setScene(page, [HEARTS]);
     await me.sees('#entry-title', 'Round 4');
     await me.typeScores([4, 9, 0, 13]);
-    await me.tap('#submit-entry-button', { withoutScrolling: true });
+    await me.save();
     await me.sees('#entry-title', 'Round 5');
+  },
+  async bust(page, me) {
+    await setScene(page, [['flip7', EIGHT, [[31, 0, 53, 18, 22, 9, 14, 5], [24, 41, 0, 37, 12, 30, 8, 40]]]]);
+    await me.sees('#entry-title', 'Round 3');
+    await me.seesWholeBoard();
+    await me.tap('[data-bust-player="2"]', { withoutScrolling: true });
+    if (await page.locator('#entry-points-2').inputValue() !== '0') throw new Error('a bust did not score 0');
+    if (await page.locator('[data-bust-player="2"]').getAttribute('aria-pressed') !== 'true') throw new Error('the Bust button does not show it is on');
+    await me.seesWholeBoard();
+    /* Typing keeps every player in view too. */
+    await page.locator('#entry-points-0').click();
+    await me.seesWholeBoard();
   },
   async start(page, me) {
     await me.sees('#setup-title', 'Games');
@@ -93,23 +128,28 @@ const walks = {
   },
   async ahead(page, me) {
     await setScene(page, [HEARTS]);
-    await me.sees('#leader-line', 'Uncle Bartholomew leads · 7');
+    await me.seesLeader('Uncle Bartholomew', 7);
   },
   async fix(page, me) {
     await setScene(page, [HEARTS]);
     /* From the Rounds table: tap the score itself, and the cursor is in that box. */
+    await me.openMore();
     await me.tap('#play-sections [data-tab-index="1"]');
     await me.tap('.score-cell[data-round="1"][data-cell-player="3"]');
     await me.sees('#entry-title', 'Changing round 2');
     if (await page.evaluate(() => document.activeElement.id) !== 'entry-points-3') throw new Error('the cursor is not in the tapped score');
     await me.typeScores([3, 13, 0, 10]);
-    await me.tap('#submit-entry-button', { withoutScrolling: true });
+    await me.save();
     await me.sees('#round-table tfoot', '17');
     /* From the scoring screen: tap the round, type, and tap the round being played. */
     await me.tap('.panel-back button');
     me.taps = 0;
+    await me.openMore();
     await me.tap('[data-strip-round="0"]', { withoutScrolling: true });
     await me.typeScores([19, 6, 1, 0]);
+    /* Tapping away from the board puts the pad down first. */
+    if (await page.locator('#score-pad').isVisible()) { await me.tap('[data-pad="close"]'); me.taps -= 1; }
+    await me.openMore();
     await me.tap('[data-strip-round="now"]');
     await me.sees('#entry-title', 'Round 4');
     await me.sees('#entry-rows', '25');
@@ -134,7 +174,7 @@ const walks = {
     await me.tap('[data-put-back="3"]');
     await me.tap('#close-players-sheet', { withoutScrolling: true });
     await me.sees('#entry-rows', 'Alexandra');
-    await me.sees('#leader-line', 'Uncle Bartholomew leads · 7');
+    await me.seesLeader('Uncle Bartholomew', 7);
   },
   async seats(page, me) {
     await me.tap('[data-game-key="hearts"]');
@@ -149,7 +189,7 @@ const walks = {
   async winner(page, me) {
     await setScene(page, [HEARTS]);
     await me.typeScores([90, 0, 0, 0]);
-    await me.tap('#submit-entry-button', { withoutScrolling: true });
+    await me.save();
     await me.sees('#finish-show', 'Winner!');
     await me.sees('#finish-show', 'Uncle Bartholomew');
     await me.tap('#finish-show [data-finish="rematch"]', { withoutScrolling: true });
@@ -165,6 +205,7 @@ const walks = {
   },
   async rules(page, me) {
     await setScene(page, [HEARTS]);
+    await me.openMore();
     await me.tap('#play-sections [data-tab-index="3"]');
     await me.sees('#panel-rules', 'Hold your cards');
   },
@@ -194,6 +235,7 @@ const walks = {
     await setScene(page, [HEARTS]);
     const goBack = async () => { await page.goBack().catch(() => {}); await page.waitForTimeout(200); };
     for (const tab of wide ? ['1', '3'] : ['2', '1', '3']) {
+      await me.openMore();
       await me.tap(`#play-sections [data-tab-index="${tab}"]`);
       await goBack();
       await me.sees('#entry-title', 'Round 4');
@@ -210,13 +252,13 @@ const walks = {
   }
 };
 
-const screens = [['small phone', 320, 568, 'light'], ['phone', 390, 844, 'light'], ['phone', 390, 844, 'dark'], ['computer', 1280, 800, 'light'], ['computer', 1280, 800, 'dark']];
+const screens = [['small phone', 320, 568, 'light'], ['phone', 390, 844, 'light', true], ['phone on its side', 844, 390, 'light', true], ['phone', 390, 844, 'dark'], ['computer', 1280, 800, 'light'], ['computer', 1280, 800, 'dark']];
 let failed = 0;
 for (const { id } of jobs) if (!walks[id]) { console.log(`FAIL no walk for the job "${id}"`); failed += 1; }
-await Promise.all(screens.map(async ([name, width, height, theme]) => {
+await Promise.all(screens.map(async ([name, width, height, theme, touch = false]) => {
   for (const { id, job, maxTaps } of jobs) {
     if (!walks[id]) continue;
-    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', reducedMotion: 'reduce' });
     await context.addInitScript(() => { localStorage.setItem('cts.intros', 'off'); });
     const page = await context.newPage();
     const errors = [];
