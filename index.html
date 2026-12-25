@@ -29463,6 +29463,7 @@ function specialCardsHtml(specialCards) {
   Play Nine: Bonfit's sheet. Lost Cities: Kosmos (691821). No Thanks! and 6 nimmt!: Amigo's English rules (02455, 02401) and the
   25-year edition. Dutch Blitz: the rules in the box. Swoop: pagat.com (it's played with ordinary cards). Elimino: the publisher's
   how-to-play page and FAQ, which don't explain the X card or say how many of each special card there are.
+  Regular-deck games: pagat.com and Bicycle, and this app's own rules above wherever groups play differently.
 */
 const GAME_CARD_LOOKUP = {
   "flip7Vengeance": [
@@ -29924,7 +29925,234 @@ const GAME_CARD_LOOKUP = {
       {"name": "A number you need", "short": "Keep the chain going", "count": "1 to 8", "art": {"face": "3", "color": "green", "icon": "column"}, "does": "Put it in its spot and turn over the card that was there.", 
         "when": [["The card you turned over fits too", "Play it, and keep going."], ["Your last spot", "You win the round. Turn your tracker down one."]]}, 
       {"name": "A number you can't use", "short": "Your turn is over", "count": "1 to 8", "art": {"face": "8", "color": "sky", "icon": "stop"}, "does": "Put it on the discard pile. Your turn ends.", 
-        "when": [["You already have it face up", "You can't use it again."], ["It's higher than your row", "With 6 spots, a 7 or an 8 can't be used."], ["Someone else needs it", "They can get it with a Draw / Dig card."]]}]}]
+        "when": [["You already have it face up", "You can't use it again."], ["It's higher than your row", "With 6 spots, a 7 or an 8 can't be used."], ["Someone else needs it", "They can get it with a Draw / Dig card."]]}]}],
+  "hearts": [
+    {"group": "Cards to know", "cards": [
+      {"name": "Queen of spades", "short": "13 points against you", "count": "1 in the deck", "art": {"face": "Q♠", "color": "ink", "icon": "skull"}, "does": "Whoever wins the trick she's in takes 13 points. Lower is better, so get rid of her.", 
+        "when": [["You were dealt her", "Pass her on, or keep enough low spades to hide behind."], ["Spades are led and she's your only spade", "You must play her."], ["You don't have the suit that was led", "This is your chance. Throw her on someone else's trick."], ["First trick", "You can't play her, unless you hold nothing but her and hearts."], ["You lead her", "Allowed any time after the first trick. The king or ace of spades would win her."], ["Does she break hearts", "No. Only a heart does. Some groups say she does too, so agree first."], ["You win her and all 13 hearts", "You shot the moon: 0 for you and 26 for everyone else."]], "worth": "13."}, 
+      {"name": "Hearts", "short": "1 point each", "count": "13 in the deck", "art": {"face": "♥", "color": "red", "icon": "heartsuit"}, "does": "Every heart you win costs 1 point.", 
+        "when": [["You want to lead one", "Only after a heart has been thrown on another suit. That's called breaking hearts."], ["You have only hearts left", "You may lead one, broken or not."], ["You don't have the suit that was led", "You can throw a heart on it."], ["First trick", "No hearts, unless you hold nothing else to play."], ["You win all 13 and the queen of spades", "You shot the moon: 0 for you and 26 for everyone else."], ["You win all 13 but not the queen", "13 points for you."]], "worth": "1 each."}, 
+      {"name": "2 of clubs", "short": "Starts the hand", "count": "1 in the deck", "art": {"face": "2♣", "color": "green", "icon": "flag"}, "does": "Whoever has it leads it to the first trick.", 
+        "when": [["After the passing", "Look again. You may have been passed it."], ["You have no clubs in the first trick", "Throw anything except a heart or the queen of spades."]]}, 
+      {"name": "Ace and king of spades", "short": "Can win you the queen", "count": "1 of each", "art": {"face": "A♠", "color": "blue", "icon": "crown", "faces": ["A♠", "K♠"]}, "does": "They cost nothing themselves, but they win the trick if someone drops the queen on them.", 
+        "when": [["You're last to play and she isn't there", "It's safe to play them."], ["The queen has been played", "They're harmless."], ["You were dealt them without small spades", "Good cards to pass."]], "worth": "0."}, 
+      {"name": "Jack of diamonds", "short": "Only if you agreed to it", "count": "1 in the deck", "art": {"face": "J♦", "color": "gold", "icon": "medal"}, "does": "In some groups, winning it takes 10 points off.", 
+        "when": [["Ordinary game", "It's just a diamond."], ["Shooting the moon", "You don't need it. Whoever won it still gets the 10 off."]], "worth": "0, or −10 if you play it that way."}]}],
+  "spades": [
+    {"group": "Cards to know", "cards": [
+      {"name": "Any spade", "short": "Beats every other suit", "count": "13 in the deck", "art": {"face": "♠", "color": "ink", "icon": "sword"}, "does": "Spades are always trump. Even the 2 beats an ace of hearts.", 
+        "when": [["You have the suit that was led", "You must follow it. No spade."], ["You don't have it", "You may play a spade, but you don't have to."], ["Two spades in one trick", "The higher one wins."], ["You want to lead one", "Only after a spade has been played on another suit, or if you have nothing but spades."], ["A spade is led", "You must play a spade if you have one."]]}, 
+      {"name": "Ace of spades", "short": "Can't be beaten", "count": "1 in the deck", "art": {"face": "A♠", "color": "blue", "icon": "crown"}, "does": "It's the best card in the deck. It wins any trick you play it in.", 
+        "when": [["You're bidding", "Count it as one sure trick."], ["You bid nil", "You can't win that way unless you get rid of it. With blind nil you may pass it to your partner."], ["Your group plays with jokers", "The jokers beat it."]]}, 
+      {"name": "Extra tricks: bags", "short": "10 of them cost 100", "count": "Your team's count", "art": {"face": "+1", "color": "orange", "icon": "limit10"}, "does": "Every trick over your bid is worth 1 point and counts as a bag.", 
+        "when": [["Your team reaches 10 bags", "Take off 100 points and start counting again."], ["You have 12", "The 2 left over carry on."], ["A failed nil", "The tricks that player won count as bags in most groups."]], "worth": "+1 each, −100 for every 10."}]}, 
+    {"group": "Special bids", "cards": [
+      {"name": "Nil", "short": "Win no tricks at all", "count": "A bid of 0", "art": {"face": "0", "color": "green", "icon": "zero"}, "does": "Bid nothing, then win no tricks. It's worth 100 to your team.", 
+        "when": [["You win a trick", "Your team loses 100."], ["Your partner's bid", "It's scored on its own. They still have to make it."], ["Tricks you won by mistake", "In most groups they don't help your partner's bid."], ["Both of you bid nil", "Each is scored on its own."]], "worth": "+100 or −100."}, 
+      {"name": "Blind nil", "short": "Bid nil without looking", "count": "A bid of 0", "art": {"face": "0", "color": "purple", "icon": "mask"}, "does": "The same as nil, but you bid before you see your cards.", 
+        "when": [["After you bid", "Trade 2 cards face down with your partner."], ["When you can", "Many groups only allow it when your team is 100 or more behind."], ["You win a trick", "Your team loses 200."]], "worth": "+200 or −200."}]}],
+  "euchre": [
+    {"group": "The jacks", "cards": [
+      {"name": "Right bower", "short": "The best card", "count": "1 each hand", "art": {"face": "J", "color": "red", "icon": "crown"}, "does": "The jack of the trump suit. It beats everything.", 
+        "when": [["It's led", "Everyone must play a trump if they can, the left bower too."], ["Trump isn't picked yet", "It's just a jack until then."], ["You play with a joker", "The joker (Benny) beats it."], ["You're the dealer and it's turned up", "If it's ordered up, you take it into your hand and throw one card away."]], 
+        "show": {"rows": [{"who": "Trump ♥", "cards": [{"face": "J♥"}, {"face": "J♦"}, {"face": "A♥"}, {"face": "K♥"}, {"face": "Q♥"}]}], "result": "Highest to lowest when hearts are trump"}}, 
+      {"name": "Left bower", "short": "Second best, and it changes suit", "count": "1 each hand", "art": {"face": "J", "color": "orange", "icon": "swap"}, "does": "The other jack of the same color. It becomes a trump card.", 
+        "when": [["Which one it is", "Hearts trump: jack of diamonds. Diamonds: jack of hearts. Spades: jack of clubs. Clubs: jack of spades."], ["Trump is led", "You must play it if it's your only trump."], ["Its printed suit is led", "It doesn't belong to that suit any more. If you have none of that suit, you can play anything."], ["You lead it", "Everyone must follow with trump, not with the suit printed on it."], ["Against the right bower", "It loses. It beats every other card."]]}, 
+      {"name": "The other two jacks", "short": "Just jacks", "count": "2 each hand", "art": {"face": "J", "color": "sky"}, "does": "The jacks of the other color are ordinary cards.", 
+        "when": [["Where they rank", "Above the 10 and below the queen of their suit."], ["Next hand", "A new trump suit may make them bowers."]]}]}, 
+    {"group": "Other cards", "cards": [
+      {"name": "The turned-up card", "short": "Offers a trump suit", "count": "1 each hand", "art": {"face": "?", "color": "green", "icon": "eye"}, "does": "Going around once, each player may accept its suit as trump.", 
+        "when": [["Someone accepts", "The dealer picks it up and throws one card away, face down."], ["Everyone passes", "Turn it down. Now anyone may name a different suit."], ["Can you name the suit that was turned down", "No."], ["Everyone passes again", "Most groups deal again. Some make the dealer choose, called “stick the dealer”."]]}, 
+      {"name": "The 9 and 10 of trump", "short": "Small, but still trump", "count": "2 each hand", "art": {"face": "9", "color": "purple", "icon": "bolt13"}, "does": "The lowest trumps still beat every card of the other suits.", 
+        "when": [["You can't follow suit", "Play one to win the trick."], ["You can follow suit", "You have to. No trump."]]}]}],
+  "fiveHundred": [
+    {"group": "Top cards", "cards": [
+      {"name": "Joker", "short": "The highest card", "count": "1 in the deck", "art": {"face": "JK", "color": "purple", "icon": "jester"}, "does": "With a trump suit, it's the highest trump and beats everything.", 
+        "when": [["Trump is led and it's your only trump", "You must play it."], ["No trumps: someone else leads", "You can only play it when you don't have the suit that was led. Then it wins."], ["No trumps: you lead it", "Name a suit for everyone to follow. It has to be one that hasn't been led yet."], ["No trumps: every suit has been led", "You can only lead it to the last trick."], ["Misère and you have it", "You win any trick you play it in, so throw it in the kitty. If you keep it, follow your group's rule on naming its suit."]]}, 
+      {"name": "Right bower", "short": "The jack of trump", "count": "1 each hand", "art": {"face": "J", "color": "red", "icon": "crown"}, "does": "The second-highest card. Only the joker beats it.", 
+        "when": [["No trumps or misère", "It's an ordinary jack."], ["Trump is led", "It counts as trump, of course."]], 
+        "show": {"rows": [{"who": "Trump ♥", "cards": [{"face": "JK", "ink": "red"}, {"face": "J♥"}, {"face": "J♦"}, {"face": "A♥"}, {"face": "K♥"}]}], "result": "Highest to lowest when hearts are trump"}}, 
+      {"name": "Left bower", "short": "The other jack of that color", "count": "1 each hand", "art": {"face": "J", "color": "orange", "icon": "swap"}, "does": "The third-highest card. It leaves its own suit and becomes trump.", 
+        "when": [["Which one it is", "Hearts trump: jack of diamonds. Diamonds: jack of hearts. Spades: jack of clubs. Clubs: jack of spades."], ["Its printed suit is led", "It doesn't belong to that suit, so you can't follow with it."], ["Trump is led", "You must play it if it's your only trump."], ["No trumps or misère", "It's an ordinary jack."]]}]}, 
+    {"group": "Special hands", "cards": [
+      {"name": "The kitty", "short": "3 extra cards", "count": "3 each hand", "art": {"face": "3", "color": "green", "icon": "chest"}, "does": "The winning bidder picks up the 3 cards, then puts any 3 back face down.", 
+        "when": [["Can you put the same ones back", "Yes, any 3 cards."], ["Do you show them", "No."], ["Before the bidding", "Nobody may look."]]}, 
+      {"name": "Misère", "short": "Win no tricks", "count": "A bid", "art": {"face": "0", "color": "ink", "icon": "zero"}, "does": "Play alone and try to lose every trick.", 
+        "when": [["When you can bid it", "After someone has bid 7. It beats any 7."], ["Your partner", "They put their cards down and sit out."], ["You win one trick", "You lose the bid right away."], ["Open misère", "Your cards go face up after the first trick. It's worth 500."]], "worth": "250, or 500 open. The same off if you fail."}]}],
+  "canasta": [
+    {"group": "Wild cards", "cards": [
+      {"name": "Joker", "short": "Wild, 50 points", "count": "4 in the deck", "art": {"face": "JK", "color": "purple", "icon": "jester"}, "does": "It stands for any card in a meld.", 
+        "when": [["How many in one meld", "No more than 3 wild cards, and always at least 2 real cards."], ["You add it to a natural canasta", "It becomes a mixed canasta: 300 instead of 500."], ["You throw it on the discard pile", "The pile is frozen. It can only be taken with two matching real cards from the hand."], ["It's turned up as the first discard", "The pile starts frozen. Turn up another card on top of it."], ["A meld of only wild cards", "Not in the classic game."], ["It's left in your hand", "50 points off."]], "worth": "50."}, 
+      {"name": "The 2s", "short": "Wild, 20 points", "count": "8 in the deck", "art": {"face": "2", "color": "blue", "icon": "wand"}, "does": "Every 2 is wild, just like a joker.", 
+        "when": [["Can you meld three 2s", "Not in the classic game. They only stand in for other cards."], ["You throw one on the discard pile", "The pile is frozen."], ["Two real cards and a 2", "That's a meld."], ["It's left in your hand", "20 points off."]], "worth": "20."}]}, 
+    {"group": "The 3s", "cards": [
+      {"name": "Red 3s", "short": "100 bonus points each", "count": "4 in the deck", "art": {"face": "3♥", "color": "red", "icon": "medal"}, "does": "Lay it down right away and draw another card.", 
+        "when": [["You were dealt one", "Lay it down on your first turn and draw a new card."], ["You draw one", "Lay it down and draw again."], ["It was in the discard pile you took", "Lay it down, but don't draw for it."], ["Your team gets all four", "800 instead of 400."], ["Your team never melds", "They count against you: 100 each, or 800 for all four."], ["It's the last card of the stock", "Lay it down. The hand is over right there."]], "worth": "+100 each, 800 for all four."}, 
+      {"name": "Black 3s", "short": "Block the pile", "count": "4 in the deck", "art": {"face": "3♠", "color": "ink", "icon": "stop"}, "does": "Throw one on the discard pile and the next player can't take the pile.", 
+        "when": [["How long it blocks", "Just that one turn. The next card covers it."], ["Does it freeze the pile", "No."], ["Can you meld them", "Only three or four together, with no wild cards, on the turn you go out."], ["It's left in your hand", "5 points off."]], "worth": "5."}]}, 
+    {"group": "Canastas and the pile", "cards": [
+      {"name": "Natural canasta", "short": "7 cards, no wilds", "count": "A meld", "art": {"face": "7", "color": "gold", "icon": "crown"}, "does": "Seven or more of the same card with no wild cards in it.", 
+        "when": [["You add a wild card later", "It turns into a mixed canasta."], ["You add an 8th real card", "It stays natural, and the card adds its points."]], "worth": "500, plus the cards."}, 
+      {"name": "Mixed canasta", "short": "7 cards with wilds", "count": "A meld", "art": {"face": "7", "color": "orange", "icon": "fan"}, "does": "Seven or more with 1, 2 or 3 wild cards in it.", 
+        "when": [["There are 3 wild cards already", "You can only add real ones now."], ["You need a canasta to go out", "A mixed one is enough."]], "worth": "300, plus the cards."}, 
+      {"name": "A frozen pile", "short": "Harder to take", "count": "Discard pile", "art": {"face": "!", "color": "sky", "icon": "snow"}, "does": "You need two real cards in your hand that match the top card.", 
+        "when": [["When it's frozen for everyone", "There's a wild card or a red 3 in it."], ["When it's frozen just for you", "Your team hasn't melded yet."], ["When it thaws", "As soon as someone takes the pile."], ["You have one match and a wild card", "That's not enough while it's frozen."]]}]}],
+  "handAndFoot": [
+    {"group": "Wild cards", "cards": [
+      {"name": "Joker", "short": "Wild, 50 points", "count": "2 in each deck", "art": {"face": "JK", "color": "purple", "icon": "jester"}, "does": "It stands for any card in a meld.", 
+        "when": [["How many in one meld", "Real cards must always outnumber the wild cards. Some groups want twice as many."], ["It goes in a clean book", "The book is dirty now: 300 instead of 500."], ["It's left in your hand or foot", "50 points off."], ["Hand, Knee and Foot", "1 wild card in a meld, or 2 once it has 6 cards. None with 5s or 7s."]], "worth": "50."}, 
+      {"name": "The 2s", "short": "Wild, 20 points", "count": "4 in each deck", "art": {"face": "2", "color": "blue", "icon": "wand"}, "does": "Every 2 is wild, just like a joker.", 
+        "when": [["How many in one meld", "Real cards must always outnumber the wild cards."], ["Can wild cards make their own meld", "In Hand, Knee and Foot, yes. Otherwise agree first."], ["It's left in your hand or foot", "20 points off."]], "worth": "20."}]}, 
+    {"group": "The 3s", "cards": [
+      {"name": "Red 3s", "short": "100 bonus points each", "count": "2 in each deck", "art": {"face": "3♥", "color": "red", "icon": "medal"}, "does": "Lay it beside your melds right away and draw another card.", 
+        "when": [["You draw one", "Lay it down and draw again."], ["It's in your foot", "Lay it down as soon as you pick up your foot, and draw another card."], ["Someone goes out while it's in your foot", "100 points off."], ["It was in the discards you took", "Lay it down with the others."], ["Hand, Knee and Foot", "Left behind, it costs 500. Seven of them laid down score 300 more."]], "worth": "+100 laid down, −100 if you're stuck with it."}, 
+      {"name": "Black 3s", "short": "Block the pile", "count": "2 in each deck", "art": {"face": "3♠", "color": "ink", "icon": "stop"}, "does": "Throw one and the next player can't take the discards.", 
+        "when": [["Can you meld them", "No. You can only throw them away, one each turn."], ["You want to go out", "Get rid of them first."], ["It's left in your hand or foot", "5 points off. In Hand, Knee and Foot it's 100."]], "worth": "−5 if you're stuck with it."}]}, 
+    {"group": "Books and your foot", "cards": [
+      {"name": "Clean book", "short": "7 cards, no wilds", "count": "A meld", "art": {"face": "7", "color": "gold", "icon": "crown"}, "does": "Seven of the same card with no wild cards. Put a red card on top.", 
+        "when": [["You need to go out", "Your team needs at least one clean and one dirty book."], ["Someone adds a wild card before it's 7", "It will be a dirty book."]], "worth": "500, plus the cards."}, 
+      {"name": "Dirty book", "short": "7 cards with wilds", "count": "A meld", "art": {"face": "7", "color": "orange", "icon": "fan"}, "does": "Seven of the same card with some wild cards. Put a black card on top.", 
+        "when": [["Real cards", "They must outnumber the wild cards."]], "worth": "300, plus the cards."}, 
+      {"name": "Your foot", "short": "Your second set of cards", "count": "1 each", "art": {"face": "F", "color": "green", "icon": "paws"}, "does": "Pick it up when your hand is used up.", 
+        "when": [["You melded your last card", "Pick it up and keep playing."], ["You melded all but one card", "Throw that one, and pick up your foot on your next turn."], ["Can you look at it early", "No."], ["The hand ends before you get to it", "Every card in it counts against you."]]}]}],
+  "crazyEights": [
+    {"group": "Special cards", "cards": [
+      {"name": "The 8s", "short": "Wild: pick a suit", "count": "4 in the deck", "art": {"face": "8", "color": "purple", "icon": "wheel"}, "does": "Play it on anything and name the suit the next player must follow.", 
+        "when": [["You name the suit it already is", "That's fine."], ["The next player", "They follow the suit you named, or play another 8."], ["Someone plays an 8 on your 8", "They pick the suit now."], ["It's your last card", "You're out, and you win the hand."], ["You could play something else", "You can still play the 8. Most people save it."], ["It's the first card turned up", "The dealer names a suit. The first player must follow it or play an 8."], ["You're left with it", "50 points against you."]], "worth": "50 if you're left with it."}]}, 
+    {"group": "Only if your group plays them", "cards": [
+      {"name": "The 2s", "short": "Next player draws 2", "count": "4 in the deck", "art": {"face": "2", "color": "red", "icon": "drawtwo"}, "does": "The next player draws 2 cards, or plays another 2.", 
+        "when": [["Ordinary game", "A 2 is just a 2."], ["They play another 2", "The player after them has to draw instead. Agree if it adds up to 4."]]}, 
+      {"name": "The queens", "short": "Skip a player", "count": "4 in the deck", "art": {"face": "Q", "color": "sky", "icon": "skip"}, "does": "The next player loses a turn.", 
+        "when": [["Ordinary game", "Just a queen, worth 10 points if you're left with it."], ["Two players", "You go again."]]}, 
+      {"name": "The aces", "short": "Turn around", "count": "4 in the deck", "art": {"face": "A", "color": "green", "icon": "flip"}, "does": "Play goes the other way.", 
+        "when": [["Ordinary game", "Just an ace, worth 1 point if you're left with it."], ["Two players", "Turning around changes nothing. Agree if you go again."]]}]}],
+  "president": [
+    {"group": "Cards to know", "cards": [
+      {"name": "The 2s", "short": "The highest card", "count": "4 in the deck", "art": {"face": "2", "color": "gold", "icon": "crown"}, "does": "A 2 beats an ace and everything below it.", 
+        "when": [["A single 2", "It beats any single card, but not a pair."], ["A pair of aces is down", "You need two 2s to beat it."], ["Someone plays a 2", "Nothing beats it, so everyone passes and they lead again."], ["You're the Scum", "You probably have to give yours away."], ["House rule", "In some groups a single 2 clears the middle, whatever is there."]]}, 
+      {"name": "The 3s", "short": "The lowest card", "count": "4 in the deck", "art": {"face": "3", "color": "sky", "icon": "stop"}, "does": "It beats nothing. You can only play it when you lead.", 
+        "when": [["How to get rid of it", "Lead it, or lead all your 3s together."], ["The 3 of clubs", "In some groups, whoever has it starts the first hand."]]}, 
+      {"name": "Pairs and threes", "short": "Same number of cards", "count": "Any rank", "art": {"face": "7", "color": "orange", "icon": "fan"}, "does": "Two cards are only beaten by two higher cards, three by three.", 
+        "when": [["One ace on a pair of 7s", "No. You need a pair."], ["You have three 9s", "You may play just two of them."], ["You have the same rank", "Equal isn't enough. It has to be higher."]]}, 
+      {"name": "The card trade", "short": "Best cards go up", "count": "After the first hand", "art": {"face": "⇅", "color": "purple", "icon": "swap"}, "does": "The Scum gives the President their 2 best cards and gets any 2 back.", 
+        "when": [["Vice-Scum and Vice-President", "They do the same with 1 card."], ["Does the Scum choose", "No, it has to be their best cards."], ["Does the President choose", "Yes, any 2 cards."], ["Some groups", "They trade just 1 card."]]}, 
+      {"name": "Jokers", "short": "Only if you add them", "count": "2 at most", "art": {"face": "JK", "color": "ink", "icon": "jester"}, "does": "In groups that use them, a joker beats the 2s.", 
+        "when": [["Ordinary game", "Take them out."], ["Can it make a pair", "Some groups make it wild. Agree first."]]}]}],
+  "palace": [
+    {"group": "Special cards", "cards": [
+      {"name": "The 2s", "short": "Play it on anything", "count": "4 in the deck", "art": {"face": "2", "color": "green", "icon": "wand"}, "does": "A 2 goes on any card, and any card goes on a 2.", 
+        "when": [["The pile has an ace on top", "A 2 still goes on it."], ["The next player", "They can play anything, even a 3."], ["You turn it up from your face-down cards", "It can always be played."], ["Four 2s on top", "They burn the pile."]]}, 
+      {"name": "The 10s", "short": "Burn the pile", "count": "4 in the deck", "art": {"face": "10", "color": "red", "icon": "burst"}, "does": "A 10 goes on anything. The whole pile leaves the game, and you go again.", 
+        "when": [["The pile is empty", "You can still play it. You go again."], ["The next card after it", "You play it, on an empty pile, so anything works."], ["You turn it up from your face-down cards", "It burns the pile, and you go again."], ["It's your last card", "You're safe."], ["Good place for it", "Face up on the table, for when your hand is gone."]]}, 
+      {"name": "Four of a kind", "short": "Also burns the pile", "count": "Any rank", "art": {"face": "9", "color": "orange", "icon": "fan"}, "does": "When the top four cards are the same, the pile leaves the game.", 
+        "when": [["You add the fourth", "You burn it, and you go again."], ["You play all four at once", "That works too."], ["There's another card in between", "It doesn't count. They must be next to each other on top."]]}, 
+      {"name": "The aces", "short": "The highest ordinary card", "count": "4 in the deck", "art": {"face": "A", "color": "blue", "icon": "mountain"}, "does": "Only another ace, a 2 or a 10 can be played on it.", 
+        "when": [["You can't beat it", "Pick up the pile."]]}]}, 
+    {"group": "Your table cards", "cards": [
+      {"name": "Face-up cards", "short": "When your hand is gone", "count": "3 each", "art": {"face": "K", "color": "sky", "icon": "hand"}, "does": "You play these once the draw pile and your hand are both empty.", 
+        "when": [["None can be played", "Take one of them into your hand, along with the pile."], ["You picked up the pile", "Play your hand empty again before you go on."], ["Two the same", "You can play them together."]]}, 
+      {"name": "Face-down cards", "short": "A surprise", "count": "3 each", "art": {"face": "?", "color": "ink", "icon": "eye"}, "does": "Your last cards. Turn one over without looking first.", 
+        "when": [["It can be played", "Play it."], ["It can't", "Pick it up with the whole pile."], ["You turn over a 2 or a 10", "Always good."], ["The last one", "If it can be played, you're safe. If not, you pick it all up."]]}]}],
+  "ninetyNine": [
+    {"group": "Special cards", "cards": [
+      {"name": "King", "short": "Straight to 99", "count": "4 in the deck", "art": {"face": "K", "color": "red", "icon": "crown"}, "does": "The total is 99 now, whatever it was.", 
+        "when": [["The total is already 99", "You can play it. It stays 99."], ["The next player", "They need a king, a 10, a 9 or a 4."]], "worth": "Makes it 99."}, 
+      {"name": "The 10s", "short": "Up or down 10", "count": "4 in the deck", "art": {"face": "10", "color": "orange", "icon": "swap"}, "does": "Add 10 or take away 10. You choose.", 
+        "when": [["The total is 99", "Take away 10. Now it's 89."], ["The total is 90", "Adding makes 100, so you must take away."], ["The total is under 10", "The rules don't say if it can go below 0. Add instead, or agree first."]], "worth": "+10 or −10."}, 
+      {"name": "The 9s", "short": "Pass", "count": "4 in the deck", "art": {"face": "9", "color": "green", "icon": "shield"}, "does": "The total stays the same, and the next player goes.", 
+        "when": [["The total is 99", "It's a safe card."]], "worth": "0."}, 
+      {"name": "The 4s", "short": "Turn around", "count": "4 in the deck", "art": {"face": "4", "color": "sky", "icon": "flip"}, "does": "The total stays the same, and play goes the other way.", 
+        "when": [["The total is 99", "It's a safe card, and the player before you has to play."], ["Two players", "It works like a 9: the other player goes."]], "worth": "0."}, 
+      {"name": "The aces", "short": "1 or 11", "count": "4 in the deck", "art": {"face": "A", "color": "purple", "icon": "plus"}, "does": "Add 1 or 11. You choose.", 
+        "when": [["The total is 98", "Add 1: exactly 99."], ["The total is 99", "You can't play it."], ["The total is 89 or more", "Only the 1 works."]], "worth": "+1 or +11."}, 
+      {"name": "Jack and queen", "short": "Add 10", "count": "4 of each", "art": {"face": "Q", "color": "pink", "icon": "burst", "faces": ["J", "Q"]}, "does": "They add 10. You can't take it away.", 
+        "when": [["The total is 90 or more", "You can't play them."]], "worth": "+10."}]}],
+  "trash": [
+    {"group": "Special cards", "cards": [
+      {"name": "Jack", "short": "Wild: goes in any spot", "count": "4 in each deck", "art": {"face": "J", "color": "purple", "icon": "wand"}, "does": "Put it in any spot that's still face down, and pick up the card that was there.", 
+        "when": [["Which spot to pick", "One that's hard to fill, because others are using that number."], ["You get the real card later", "Put it in, take the jack back, and move it to another face-down spot."], ["It's on top of the discard pile", "You may take it. It fits any face-down spot."], ["Only one spot left", "A jack fills it, and you win the round."], ["You turn it up from one of your spots", "Use it right away and keep going."]]}, 
+      {"name": "Queen and king", "short": "Your turn is over", "count": "4 of each in each deck", "art": {"face": "K", "color": "red", "icon": "stop", "faces": ["Q", "K"]}, "does": "They don't fit anywhere. Throw it on the discard pile. Your turn ends.", 
+        "when": [["You drew it first", "You're done before you started."], ["You turned it up from one of your spots", "The spot stays filled with the card you put there. Your turn ends."], ["House rule", "Some groups make kings wild instead of jacks."]]}, 
+      {"name": "Ace", "short": "It's a 1", "count": "4 in each deck", "art": {"face": "A", "color": "gold", "icon": "medal"}, "does": "It goes in the first spot, top left.", 
+        "when": [["You're down to one spot", "You need an ace or a jack to win the game."], ["The spot is already face up", "You can't use it. Your turn ends."]]}, 
+      {"name": "A number you can't use", "short": "Your turn is over", "count": "2 to 10", "art": {"face": "9", "color": "sky", "icon": "skip"}, "does": "If its spot is already face up, or you don't have that spot, throw it away.", 
+        "when": [["You have 8 spots and draw a 9", "It doesn't fit. Your turn ends."], ["There's a jack in its spot", "It does fit. Put it in and move the jack."], ["The next player needs it", "They may take it from the discard pile."]]}, 
+      {"name": "Jokers", "short": "Only if you add them", "count": "2 in each deck", "art": {"face": "JK", "color": "ink", "icon": "jester"}, "does": "Some groups use them as extra wild cards, just like jacks.", 
+        "when": [["Ordinary game", "Take them out."]]}]}],
+  "cribbage": [
+    {"group": "Cards to know", "cards": [
+      {"name": "Jack turned up", "short": "2 for the dealer", "count": "The starter card", "art": {"face": "J", "color": "red", "icon": "crown"}, "does": "If the starter is a jack, the dealer scores 2 right away. It's called “his heels”.", 
+        "when": [["When to score it", "Before the first card is played."], ["You're not the dealer", "Nothing for you."], ["Does it count again later", "In the show it's an ordinary starter card."], ["The dealer needs 2 to win", "They win on the spot."]], "worth": "2 for the dealer."}, 
+      {"name": "Jack of the starter's suit", "short": "1 extra point", "count": "In your hand", "art": {"face": "J", "color": "gold", "icon": "medal"}, "does": "If you hold the jack that matches the starter's suit, score 1 in the show. It's called “his nobs”.", 
+        "when": [["It's in the crib", "The dealer scores it there."], ["During the play", "Nothing yet. It counts in the show."]], "worth": "1.", 
+        "show": {"rows": [{"who": "Starter", "cards": [{"face": "4♥"}]}, {"who": "Hand", "cards": [{"face": "J♥"}, {"face": "5♠"}, {"face": "6♣"}, {"face": "9♦"}]}], "result": "The J♥ matches the 4♥: 1 for his nobs"}}, 
+      {"name": "The 5s", "short": "Easy fifteens", "count": "4 in the deck", "art": {"face": "5", "color": "green", "icon": "coin"}, "does": "Every 10, jack, queen and king makes 15 with it, for 2 points.", 
+        "when": [["It's the starter", "It counts in both hands and the crib."], ["You're putting cards in someone else's crib", "Don't give them a 5."], ["You lead it", "The next player likely makes 15. Lead something else."]], "worth": "2 for each 15."}, 
+      {"name": "The starter", "short": "Everyone's extra card", "count": "1 each hand", "art": {"face": "?", "color": "blue", "icon": "eye"}, "does": "It counts as a fifth card in both hands and the crib.", 
+        "when": [["During the play", "It isn't used."], ["Your four cards are one suit", "4 for the flush, or 5 if the starter matches."], ["The crib", "A flush only counts if all five cards match."]]}, 
+      {"name": "10, jack, queen, king", "short": "All count 10", "count": "16 in the deck", "art": {"face": "K", "color": "purple", "icon": "fan", "faces": ["10", "J", "Q", "K"]}, "does": "They count 10 each toward 15 and 31.", 
+        "when": [["A 10 and a queen", "Not a pair. Pairs need the same rank."], ["10, jack, queen", "A run of 3."]]}, 
+      {"name": "The aces", "short": "Count 1, always low", "count": "4 in the deck", "art": {"face": "A", "color": "sky", "icon": "mountain"}, "does": "An ace counts 1.", 
+        "when": [["Ace, 2, 3", "A run of 3."], ["Queen, king, ace", "Not a run."], ["The count is at 30", "An ace makes 31, for 2 points."]]}]}],
+  "golf": [
+    {"group": "Cards to know", "cards": [
+      {"name": "The 2s", "short": "2 points off", "count": "4 in each deck", "art": {"face": "2", "color": "green", "icon": "golf"}, "does": "A single 2 takes 2 off your score.", 
+        "when": [["Two 2s in one column", "They cancel to 0, so you lose the −4. Keep them apart."], ["You drew it", "Swap it for your worst card."], ["Four-card Golf", "It counts 2."]], "worth": "−2."}, 
+      {"name": "The kings", "short": "Count nothing", "count": "4 in each deck", "art": {"face": "K", "color": "gold", "icon": "crown"}, "does": "A king is worth 0.", 
+        "when": [["Two in one column", "Still 0. Use them in two columns instead."], ["It's on the discard pile", "Take it and put it over a high card."]], "worth": "0."}, 
+      {"name": "The aces", "short": "1 point", "count": "4 in each deck", "art": {"face": "A", "color": "sky", "icon": "medal"}, "does": "A low card, worth keeping.", 
+        "when": [["Two in one column", "0."]], "worth": "1."}, 
+      {"name": "Jacks and queens", "short": "10 points", "count": "4 of each in each deck", "art": {"face": "Q", "color": "red", "icon": "burst", "faces": ["J", "Q"]}, "does": "The worst cards, with the 10s.", 
+        "when": [["Two jacks in one column", "0. Swapping for a match is as good as getting rid of them."], ["A jack and a queen in one column", "Not a pair: 20."]], "worth": "10 each."}, 
+      {"name": "A pair in a column", "short": "Both count 0", "count": "Any rank", "art": {"face": "7", "color": "purple", "icon": "column"}, "does": "The same rank above and below in one column scores 0.", 
+        "when": [["Side by side", "No. It has to be one above the other."], ["One is still face down", "Turn it up at the end. It can still match."]], "worth": "0.", 
+        "show": {"rows": [{"who": "Top", "cards": [{"face": "9♥"}, {"face": "2♣"}, {"face": "K♦"}]}, {"who": "Bottom", "cards": [{"face": "9♠"}, {"face": "5♥"}, {"face": "3♣"}]}], "result": "9s cancel: 0. −2 + 5 is 3. 0 + 3 is 3. Total 6"}}, 
+      {"name": "Jokers", "short": "Only if you add them", "count": "2 in each deck", "art": {"face": "JK", "color": "ink", "icon": "jester"}, "does": "In some groups a joker takes 2 off, and then the 2s count 2.", 
+        "when": [["Other groups", "They count a joker as −5, −3, −2 or 0. Agree first."]]}]}],
+  "blackjack": [
+    {"group": "Your cards", "cards": [
+      {"name": "Ace", "short": "1 or 11", "count": "4 in each deck", "art": {"face": "A", "color": "red", "icon": "crown"}, "does": "It counts whichever helps you more.", 
+        "when": [["Ace and a 10, jack, queen or king", "Blackjack, if they're your first two cards. It pays 3 to 2."], ["Ace and 6", "7 or 17. You can hit without going over."], ["You'd go over 21", "It counts 1 now."], ["Two aces to start", "You may split them. Each gets just one more card."], ["A split ace gets a 10", "That's 21, not a blackjack."], ["More than one ace", "Only one can count 11."]], "worth": "1 or 11."}, 
+      {"name": "10, jack, queen, king", "short": "10 each", "count": "16 in each deck", "art": {"face": "K", "color": "blue", "icon": "coin", "faces": ["10", "J", "Q", "K"]}, "does": "All four count 10.", 
+        "when": [["A 10 and a king", "20. In most groups you may split them, since both count 10."], ["With an ace", "Blackjack, if they're your first two cards."]], "worth": "10."}, 
+      {"name": "A pair", "short": "You may split it", "count": "First two cards", "art": {"face": "8", "color": "purple", "icon": "versus"}, "does": "Two cards worth the same can become two hands.", 
+        "when": [["What it costs", "Put down a second bet, the same as your first."], ["How you play them", "One hand at a time. Each gets its own second card."], ["One wins and one loses", "You end up even."]]}, 
+      {"name": "Double down", "short": "Twice the bet, one card", "count": "First two cards", "art": {"face": "×2", "color": "gold", "icon": "double"}, "does": "Double your bet, take exactly one more card, and stop.", 
+        "when": [["Good time for it", "With 10 or 11."], ["You don't like the card", "You still have to stop."]]}]}, 
+    {"group": "The dealer's cards", "cards": [
+      {"name": "The dealer shows an ace", "short": "Insurance", "count": "Face-up card", "art": {"face": "A", "color": "ink", "icon": "shield"}, "does": "You may bet up to half your bet that the dealer has blackjack.", 
+        "when": [["They do", "Insurance pays 2 to 1. Your own bet loses, unless you have blackjack too."], ["They don't", "You lose the insurance and play on."], ["Do you have to", "No."]]}, 
+      {"name": "The dealer has 16 or less", "short": "They must take a card", "count": "Dealer's rule", "art": {"face": "16", "color": "orange", "icon": "hand"}, "does": "The dealer has no choice: hit on 16 or less, stop on 17 or more.", 
+        "when": [["Ace and 6", "A soft 17. Agree before you start if the dealer hits it."], ["They go over 21", "Everyone still in wins."], ["You busted first", "You still lose, even if the dealer busts too."], ["A tie", "You keep your bet."]]}]}],
+  "egyptianRatscrew": [
+    {"group": "Challenge cards", "cards": [
+      {"name": "Ace", "short": "4 tries", "count": "4 in the deck", "art": {"face": "A", "color": "red", "icon": "crown"}, "does": "The next player gets 4 tries to turn up a face card or ace.", 
+        "when": [["The next player turns up another face card or ace", "The challenge moves on to the player after them."], ["They don't", "Whoever played it takes the pile and starts the next one."], ["Someone makes a good slap in the middle of it", "The slap wins the pile."], ["They run out of cards partway", "The rules differ. Agree if the next player finishes the tries."]]}, 
+      {"name": "King", "short": "3 tries", "count": "4 in the deck", "art": {"face": "K", "color": "purple", "icon": "crown"}, "does": "The next player gets 3 tries.", 
+        "when": [["The next player turns up another face card or ace", "The challenge moves on to the player after them."], ["They don't", "Whoever played it takes the pile and starts the next one."], ["Someone makes a good slap in the middle of it", "The slap wins the pile."], ["They run out of cards partway", "The rules differ. Agree if the next player finishes the tries."]]}, 
+      {"name": "Queen", "short": "2 tries", "count": "4 in the deck", "art": {"face": "Q", "color": "pink", "icon": "gem"}, "does": "The next player gets 2 tries.", 
+        "when": [["The next player turns up another face card or ace", "The challenge moves on to the player after them."], ["They don't", "Whoever played it takes the pile and starts the next one."], ["Someone makes a good slap in the middle of it", "The slap wins the pile."], ["They run out of cards partway", "The rules differ. Agree if the next player finishes the tries."]]}, 
+      {"name": "Jack", "short": "1 try", "count": "4 in the deck", "art": {"face": "J", "color": "blue", "icon": "bolt13"}, "does": "The next player gets just 1 try. It's the hardest one to beat.", 
+        "when": [["The next player turns up another face card or ace", "The challenge moves on to the player after them."], ["They don't", "Whoever played it takes the pile and starts the next one."], ["Someone makes a good slap in the middle of it", "The slap wins the pile."], ["They run out of cards partway", "The rules differ. Agree if the next player finishes the tries."]]}]}, 
+    {"group": "When to slap", "cards": [
+      {"name": "Double", "short": "Two the same in a row", "count": "Any rank", "art": {"face": "7", "color": "orange", "icon": "hand"}, "does": "Slap when two cards of the same rank come one after the other.", 
+        "when": [["Two hands land", "The one on the bottom wins."], ["You're out of cards", "You can still slap, and a good one gets you back in."], ["You slapped by mistake", "Put 1 or 2 cards face down under the pile."]], 
+        "show": {"rows": [{"who": "Pile", "cards": [{"face": "4♣"}, {"face": "7♥"}, {"face": "7♠"}]}], "result": "Slap!"}}, 
+      {"name": "Sandwich", "short": "One card in between", "count": "Any rank", "art": {"face": "7", "color": "green", "icon": "hand"}, "does": "Slap when two of the same rank have exactly one card between them.", 
+        "when": [["Two cards in between", "No slap."], ["The card in between is a face card", "It still counts."]], 
+        "show": {"rows": [{"who": "Pile", "cards": [{"face": "7♥"}, {"face": "4♣"}, {"face": "7♠"}]}], "result": "Slap!"}}, 
+      {"name": "Joker", "short": "Always a slap", "count": "Only if you add them", "art": {"face": "JK", "color": "ink", "icon": "jester"}, "does": "If you play with jokers, slap as soon as one comes up.", 
+        "when": [["During a challenge", "The slap wins the pile."], ["Nobody slaps it", "The rules differ. Agree first if it counts as one of the tries."]]}, 
+      {"name": "Extra slaps", "short": "Only if you agreed", "count": "Any rank", "art": {"face": "+", "color": "sky", "icon": "plus"}, "does": "Some groups add more: a king and queen together, two cards that add to 10, four in a row, or the top card matching the bottom one.", 
+        "when": [["You didn't agree first", "They don't count, and the slap costs you cards."]]}]}],
+  "oldMaid": [
+    {"group": "Cards to know", "cards": [
+      {"name": "The Old Maid", "short": "Don't get stuck with her", "count": "1 in the deck", "art": {"face": "Q♠", "color": "ink", "icon": "mask"}, "does": "She never makes a pair. Whoever has her at the end loses the hand.", 
+        "when": [["You were dealt her", "Keep a straight face and hope someone takes her."], ["Someone takes her from you", "She's their problem now. Don't say anything."], ["You take her", "Mix her in with your cards before the next player picks."], ["You play with a joker", "The joker is the Old Maid, and all four queens pair up."], ["A special Old Maid deck", "Look for the one picture card with no match."]], "worth": "A letter of M-A-I-D."}, 
+      {"name": "The other queens", "short": "They pair up", "count": "2 in the deck", "art": {"face": "Q", "color": "pink", "icon": "heart"}, "does": "With one queen taken out, the other two pair with each other.", 
+        "when": [["Queen of hearts and queen of diamonds", "A pair. Lay them down."], ["Any queen with the queen of spades", "Not a pair."], ["You have just one", "Keep it until you draw the other."]]}, 
+      {"name": "Pairs", "short": "Lay them down", "count": "Any rank", "art": {"face": "7", "color": "green", "icon": "fan"}, "does": "Two cards of the same rank go down right away. Suits and colors don't matter.", 
+        "when": [["You have three", "Lay down 2 and keep 1."], ["You have four", "Lay down both pairs."], ["You drew a match", "Lay the pair down before you hold out your cards."], ["You laid down two that don't match", "You're the Old Maid this hand."], ["You have no cards left", "You're safe."]]}]}]
 };
 
 /* Bold card pictures, drawn here so they work offline and stay sharp at any size. Original art, not the publishers'. */
@@ -29997,6 +30225,8 @@ const CARD_ART_ICONS = {
   girl: '<path d="M26 74q-4-44 24-44t24 44z" fill="#fff"/><circle cx="50" cy="64" r="18" fill="#ffe0c2"/><circle cx="43" cy="64" r="3" fill="#23262d"/><circle cx="57" cy="64" r="3" fill="#23262d"/><path d="M42 73q8 6 16 0" stroke="#23262d" stroke-width="3" fill="none"/><path d="M24 108q4-22 26-22t26 22z" fill="#ffd93b"/>',
   wing: '<path d="M14 40q34-10 54 14 14 16 18 34-18-4-26 4-4-10-16-10 2-8-12-12 2-8-10-14 2-10-8-16z" fill="#fff"/><path d="M22 98h40M34 110h36" stroke="#d92d3a" stroke-width="6" stroke-linecap="round"/>',
   shovel: '<path d="M66 28 44 66" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="m56 24 20 12" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="m34 58 22 13-10 20q-10 12-24 14-2-16 2-28z" fill="#ffd93b"/>',
+  heartsuit: '<path d="M50 102C10 74 14 38 36 38c8 0 13 6 14 12 1-6 6-12 14-12 22 0 26 36-14 64z" fill="#fff"/><path d="M34 48q-9 4-6 16" fill="none" stroke="#ff9aa2" stroke-width="5" stroke-linecap="round"/>',
+  limit10: '<path d="M30 52h40l8 48H22z" fill="#fff"/><path d="M38 54q0-20 12-20t12 20" fill="none" stroke="#fff" stroke-width="7"/><text x="50" y="88" text-anchor="middle" font-size="26" font-weight="700" fill="#23262d">10</text>',
   double: '<text x="50" y="84" class="art-text" font-size="52">×2</text>'
 };
 /** One bold card. The big picture has its name along the bottom; the small one on a row leaves it out. */

@@ -10,6 +10,10 @@ Rules that hold for every sync:
 - The shared look is the family dashboard standard (flat cards, magenta `--attn` for attention, 44 px touch targets, amber with Reset for a changed setting). See section 2a of `docs/SYNC-SCOREKEEPER.md` in House Rules.
 - Raise `APP_VERSION` in `sw.js` with every release, and run `node scripts/spelling.mjs`.
 
+## Dec 25: card lookups for sixteen regular-deck games
+
+Hearts, Spades, Euchre, 500, Canasta, Hand and Foot, Crazy Eights, President, Palace, Ninety-Nine, Trash, Cribbage, Golf, Blackjack, Egyptian Ratscrew and Old Maid. Special bids and piles that need the same kind of answer (nil, a frozen pile, a book) are in the list too. Where groups play differently, the entry says to agree first. Still to do: the rest of the regular-deck games.
+
 ## Dec 25: card lookups for twelve more games
 
 `GAME_CARD_LOOKUP` adds Rook, Rage, Cabo, Five Crowns, Skyjo, Play Nine, Lost Cities, No Thanks! (with the newest edition's green and pink cards), 6 nimmt! (with the 25-year and 30th anniversary cards), Dutch Blitz, Swoop and Elimino. Racko has no special cards. Elimino's X card is not explained on the publisher's site, so its entry points to the sheet in the box. Still to do: the regular-deck games with special cards.

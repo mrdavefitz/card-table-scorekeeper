@@ -305,6 +305,7 @@ html.is-pad-open .entry-actions, html.is-pad-open #pegboard, html.is-pad-open #e
   .entry-rows .on-row .callout-tag { min-height: 44px; }
   .entry-rows .has-phase .entry-total-line > span { display: none; }
   .more-body { display: flex; flex-direction: column; gap: 16px; }
+  .more-body > * { flex: none; } /* a full list scrolls; it never squeezes the row of rounds away */
 }
 @media (max-width: 899px) and (max-height: 700px) { .has-board #play-context { display: none; } .score-pad { gap: 4px; } .score-pad button { min-height: 44px; } .entry-rows .entry-last { display: none; } }
 @media (max-width: 359px) { .has-board .entry-rows .entry-row input, .entry-rows .row-pick.is-box, .entry-rows .locked-zero { width: 56px; } #play-hero .hero-buttons > .board-button, #play-hero .hero-buttons > .players-button { padding: 0 8px; } #play-screen.has-board .hero-top { flex-wrap: nowrap; } #entry-title { font-size: min(26px, 9vw); } #play-screen.has-board .hero-top > :first-child { flex: 1 1 0 !important; } }
