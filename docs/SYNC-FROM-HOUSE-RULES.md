@@ -10,6 +10,17 @@ Rules that hold for every sync:
 - The shared look is the family dashboard standard (flat cards, magenta `--attn` for attention, 44 px touch targets, amber with Reset for a changed setting). See section 2a of `docs/SYNC-SCOREKEEPER.md` in House Rules.
 - Raise `APP_VERSION` in `sw.js` with every release, and run `node scripts/spelling.mjs`.
 
+## Dec 24: one big board, and a Bust button
+
+Dave: "I want the game score interface to fit without scrolling and to have the leaderboard and round at the top while playing. Imagine the phone sits open while we all play." He picked one board where the leaderboard is where scores go in. Then: "if you can bust in a game, I want a bust button."
+
+- **The board** (`renderEntryCard`, end of `places.css`): the round is the title, and every player is one row in order of who is ahead, with their color filling toward the finish. Rows share the height that is left, and `fitBoard()` puts the total beside the name or under it. Nothing scrolls with up to 8 players on a small phone, a phone upright or sideways, a tablet or a computer.
+- **Number pad** on touch screens (`renderScorePad`) in place of the phone's keyboard, which hid half the board. A computer keyboard still types in the boxes.
+- **More** on phones holds the rounds, standings, rules and how to score. On a computer that list sits under the board.
+- **Bust** on every row (`BUST_WORDS`): Flip 7, Flip 7 With a Vengeance, Flip Streak, Darts 301 and 501 score 0; Farkle says Farkle. In Blackjack it marks the bust and sets the box to minus for the bet. A new game where you can bust needs a line there.
+- `jobs.json` has a job for it: a bust in one tap with all eight players in view. Changing an old round and reading the rules each go through More on a phone now, so their tap limits went up.
+- House Rules deals and scores its own games, so it has no score entry screen to match.
+
 ## Dec 22: easier to find your way (app rules)
 
 Both apps follow Dave's app rules now, with the same shapes: one menu with words, the next step first, one solid button on a screen with every other one tinted, an edge around each choice and a tick on the picked one, "Back" in words, nothing smaller than 14 px. House Rules keeps this in `public/places.css`, the scorekeeper in `places.css`; keep the two alike.

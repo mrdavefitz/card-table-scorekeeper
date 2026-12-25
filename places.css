@@ -106,7 +106,6 @@
 
 /* ---- Score ---- */
 .leader-line { margin: 0; font-size: 16px; font-weight: 600; }
-.entry-goal { font-size: 14px; }
 .games-switch { font-size: 14px; padding: 4px 12px; }
 @media (min-width: 900px) {
   /* The round's boxes on the left, who is ahead on the right. */
@@ -184,51 +183,164 @@
 .round-strip::-webkit-scrollbar { display: none; }
 .round-strip button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--control-line); color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
 .round-strip button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text-on); box-shadow: none; }
-.entry-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.entry-head .round-strip { flex: 1 1 100%; min-width: 0; }
-.entry-heading { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-/* The folded tip sits beside the title; an open tip or a warning takes the full line. */
-.entry-head .entry-hint { flex: 1 1 100%; }
-.entry-head .entry-hint.is-folded { flex: none; }
-#entry-title { font-size: 20px; }
 .entry-name .entry-total-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .entry-name .entry-total.is-long { font-size: 22px; }
 .entry-total { font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .entry-name .entry-total-line span, .entry-name .entry-before { font-size: 14px; font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.entry-row .goal-finish { display: none; }
-.entry-name .crown { font-size: 16px; }
 .round-table td:has(.score-cell) { padding: 0; }
 .round-table .score-cell { width: 100%; min-width: 44px; min-height: 48px; padding: 4px 8px; background: none; color: inherit; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
 .round-table .edit-round-button .edit-word:empty { display: none; }
 #play-hero .hero-top { align-items: center; margin-bottom: -8px; }
 @media (max-width: 899px) { .entry-actions .primary { flex: 1 1 160px; } }
-/* Desktop rows are one line: totals line up in a column. */
-@media (min-width: 900px) {
-  .entry-name:has(.entry-total):not(:has(.phase-description)) { flex-wrap: nowrap; align-items: center; }
-  .entry-name:has(.entry-total) strong { flex: 1; min-width: 0; }
-  .entry-name .entry-total-line { justify-content: flex-end; }
-  .entry-name .entry-last { min-width: 40px; }
-}
-/* A phone on its side: rounds and title share a line, and players sit two across. */
-@media (max-height: 480px) and (min-width: 600px) {
-  html.play-mode #play-context { display: none; }
-  .entry-head { flex-wrap: nowrap; }
-  .entry-head:has(.entry-hint:not(.is-folded)) { flex-wrap: wrap; }
-  .entry-head .round-strip { flex: 0 1 auto; }
-  .entry-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .entry-card { gap: 8px; }
-  .entry-actions .primary { min-height: 44px; padding-block: 8px; }
-}
 /* The smallest phones: names keep their room; the scores are on the game's own screen. */
 @media (max-width: 359px) {
   .player-edit { grid-template-columns: 44px minmax(0, 1fr) 44px; }
   .player-edit-score { display: none; }
   .player-edit > input { padding-inline: 8px; }
-  .entry-row:not(.has-phase) { grid-template-columns: 6px minmax(0, 1fr) 44px 72px; gap: 8px; }
-  .entry-row .sign-toggle { min-width: 44px; }
 }
 /* Players and the other games share the title's line on a phone, so a long game name keeps its room. */
 .hero-buttons { flex: none; max-width: 100%; }
 @media (max-width: 599px) { .switch-words { display: none; } }
 @media (min-width: 600px) { .switch-plus { display: none; } }
 @media (max-width: 359px) { #play-hero .hero-top { flex-wrap: wrap; } #play-hero .hero-top > :first-child { flex: 1 1 140px !important; } }
+
+/* ---- The board (Dave, Dec 24): the phone sits open on the table while everyone plays. The leaderboard fills the screen, scores
+   go on it, and nothing scrolls: the rows share whatever height is left, and their numbers grow and shrink with them. ---- */
+#entry-title { display: none; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: min(32px, 9vw); line-height: 1.05; font-variant-numeric: tabular-nums; }
+#entry-title.is-long { font-size: min(22px, 6vw); }
+.has-board #entry-title { display: block; white-space: nowrap; }
+.has-board #entry-title.is-long { white-space: normal; }
+#play-screen.has-board #play-game-name { font-family: var(--font-body); font-size: min(calc(14px * var(--ts, 1)), 4.4vw); font-weight: 500; line-height: 1.3; color: var(--text-secondary); margin-top: 4px; }
+.board-button { min-height: 44px; padding: 0 16px; background: var(--tint); color: var(--text-primary); font-size: 16px; font-weight: 600; }
+.board-button[hidden] { display: none !important; }
+#play-hero .hero-buttons > .board-button { display: inline-flex; align-items: center; }
+#play-screen:not(.has-board) #play-more-button { display: none; }
+.has-board #panel-score { overflow: hidden; }
+.has-board #entry-card { flex: 1; min-height: 0; padding: 0; background: none; display: flex; flex-direction: column; gap: 8px; box-shadow: none; }
+#entry-card[hidden] { display: none !important; }
+.has-board .entry-hint { margin: 0; flex: none; }
+.entry-hint.is-folded, .entry-hint:empty { display: none; }
+.has-board .leader-line { display: none; }
+.has-board .entry-rows { flex: 0 1 calc(var(--players, 4) * 200px); min-height: 0; display: flex; flex-direction: column; gap: 0; overflow: hidden auto; border-radius: 16px; background: var(--surface); container-type: size;
+  --row: calc(100cqh / var(--players, 4)); }
+.is-editing .entry-rows { outline: 3px solid var(--accent); outline-offset: -3px; }
+.entry-rows .entry-row, .entry-rows .pick-row {
+  flex: 1 1 0; min-height: 32px; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 8px; padding: 0 8px 0 12px; border-radius: 0; text-align: left;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--player-color) 42%, var(--surface)) var(--fill), color-mix(in srgb, var(--player-color) 8%, var(--surface)) var(--fill)); box-shadow: inset 0 -1px 0 var(--divider); }
+.entry-rows .entry-row.is-missing { background: linear-gradient(90deg, color-mix(in srgb, var(--player-color) 42%, var(--surface)) var(--fill), color-mix(in srgb, var(--player-color) 8%, var(--surface)) var(--fill)); }
+.entry-rows .entry-row.is-typing { box-shadow: inset 0 0 0 3px var(--text-primary); }
+.entry-place { flex: none; width: 20px; text-align: center; white-space: nowrap; font-size: 16px; font-weight: 700; color: var(--text-secondary); }
+.entry-rows .entry-name { flex: 1 1 0; min-width: 0; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.entry-rows .entry-name strong { flex: 1; min-width: 0; font-size: clamp(16px, calc(var(--row) * .26), 28px); font-weight: 600; line-height: 1.15; color: var(--text-primary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+.entry-rows .entry-name .entry-total-line { flex: none; display: flex; flex-flow: row-reverse nowrap; align-items: baseline; gap: 8px; }
+.entry-rows .entry-total { font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, calc(var(--row) * .52), 64px); line-height: 1; min-width: 1.7ch; text-align: right; }
+.entry-rows .entry-total.is-long { font-size: clamp(18px, calc(var(--row) * .3), 32px); }
+.entry-rows .entry-row input, .entry-rows .row-pick.is-box, .entry-rows .locked-zero {
+  flex: none; width: 72px; height: min(56px, calc(var(--row) - 8px)); min-height: 0; padding: 0 4px; border-radius: 12px; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(18px, calc(var(--row) * .34), 28px); }
+.entry-rows .locked-zero { display: grid; place-items: center; }
+.entry-rows .entry-row input::placeholder { color: var(--text-secondary); font-family: var(--font-body); font-size: 15px; font-weight: 600; opacity: 1; }
+.entry-rows :is(.sign-toggle, .bust-button, .row-pick, .phase-toggle) { flex: none; min-width: 44px; height: min(56px, calc(var(--row) - 8px)); min-height: 0; padding: 0 8px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+.entry-rows .sign-toggle { font-size: 22px; padding: 0; }
+.bust-button { background: var(--surface); color: var(--text-primary); box-shadow: inset 0 0 0 1.5px var(--control-line); }
+.bust-button[aria-pressed="true"] { background: #e8735f; color: #17181a; box-shadow: none; }
+.entry-row.is-missing .needs-score { flex: 0 1 64px; font-size: 14px; line-height: 1.15; text-align: right; }
+.entry-row.is-missing .entry-last { display: none; }
+.entry-rows .entry-row.has-phase .entry-name { flex-wrap: wrap; gap: 0 8px; }
+.entry-row.has-phase .phase-description { flex: 1 1 100%; font-size: 14px; line-height: 1.2; }
+.entry-rows .callout-tags { flex: 1 1 100%; padding-left: 24px; }
+.entry-rows .pick-row .pick-name { flex: 1; }
+.entry-rows .pick-row .pick-name strong { font-size: clamp(17px, calc(var(--row) * .3), 32px); }
+.entry-rows .pick-row[aria-pressed="true"] { background: var(--player-color); }
+.has-board .entry-actions { position: static; flex: none; margin: auto 0 0; padding: 0; background: none; flex-wrap: nowrap; }
+.has-board .entry-actions button { min-height: 52px; }
+.has-board .entry-actions .primary { flex: 1 1 auto; white-space: nowrap; }
+/* Undo sits over the menu for its few seconds, so the round, the board and the buttons stay in view. */
+.has-board .undo-bar { position: fixed; z-index: 21; top: auto; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); left: 8px; right: 8px; margin: 0; }
+html.is-pad-open .undo-bar { display: none; }
+
+/* Names that need the room: the total goes under the name (fitBoard). */
+.entry-rows.is-stacked .entry-name { flex-wrap: wrap; gap: 0 8px; }
+.entry-rows.is-stacked .entry-name strong { flex: 1 1 100%; font-size: clamp(16px, calc(var(--row) * .22), 24px); -webkit-line-clamp: 1; }
+.entry-rows.is-stacked .entry-name .entry-total-line { flex-direction: row; }
+.entry-rows.is-stacked .entry-total { min-width: 0; text-align: left; font-size: clamp(22px, calc(var(--row) * .42), 48px); }
+.entry-rows.is-stacked .entry-total.is-long { font-size: clamp(18px, calc(var(--row) * .34), 32px); }
+.entry-rows.is-tight .entry-name strong { font-size: 14px; line-height: 1.1; }
+.entry-rows.is-tight .entry-total { font-size: 20px; }
+
+.entry-row.is-locked-zero .entry-name strong { opacity: 1; }
+.entry-rows .row-pick.is-box { font-family: var(--font-body); font-size: 16px; padding: 0; }
+#nobody-button { border-radius: 12px; box-shadow: none; padding: 0 12px; }
+.entry-rows.is-tight .has-phase .entry-name strong { font-size: clamp(15px, calc(var(--row) * .24), 24px); }
+.entry-row.has-phase .entry-total { font-size: clamp(20px, calc(var(--row) * .36), 40px); }
+.entry-row.has-phase .phase-description { font-size: 13px; line-height: 1.15; }
+
+/* The number pad */
+.score-pad { flex: none; margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.score-pad[hidden] { display: none; }
+.score-pad button { min-height: 52px; padding: 0 4px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--control-line); color: var(--text-primary); font-family: var(--font-display); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.score-pad .is-tool { background: var(--tint); box-shadow: none; font-size: 18px; }
+.score-pad .is-next { grid-row: span 2; background: var(--tint); box-shadow: none; font-size: 18px; line-height: 1.2; white-space: normal; }
+.score-pad .is-next.primary { background: var(--accent); color: var(--accent-text-on); }
+.score-pad .is-wide { grid-column: span 2; }
+html.is-pad-open .entry-actions, html.is-pad-open #pegboard, html.is-pad-open #entry-card > .entry-hint:not(.is-warning), html.is-pad-open #play-on-phone-button, html.is-pad-open #open-word-check-button { display: none; }
+
+@media (max-width: 899px) {
+  html.is-pad-open .sk-rail { display: none; }
+  html.is-pad-open.play-mode .page { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  html.is-pad-open .play-panel::after { flex-basis: 0; }
+  #play-screen.has-board #play-hero { display: flex; }
+  #play-screen.has-board:not([data-view="0"]) #play-hero { display: none; }
+  .has-board .games-switch { display: none; }
+  .has-board .players-button span { display: none; }
+  #play-hero .hero-buttons > .players-button { padding: 0 12px; }
+  .has-board .hero-buttons { flex-wrap: nowrap; }
+  .has-board .hero-top > :first-child { flex: 1 1 0 !important; min-width: 0; }
+  .has-board .hero-top { flex-wrap: nowrap; }
+  .has-board #play-context { margin-top: 4px; }
+  .entry-rows .sign-toggle.is-usual, .entry-row:has(.sign-toggle:not(.is-usual)) .bust-button[aria-pressed="false"], .bust-button[aria-pressed="true"] + .sign-toggle { display: none; }
+  .entry-rows .entry-row:has(.bust-button, .row-pick:not(.is-box)) .entry-last { display: none; }
+  .entry-rows .entry-row:not(.is-typing) .on-row { display: none; }
+  /* The player being typed for gets the room for their tags (Blackjack, Bust). */
+  .entry-rows .entry-row.is-typing:has(.on-row) { flex-grow: 1.8; }
+  .entry-rows .on-row .callout-tag { min-height: 44px; }
+  .entry-rows .has-phase .entry-total-line > span { display: none; }
+  .more-body { display: flex; flex-direction: column; gap: 16px; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .has-board #play-context { display: none; } .score-pad { gap: 4px; } .score-pad button { min-height: 44px; } .entry-rows .entry-last { display: none; } }
+@media (max-width: 359px) { .has-board .entry-rows .entry-row input, .entry-rows .row-pick.is-box, .entry-rows .locked-zero { width: 56px; } #play-hero .hero-buttons > .board-button, #play-hero .hero-buttons > .players-button { padding: 0 8px; } #play-screen.has-board .hero-top { flex-wrap: nowrap; } #entry-title { font-size: min(26px, 9vw); } #play-screen.has-board .hero-top > :first-child { flex: 1 1 0 !important; } }
+
+/* A computer: the board on the left with everything else under it, the story of the game on the right. */
+@media (min-width: 900px) {
+  #play-more-button, #play-cards-button, #play-tip-button { display: none !important; }
+  #more-sheet, #more-sheet[hidden] { display: block !important; position: static; padding: 0; background: none; flex: none; }
+  #more-sheet .rules-sheet-header { display: none; }
+  .more-body { display: flex; flex-direction: column; gap: 8px; padding: 0; overflow: visible; }
+  .has-board .undo-bar { bottom: 16px; left: 128px; right: auto; min-width: 320px; }
+  .has-board .hero-top > :first-child { display: flex; align-items: baseline; gap: 16px; }
+  .has-board .entry-rows .entry-row input { width: 88px; }
+  .has-board section[aria-label="Leaderboard"] { display: none; }
+}
+/* On a short computer screen the board gets the height and the list under it goes two across. */
+@media (min-width: 900px) and (max-height: 860px) {
+  #more-sheet #play-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  #more-sheet #play-sections button { min-height: 44px; padding: 8px 0; }
+  #more-sheet #play-sections .gr > span { display: none; }
+}
+/* A phone on its side: the board on the left, the pad or the button on the right. */
+@media (max-height: 480px) and (min-width: 600px) and (max-width: 899px) {
+  #play-hero .hero-top { margin: 0; }
+  /* Menu words sit beside their pictures, so the menu is one line and the board gets the height. */
+  html { --menu-height: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .sk-rail .rail-place { flex-direction: row; gap: 8px; min-height: 44px; }
+  .has-board .play-panel::after { flex-basis: 0; }
+  .entry-rows .entry-row, .entry-rows .pick-row { min-height: 28px; }
+  .has-board .hero-top > :first-child { display: flex; align-items: baseline; gap: 12px; }
+  .has-board #entry-card { display: grid; grid-template-columns: minmax(0, 1fr) 176px; grid-template-rows: auto auto minmax(0, 1fr); gap: 0 12px; }
+  .has-board #entry-card > :is(.entry-hint, .entry-picker, .anom) { grid-column: 1; }
+  .has-board .entry-rows { grid-column: 1; grid-row: 3; }
+  .has-board .entry-actions { grid-column: 2; grid-row: 3; flex-direction: column; justify-content: flex-end; }
+  .has-board .entry-actions .primary { flex: none; min-height: 52px; }
+  html.is-pad-open .has-board #entry-card { grid-template-columns: minmax(0, 1fr) 296px; }
+  .score-pad { grid-column: 2; grid-row: 1 / -1; align-content: end; }
+}
+@media (min-width: 900px) and (max-height: 480px) { #more-sheet, #more-sheet[hidden] { display: none !important; } }

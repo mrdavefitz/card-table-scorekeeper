@@ -459,7 +459,6 @@
   }
   .entry-card.is-editing { background: color-mix(in srgb, #C9A227 14%, var(--surface)); }
   .entry-hint { color: var(--text-secondary); font-size: 0.88rem; margin: 0; max-width: 65ch; }
-  #entry-goal { display: none; }   /* the finish line is in the header's context line and the hero */
   .entry-hint.is-warning { color: var(--negative); font-weight: 600; }
   .entry-rows { display: flex; flex-direction: column; gap: 8px; }
   .entry-row {
@@ -908,7 +907,6 @@
   .guide-details[open] summary { margin-bottom: 4px; }
 
   /* ---------- Finish line and "who scored" while entering a round ---------- */
-  .entry-goal { margin: -4px 0 0; font-weight: 700; color: var(--game-color, var(--accent)); font-size: 0.95rem; }
   .goal-distance { color: var(--text-primary); font-weight: 600; }
   .goal-progress { display: flex; align-items: center; gap: 6px; margin-top: 5px; max-width: 190px; }
   .goal-bar { flex: 1 1 auto; display: block; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--player-color) 22%, var(--surface)); overflow: hidden; }
@@ -1310,7 +1308,6 @@
   .entry-row, .entry-row.is-missing, .name-entry input, .leaderboard-row, .leaderboard-row.is-leader, .player-panel,
   .history-list li.score-entry { background: var(--surface-muted); }
   .player-name { color: var(--text-primary); }
-  .entry-goal { color: var(--text-primary); font-weight: 600; }
   .goal-bar { background: var(--divider); }
   .notice { background: var(--surface-muted); color: var(--text-primary); }
   .result-banner { background: var(--surface); color: var(--text-primary); }
@@ -1759,11 +1756,16 @@
       <div class="hero-top">
         <div style="min-width:0;flex:1;">
           <div id="play-mode-label" class="hero-kicker" hidden></div>
+          <!-- While scoring, the round is the title (big enough to read across the table) and the game's name sits under it. -->
+          <h2 id="entry-title">Round 1</h2>
           <h1 id="play-game-name">Card Table Scorekeeper</h1>
         </div>
         <div class="hero-buttons">
+          <button id="play-cards-button" type="button" class="board-button" data-open-cards hidden>Cards</button>
+          <button id="play-tip-button" type="button" class="board-button" data-hint-toggle aria-label="How to score" hidden>?</button>
           <button id="play-players-button" type="button" class="players-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .8 3.2 2.7 3.5 5.5"/></svg><span>Players</span></button>
           <button id="play-games-button" type="button" class="games-switch" data-open-games hidden></button>
+          <button id="play-more-button" type="button" class="board-button" aria-haspopup="dialog">More</button>
         </div>
       </div>
       <div id="play-context" class="ctx"></div>
@@ -1808,24 +1810,18 @@
 
         <!-- Score entry: one row per player. Also used to fix a saved round. -->
         <form id="entry-card" class="card entry-card" aria-label="Enter round scores" novalidate>
-          <div class="entry-head">
-            <!-- The rounds so far: tap one to change its scores in these same boxes. Filled in by renderRoundStrip(). -->
-            <div id="round-strip" class="round-strip" role="group" aria-label="Rounds: tap one to change its scores" hidden></div>
-            <div class="entry-heading">
-              <h2 id="entry-title">Round 1</h2>
-              <!-- How the game ends, always in view while scoring: "First to 100 wins". -->
-              <p id="entry-goal" class="entry-goal"></p>
-              <!-- Who is ahead, in one line. The rest is under Standings. -->
-              <p id="leader-line" class="leader-line" hidden></p>
-            </div>
-            <p id="entry-hint" class="entry-hint"></p>
-          </div>
+          <p id="leader-line" class="leader-line" hidden></p>
+          <p id="entry-hint" class="entry-hint"></p>
           <!-- oneScorer / outGetsZero: "Who won the hand?" with one button per player. -->
           <div id="entry-picker" class="entry-picker" hidden></div>
           <!-- Hearts and other fixed-total games: a hand that doesn't add up, said in one sentence. -->
           <div id="hand-check" class="anom" role="status" hidden></div>
           <div id="entry-rows" class="entry-rows"></div>
+          <!-- Phones and tablets: the app's own number pad, so the board stays in view while typing. Filled in by renderScorePad(). -->
+          <div id="score-pad" class="score-pad" role="group" aria-label="Number pad" hidden></div>
           <div class="entry-actions">
+            <button id="who-first-button" type="button" class="quiet" data-open-first hidden>Who goes first?</button>
+            <button id="nobody-button" type="button" class="quiet picker-choice" data-scorer="nobody" hidden>Nobody</button>
             <!-- Games with no finish line: end here and see the winner (and, for chips, who pays whom). Tapped twice to confirm. -->
             <button id="end-game-button" type="button" class="quiet end-game-button" hidden>End game</button>
             <!-- Chips games: record chips bought during the game. -->
@@ -1837,8 +1833,19 @@
 
         <div id="pegboard" class="pegboard" role="img" hidden></div>
 
-        <!-- One row per section that opens. Filled in by renderPlaySections(). -->
-        <nav id="play-sections" class="sys" aria-label="More about this game"></nav>
+        <!-- Phones: behind the More button. Computers: always under the board. -->
+        <div id="more-sheet" class="rules-sheet" aria-label="More about this game" hidden>
+          <div class="rules-sheet-header">
+            <h2>More</h2>
+            <button id="close-more-sheet" type="button">Close</button>
+          </div>
+          <div class="rules-sheet-body more-body">
+            <!-- The rounds so far: tap one to change its scores on the board. Filled in by renderRoundStrip(). -->
+            <div id="round-strip" class="round-strip" role="group" aria-label="Rounds: tap one to change its scores" hidden></div>
+            <!-- One row per section that opens. Filled in by renderPlaySections(). -->
+            <nav id="play-sections" class="sys" aria-label="More about this game"></nav>
+          </div>
+        </div>
       </section>
 
       <!-- Panel 2: every round's scores, tap any score to change it. -->
@@ -2602,7 +2609,7 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 10000 },
     /* House Rules round 23: 3,000 for a quick game, the default in Simple mode (5 to 10 minutes). */
     gameEnds: { label: "Play to", choices: [{ value: 10000, label: "10,000 points" }, { value: 5000, label: "5,000 points (quicker)" }, { value: 3000, label: "3,000 points (quick)" }], simple: 3000 },
-    note: "Each round is one turn each. Enter 0 for a farkle. Play to 3,000 for a quick game." },
+    note: "Each round is one turn each. Tap Farkle for a farkle (0). Play to 3,000 for a quick game." },
   rummikub: { title: "Rummikub", aliases: ["rummy tiles", "rummycube", "rummicube", "rummikube", "tiles"],
     settings: { modeKey: "free", winningRule: "highest", startingScore: 0 },
     note: "Losers switch +/− to − and enter the tiles left on their rack (joker 30); the winner enters everyone else's total." },
@@ -2623,10 +2630,10 @@ const GAME_LIBRARY = {
     note: "Cancellation scoring: enter the difference for the side that won the inning, 0 for the other." },
   darts501: { title: "Darts 501", aliases: ["501", "darts"], bustLeavingOne: true,
     settings: { modeKey: "countdown", countdownStartingScore: 501 },
-    note: "Type each turn's total; it's subtracted. Enter 0 for a bust." },
+    note: "Type each turn's total; it's subtracted. Tap Bust for a bust (0)." },
   darts301: { title: "Darts 301", aliases: ["301", "darts"], bustLeavingOne: true,
     settings: { modeKey: "countdown", countdownStartingScore: 301 },
-    note: "Type each turn's total; it's subtracted. Enter 0 for a bust." },
+    note: "Type each turn's total; it's subtracted. Tap Bust for a bust (0)." },
   bigTwo: {
     title: "Big Two",
     aliases: ["big 2", "deuces", "choh dai di", "cho dai di", "dai di", "pusoy dos"],
@@ -4207,7 +4214,7 @@ const GAME_ROUND_ENTRY = {
   colorClash: { pattern: "oneScorer", pickerQuestion: "Who went out?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions 20, wilds 50." },
   colorClashDare: { pattern: "oneScorer", pickerQuestion: "Who went out?", roundHint: "Tap who went out, then type the cards left in the others' hands: numbers face value, actions and Dares 20, wilds 50." },
   tenSteps: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others type cards left: 1–9 are 5, 10–12 are 10, Skip 15, Wild 25. Tap Made it? for each step laid down." },
-  flipStreak: { pattern: "everyone", roundHint: "Type each player's banked points: numbers (×2 if they have it), plus + cards, plus 15 for seven numbers. Bust: 0." },
+  flipStreak: { pattern: "everyone", roundHint: "Type each player's banked points: numbers (×2 if they have it), plus + cards, plus 15 for seven numbers. Busted? Tap Bust." },
   mainStreetDeal: { pattern: "winners", roundHint: "Tap who finished 3 full sets first." },
   shutTheBox: { pattern: "everyone", roundHint: "Type each player's open tiles added up. Shut the box? Type 0." },
   mainStreet: { pattern: "everyone", roundHint: "Type each player's net worth: cash + street prices (half if mortgaged) + buildings at cost. Broke: 0." },
@@ -4323,11 +4330,11 @@ const GAME_ROUND_ENTRY = {
   dutchBlitz: { pattern: "everyone", roundHint: "Each player: +1 per card in the Dutch piles, −2 per Blitz card left. Switch +/− to − if negative." },
   egyptianRatscrew: { pattern: "winners", roundHint: "Tap who won all the cards, then Next round." },
   euchre: { pattern: "oneScorer", pickerQuestion: "Which team scored?", roundHint: "Tap the team that scored. Makers: 1 for 3–4 tricks, 2 for all 5 (4 alone). Euchred: defenders get 2." },
-  farkle: { pattern: "everyone", roundHint: "Type each player's banked points this turn, or 0 for a farkle." },
+  farkle: { pattern: "everyone", roundHint: "Type each player's banked points this turn, or tap Farkle." },
   fiveCrowns: { pattern: "outGetsZero", pickerQuestion: "Who went out?", roundHint: "Tap who went out (0). Others add cards left: face value, J 11, Q 12, K 13, wild 20, joker 50." },
   fiveHundred: { pattern: "teams", roundHint: "Bidders: type the bid's value, or switch +/− to − if set. Other team: 10 per trick won." },
-  flip7: { pattern: "everyone", roundHint: "Type each player's cards: number total (×2 if held), plus modifiers, plus 15 for Flip 7. Bust: 0." },
-  flip7Vengeance: { pattern: "everyone", roundHint: "Add the number cards, halve if ÷2 (round down), take off the minus cards (not below 0), then add 15 for Flip 7. Bust, or The Zero without Flip 7: 0. Brutal Mode can go below 0: switch +/− to −." },
+  flip7: { pattern: "everyone", roundHint: "Type each player's cards: number total (×2 if held), plus modifiers, plus 15 for Flip 7. Busted? Tap Bust." },
+  flip7Vengeance: { pattern: "everyone", roundHint: "Add the number cards, halve if ÷2 (round down), take off the minus cards (not below 0), then add 15 for Flip 7. Busted? Tap Bust. The Zero without Flip 7: 0. Brutal Mode can go below 0: switch +/− to −." },
   ginRummy: { pattern: "oneScorer", pickerQuestion: "Who won the hand?", roundHint: "Tap who won the hand, then type their points: the deadwood difference, plus 20 for gin or 10 for an undercut." },
   goFish: { pattern: "everyone", roundHint: "Type how many books each player made this deal (0 if none). A book is all 4 of one card, like four 7s. The books add up to 13." },
   golf: { pattern: "everyone", roundHint: "Everyone types their hole total: A 1, 2s −2, J/Q 10, K 0, column pairs 0. Below 0? Switch +/− to −. Four-card Golf: 2s count 2 and pairs don't cancel." },
@@ -4635,7 +4642,7 @@ const GAME_RULES = {
     start: "A different player goes first each round. Play passes to the left.",
     play: ["On your turn, flip the top card into your row, or stop and bank what your row is worth.", "Flip a number you already have and you bust: 0 points this round, and you sit out the rest of it.", "Seven different numbers in your row ends the round right away and earns 15 bonus points.", "The round ends when everyone has stopped or busted."],
     details: ["Freeze: pick a player still flipping (you can pick yourself). They stop and bank now.", "Flip Three: pick a player still flipping. They must flip three cards in a row, and they can bust doing it.", "Second Chance: keep it in your row. If you flip a repeat, the repeat and the Second Chance are thrown away instead of busting. Only one at a time; a spare one goes to the next player without one.", "Plus cards (+2 to +10) and x2 go in your row too. They are not numbers, so they never bust you."],
-    scoring: ["Add up your number cards. Double that if you have the x2. Then add any plus cards.", "Seven different numbers: add 15 more.", "Bust: 0 for the round.", "Bank when the round ends; add it to your total.", "Each round here: type what everyone banked (0 for a bust)."],
+    scoring: ["Add up your number cards. Double that if you have the x2. Then add any plus cards.", "Seven different numbers: add 15 more.", "Bust: 0 for the round.", "Bank when the round ends; add it to your total.", "Each round here: type what everyone banked, or tap Bust."],
     tips: ["The more numbers you have, the riskier the next flip. High numbers show up more often (there are twelve 12s).", "A Second Chance makes one more flip safe.", "Freeze someone with a small row so they bank only a little."],
     end: "At the end of a round, if anyone has 200 or more, the highest total wins."
   },
@@ -5894,7 +5901,7 @@ const GAME_RULES = {
       "Three of a kind: three 1s are 1,000; any other number is 100 times that number (three 4s are 400).",
       "Four of a kind 1,000, five of a kind 2,000, six of a kind 3,000. Three pairs 1,500. A straight (1 to 6) 2,500.",
       "Scoring varies between groups; agree on the table before you start.",
-      "Enter each player's banked points for their turn, or 0 for a farkle. Some groups require a turn of at least 500 before your first bank."
+      "Enter each player's banked points for their turn, or tap Farkle for a farkle. Some groups require a turn of at least 500 before your first bank."
     ],
     tips: [
       "With only one or two dice left, banking is usually safer.",
@@ -6004,7 +6011,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Type the turn's total; it is subtracted for you.",
-      "For a bust, enter 0.",
+      "For a bust, tap Bust.",
       "When someone finishes, the game is over. Enter 0 for any player who did not get to throw in that round."
     ],
     end: "The first player to reach exactly zero on a double wins."
@@ -6024,7 +6031,7 @@ const GAME_RULES = {
     ],
     scoring: [
       "Type the turn's total; it is subtracted for you. If playing double in, only count darts from your first double on.",
-      "For a bust, enter 0.",
+      "For a bust, tap Bust.",
       "When someone finishes, the game is over. Enter 0 for any player who did not get to throw in that round."
     ],
     end: "The first player to reach exactly zero on a double wins."
@@ -26899,8 +26906,8 @@ function submitEntryForm() {
     entryFormState.bustWarning = busts.map(function (bust) {
       return bust.player.name + " has only " + formatScore(bust.pointsLeft) + " left";
     }).join("; ") + ". " + (libraryGame && libraryGame.bustLeavingOne
-      ? "Going past zero, or leaving 1, is a bust: enter 0 for that turn."
-      : "A turn can't go past zero: enter 0 for a bust, or the exact points left.");
+      ? "Going past zero, or leaving 1, is a bust: tap Bust for that turn."
+      : "A turn can't go past zero: " + (bustWordFor(game) ? "tap Bust" : "enter 0 for a bust") + ", or type the exact points left.");
     renderEntryHint();
     /* A bust gets House Rules' "Bust!" stamp (with its buzz) as well as the sentence. */
     if (window.FX) window.FX.callout("Bust!", { kind: "bust", sub: joinNames(busts.map(function (bust) { return bust.player.name; })) });
@@ -26974,6 +26981,7 @@ function submitEntryForm() {
   saveState();
 
   /* Close the keyboard so the updated leaderboard is visible. */
+  padPlayer = null;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   renderPlayScreen();
 
@@ -28455,24 +28463,6 @@ function describeDistanceToGoal(game, score) {
   return "";
 }
 
-/**
- * A flat bar under the name showing how close a player is to the finish, ending with the finish number
- * ("████░░░░ 100"). Target, limit and countdown games only.
- */
-function goalProgressBarHtml(game, score) {
-  const rules = game.rules;
-  let fraction = null;
-  let finishNumber = "";
-  if (rules.modeKey === "target" && rules.targetScore > 0) { fraction = score / rules.targetScore; finishNumber = formatScore(rules.targetScore); }
-  else if (rules.modeKey === "limit" && rules.limitScore > 0) { fraction = score / rules.limitScore; finishNumber = formatScore(rules.limitScore); }
-  else if (rules.modeKey === "countdown" && rules.startingScore > 0) { fraction = 1 - score / rules.startingScore; finishNumber = "0"; }
-  if (fraction === null) return "";
-  const percent = Math.round(Math.max(0, Math.min(1, fraction)) * 100);
-  return '<span class="goal-progress" role="img" aria-label="' + percent + ' percent of the way to ' + finishNumber + '">' +
-    '<span class="goal-bar"><span style="width:' + percent + '%"></span></span>' +
-    '<span class="goal-finish tabular">' + finishNumber + "</span></span>";
-}
-
 /** Chips: "Up 35 ($8.75)", "Down 20", or "Even" against what the player bought in for. */
 function describeChipStanding(chipsUpOrDown, moneyPerChip) {
   if (chipsUpOrDown === 0) return "Even";
@@ -28572,10 +28562,11 @@ function renderEntryHint() {
     return;
   }
   hintElement.classList.add("is-folded");
-  hintElement.innerHTML = '<button type="button" class="hint-chip" data-hint-open aria-expanded="false"><span aria-hidden="true">💡</span> How to score</button>';
+  hintElement.innerHTML = "";
 }
 document.addEventListener("click", function (event) {
-  if (event.target.closest("[data-hint-open]")) { entryHintOpen = true; renderEntryHint(); }
+  if (event.target.closest("[data-hint-toggle]")) { entryHintOpen = !entryHintOpen; renderEntryHint(); }
+  else if (event.target.closest("[data-hint-open]")) { entryHintOpen = true; renderEntryHint(); }
   else if (event.target.closest("[data-hint-fold]")) { entryHintOpen = false; renderEntryHint(); }
 });
 
@@ -28724,7 +28715,10 @@ function renderEntryCard(game, view) {
   endGameButton.textContent = entryFormState.endGameConfirming ? "Tap again to end" : "End game";
   endGameButton.classList.toggle("is-confirming", entryFormState.endGameConfirming);
   document.getElementById("rebuy-button").hidden = !isChipsGame || editing || entryFormState.isRebuyEntry;
-  document.getElementById("entry-goal").textContent = describeGoalLine(game, view);
+  document.getElementById("play-screen").classList.toggle("has-board", !cardElement.hidden);
+  document.getElementById("entry-title").classList.toggle("is-long", document.getElementById("entry-title").textContent.length > 10);
+  document.getElementById("play-cards-button").hidden = cardElement.hidden || !GAME_CARD_LOOKUP[game.libraryKey];
+  document.getElementById("who-first-button").hidden = editing || game.rounds.length > 0 || game.players.length < 2 || !window.FirstPick || entryFormState.isRebuyEntry;
   renderEntryHint();
   renderRoundStrip(game, view);
   /* 👑 on whoever leads (more than one when they are tied, none while everyone is level). */
@@ -28732,14 +28726,38 @@ function renderEntryCard(game, view) {
   const someoneLeads = !editing && game.rounds.length > 0 && ranking.some(function (entry) { return entry.rank > 1; });
   const crownHtml = function (player) {
     return someoneLeads && ranking.some(function (entry) { return entry.rank === 1 && entry.player === player; })
-      ? ' <span class="crown" role="img" aria-label="in the lead">👑</span>' : "";
+      ? '<span class="crown" role="img" aria-label="in the lead">👑</span>' : "";
   };
+  /* The board: rows sit in order of who is ahead, with the place in front. They stay in seat order in the page itself. */
+  const placeOf = function (player) { return ranking.findIndex(function (entry) { return entry.player === player; }); };
+  const boardStyle = function (player) {
+    return "--player-color:" + player.color + ";order:" + placeOf(player) + ";--fill:" + goalPercent(game, scoresGoingIn[player.identifier]) + "%";
+  };
+  const placeHtml = function (player) {
+    return '<span class="entry-place tabular">' + (crownHtml(player) || (game.rounds.length > 0 ? ranking[placeOf(player)].rank : "")) + "</span>";
+  };
+  document.getElementById("entry-rows").style.setProperty("--players", game.players.length);
 
   /* "Who won the hand?" / "Who went out?" */
   const entryStyle = getEntryStyle(game.rules);
   const pickerElement = document.getElementById("entry-picker");
-  const showPicker = hasScorerPicker(entryStyle) && !entryFormState.isRebuyEntry;
+  const hasPicker = hasScorerPicker(entryStyle) && !entryFormState.isRebuyEntry;
+  /* The question is asked on the rows themselves ("Won?", "Out?"). Phase games need that spot for "Made it?", so they keep the list. */
+  const isPhaseList = hasPicker && game.rules.modeKey === "phases";
+  /* With the number pad there is an Out key for it, so the list gives its room to the board. */
+  const showPicker = isPhaseList && !usesScorePad();
+  const rowPicker = hasPicker && !isPhaseList;
   pickerElement.hidden = !showPicker;
+  const nobodyButton = document.getElementById("nobody-button");
+  nobodyButton.hidden = !rowPicker;
+  if (rowPicker) {
+    const scorer = getActiveDraft().scorerChoice;
+    nobodyButton.textContent = entryStyle === "oneScorer" ? "Nobody (a draw)" : "Nobody went out";
+    nobodyButton.setAttribute("aria-pressed", String(scorer === "nobody"));
+    const tags = calloutTagsHtml(game, getActiveDraft(), typeof scorer === "number" ? scorer : null, true);
+    pickerElement.hidden = !tags;
+    pickerElement.innerHTML = tags;
+  }
   if (showPicker) {
     const pickerDraft = getActiveDraft();
     const question = getRoundEntryInfo(game).pickerQuestion || (entryStyle === "oneScorer" ? "Who won this round?" : "Who went out?");
@@ -28765,17 +28783,18 @@ function renderEntryCard(game, view) {
         : describeScoreWithUnit(game, scoresGoingIn[player.identifier]) + " so far";
       const mark = isPicked ? (entryStyle === "winners" ? "✓ Won" : "✓ Lost") : (isOut ? "Out" : (entryStyle === "winners" ? "Won?" : "Lost?"));
       return '<button type="button" class="pick-row" data-pick-player="' + player.identifier + '" aria-pressed="' + isPicked + '"' + (isOut ? " disabled" : "") +
-        ' style="--player-color:' + player.color + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
-        '<span class="color-bar"></span><span class="pick-name"><strong>' + escapeHtml(player.name) + crownHtml(player) + '</strong><span data-total-for="' + player.identifier + '" data-total-of="stack">' + escapeHtml(standing) + "</span>" +
-          goalProgressBarHtml(game, scoresGoingIn[player.identifier]) + "</span>" +
+        ' style="' + boardStyle(player) + ";--player-text:" + chooseTextColorFor(player.color) + '">' +
+        placeHtml(player) + '<span class="pick-name"><strong>' + escapeHtml(player.name) + '</strong><span data-total-for="' + player.identifier + '" data-total-of="stack">' + escapeHtml(standing) + "</span></span>" +
         '<span class="pick-mark">' + mark + "</span></button>";
     }).join("");
+    renderScorePad();
     return;
   }
 
   const draft = getActiveDraft();
   const lastPlayerIdentifier = game.players[game.players.length - 1].identifier;
   const isPhaseGame = game.rules.modeKey === "phases";
+  const bustWord = bustWordFor(game);
   const phasesGoingIn = view.phasesBeforeRound[roundIndex];
   document.getElementById("entry-rows").innerHTML = game.players.map(function (player) {
     const playerDraft = draft[player.identifier];
@@ -28786,12 +28805,11 @@ function renderEntryCard(game, view) {
     let nameDetailsHtml = isEditing()
       ? '<span class="entry-before">' + (playerDraft.notInRound ? "Joined after this " + getRoundWord(game) : "Before: " + formatScore(scoresGoingIn[player.identifier])) + "</span>"
       : entryTotalHtml(game, view, player, scoresGoingIn[player.identifier]);
-    nameDetailsHtml += (isEditing() ? "" : goalProgressBarHtml(game, scoresGoingIn[player.identifier]));
     /* oneScorer: only the winner's box is open. outGetsZero: the player who went out is locked at 0. */
     const pickedScorer = draft.scorerChoice;
     const isLockedAtZero = (entryStyle === "oneScorer" && pickedScorer !== player.identifier)
       || (entryStyle === "outGetsZero" && pickedScorer === player.identifier);
-    const lockedLabel = entryStyle === "outGetsZero" ? "0 · out" : (pickedScorer === null || pickedScorer === undefined ? "–" : "0");
+    const lockedLabel = entryStyle === "outGetsZero" ? (rowPicker ? "0" : "0 · out") : (pickedScorer === null || pickedScorer === undefined ? "–" : "0");
     let middleControlHtml;
     if (isPhaseGame) {
       const phasesDone = phasesGoingIn[player.identifier];
@@ -28804,27 +28822,200 @@ function renderEntryCard(game, view) {
         : '<button type="button" class="phase-toggle" data-phase-player="' + player.identifier + '" aria-pressed="' + Boolean(playerDraft.madePhase) +
             '" aria-label="' + escapeHtml(player.name) + " made phase " + phaseNumber + '">' + (playerDraft.madePhase ? "✓ Made it" : "Made it?") + "</button>";
     } else {
-      middleControlHtml = '<button type="button" class="sign-toggle" data-player="' + player.identifier + '" data-sign="' + playerDraft.sign + '" aria-label="' +
+      /* Blackjack: a bust loses the bet, so its button marks the bust and switches the box to minus, ready for the bet. */
+      const bustTag = entryFormState.isRebuyEntry ? null : findCalloutTag(game, "bust");
+      middleControlHtml = bustTag
+        ? '<button type="button" class="bust-button" data-callout-tag="bust" data-tag-player="' + player.identifier + '" aria-pressed="' + ((draft.tagByPlayer || {})[player.identifier] === "bust") + '" aria-label="' + escapeHtml(player.name) + ': Bust, loses the bet">Bust</button>'
+        : !bustWord ? "" : '<button type="button" class="bust-button" data-bust-player="' + player.identifier + '" aria-pressed="' + isBusted(playerDraft) + '" aria-label="' + escapeHtml(player.name) + ": " + bustWord + ', scores 0">' + bustWord + "</button>";
+      const usualSign = game.rules.modeKey === "countdown" ? "minus" : "plus";
+      middleControlHtml += '<button type="button" class="sign-toggle' + (playerDraft.sign === usualSign ? " is-usual" : "") + '" data-player="' + player.identifier + '" data-sign="' + playerDraft.sign + '" aria-label="' +
         (playerDraft.sign === "plus" ? "Adding points for " : "Subtracting points for ") + escapeHtml(player.name) + '. Tap to switch">' +
         (playerDraft.sign === "plus" ? "+" : "−") + "</button>";
     }
     return (
-      '<div class="entry-row' + (isPhaseGame ? " has-phase" : "") + (isMissing && !isLockedAtZero ? " is-missing" : "") + (isLockedAtZero ? " is-locked-zero" : "") +
-        (hasScorerPicker(entryStyle) && pickedScorer === player.identifier ? " is-scorer" : "") + '" style="--player-color:' + player.color + '">' +
-        '<span class="color-bar"></span>' +
-        '<label class="entry-name" for="entry-points-' + player.identifier + '"><strong>' + escapeHtml(player.name) + crownHtml(player) + "</strong>" +
+      '<div data-row-player="' + player.identifier + '" class="entry-row' + (isPhaseGame ? " has-phase" : "") + (isMissing && !isLockedAtZero ? " is-missing" : "") + (isLockedAtZero ? " is-locked-zero" : "") +
+        (hasScorerPicker(entryStyle) && pickedScorer === player.identifier ? " is-scorer" : "") + (playerDraft.sign === "minus" ? " is-minus" : "") + (rowPicker && entryStyle === "outGetsZero" ? " has-out" : "") +
+        (padPlayer === player.identifier ? " is-typing" : "") + '" style="' + boardStyle(player) + '">' +
+        placeHtml(player) +
+        '<label class="entry-name" for="entry-points-' + player.identifier + '"><strong>' + escapeHtml(player.name) + "</strong>" +
           nameDetailsHtml +
           '<span class="needs-score">Needs a score</span></label>' +
-        (isLockedAtZero && !isPhaseGame ? "<span></span>" : middleControlHtml) +
-        (isLockedAtZero
+        (rowPicker && entryStyle === "outGetsZero"
+          ? '<button type="button" class="picker-choice row-pick" data-scorer="' + player.identifier + '" aria-pressed="' + (pickedScorer === player.identifier) + '" aria-label="' + escapeHtml(player.name) + ' went out">' + (pickedScorer === player.identifier ? "✓ Out" : "Out?") + "</button>" : "") +
+        (isLockedAtZero && !isPhaseGame ? "" : middleControlHtml) +
+        (isLockedAtZero && rowPicker && entryStyle === "oneScorer"
+          ? '<button type="button" class="picker-choice row-pick is-box" data-scorer="' + player.identifier + '" aria-pressed="false" aria-label="' + escapeHtml(player.name) + ' won">' + (pickedScorer === null || pickedScorer === undefined ? "Won?" : "0") + "</button>"
+          : isLockedAtZero && isPhaseGame && usesScorePad() && pickedScorer === player.identifier
+          ? '<button type="button" class="picker-choice row-pick is-box" data-scorer="' + player.identifier + '" aria-pressed="true" aria-label="' + escapeHtml(player.name) + ' went out">Out</button>'
+          : isLockedAtZero
           ? '<span class="locked-zero tabular">' + lockedLabel + "</span>"
-          : '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
+          : '<input id="entry-points-' + player.identifier + '" class="tabular" type="text" inputmode="' + (usesScorePad() ? "none" : "numeric") + '" pattern="[0-9]*" placeholder="' + (game.rules.modeKey === "countdown" ? "Score" : "Add") + '" autocomplete="off" maxlength="' + MAXIMUM_POINT_DIGITS +
             '" enterkeyhint="' + (isLastBox ? "done" : "next") + '" value="' + escapeHtml(playerDraft.text) + '" data-player="' + player.identifier + '">') +
         (entryFormState.isRebuyEntry ? "" : calloutTagsHtml(game, draft, player.identifier, false)) +
       "</div>"
     );
   }).join("");
+  renderScorePad();
 }
+
+/** How far along to the finish a score is, 0 to 100: the color behind each row of the board. 0 for games with no finish number. */
+function goalPercent(game, score) {
+  const rules = game.rules;
+  const fraction = rules.modeKey === "target" && rules.targetScore > 0 ? score / rules.targetScore
+    : rules.modeKey === "limit" && rules.limitScore > 0 ? score / rules.limitScore
+    : rules.modeKey === "countdown" && rules.startingScore > 0 ? 1 - score / rules.startingScore : 0;
+  return Math.round(Math.max(0, Math.min(1, fraction)) * 100);
+}
+
+/*
+  ---------- The number pad ----------
+  Dave, Dec 24: the phone sits open on the table while everyone plays, nothing scrolls, and the board is always in view.
+  A phone's own keyboard covers half the screen, so touch screens get this pad under the board instead. The boxes are
+  still real boxes (inputmode "none" keeps the phone's keyboard away), so a keyboard plugged in or on a computer works as before.
+*/
+/**
+ * Fits names and totals to the board: side by side when every name fits whole, otherwise the total goes under the name on every
+ * row. Rows too short for two lines (eight players and the pad on a small phone) get smaller type instead.
+ */
+function fitBoard() {
+  const rows = document.getElementById("entry-rows");
+  const blocks = Array.from(rows.querySelectorAll(".entry-name"));
+  rows.classList.remove("is-stacked", "is-tight");
+  if (!blocks.length || !rows.clientHeight || document.getElementById("entry-card").hidden) return;
+  const nameIsCut = function (block) {
+    const name = block.querySelector("strong");
+    return name.scrollHeight > name.clientHeight + 2 || name.clientWidth < widestWord(name);
+  };
+  if (!blocks.some(nameIsCut)) return;
+  rows.classList.add(rows.clientHeight / blocks.length >= (rows.querySelector(".has-phase") ? 76 : 52) ? "is-stacked" : "is-tight");
+}
+const textRuler = document.createElement("canvas").getContext("2d");
+function widestWord(element) {
+  const style = getComputedStyle(element);
+  textRuler.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+  return Math.max.apply(null, element.textContent.split(/\s+/).map(function (word) { return Math.floor(textRuler.measureText(word).width); }));
+}
+let padPlayer = null;
+/* True until the first key after a box is opened: that key replaces what was there. */
+let padStartsOver = false;
+const touchOnlyQuery = window.matchMedia("(hover: none) and (pointer: coarse)");
+function usesScorePad() { return touchOnlyQuery.matches; }
+/* Games where a turn or round can come to nothing in one stroke: a button on every row that scores the 0 (Dave, Dec 24: "if you
+   can bust in a game, I want a bust button"). The word is the game's own. Blackjack loses a bet instead of scoring 0, so its
+   Bust is its callout tag (CALLOUT_TAGS) in the same place on the row. */
+const BUST_WORDS = { flip7: "Bust", flip7Vengeance: "Bust", flipStreak: "Bust", darts301: "Bust", darts501: "Bust", farkle: "Farkle" };
+function bustWordFor(game) { return (game && !entryFormState.isRebuyEntry && BUST_WORDS[game.libraryKey]) || ""; }
+/** Scores a bust: 0, marked as one. Tapped again it clears the box. */
+function toggleBust(playerIdentifier) {
+  const playerDraft = getActiveDraft()[playerIdentifier];
+  const isOn = isBusted(playerDraft);
+  playerDraft.text = isOn ? "" : "0";
+  playerDraft.sign = appState.game.rules.modeKey === "countdown" ? "minus" : "plus";
+  playerDraft.busted = !isOn;
+  entryFormState.bustWarning = null;
+  if (!isOn && window.FX) window.FX.callout(bustWordFor(appState.game) + "!", { kind: "bust" });
+  if (!isEditing()) saveState();
+  renderEntryCard(appState.game, calculateGameView(appState.game));
+}
+/** Typing any other number takes the mark away. */
+function isBusted(playerDraft) { return Boolean(playerDraft.busted) && playerDraft.text === "0"; }
+
+/** The score boxes in the order they are seen on the board. */
+function boxesInBoardOrder() {
+  return Array.from(document.querySelectorAll("#entry-rows .entry-row")).sort(function (first, second) { return Number(first.style.order) - Number(second.style.order); })
+    .map(function (row) { return row.querySelector("input"); }).filter(Boolean);
+}
+/** The next box down the board that is still empty, going round to the top; null when every box is filled. */
+function nextEmptyBox(currentBox) {
+  const boxes = boxesInBoardOrder();
+  const from = boxes.indexOf(currentBox);
+  for (let step = 1; step < boxes.length; step++) {
+    const box = boxes[(from + step) % boxes.length];
+    if (parseTypedNumber(box.value) === null) return box;
+  }
+  return null;
+}
+function renderScorePad() {
+  const pad = document.getElementById("score-pad");
+  const box = padPlayer === null ? null : document.getElementById("entry-points-" + padPlayer);
+  if (!box || !usesScorePad() || document.getElementById("entry-card").hidden) padPlayer = null;
+  const isOpen = padPlayer !== null;
+  pad.hidden = !isOpen;
+  document.documentElement.classList.toggle("is-pad-open", isOpen);
+  document.querySelectorAll("#entry-rows .entry-row").forEach(function (row) { row.classList.toggle("is-typing", isOpen && Number(row.dataset.rowPlayer) === padPlayer); });
+  fitBoard();
+  if (!isOpen) return;
+  const game = appState.game;
+  const isLast = nextEmptyBox(box) === null;
+  const key = function (value, label, className, spoken) {
+    return '<button type="button" data-pad="' + value + '"' + (className ? ' class="' + className + '"' : "") + (spoken ? ' aria-label="' + spoken + '"' : "") + ">" + label + "</button>";
+  };
+  const bustWord = bustWordFor(game);
+  const canGoOut = game.rules.modeKey === "phases" && getEntryStyle(game.rules) === "outGetsZero";
+  pad.innerHTML = key(1, 1) + key(2, 2) + key(3, 3) + key("back", "⌫", "is-tool", "Delete a digit") +
+    key(4, 4) + key(5, 5) + key(6, 6) + (game.rules.modeKey === "phases" ? key("clear", "Clear", "is-tool") : key("sign", "+/−", "is-tool", "Switch between adding and subtracting")) +
+    key(7, 7) + key(8, 8) + key(9, 9) +
+    key("next", isLast ? escapeHtml(document.getElementById("submit-entry-button").textContent) : "Next player", "is-next" + (isLast ? " primary" : "")) +
+    key("close", "Close", "is-tool") + key(0, 0, bustWord || canGoOut ? "" : "is-wide") + (bustWord ? key("bust", bustWord, "is-tool") : canGoOut ? key("out", "Out", "is-tool", "Went out, scores 0") : "");
+}
+if (window.ResizeObserver) new ResizeObserver(function () { fitBoard(); }).observe(document.getElementById("entry-rows"));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitBoard(); });
+function closeScorePad() {
+  padPlayer = null;
+  if (document.activeElement && document.activeElement.closest("#entry-rows")) document.activeElement.blur();
+  renderScorePad();
+}
+document.getElementById("entry-rows").addEventListener("focusin", function (focusEvent) {
+  if (!usesScorePad() || !focusEvent.target.matches("input[data-player]")) return;
+  const player = Number(focusEvent.target.dataset.player);
+  if (padPlayer !== player) padStartsOver = true;
+  padPlayer = player;
+  renderScorePad();
+});
+/* Keys must not take the focus from the box. */
+document.getElementById("score-pad").addEventListener("mousedown", function (mouseEvent) { mouseEvent.preventDefault(); });
+document.getElementById("score-pad").addEventListener("click", function (clickEvent) {
+  const button = clickEvent.target.closest("[data-pad]");
+  const box = document.getElementById("entry-points-" + padPlayer);
+  if (!button || !box) return;
+  const action = button.dataset.pad;
+  const type = function (text) { box.value = text; box.dispatchEvent(new Event("input", { bubbles: true })); };
+  if (action === "close") { closeScorePad(); return; }
+  if (action === "sign") { setPlayerSign(padPlayer, getActiveDraft()[padPlayer].sign === "plus" ? "minus" : "plus"); if (!isEditing()) saveState(); return; }
+  if (action === "next") { goToNextBox(box); return; }
+  if (action === "out") { const player = padPlayer; padPlayer = null; chooseScorer(player); return; }
+  if (action === "bust") {
+    const player = padPlayer;
+    if (!isBusted(getActiveDraft()[player])) toggleBust(player);
+    goToNextBox(document.getElementById("entry-points-" + player));
+    return;
+  }
+  if (action === "clear") type("");
+  else if (action === "back") type(padStartsOver ? "" : box.value.slice(0, -1));
+  else type(padStartsOver || box.value === "0" ? action : (box.value + action).slice(0, MAXIMUM_POINT_DIGITS));
+  padStartsOver = false;
+  renderScorePad();
+});
+/** Next on the pad, or Enter: the next empty box down the board, and when all are filled, save the round. */
+function goToNextBox(box) {
+  const next = parseTypedNumber(box.value) === null ? box : nextEmptyBox(box);
+  if (next === box) { entryFormState.showMissing = true; renderEntryCard(appState.game, calculateGameView(appState.game)); const again = document.getElementById(box.id); if (again) again.focus(); playSound("error"); return; }
+  if (next) { next.focus(); return; }
+  submitEntryForm();
+}
+/* More: the rounds, standings, rules and everything else about this game. */
+document.getElementById("play-more-button").addEventListener("click", function () {
+  document.getElementById("more-sheet").hidden = false;
+  renderRoundStrip(appState.game, calculateGameView(appState.game));
+  document.getElementById("close-more-sheet").focus();
+});
+function closeMoreSheet() { document.getElementById("more-sheet").hidden = true; }
+document.getElementById("close-more-sheet").addEventListener("click", closeMoreSheet);
+/* Whatever is picked there opens in its place, so the sheet steps aside. */
+document.getElementById("more-sheet").addEventListener("click", function (clickEvent) {
+  if (clickEvent.target.closest("[data-strip-round], #play-sections button")) closeMoreSheet();
+});
+document.addEventListener("keydown", function (keyEvent) { if (keyEvent.key === "Escape" && !document.getElementById("more-sheet").hidden) closeMoreSheet(); });
 
 /**
  * Every round as a row with each player's points, totals at the bottom.
@@ -30288,7 +30479,7 @@ document.addEventListener("keydown", function (keyEvent) {
 });
 
 /* Look up a card: opened from the row under scoring. */
-document.getElementById("play-sections").addEventListener("click", function (clickEvent) {
+document.getElementById("play-screen").addEventListener("click", function (clickEvent) {
   if (!clickEvent.target.closest("[data-open-cards]") || !appState.game || !GAME_CARD_LOOKUP[appState.game.libraryKey]) return;
   document.getElementById("cards-sheet-body").innerHTML = cardLookupHtml(appState.game.libraryKey, "sheet");
   document.getElementById("cards-sheet").hidden = false;
@@ -30404,7 +30595,7 @@ function calloutTagsHtml(game, draft, playerIdentifier, onPicker) {
   const player = game.players.find(function (entry) { return entry.identifier === playerIdentifier; });
   return '<div class="callout-tags' + (onPicker ? "" : " on-row") + '">' + (onPicker ? '<span class="section-label">' + escapeHtml(set.question) + "</span>" : "") +
     '<div class="callout-tag-choices" role="group" aria-label="' + escapeHtml((player ? player.name + ": " : "") + "what happened (optional)") + '">' +
-    set.tags.map(function (tag) {
+    set.tags.filter(function (tag) { return onPicker || tag.id !== "bust"; }).map(function (tag) {
       return '<button type="button" class="callout-tag" data-callout-tag="' + tag.id + '" data-tag-player="' + playerIdentifier + '" aria-pressed="' + (chosen === tag.id) + '">' + escapeHtml(tag.label) + "</button>";
     }).join("") + "</div></div>";
 }
@@ -30421,6 +30612,7 @@ document.addEventListener("click", function (clickEvent) {
   if (turningOn) tags[playerIdentifier] = tag.id; else delete tags[playerIdentifier];
   if (!isEditing()) saveState();
   if (turningOn && tag.sign && draft[playerIdentifier] && draft[playerIdentifier].sign !== tag.sign) setPlayerSign(playerIdentifier, tag.sign);
+  else if (!turningOn && tag.id === "bust" && draft[playerIdentifier]) setPlayerSign(playerIdentifier, "plus");
   else renderEntryCard(appState.game, calculateGameView(appState.game));
 });
 
@@ -31057,6 +31249,17 @@ entryRowsElement.addEventListener("click", function (clickEvent) {
     renderEntryCard(appState.game, calculateGameView(appState.game));
     return;
   }
+  const bustButton = clickEvent.target.closest("[data-bust-player]");
+  if (bustButton) {
+    const bustPlayer = Number(bustButton.dataset.bustPlayer);
+    toggleBust(bustPlayer);
+    /* Typing down the board? Carry on with the next empty box. */
+    if (padPlayer !== null && isBusted(getActiveDraft()[bustPlayer])) { const next = nextEmptyBox(document.getElementById("entry-points-" + bustPlayer)); if (next) next.focus(); }
+    return;
+  }
+  /* The whole row is the target, not only the box. */
+  const tappedRow = clickEvent.target.closest(".entry-row");
+  if (tappedRow && !clickEvent.target.closest("button, input, label")) { const box = tappedRow.querySelector("input"); if (box) box.focus(); return; }
   const pickButton = clickEvent.target.closest("[data-pick-player]");
   if (pickButton) {
     const pickedDraft = getActiveDraft()[Number(pickButton.dataset.pickPlayer)];
@@ -31180,17 +31383,11 @@ document.addEventListener("visibilitychange", function () {
 });
 window.addEventListener("pagehide", saveState);
 
-/* Enter / Next on the keyboard moves to the next player's box; on the last box it saves. */
+/* Enter / Next on the keyboard goes to the next empty box down the board; when all are filled it saves. */
 entryRowsElement.addEventListener("keydown", function (keyEvent) {
   if (keyEvent.key !== "Enter" || keyEvent.target.tagName !== "INPUT") return;
   keyEvent.preventDefault();
-  const allBoxes = Array.from(entryRowsElement.querySelectorAll("input"));
-  const position = allBoxes.indexOf(keyEvent.target);
-  if (position < allBoxes.length - 1) {
-    allBoxes[position + 1].focus();
-  } else {
-    submitEntryForm();
-  }
+  goToNextBox(keyEvent.target);
 });
 
 document.getElementById("entry-card").addEventListener("submit", function (submitEvent) {
@@ -31211,11 +31408,13 @@ document.getElementById("cancel-edit-button").addEventListener("click", function
 });
 
 /* "Who won the hand?": one tap opens the winner's box and sets everyone else to 0. Tapping again clears it. */
-document.getElementById("entry-picker").addEventListener("click", function (clickEvent) {
+document.getElementById("entry-card").addEventListener("click", function (clickEvent) {
   const choice = clickEvent.target.closest("[data-scorer]");
-  if (!choice) return;
+  if (choice) chooseScorer(choice.dataset.scorer === "nobody" ? "nobody" : Number(choice.dataset.scorer));
+});
+/** Who won or went out. Picking the same one again takes it back. */
+function chooseScorer(chosen) {
   const draft = getActiveDraft();
-  const chosen = choice.dataset.scorer === "nobody" ? "nobody" : Number(choice.dataset.scorer);
   draft.scorerChoice = draft.scorerChoice === chosen ? null : chosen;
   /* Phase 10: going out means you made your phase. */
   if (appState.game.rules.modeKey === "phases" && typeof draft.scorerChoice === "number") draft[draft.scorerChoice].madePhase = true;
@@ -31226,10 +31425,10 @@ document.getElementById("entry-picker").addEventListener("click", function (clic
   if (draft.scorerChoice !== null && draft.scorerChoice !== "nobody") {
     const nextBox = getEntryStyle(appState.game.rules) === "oneScorer"
       ? document.getElementById("entry-points-" + draft.scorerChoice)
-      : document.querySelector("#entry-rows input");
+      : boxesInBoardOrder().find(function (box) { return parseTypedNumber(box.value) === null; });
     if (nextBox) nextBox.focus();
   }
-});
+}
 
 /* Chips: Buy more chips turns the card into a purchase for the next save. */
 document.getElementById("rebuy-button").addEventListener("click", function () {
@@ -31975,6 +32174,7 @@ document.addEventListener("click", function (clickEvent) {
   }
 });
 document.addEventListener("click", function (clickEvent) {
+  if (clickEvent.target.closest("[data-open-first]") && typeof openToolsSheet === "function") { chosenToolKey = "firstPlayer"; openToolsSheet(); return; }
   const toolsButton = clickEvent.target.closest("#play-sections [data-open-tools]");
   if (toolsButton && typeof openToolsSheet === "function") {
     /* The Chess clock and Challenge cards rows open that tool directly. */
@@ -32184,7 +32384,11 @@ function renderPlaySections(game, view) {
   const lookUpCard = GAME_CARD_LOOKUP[game.libraryKey]
     ? '<button type="button" data-open-cards><span class="gr"><b>Look up a card</b><span>What all ' + countLookupCards(game.libraryKey) + ' special cards do</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "";
-  document.getElementById("play-sections").innerHTML = lookUpCard + whoFirst + rows.map(function (row) {
+  const howToScore = game.rounds.length > 0 && !view.isLocked
+    ? '<button type="button" data-hint-open><span class="gr"><b>How to score</b><span>What to type for each player</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "";
+  document.getElementById("play-tip-button").hidden = !howToScore || Boolean(GAME_CARD_LOOKUP[game.libraryKey]);
+  document.getElementById("play-sections").innerHTML = lookUpCard + howToScore + whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
@@ -32211,6 +32415,7 @@ function goBackInsideApp() {
   if (!document.getElementById("player-sheet").hidden) { closePlayerSheet(); return true; }
   if (!document.getElementById("players-sheet").hidden) { closePlayersSheet(); return true; }
   if (!document.getElementById("cards-sheet").hidden) { closeCardsSheet(); return true; }
+  if (!document.getElementById("more-sheet").hidden) { closeMoreSheet(); return true; }
   if (!document.getElementById("report-sheet").hidden) { closeReportSheet(); return true; }
   if (!document.getElementById("games-sheet").hidden) { closeGamesSheet(); return true; }
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
@@ -32221,6 +32426,7 @@ function goBackInsideApp() {
   if (placeOnTop) { placeOnTop = ""; renderEverything(); window.scrollTo(0, 0); return true; }
   const isOnPlayScreen = appState.screen === "play" && Boolean(appState.game);
   if (isOnPlayScreen) {
+    if (padPlayer !== null) { closeScorePad(); return true; }
     if (isEditing()) { document.getElementById("cancel-edit-button").click(); return true; }
     if (activePlayTab !== 0) { showPlayTab(0); return true; }
     openSetupScreen();
