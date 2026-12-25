@@ -846,15 +846,29 @@
   .lookup-card { background: var(--surface); border-radius: 12px; }
   .lookup-card summary { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 16px; cursor: pointer; list-style: none; }
   .lookup-card summary::-webkit-details-marker { display: none; }
-  .lookup-picture { display: flex; gap: 4px; flex: none; min-width: 72px; justify-content: center; }
   .lookup-name { flex: 1; min-width: 0; }
   .lookup-name b { display: block; font-size: 16px; }
   .lookup-name span { font-size: 14px; color: var(--text-secondary); }
   .lookup-card[open] summary .chev { transform: rotate(90deg); }
-  .lookup-text { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; font-size: 16px; line-height: 1.5; }
+  .card-art { flex: none; width: 48px; height: auto; display: block; border-radius: 6px; outline: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent); }
+  .card-art.is-big { width: 104px; border-radius: 12px; }
+  .is-many .card-art.is-big { width: 56px; border-radius: 6px; }
+  .art-text { fill: #fff; font-family: var(--font-display); font-weight: 700; text-anchor: middle; }
+  .art-corner { fill: #fff; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+  .lookup-text { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 16px; font-size: 16px; line-height: 1.5; }
   .lookup-text p { margin: 0; }
-  .lookup-text ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
-  .lookup-does { font-weight: 600; }
+  .lookup-top { display: flex; align-items: center; gap: 16px; }
+  .lookup-top:has(.is-many) { flex-direction: column; align-items: flex-start; }
+  .lookup-pictures { display: flex; flex-wrap: wrap; gap: 4px; flex: none; max-width: 100%; }
+  .lookup-does { font-weight: 600; font-size: 17px; }
+  .lookup-show { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--surface-muted); }
+  .lookup-show-row { display: flex; align-items: center; gap: 8px; }
+  .lookup-show-row > span:first-child { flex: 0 0 80px; font-size: 14px; color: var(--text-secondary); }
+  .lookup-show-cards { display: flex; flex-wrap: wrap; gap: 4px; }
+  .lookup-text dl { margin: 0; display: flex; flex-direction: column; }
+  .lookup-text dl > div { padding: 8px 0; border-top: 1px solid var(--surface-muted); }
+  .lookup-text dt { font-weight: 700; }
+  .lookup-text dd { margin: 0; }
 
   /* ---------- Tell Dave report sheet ---------- */
   .report-body { display: flex; flex-direction: column; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
@@ -2438,10 +2452,10 @@ const GAME_LIBRARY = {
     settings: { modeKey: "target", targetScore: 500 },
     note: "Add teams as players. Switch +/− to − for a set bid." },
   flip7: { title: "Flip 7", aliases: ["flip seven", "flip7"],
-    settings: { modeKey: "target", targetScore: 200 },
-    note: "A bust scores 0 for that round." },
+    settings: { modeKey: "target", targetScore: 200 }, playsOnWhenTied: "always",
+    note: "A bust scores 0 for that round. Tied at the top past 200? Play another round." },
   flip7Vengeance: { title: "Flip 7 With a Vengeance", aliases: ["flip seven with a vengeance", "flip7 vengeance", "flip 7 vengeance", "flip 7 brutal mode", "flip 7 sequel"],
-    settings: { modeKey: "target", targetScore: 200 },
+    settings: { modeKey: "target", targetScore: 200 }, playsOnWhenTied: "always",
     summary: "Minus cards and ÷2 · first to 200",
     note: "Halve first (÷2, rounded down), then take off the minus cards. A round never goes below 0. Playing Brutal Mode? It can: switch +/− to −." },
   ginRummy: { title: "Gin Rummy", aliases: ["gin"],
@@ -5032,7 +5046,7 @@ const GAME_RULES = {
     ],
     end: "When someone reaches 200 at the end of a round, the game ends and the highest total wins."
   },
-  /* From The Op's printed rulebook for Flip 7: With a Vengeance. It gives no tie-breaker. */
+  /* From The Op's printed rulebook for Flip 7: With a Vengeance. It gives no tie-breaker, so a tie plays on, as the FAQ for the first Flip 7 says. */
   flip7Vengeance: {
     players: "3 or more players (up to 18 with one deck).",
     needs: "A Flip 7 With a Vengeance deck (108 cards): number cards 0 to 13 (thirteen 13s, twelve 12s, down to one 1 and one 0), 10 action cards and 6 modifier cards.",
@@ -29240,112 +29254,120 @@ function specialCardsHtml(specialCards) {
 }
 
 /*
-  Look up a card (Dec 24, Dave: "we need details on each fancy card for simple lookup and it needs to be clear and
-  complete"). Every game with its own special cards gets an entry here, covering every one of them:
-    group   heading, then its cards
-    face / tone / ink   the small picture, as in miniCardHtml
-    name    exactly as printed on the card          count   how many are in the deck
-    short   the gist in a few words, on the closed row
-    does    what happens, in one or two sentences   who     who it can be used on (left out when it's the holder)
-    notes   every other case the rulebook or the publisher's FAQ settles
+  Look up a card (Dec 24, Dave: "all game circumstances need to be detailed for each card in every game" and "vivid").
+  Every special card of a game, with an answer for each situation it can turn up in:
+    name, short (the gist on the closed row), count (how many in the deck)
+    art     the picture: { face, color, icon, faces }; color is a CARD_ART_COLORS key, icon a CARD_ART_ICONS key
+    does    what happens            who   who it can be used on (left out when it's the holder)
+    when    [situation, answer] pairs, starting with "Dealt at the start" when the game has a deal it can break
     worth   what it does to the round's score
+    show    one worked picture: rows of cards and what comes of it
+  Only what the publisher's rulebook or FAQ settles, or follows from it. Where they are silent, the answer says so.
   A game listed here shows "Look up a card" while playing, and the same list as "Cards to know" in its rules.
-  Flip 7 With a Vengeance: The Op's rulebook and FAQ. Flip 7: its rulebook.
+  Flip 7 With a Vengeance and Flip 7: The Op's rulebooks and FAQ pages.
 */
 const GAME_CARD_LOOKUP = {
-  flip7Vengeance: [
-    { group: "Special numbers", cards: [
-      { face: "0", name: "The Zero", short: "Round is 0 unless you Flip 7", count: "1 in the deck",
-        does: "Your whole round is worth 0 unless you Flip 7. You must keep hitting: you can't stay while you have it.",
-        notes: ["It counts as one of your seven number cards.", "If it is stolen, swapped away or discarded, it stops affecting you. Whoever holds it now has the problem."],
-        worth: "0 for the round. With a Flip 7, score your other cards and the +15 as usual." },
-      { face: "7", tone: "red", name: "Unlucky 7", short: "Lose all your other cards", count: "1 of the seven 7s",
-        does: "Throw away every other number and modifier card in front of you. Keep only this 7.",
-        notes: ["It can't bust you when it arrives, even if you already have a 7.", "Get another 7 after it and you bust.", "In a Flip Four: throw away the cards flipped before it, then finish the rest of the flips."],
-        worth: "7, like any other 7." },
-      { face: "13", tone: "gold", name: "Lucky 13", short: "A second 13 is safe", count: "1 of the thirteen 13s",
-        does: "You can have a second 13 without busting. A third 13 busts you.",
-        notes: ["Both 13s count toward your Flip 7.", "It only protects you while you have it."],
-        worth: "13 each, so 26 for two." }
-    ] },
-    { group: "Action cards", cards: [
-      { face: "+1", tone: "sky", name: "Just One More", short: "One more card, then stay", count: "2 in the deck",
-        does: "Pick a player. They take one more card, then they must stay.",
-        who: "Anyone who hasn't busted: yourself, or someone who already stayed. If you're the only one left, it has to be you.",
-        notes: ["A number they already have busts them.", "If the extra card is an action card, they use it, then stay."] },
-      { face: "F4", tone: "yellow", name: "Flip Four", short: "Take the next four cards", count: "2 in the deck",
-        does: "Pick a player. They take the next four cards, one at a time. They stop early if they bust or Flip 7.",
-        who: "Anyone who hasn't busted: yourself, or someone who already stayed. If you're the only one left, it has to be you.",
-        notes: ["Every card counts toward the four: numbers, action cards and modifiers.", "Action cards and modifiers wait until all four are flipped. Then use them in the order they came up.", "They can't save you: if one of the four busts you, you're out.", "Someone who already stayed uses any action cards that came up, but doesn't rejoin the round.", "If one of them is Just One More and you use it on yourself, still use the action cards that are left, even if it busts you."] },
-      { face: "⇄", tone: "sky", name: "Swap", short: "Trade two face-up cards", count: "2 in the deck",
-        does: "Trade two face-up cards: one of yours with one of another player's, or one each between two other players.",
-        who: "Anyone who hasn't busted, even if they already stayed.",
-        notes: ["Any face-up card can go: numbers, special numbers and modifiers.", "It can bust one player or both, if the new card is a number they already have.", "You must use it if there are cards to swap, even if it hurts you.", "Nothing to swap yet? Throw it away."] },
-      { face: "✋", tone: "yellow", name: "Steal", short: "Take someone's card", count: "2 in the deck",
-        does: "Take any face-up card from another player and add it to your own cards.",
-        who: "Anyone who hasn't busted, even if they already stayed.",
-        notes: ["Special numbers bring their power with them.", "You must steal if there is a card to take, even if the only choice is a number you have and it busts you.", "Nothing to steal yet? Throw it away."] },
-      { face: "✕", tone: "red", name: "Discard", short: "Throw away someone's card", count: "2 in the deck",
-        does: "Pick a player and one of their face-up cards. That card is thrown away.",
-        who: "Anyone who hasn't busted: yourself, or someone who already stayed. If you're the only one left, it has to be you.",
-        notes: ["You choose the card, not them.", "Use it on yourself to lose The Zero or a minus card.", "You must use it if there is a card to discard. Nothing there yet? Throw it away."] }
-    ] },
-    { group: "Modifier cards", cards: [
-      { face: "÷2", tone: "red", name: "Divide by 2", short: "Halves the number cards", count: "1 in the deck",
-        does: "Give it to a player. It cuts their number cards' total in half.",
-        who: "Anyone who hasn't busted, even if they already stayed. If you're the only one left, you keep it.",
-        notes: ["It never busts anyone and doesn't count toward a Flip 7.", "It can be swapped, stolen or discarded.", "Brutal Mode: you can also give it to someone who busted."],
-        worth: "Halve the numbers first and round down (31 becomes 15). Then take off any minus cards. The +15 for a Flip 7 is not halved." },
-      { faces: ["−2", "−10"], tone: "red", name: "−2, −4, −6, −8, −10", short: "Takes points off", count: "1 of each",
-        does: "Give it to a player. It takes that many points off their round.",
-        who: "Anyone who hasn't busted, even if they already stayed. If you're the only one left, you keep it.",
-        notes: ["It never busts anyone and doesn't count toward a Flip 7.", "Someone can have more than one: take them all off.", "It can be swapped, stolen or discarded.", "Brutal Mode: you can also give it to someone who busted, and a round can go below 0."],
-        worth: "Take it off after halving for ÷2. The score stops at 0, then add 15 for a Flip 7." }
-    ] }
-  ],
-  flip7: [
-    { group: "Action cards", cards: [
-      { face: "FR", tone: "sky", name: "Freeze", short: "Keep your points, you're out", count: "3 in the deck",
-        does: "Pick a player. They keep the points they have and are out for the rest of the round.",
-        who: "Anyone still in the round, yourself included. If you're the only one left, it has to be you." },
-      { face: "F3", tone: "yellow", name: "Flip Three", short: "Take the next three cards", count: "3 in the deck",
-        does: "Pick a player. They take the next three cards, one at a time. They stop early if they bust or Flip 7.",
-        who: "Anyone still in the round, yourself included. If you're the only one left, it has to be you.",
-        notes: ["Every card counts toward the three, action cards and modifiers too.", "A Second Chance that comes up can be used right away.", "Another Flip Three or a Freeze waits until all three are flipped, and is only used if they haven't busted."] },
-      { face: "♥", tone: "red", name: "Second Chance", short: "Saves you from one bust", count: "3 in the deck",
-        does: "Keep it. If you get a number you already have, throw away that card and this one instead of busting.",
-        notes: ["You can only have one. Get another? Give it to someone still in the round who doesn't have one. If everyone does, throw it away.", "Throw it away at the end of the round, used or not."],
-        worth: "Worth no points." }
-    ] },
-    { group: "Modifier cards", cards: [
-      { face: "×2", tone: "gold", name: "Times 2", short: "Doubles your number cards", count: "1 in the deck",
-        does: "Doubles your number cards' total.",
-        notes: ["It never busts you and doesn't count toward a Flip 7.", "Lost if you bust."],
-        worth: "Double the numbers first, then add any + cards. The + cards and the +15 for a Flip 7 are not doubled." },
-      { faces: ["+2", "+10"], tone: "gold", name: "+2, +4, +6, +8, +10", short: "Adds points", count: "1 of each",
-        does: "Adds that many points to your round.",
-        notes: ["It never busts you and doesn't count toward a Flip 7.", "Lost if you bust."],
-        worth: "Add it after doubling for ×2. It still scores if you have no number cards." }
-    ] },
-    { group: "Special number", cards: [
-      { face: "0", name: "Zero", short: "Worth 0, helps a Flip 7", count: "1 in the deck",
-        does: "A number card worth nothing, but it counts as one of your seven for a Flip 7.",
-        worth: "0 points." }
-    ] }
-  ]
+  "flip7Vengeance": [
+    {"group": "Special numbers", "cards": [
+      {"name": "The Zero", "short": "Round is 0 unless you Flip 7", "count": "1 in the deck", "art": {"face": "0", "color": "ink", "icon": "zero"}, "does": "Your whole round is worth 0 unless you Flip 7. You must keep hitting: you can't stay while you have it.", 
+        "when": [["Dealt at the start", "Keep it. From your first turn on you must hit."], ["Counts toward Flip 7", "Yes. It is one of your seven number cards."], ["You Flip 7", "The Zero does no harm. Add your other cards, then the +15."], ["In a Flip Four", "It counts as one of the four. Keep flipping."], ["Stolen, swapped or discarded", "It stops affecting you. Whoever has it now has the problem."], ["You already stayed and a Swap gives it to you", "Your round is worth 0. The rulebook doesn't say whether you go back to hitting, so agree at the table."], ["Brutal Mode", "It works the same way."]], "worth": "0 for the round, unless you Flip 7.", 
+        "show": {"rows": [{"who": "You", "cards": ["0", "9", "12"]}], "result": "9 + 12 doesn't count: 0"}}, 
+      {"name": "Unlucky 7", "short": "Lose all your other cards", "count": "1 of the seven 7s", "art": {"face": "7", "color": "red", "icon": "bolt"}, "does": "Throw away every other number and modifier card in front of you. Keep only this 7.", 
+        "when": [["Dealt at the start", "If you have no other cards yet, nothing happens. You just have a 7."], ["You already have a 7", "You don't bust. Throw the old 7 away with the rest."], ["Another 7 comes later", "You bust."], ["In a Flip Four", "Use it right away, unlike action cards. Throw away the cards flipped before it, then finish the rest of the four."], ["You have minus cards or ÷2", "They go too, which can be good for you."], ["Counts toward Flip 7", "Yes, as a 7. You start again from one card."]], "worth": "7, like any other 7.", 
+        "show": {"rows": [{"who": "Before", "cards": ["4", "9", "12", "−6"]}, {"who": "After", "cards": ["7"]}], "result": "Only the 7 is left"}}, 
+      {"name": "Lucky 13", "short": "A second 13 is safe", "count": "1 of the thirteen 13s", "art": {"face": "13", "color": "green", "icon": "clover"}, "does": "You can have a second 13 without busting.", 
+        "when": [["Dealt at the start", "Keep it. The next 13 you get is safe."], ["You have a 13 and then get this", "Also safe. You have two 13s."], ["A third 13", "You bust."], ["Counts toward Flip 7", "Yes, both 13s count."], ["Stolen, swapped or discarded", "You lose its protection. Whoever has it now is protected."]], "worth": "13 each, so 26 for two.", 
+        "show": {"rows": [{"who": "You", "cards": ["13", "13", "5"]}], "result": "No bust: 13 + 13 + 5 = 31"}}]}, 
+    {"group": "Action cards", "cards": [
+      {"name": "Just One More", "short": "One more card, then stay", "count": "2 in the deck", "art": {"face": "+1", "color": "sky", "icon": "plus"}, "does": "Pick a player. They take one more card, then they must stay.", "who": "Anyone who hasn't busted: yourself, or someone who already stayed.", 
+        "when": [["Dealt at the start", "Stop dealing and use it now. The player you pick takes a card and stays for the round. Then deal to the next player. The rulebook doesn't say you get another card in its place."], ["The extra card is a number they have", "They bust."], ["The extra card is an action card", "They use it, then stay. They can't throw away Just One More to get out of staying."], ["Used on someone who stayed", "They take the card and stay out of the round."], ["In a Flip Four", "It waits until all four are flipped."], ["Only you left", "If everyone else has busted, you have to use it on yourself."]], 
+        "show": {"rows": [{"who": "Before", "cards": ["3", "8"]}, {"who": "They take", "cards": ["11"]}], "result": "They must stay on 3 + 8 + 11 = 22"}}, 
+      {"name": "Flip Four", "short": "Take the next four cards", "count": "2 in the deck", "art": {"face": "4", "color": "purple", "icon": "fan"}, "does": "Pick a player. They take the next four cards, one at a time. They stop early if they bust or Flip 7.", "who": "Anyone who hasn't busted: yourself, or someone who already stayed.", 
+        "when": [["Dealt at the start", "Stop dealing and use it now. The player you pick takes four cards before anyone else is dealt. Then deal to the next player. The rulebook doesn't say you get another card in its place."], ["What counts as one of the four", "Every card: numbers, action cards and modifiers."], ["An action card or modifier comes up", "Put it aside. If they get through all four, use them in the order they came up."], ["They bust", "Stop. The cards put aside are lost, and none of them can save the player."], ["Unlucky 7 comes up", "Use it at once, then finish the four."], ["Just One More comes up and they use it on themselves", "They flip one more card. Even if that busts them, they still use the action cards that are left."], ["Used on someone who stayed", "They flip the four and use any action cards, then stay out of the round. They can still bust."], ["Only you left", "If everyone else has busted, you have to use it on yourself."]], 
+        "show": {"rows": [{"who": "They flip", "cards": ["5", "−4", "9", "12"]}], "result": "All four safe, so the −4 is used now"}}, 
+      {"name": "Swap", "short": "Trade two face-up cards", "count": "2 in the deck", "art": {"face": "⇄", "color": "blue", "icon": "swap"}, "does": "Trade two face-up cards: one of yours with one of another player's, or one each between two other players.", "who": "Any two players who haven't busted, even if they stayed.", 
+        "when": [["Dealt as the 1st or 2nd card", "Fewer than two players have a card, so there's nothing to swap. Throw it away and keep dealing."], ["Dealt as the 3rd card", "The first two players' cards are the only ones on the table, so those two must be swapped. You have no card, so you can't be part of it. Then deal to the next player. The rulebook doesn't say you get another card in its place."], ["Dealt later in the deal", "Pick any two players who have a card and swap those cards."], ["On your turn", "You choose both cards. Yours doesn't have to be one of them."], ["What can be swapped", "Any face-up card: numbers, special numbers and modifiers."], ["It gives someone a number they have", "They bust. One Swap can bust two players."], ["It gives someone The Zero", "Their round is worth 0 unless they Flip 7."], ["You don't want to", "You must use it if there are two cards to swap, even if it hurts you."], ["In a Flip Four", "It waits until all four are flipped."]], 
+        "show": {"rows": [{"who": "Ann", "cards": ["10", "11"]}, {"who": "Ben", "cards": ["10", "11"]}], "result": "Swap Ann's 10 for Ben's 11: both bust"}}, 
+      {"name": "Steal", "short": "Take someone's card", "count": "2 in the deck", "art": {"face": "✋", "color": "orange", "icon": "hand"}, "does": "Take any face-up card from another player and add it to your own cards.", "who": "Take from anyone who hasn't busted, even if they stayed. You can also hand the Steal to another player, who then has to use it.", 
+        "when": [["Dealt as the 1st card", "Nobody has a card yet. Throw it away and keep dealing."], ["Dealt as the 2nd card", "The first player's card is the only one, so you have to take it."], ["Dealt as the 3rd card or later", "Take any card that's out, or hand the Steal to someone else to use."], ["You take a number you have", "You bust."], ["The only card to take would bust you", "You still have to take it. Example: Ann has a 13 and Ben has a 13. If you hand Ann the Steal, Ann must take Ben's 13 and busts."], ["You take a special number", "You get its power: The Zero makes your round 0, and Lucky 13 protects you."], ["In a Flip Four", "It waits until all four are flipped."]], 
+        "show": {"rows": [{"who": "Ann has", "cards": ["9", "12"]}, {"who": "You", "cards": ["3", "12"]}], "result": "You now have 3 and 12, and Ann has 9"}}, 
+      {"name": "Discard", "short": "Throw away someone's card", "count": "2 in the deck", "art": {"face": "✕", "color": "pink", "icon": "burst"}, "does": "Pick a player and one of their face-up cards. That card is thrown away.", "who": "Anyone who hasn't busted: yourself, or someone who already stayed.", 
+        "when": [["Dealt as the 1st card", "Nobody has a card yet. Throw it away and keep dealing."], ["Dealt later in the deal", "Pick any card that's out. That player can end up with none. Then deal to the next player. The rulebook doesn't say you get another card in its place."], ["Who picks the card", "You do, not them."], ["Used on yourself", "Yes, to lose The Zero, ÷2 or a minus card."], ["You don't want to", "You must use it if there's a card to discard."], ["From Just One More", "Use it on any card, then stay."], ["In a Flip Four", "It waits until all four are flipped, so it can't stop a bust."], ["Only you left", "If everyone else has busted, you have to use it on yourself."]], 
+        "show": {"rows": [{"who": "Ben before", "cards": ["6", "10", "12"]}, {"who": "Ben after", "cards": ["6", "10"]}], "result": "You pick Ben's 12"}}]}, 
+    {"group": "Modifier cards", "cards": [
+      {"name": "Divide by 2", "short": "Halves the number cards", "count": "1 in the deck", "art": {"face": "÷2", "color": "red", "icon": "half"}, "does": "Give it to a player. It cuts their number cards' total in half.", "who": "Anyone who hasn't busted: yourself, or someone who already stayed.", 
+        "when": [["Dealt at the start", "Stop dealing and give it to someone now, even if they have no number cards yet. Then deal to the next player. The rulebook doesn't say you get another card in its place."], ["An odd total", "Round down: 31 becomes 15."], ["They have minus cards too", "Halve first, then take off the minus cards."], ["They Flip 7", "The +15 is added last and is not halved."], ["Can it bust you", "No. It also doesn't count toward a Flip 7."], ["Getting rid of it", "It can be swapped, stolen or discarded."], ["In a Flip Four", "It waits until all four are flipped."], ["Brutal Mode", "You can also give it to someone who busted."], ["Only you left", "You keep it."]], "worth": "Number cards ÷ 2, rounded down.", 
+        "show": {"rows": [{"who": "You", "cards": ["÷2", "8", "11", "12"]}], "result": "31 ÷ 2 = 15"}}, 
+      {"name": "−2, −4, −6, −8, −10", "short": "Takes points off", "count": "1 of each", "art": {"face": "−10", "color": "red", "faces": ["−2", "−4", "−6", "−8", "−10"]}, "does": "Give it to a player. It takes that many points off their round.", "who": "Anyone who hasn't busted: yourself, or someone who already stayed.", 
+        "when": [["Dealt at the start", "Stop dealing and give it to someone now, even if they have no number cards yet. Then deal to the next player. The rulebook doesn't say you get another card in its place."], ["More than one", "Take them all off."], ["The score goes below 0", "It stops at 0. In Brutal Mode it goes below."], ["They Flip 7", "Take the points off first, stop at 0, then add 15."], ["Can it bust you", "No. It also doesn't count toward a Flip 7."], ["Getting rid of it", "It can be swapped, stolen or discarded."], ["In a Flip Four", "It waits until all four are flipped."], ["Brutal Mode", "You can also give it to someone who busted."], ["Only you left", "You keep it."]], "worth": "Number cards (halved first if ÷2), minus this.", 
+        "show": {"rows": [{"who": "You", "cards": ["5", "6", "−10", "−2"]}], "result": "11 − 12 is below 0, so 0"}}]}],
+  "flip7": [
+    {"group": "Action cards", "cards": [
+      {"name": "Freeze", "short": "Keep your points, you're out", "count": "3 in the deck", "art": {"face": "❄", "color": "sky", "icon": "snow"}, "does": "Pick a player. They keep the points they have and are out for the rest of the round.", "who": "Anyone still in the round, yourself included.", 
+        "when": [["Dealt at the start", "Stop dealing and use it now, then keep dealing."], ["They have a Second Chance", "It can't stop a Freeze. It only stops busts."], ["In a Flip Three", "It waits until all three are flipped, and is only used if they didn't bust."], ["Only you left", "You have to use it on yourself."]], 
+        "show": {"rows": [{"who": "Frozen", "cards": ["5", "9", "11"]}], "result": "They keep 25 and stop"}}, 
+      {"name": "Flip Three", "short": "Take the next three cards", "count": "3 in the deck", "art": {"face": "3", "color": "purple", "icon": "fan"}, "does": "Pick a player. They take the next three cards, one at a time. They stop early if they bust or Flip 7.", "who": "Anyone still in the round, yourself included.", 
+        "when": [["Dealt at the start", "Stop dealing and use it now, then keep dealing."], ["What counts as one of the three", "Every card, action cards and modifiers too."], ["A Second Chance comes up", "Keep it. It can save you in this same Flip Three."], ["Another Flip Three or a Freeze comes up", "It waits until all three are flipped. If you didn't bust, you then use it on yourself or someone else."], ["Only you left", "You have to use it on yourself."]], 
+        "show": {"rows": [{"who": "They flip", "cards": ["4", "+6", "10"]}], "result": "Three cards, so they stop"}}, 
+      {"name": "Second Chance", "short": "Saves you from one bust", "count": "3 in the deck", "art": {"face": "♥", "color": "pink", "icon": "heart"}, "does": "Keep it. If you get a number you already have, throw away that card and this one instead of busting.", 
+        "when": [["Dealt at the start", "Keep it in front of you."], ["After it saves you", "Your turn is over. You get your next card on your next turn."], ["You get a second one", "Give it to someone still in the round who doesn't have one. If everyone does, throw it away."], ["Someone Freezes you", "It doesn't help."], ["The round ends", "Throw it away, used or not."]], "worth": "Worth no points.", 
+        "show": {"rows": [{"who": "You", "cards": ["8", "11", "♥"]}, {"who": "You get", "cards": ["8"]}], "result": "Throw away the 8 and the ♥. No bust"}}]}, 
+    {"group": "Modifier cards", "cards": [
+      {"name": "Times 2", "short": "Doubles your number cards", "count": "1 in the deck", "art": {"face": "×2", "color": "gold", "icon": "double"}, "does": "Doubles your number cards' total.", 
+        "when": [["You have + cards too", "Double the numbers first, then add the + cards."], ["You Flip 7", "The +15 is not doubled."], ["You bust", "You lose it with everything else."], ["You have no number cards", "It's worth nothing alone."], ["Can it bust you", "No. It also doesn't count toward a Flip 7."]], "worth": "Number cards × 2.", 
+        "show": {"rows": [{"who": "You", "cards": ["×2", "8", "11", "+4"]}], "result": "19 × 2 = 38, then + 4 = 42"}}, 
+      {"name": "+2, +4, +6, +8, +10", "short": "Adds points", "count": "1 of each", "art": {"face": "+10", "color": "gold", "faces": ["+2", "+4", "+6", "+8", "+10"]}, "does": "Adds that many points to your round.", 
+        "when": [["You have ×2", "Add it after doubling."], ["You have no number cards", "It still scores."], ["You bust", "You lose it with everything else."], ["Can it bust you", "No. It also doesn't count toward a Flip 7."]], "worth": "Adds the number on it.", 
+        "show": {"rows": [{"who": "You", "cards": ["9", "4", "+4"]}], "result": "13 + 4 = 17"}}]}, 
+    {"group": "Special number", "cards": [
+      {"name": "Zero", "short": "Worth 0, helps a Flip 7", "count": "1 in the deck", "art": {"face": "0", "color": "ink", "icon": "zero"}, "does": "A number card worth nothing, but it counts as one of your seven for a Flip 7.", 
+        "when": [["You bust", "You can't bust on it: there's only one."]], "worth": "0 points.", 
+        "show": {"rows": [{"who": "You", "cards": ["0", "7", "12"]}], "result": "19, and three toward a Flip 7"}}]}]
 };
+
+/* Bold card pictures, drawn here so they work offline and stay sharp at any size. Original art, not the publishers'. */
+const CARD_ART_COLORS = { red: "#d92d3a", orange: "#ee7a18", gold: "#f2b21c", green: "#1f9d57", sky: "#1ba3e0", blue: "#2a5bd7", purple: "#7b3fc9", pink: "#e0358b", ink: "#23262d" };
+const CARD_ART_ICONS = {
+  zero: '<ellipse cx="50" cy="66" rx="21" ry="29" fill="none" stroke="#fff" stroke-width="13"/><path d="M22 104 78 28" stroke="#ff5a4e" stroke-width="7" stroke-linecap="round"/>',
+  bolt: '<path d="M27 38h46L47 100" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="m75 58-17 25h11l-6 22 21-29H72l9-18z" fill="#ffd93b"/>',
+  clover: '<g fill="#ffe066"><circle cx="40" cy="38" r="12"/><circle cx="60" cy="38" r="12"/><circle cx="40" cy="56" r="12"/><circle cx="60" cy="56" r="12"/></g><text x="50" y="106" class="art-text" font-size="42">13</text>',
+  plus: '<rect x="25" y="34" width="38" height="54" rx="6" fill="#fff" opacity=".45"/><rect x="37" y="44" width="38" height="54" rx="6" fill="#fff"/><path d="M56 57v28M42 71h28" stroke="#1ba3e0" stroke-width="8" stroke-linecap="round"/>',
+  fan: '<g fill="#fff" stroke="#7b3fc9" stroke-width="3"><rect x="34" y="36" width="32" height="48" rx="5" transform="rotate(-30 50 100)"/><rect x="34" y="36" width="32" height="48" rx="5" transform="rotate(-10 50 100)"/><rect x="34" y="36" width="32" height="48" rx="5" transform="rotate(10 50 100)"/><rect x="34" y="36" width="32" height="48" rx="5" transform="rotate(30 50 100)"/></g>',
+  swap: '<path d="M22 54h48M58 38l16 16-16 16" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 88H30M42 72 26 88l16 16" fill="none" stroke="#ffd93b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
+  hand: '<rect x="33" y="28" width="34" height="46" rx="5" fill="#ffd93b" transform="rotate(8 50 50)"/><g fill="#fff"><rect x="25" y="56" width="11" height="34" rx="5.5"/><rect x="38" y="52" width="11" height="38" rx="5.5"/><rect x="51" y="52" width="11" height="38" rx="5.5"/><rect x="64" y="56" width="11" height="34" rx="5.5"/><rect x="25" y="76" width="50" height="30" rx="12"/></g>',
+  burst: '<path d="m50 28 8 17 17-7-5 18 18 6-16 11 9 16-19-2-4 19-12-15-14 12v-19l-18-2 14-13-12-14 18-1-1-18 14 11z" fill="#ffd93b"/><path d="m38 57 24 24m0-24L38 81" stroke="#e0358b" stroke-width="9" stroke-linecap="round"/>',
+  half: '<text x="50" y="82" class="art-text" font-size="50">÷2</text><path d="M20 96h60" stroke="#ffd93b" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>',
+  snow: '<g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M50 34v64M22 50l56 32M78 50 22 82"/></g><circle cx="50" cy="66" r="9" fill="#bfeaff"/>',
+  heart: '<path d="M50 102C14 76 18 40 38 40c7 0 11 5 12 10 1-5 5-10 12-10 20 0 24 36-12 62z" fill="#fff"/><path d="M50 58v26M37 71h26" stroke="#e0358b" stroke-width="8" stroke-linecap="round"/>',
+  double: '<text x="50" y="84" class="art-text" font-size="52">×2</text>'
+};
+/** One bold card. The big picture has its name along the bottom; the small one on a row leaves it out. */
+function cardArtHtml(art, name, isBig) {
+  const face = (art.faces && !isBig ? art.faces[art.faces.length - 1] : art.face);
+  const middle = CARD_ART_ICONS[art.icon] || '<text x="50" y="84" class="art-text" font-size="' + (face.length > 2 ? 42 : 52) + '">' + escapeHtml(face) + "</text>";
+  const corner = '<text x="12" y="24" class="art-corner">' + escapeHtml(face) + "</text>";
+  return '<svg class="card-art' + (isBig ? " is-big" : "") + '" viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" rx="10" fill="#fff"/>' +
+    '<rect x="5" y="5" width="90" height="130" rx="7" fill="' + CARD_ART_COLORS[art.color] + '"/>' + corner + '<g transform="rotate(180 50 70)">' + corner + "</g>" + middle + "</svg>";
+}
+/** A number card or modifier inside a worked picture. */
+function lookupMiniHtml(face) {
+  return miniCardHtml(/^\d+$/.test(face) ? { face: face, ink: ["red", "green", "blue", "purple", "gold"][Number(face) % 5] } : { face: face, tone: /^[−÷♥]/.test(face) ? "red" : "gold" });
+}
 
 /** Every special card of a game as rows that open to the full answer. One opens at a time. */
 function cardLookupHtml(gameKey, place) {
   return '<div class="card-lookup">' + GAME_CARD_LOOKUP[gameKey].map(function (group) {
     return '<section class="lookup-group"><h4 class="section-label">' + escapeHtml(group.group) + "</h4>" + group.cards.map(function (card) {
-      const pictures = (card.faces || [card.face]).map(function (face) { return miniCardHtml({ face: face, tone: card.tone || "", ink: card.ink || "" }); }).join("");
-      const line = function (label, text) { return text ? "<p><b>" + label + "</b> " + escapeHtml(text) + "</p>" : ""; };
-      return '<details class="lookup-card" name="lookup-' + place + '"><summary><span class="lookup-picture">' + pictures + "</span>" +
+      const pictures = (card.art.faces || [""]).map(function (face) { return cardArtHtml(face ? { face: face, color: card.art.color } : card.art, card.name, true); }).join("");
+      const situation = function (label, text) { return text ? "<div><dt>" + escapeHtml(label) + "</dt><dd>" + escapeHtml(text) + "</dd></div>" : ""; };
+      return '<details class="lookup-card" name="lookup-' + place + '"><summary>' + cardArtHtml(card.art, card.name, false) +
         '<span class="lookup-name"><b>' + escapeHtml(card.name) + "</b><span>" + escapeHtml(card.short) + '</span></span><span class="chev" aria-hidden="true">›</span></summary>' +
-        '<div class="lookup-text">' + '<p class="lookup-does">' + escapeHtml(card.does) + "</p>" + line("Who:", card.who) +
-        (card.notes ? "<ul>" + card.notes.map(function (note) { return "<li>" + escapeHtml(note) + "</li>"; }).join("") + "</ul>" : "") +
-        line("Score:", card.worth) + line("How many:", card.count) + "</div></details>";
+        '<div class="lookup-text"><div class="lookup-top"><div class="lookup-pictures' + (card.art.faces ? " is-many" : "") + '">' + pictures + '</div><p class="lookup-does">' + escapeHtml(card.does) + "</p></div>" +
+        (card.show ? '<div class="lookup-show">' + card.show.rows.map(function (row) {
+          return '<div class="lookup-show-row"><span>' + escapeHtml(row.who) + '</span><span class="lookup-show-cards">' + row.cards.map(lookupMiniHtml).join("") + "</span></div>";
+        }).join("") + "<b>" + escapeHtml(card.show.result) + "</b></div>" : "") +
+        "<dl>" + situation("Who you can use it on", card.who) + card.when.map(function (pair) { return situation(pair[0], pair[1]); }).join("") +
+        situation("Score", card.worth) + situation("How many", card.count) + "</dl></div></details>";
     }).join("") + "</section>";
   }).join("") + "</div>";
 }
