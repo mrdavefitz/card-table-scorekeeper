@@ -838,6 +838,24 @@
   .rules-sheet-header h2 { font-size: 1.25rem; }
   .rules-sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
+  /* ---------- Look up a card ---------- */
+  .card-lookup { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+  #cards-sheet-body .card-lookup { max-width: 640px; margin: 0 auto; }
+  .lookup-group { display: flex; flex-direction: column; gap: 8px; }
+  .lookup-group h4 { margin: 0; }
+  .lookup-card { background: var(--surface); border-radius: 12px; }
+  .lookup-card summary { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 16px; cursor: pointer; list-style: none; }
+  .lookup-card summary::-webkit-details-marker { display: none; }
+  .lookup-picture { display: flex; gap: 4px; flex: none; min-width: 72px; justify-content: center; }
+  .lookup-name { flex: 1; min-width: 0; }
+  .lookup-name b { display: block; font-size: 16px; }
+  .lookup-name span { font-size: 14px; color: var(--text-secondary); }
+  .lookup-card[open] summary .chev { transform: rotate(90deg); }
+  .lookup-text { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; font-size: 16px; line-height: 1.5; }
+  .lookup-text p { margin: 0; }
+  .lookup-text ul { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+  .lookup-does { font-weight: 600; }
+
   /* ---------- Tell Dave report sheet ---------- */
   .report-body { display: flex; flex-direction: column; gap: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
   .report-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1925,6 +1943,15 @@
     <button id="close-players-sheet" type="button">Done</button>
   </div>
   <div id="players-sheet-body" class="rules-sheet-body players-body"></div>
+</div>
+
+<!-- Look up a card: every special card of the game on screen, from GAME_CARD_LOOKUP. -->
+<div id="cards-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="cards-sheet-title" hidden>
+  <div class="rules-sheet-header">
+    <h2 id="cards-sheet-title">Look up a card</h2>
+    <button id="close-cards-sheet" type="button">Close</button>
+  </div>
+  <div id="cards-sheet-body" class="rules-sheet-body"></div>
 </div>
 
 <div id="report-sheet" class="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="report-sheet-title" hidden>
@@ -29212,6 +29239,120 @@ function specialCardsHtml(specialCards) {
   }).join("") + "</div>";
 }
 
+/*
+  Look up a card (Dec 24, Dave: "we need details on each fancy card for simple lookup and it needs to be clear and
+  complete"). Every game with its own special cards gets an entry here, covering every one of them:
+    group   heading, then its cards
+    face / tone / ink   the small picture, as in miniCardHtml
+    name    exactly as printed on the card          count   how many are in the deck
+    short   the gist in a few words, on the closed row
+    does    what happens, in one or two sentences   who     who it can be used on (left out when it's the holder)
+    notes   every other case the rulebook or the publisher's FAQ settles
+    worth   what it does to the round's score
+  A game listed here shows "Look up a card" while playing, and the same list as "Cards to know" in its rules.
+  Flip 7 With a Vengeance: The Op's rulebook and FAQ. Flip 7: its rulebook.
+*/
+const GAME_CARD_LOOKUP = {
+  flip7Vengeance: [
+    { group: "Special numbers", cards: [
+      { face: "0", name: "The Zero", short: "Round is 0 unless you Flip 7", count: "1 in the deck",
+        does: "Your whole round is worth 0 unless you Flip 7. You must keep hitting: you can't stay while you have it.",
+        notes: ["It counts as one of your seven number cards.", "If it is stolen, swapped away or discarded, it stops affecting you. Whoever holds it now has the problem."],
+        worth: "0 for the round. With a Flip 7, score your other cards and the +15 as usual." },
+      { face: "7", tone: "red", name: "Unlucky 7", short: "Lose all your other cards", count: "1 of the seven 7s",
+        does: "Throw away every other number and modifier card in front of you. Keep only this 7.",
+        notes: ["It can't bust you when it arrives, even if you already have a 7.", "Get another 7 after it and you bust.", "In a Flip Four: throw away the cards flipped before it, then finish the rest of the flips."],
+        worth: "7, like any other 7." },
+      { face: "13", tone: "gold", name: "Lucky 13", short: "A second 13 is safe", count: "1 of the thirteen 13s",
+        does: "You can have a second 13 without busting. A third 13 busts you.",
+        notes: ["Both 13s count toward your Flip 7.", "It only protects you while you have it."],
+        worth: "13 each, so 26 for two." }
+    ] },
+    { group: "Action cards", cards: [
+      { face: "+1", tone: "sky", name: "Just One More", short: "One more card, then stay", count: "2 in the deck",
+        does: "Pick a player. They take one more card, then they must stay.",
+        who: "Anyone who hasn't busted: yourself, or someone who already stayed. If you're the only one left, it has to be you.",
+        notes: ["A number they already have busts them.", "If the extra card is an action card, they use it, then stay."] },
+      { face: "F4", tone: "yellow", name: "Flip Four", short: "Take the next four cards", count: "2 in the deck",
+        does: "Pick a player. They take the next four cards, one at a time. They stop early if they bust or Flip 7.",
+        who: "Anyone who hasn't busted: yourself, or someone who already stayed. If you're the only one left, it has to be you.",
+        notes: ["Every card counts toward the four: numbers, action cards and modifiers.", "Action cards and modifiers wait until all four are flipped. Then use them in the order they came up.", "They can't save you: if one of the four busts you, you're out.", "Someone who already stayed uses any action cards that came up, but doesn't rejoin the round.", "If one of them is Just One More and you use it on yourself, still use the action cards that are left, even if it busts you."] },
+      { face: "⇄", tone: "sky", name: "Swap", short: "Trade two face-up cards", count: "2 in the deck",
+        does: "Trade two face-up cards: one of yours with one of another player's, or one each between two other players.",
+        who: "Anyone who hasn't busted, even if they already stayed.",
+        notes: ["Any face-up card can go: numbers, special numbers and modifiers.", "It can bust one player or both, if the new card is a number they already have.", "You must use it if there are cards to swap, even if it hurts you.", "Nothing to swap yet? Throw it away."] },
+      { face: "✋", tone: "yellow", name: "Steal", short: "Take someone's card", count: "2 in the deck",
+        does: "Take any face-up card from another player and add it to your own cards.",
+        who: "Anyone who hasn't busted, even if they already stayed.",
+        notes: ["Special numbers bring their power with them.", "You must steal if there is a card to take, even if the only choice is a number you have and it busts you.", "Nothing to steal yet? Throw it away."] },
+      { face: "✕", tone: "red", name: "Discard", short: "Throw away someone's card", count: "2 in the deck",
+        does: "Pick a player and one of their face-up cards. That card is thrown away.",
+        who: "Anyone who hasn't busted: yourself, or someone who already stayed. If you're the only one left, it has to be you.",
+        notes: ["You choose the card, not them.", "Use it on yourself to lose The Zero or a minus card.", "You must use it if there is a card to discard. Nothing there yet? Throw it away."] }
+    ] },
+    { group: "Modifier cards", cards: [
+      { face: "÷2", tone: "red", name: "Divide by 2", short: "Halves the number cards", count: "1 in the deck",
+        does: "Give it to a player. It cuts their number cards' total in half.",
+        who: "Anyone who hasn't busted, even if they already stayed. If you're the only one left, you keep it.",
+        notes: ["It never busts anyone and doesn't count toward a Flip 7.", "It can be swapped, stolen or discarded.", "Brutal Mode: you can also give it to someone who busted."],
+        worth: "Halve the numbers first and round down (31 becomes 15). Then take off any minus cards. The +15 for a Flip 7 is not halved." },
+      { faces: ["−2", "−10"], tone: "red", name: "−2, −4, −6, −8, −10", short: "Takes points off", count: "1 of each",
+        does: "Give it to a player. It takes that many points off their round.",
+        who: "Anyone who hasn't busted, even if they already stayed. If you're the only one left, you keep it.",
+        notes: ["It never busts anyone and doesn't count toward a Flip 7.", "Someone can have more than one: take them all off.", "It can be swapped, stolen or discarded.", "Brutal Mode: you can also give it to someone who busted, and a round can go below 0."],
+        worth: "Take it off after halving for ÷2. The score stops at 0, then add 15 for a Flip 7." }
+    ] }
+  ],
+  flip7: [
+    { group: "Action cards", cards: [
+      { face: "FR", tone: "sky", name: "Freeze", short: "Keep your points, you're out", count: "3 in the deck",
+        does: "Pick a player. They keep the points they have and are out for the rest of the round.",
+        who: "Anyone still in the round, yourself included. If you're the only one left, it has to be you." },
+      { face: "F3", tone: "yellow", name: "Flip Three", short: "Take the next three cards", count: "3 in the deck",
+        does: "Pick a player. They take the next three cards, one at a time. They stop early if they bust or Flip 7.",
+        who: "Anyone still in the round, yourself included. If you're the only one left, it has to be you.",
+        notes: ["Every card counts toward the three, action cards and modifiers too.", "A Second Chance that comes up can be used right away.", "Another Flip Three or a Freeze waits until all three are flipped, and is only used if they haven't busted."] },
+      { face: "♥", tone: "red", name: "Second Chance", short: "Saves you from one bust", count: "3 in the deck",
+        does: "Keep it. If you get a number you already have, throw away that card and this one instead of busting.",
+        notes: ["You can only have one. Get another? Give it to someone still in the round who doesn't have one. If everyone does, throw it away.", "Throw it away at the end of the round, used or not."],
+        worth: "Worth no points." }
+    ] },
+    { group: "Modifier cards", cards: [
+      { face: "×2", tone: "gold", name: "Times 2", short: "Doubles your number cards", count: "1 in the deck",
+        does: "Doubles your number cards' total.",
+        notes: ["It never busts you and doesn't count toward a Flip 7.", "Lost if you bust."],
+        worth: "Double the numbers first, then add any + cards. The + cards and the +15 for a Flip 7 are not doubled." },
+      { faces: ["+2", "+10"], tone: "gold", name: "+2, +4, +6, +8, +10", short: "Adds points", count: "1 of each",
+        does: "Adds that many points to your round.",
+        notes: ["It never busts you and doesn't count toward a Flip 7.", "Lost if you bust."],
+        worth: "Add it after doubling for ×2. It still scores if you have no number cards." }
+    ] },
+    { group: "Special number", cards: [
+      { face: "0", name: "Zero", short: "Worth 0, helps a Flip 7", count: "1 in the deck",
+        does: "A number card worth nothing, but it counts as one of your seven for a Flip 7.",
+        worth: "0 points." }
+    ] }
+  ]
+};
+
+/** Every special card of a game as rows that open to the full answer. One opens at a time. */
+function cardLookupHtml(gameKey, place) {
+  return '<div class="card-lookup">' + GAME_CARD_LOOKUP[gameKey].map(function (group) {
+    return '<section class="lookup-group"><h4 class="section-label">' + escapeHtml(group.group) + "</h4>" + group.cards.map(function (card) {
+      const pictures = (card.faces || [card.face]).map(function (face) { return miniCardHtml({ face: face, tone: card.tone || "", ink: card.ink || "" }); }).join("");
+      const line = function (label, text) { return text ? "<p><b>" + label + "</b> " + escapeHtml(text) + "</p>" : ""; };
+      return '<details class="lookup-card" name="lookup-' + place + '"><summary><span class="lookup-picture">' + pictures + "</span>" +
+        '<span class="lookup-name"><b>' + escapeHtml(card.name) + "</b><span>" + escapeHtml(card.short) + '</span></span><span class="chev" aria-hidden="true">›</span></summary>' +
+        '<div class="lookup-text">' + '<p class="lookup-does">' + escapeHtml(card.does) + "</p>" + line("Who:", card.who) +
+        (card.notes ? "<ul>" + card.notes.map(function (note) { return "<li>" + escapeHtml(note) + "</li>"; }).join("") + "</ul>" : "") +
+        line("Score:", card.worth) + line("How many:", card.count) + "</div></details>";
+    }).join("") + "</section>";
+  }).join("") + "</div>";
+}
+function countLookupCards(gameKey) {
+  return GAME_CARD_LOOKUP[gameKey].reduce(function (total, group) { return total + group.cards.length; }, 0);
+}
+
 /** What things are worth: cards (or a label), then the points. */
 function valuesHtml(values) {
   return '<div class="ex-list">' + values.map(function (value) {
@@ -29476,7 +29617,7 @@ function buildGuideSteps(libraryKey, finishInfo) {
     const usesCards = explainer.setup.some(function (item) {
       return item.hand !== undefined || item.stack !== undefined || item.row !== undefined || item.grid !== undefined;
     });
-    steps.push({ title: usesCards ? "Cards to know" : "Pieces to know", visualHtml: specialCardsHtml(explainer.special), textHtml: "" });
+    steps.push({ title: usesCards ? "Cards to know" : "Pieces to know", visualHtml: GAME_CARD_LOOKUP[libraryKey] ? cardLookupHtml(libraryKey, "rules") : specialCardsHtml(explainer.special), textHtml: "" });
   }
   const workedExamples = GAME_EXAMPLES[libraryKey] || explainer.examples;
   if (Array.isArray(workedExamples) && workedExamples.length > 0) {
@@ -30122,6 +30263,26 @@ function closeRulesSheet() {
 document.getElementById("close-rules-sheet").addEventListener("click", closeRulesSheet);
 document.addEventListener("keydown", function (keyEvent) {
   if (keyEvent.key === "Escape" && !document.getElementById("rules-sheet").hidden) closeRulesSheet();
+});
+
+/* Look up a card: opened from the row under scoring. */
+document.getElementById("play-sections").addEventListener("click", function (clickEvent) {
+  if (!clickEvent.target.closest("[data-open-cards]") || !appState.game || !GAME_CARD_LOOKUP[appState.game.libraryKey]) return;
+  document.getElementById("cards-sheet-body").innerHTML = cardLookupHtml(appState.game.libraryKey, "sheet");
+  document.getElementById("cards-sheet").hidden = false;
+  document.getElementById("cards-sheet-body").scrollTop = 0;
+  document.documentElement.classList.add("sheet-open");
+  document.getElementById("close-cards-sheet").focus();
+});
+function closeCardsSheet() {
+  document.getElementById("cards-sheet").hidden = true;
+  document.documentElement.classList.remove("sheet-open");
+  const row = document.querySelector("[data-open-cards]");
+  if (row) row.focus();
+}
+document.getElementById("close-cards-sheet").addEventListener("click", closeCardsSheet);
+document.addEventListener("keydown", function (keyEvent) {
+  if (keyEvent.key === "Escape" && !document.getElementById("cards-sheet").hidden) closeCardsSheet();
 });
 
 function renderPlayScreen() {
@@ -31997,7 +32158,11 @@ function renderPlaySections(game, view) {
   const whoFirst = game.rounds.length === 0 && game.players.length >= 2 && window.FirstPick
     ? '<button type="button" data-open-tools data-tool-key="firstPlayer"><span class="gr"><b>Who goes first?</b><span>Spin, high card, dice, rock paper scissors or straws</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "";
-  document.getElementById("play-sections").innerHTML = whoFirst + rows.map(function (row) {
+  /* Mid-round, "what does this card do?" is the question, so it sits above the rest. */
+  const lookUpCard = GAME_CARD_LOOKUP[game.libraryKey]
+    ? '<button type="button" data-open-cards><span class="gr"><b>Look up a card</b><span>What all ' + countLookupCards(game.libraryKey) + ' special cards do</span></span><span class="chev" aria-hidden="true">›</span></button>'
+    : "";
+  document.getElementById("play-sections").innerHTML = lookUpCard + whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
     ? '<button type="button" data-open-tools data-tool-key="chessClock"><span class="gr"><b>Chess clock</b><span>Tap your side after each move · running out loses</span></span><span class="chev" aria-hidden="true">›</span></button>'
@@ -32023,6 +32188,7 @@ function goBackInsideApp() {
   if (document.getElementById("finish-show")) { document.getElementById("finish-show").click(); return true; }
   if (!document.getElementById("player-sheet").hidden) { closePlayerSheet(); return true; }
   if (!document.getElementById("players-sheet").hidden) { closePlayersSheet(); return true; }
+  if (!document.getElementById("cards-sheet").hidden) { closeCardsSheet(); return true; }
   if (!document.getElementById("report-sheet").hidden) { closeReportSheet(); return true; }
   if (!document.getElementById("games-sheet").hidden) { closeGamesSheet(); return true; }
   if (!document.getElementById("teach-mode").hidden) { closeTeachMode(); return true; }
