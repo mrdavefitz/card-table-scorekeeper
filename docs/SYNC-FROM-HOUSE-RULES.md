@@ -10,6 +10,10 @@ Rules that hold for every sync:
 - The shared look is the family dashboard standard (flat cards, magenta `--attn` for attention, 44 px touch targets, amber with Reset for a changed setting). See section 2a of `docs/SYNC-SCOREKEEPER.md` in House Rules.
 - Raise `APP_VERSION` in `sw.js` with every release, and run `node scripts/spelling.mjs`.
 
+## Dec 24: card lookups for ten more games
+
+Dave: "all game circumstances need to be detailed for each card in every game." `GAME_CARD_LOOKUP` now covers Uno, Phase 10, Skip-Bo, Love Letter, Skull King, Wizard, Cover Your Assets, Sleeping Queens, Sushi Go! and Mille Bornes as well as both Flip 7 games. Sources are named above the table in `index.html`; where a rulebook is silent the answer says so. Card pictures are our own drawings (`CARD_ART_ICONS`). Still to do: the other boxed card games and the regular-deck games with special cards.
+
 ## Dec 24: one big board, and a Bust button
 
 Dave: "I want the game score interface to fit without scrolling and to have the leaderboard and round at the top while playing. Imagine the phone sits open while we all play." He picked one board where the leaderboard is where scores go in. Then: "if you can bust in a game, I want a bust button."
