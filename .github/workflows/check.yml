@@ -24,6 +24,8 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund --silent playwright-core@1
           node scripts/check-load.mjs
+      - name: Every special card has its picture, and it fits every screen
+        run: node scripts/card-art-check.mjs
       - name: Every job can be carried out on phone and computer
         run: node scripts/walk-jobs.mjs
       - name: The game debrief comes up, and only when it should

@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Fredoka;src:url(../../fonts/fredoka-latin.woff2);font-weight:300 700}
+body{margin:0;background:transparent;font-family:Fredoka}
+.c{position:relative;width:500px;height:700px;border-radius:34px;overflow:hidden;background:var(--d)}
+.c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.v{position:absolute;inset:0;background:radial-gradient(75% 60% at 50% 42%,transparent 55%,#0007 100%),linear-gradient(transparent 62%,var(--d) 100%)}
+svg{position:absolute;inset:0}
+.n{position:absolute;left:44px;right:44px;bottom:78px;height:84px;display:grid;place-items:center;font-weight:700;color:#fff8e6;text-shadow:0 2px 0 #0008,0 4px 10px #0009;letter-spacing:.3px}
+.s{position:absolute;left:44px;right:44px;bottom:36px;text-align:center;font-weight:500;font-size:25px;color:#fff3d6;text-shadow:0 2px 4px #000b}
+</style><body></body><script>
+const lite=(h,a)=>{const n=parseInt(h.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(a>0?x+(255-x)*a:x*(1+a))));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+window.draw=(o)=>{if(o.small)return small(o);const {img,name,line,c,d}=o,k=lite;
+const W=500,H=700,rr=(i,r)=>`M${i+r},${i}H${W-i-r}Q${W-i},${i} ${W-i},${i+r}V${H-i-r}Q${W-i},${H-i} ${W-i-r},${H-i}H${i+r}Q${i},${H-i} ${i},${H-i-r}V${i+r}Q${i},${i} ${i+r},${i}Z`;
+const corner=`<g id="q"><path d="M22 104V54Q22 22 54 22H104Q74 30 66 44Q58 58 58 66Q58 58 44 66Q30 74 22 104Z" fill="url(#g)" stroke="#5b3200" stroke-width="1.5"/><path d="M31 86V58Q31 31 58 31H86Q64 38 58 47Q47 47 47 58Q38 64 31 86Z" fill="url(#e)"/><circle cx="50" cy="50" r="11" fill="url(#j)" stroke="#6b3d00" stroke-width="2"/><ellipse cx="47" cy="46" rx="4.5" ry="3" fill="#fff" opacity=".85"/></g>`;
+document.body.innerHTML=`<div class=c style="--d:${d}"><img src="${img}"><div class=v></div>
+<svg viewBox="0 0 500 700"><defs>
+<linearGradient id=g x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#fff6c9"/><stop offset=.18 stop-color="#f3c04a"/><stop offset=.38 stop-color="#9a5f0c"/><stop offset=.52 stop-color="#ffe9a0"/><stop offset=.72 stop-color="#d1902a"/><stop offset=.88 stop-color="#7d4a06"/><stop offset=1 stop-color="#ffdf8a"/></linearGradient>
+<linearGradient id=e x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${k(c,.35)}"/><stop offset=.5 stop-color="${c}"/><stop offset=1 stop-color="${k(c,-.5)}"/></linearGradient>
+<radialGradient id=j cx=.4 cy=.35><stop offset=0 stop-color="${k(c,.75)}"/><stop offset=.6 stop-color="${c}"/><stop offset=1 stop-color="${k(c,-.55)}"/></radialGradient>
+<filter id=sh x=-20% y=-20% width=140% height=140%><feDropShadow dx=0 dy=5 stdDeviation=6 flood-color="#000" flood-opacity=.6 /></filter>
+<filter id=gr><feTurbulence type=fractalNoise baseFrequency=.9 numOctaves=2 /><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.18"/></filter></defs>
+<path fill-rule=evenodd d="${rr(0,34)} ${rr(24,26)}" fill="url(#e)"/><path fill-rule=evenodd d="${rr(0,34)} ${rr(6,30)}" fill="url(#g)"/>
+<g filter="url(#sh)"><path fill-rule=evenodd d="${rr(18,28)} ${rr(26,24)}" fill="url(#g)"/></g><path d="${rr(29,22)}" fill=none stroke="#fff2b8" stroke-opacity=.5 stroke-width=1.5 />
+<g filter="url(#sh)">${corner}<use href="#q" transform="translate(500 0) scale(-1 1)"/><use href="#q" transform="translate(0 700) scale(1 -1)"/><use href="#q" transform="translate(500 700) scale(-1 -1)"/></g>
+<g filter="url(#sh)"><path d="M58 542H442L468 581L442 622H58L32 581Z" fill="url(#g)"/><path d="M63 550H437L458 581L437 614H63L42 581Z" fill="url(#e)" stroke="#3a1c00" stroke-opacity=.6 stroke-width=1.5 /><path d="M66 553H434L444 568H56Z" fill="#fff" opacity=.22 /></g>
+<rect width=500 height=700 rx=34 filter="url(#gr)" opacity=.09 /><path d="M0 0H330L90 700H0Z" fill="#fff" opacity=.045 /></svg>
+<div class=n><span id=t style="font-size:58px;white-space:nowrap">${name}</span></div><div class=s>${line}</div></div>`;
+const t=document.getElementById('t');let z=58;while(t.offsetWidth>375)t.style.fontSize=--z+'px';};
+
+window.small=({img,name,c,d})=>{document.body.innerHTML=`<div class=c style="--d:${d};border-radius:44px"><img src="${img}" style="object-position:50% 40%;top:-40px"><div style="position:absolute;inset:0;background:linear-gradient(transparent 60%,${d} 86%)"></div>
+<svg viewBox="0 0 500 700"><defs><linearGradient id=g x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#fff6c9"/><stop offset=.25 stop-color="#e9b23c"/><stop offset=.5 stop-color="#a86a12"/><stop offset=.7 stop-color="#ffe08a"/><stop offset=1 stop-color="#9a5f0c"/></linearGradient><linearGradient id=e x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${lite(c,.3)}"/><stop offset=1 stop-color="${lite(c,-.35)}"/></linearGradient></defs>
+<rect x=11 y=11 width=478 height=678 rx=36 fill=none stroke="url(#e)" stroke-width=24 /><rect x=26 y=26 width=448 height=648 rx=26 fill=none stroke="url(#g)" stroke-width=12 /></svg>
+<div class=n style="left:34px;right:34px;bottom:44px;height:190px;line-height:.92;text-align:center"><span id=t style="font-size:120px;display:inline-block;max-width:425px">${name}</span></div></div>`;
+const t=document.getElementById('t');let z=120;while((t.scrollWidth>425||t.offsetHeight>185)&&z>40)t.style.fontSize=--z+'px'};
+</script>

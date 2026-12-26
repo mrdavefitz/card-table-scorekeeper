@@ -10,6 +10,10 @@ Rules that hold for every sync:
 - The shared look is the family dashboard standard (flat cards, magenta `--attn` for attention, 44 px touch targets, amber with Reset for a changed setting). See section 2a of `docs/SYNC-SCOREKEEPER.md` in House Rules.
 - Raise `APP_VERSION` in `sw.js` with every release, and run `node scripts/spelling.mjs`.
 
+## Dec 26: painted card pictures, scorekeeper only
+
+Every special card now has a lit 3D picture in a gold frame instead of a flat drawing (Dave: "detailed, professional, not flat microsoft excel looking"). He asked for this in the scorekeeper only, so House Rules' cards stay as they are; don't sync it back. Pictures live in `card-art/`, saved on the phone the first time a game is opened, with the old drawing as the stand-in when a picture can't load. How to add one: `scripts/card-art/README.md`.
+
 ## Dec 25: card lookups for sixteen regular-deck games
 
 Hearts, Spades, Euchre, 500, Canasta, Hand and Foot, Crazy Eights, President, Palace, Ninety-Nine, Trash, Cribbage, Golf, Blackjack, Egyptian Ratscrew and Old Maid. Special bids and piles that need the same kind of answer (nil, a frozen pile, a book) are in the list too. Where groups play differently, the entry says to agree first. The rest followed the same day: Gin Rummy, Rummy 500, Rummy, Shanghai and Liverpool Rummy, Three Thirteen, Tonk, Yaniv, Thirty-One, Pinochle, Pitch, Big Two, Tien Len, Nertz, Kings Corner, Bid Whist, Casino, Scopa, Briscola, Call Break, Screw Your Neighbor, Spite and Malice, Michigan, Slapjack, Oh Hell, Nines, Go Boom, Quiddler, Rummikub, Catan, Ticket to Ride and Splendor. A new card game needs its own entry.

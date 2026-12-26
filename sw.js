@@ -14,13 +14,16 @@
     - The word list for "Check a word" (dictionary/word-list.txt, about 2 MB) is not saved at
       install. It is saved the first time it is used, in its own cache that survives app updates,
       so it is downloaded only once. Raise WORD_LIST_CACHE_NAME when the list itself changes.
+    - The card pictures (card-art/) work the same way: each is saved the first time it is shown, and a game's
+      own pictures are saved when it is opened. Raise CARD_ART_CACHE_NAME when any picture is redrawn.
 
   To release an update: change the app files, then raise APP_VERSION below.
 */
-const APP_VERSION = "2026-12-25-all-lookups";
+const APP_VERSION = "2026-12-26-card-art";
 const CACHE_NAME = "card-table-scorekeeper-" + APP_VERSION;
 /* Named without the "card-table-scorekeeper-" start, so the clean-up below never deletes it. */
 const WORD_LIST_CACHE_NAME = "cts-word-list-v1";
+const CARD_ART_CACHE_NAME = "cts-card-art-v1";
 const WORD_LIST_PATH = "/dictionary/word-list.txt";
 
 const APP_FILES = [
@@ -82,7 +85,8 @@ self.addEventListener("activate", function (activateEvent) {
           .filter(function (cacheName) {
             const isOldAppCache = cacheName.startsWith("card-table-scorekeeper-") && cacheName !== CACHE_NAME;
             const isOldWordList = cacheName.startsWith("cts-word-list-") && cacheName !== WORD_LIST_CACHE_NAME;
-            return isOldAppCache || isOldWordList;
+            const isOldCardArt = cacheName.startsWith("cts-card-art-") && cacheName !== CARD_ART_CACHE_NAME;
+            return isOldAppCache || isOldWordList || isOldCardArt;
           })
           .map(function (cacheName) { return caches.delete(cacheName); }));
       })
@@ -99,21 +103,9 @@ self.addEventListener("fetch", function (fetchEvent) {
   if (request.mode === "navigate") { fetchEvent.respondWith(freshFirst(fetchEvent, request, "./index.html", "text/html")); return; }
   if (path.endsWith(".js") && !path.endsWith("/sw.js")) { fetchEvent.respondWith(freshFirst(fetchEvent, request, request, "javascript")); return; }
 
-  /* The word list: saved copy first; the first time, download it and keep it in its own cache. */
-  if (new URL(request.url).pathname.endsWith(WORD_LIST_PATH)) {
-    fetchEvent.respondWith(
-      caches.open(WORD_LIST_CACHE_NAME).then(function (wordListCache) {
-        return wordListCache.match(request).then(function (cachedResponse) {
-          if (cachedResponse) return cachedResponse;
-          return fetch(request).then(function (networkResponse) {
-            if (networkResponse.ok) wordListCache.put(request, networkResponse.clone());
-            return networkResponse;
-          });
-        });
-      })
-    );
-    return;
-  }
+  /* The word list and the card pictures: saved copy first; the first time, download it and keep it in its own cache. */
+  if (path.endsWith(WORD_LIST_PATH)) { fetchEvent.respondWith(savedFirst(request, WORD_LIST_CACHE_NAME, "")); return; }
+  if (path.includes("/card-art/")) { fetchEvent.respondWith(savedFirst(request, CARD_ART_CACHE_NAME, "image/")); return; }
   /* Everything else (fonts, icons, manifest): saved copy first, network if missing. */
   fetchEvent.respondWith(
     caches.match(request).then(function (cachedResponse) {
@@ -121,6 +113,19 @@ self.addEventListener("fetch", function (fetchEvent) {
     })
   );
 });
+
+/* Saved copy first. A download is only saved when it is the right kind of file, never a sign-in page. */
+function savedFirst(request, cacheName, contentType) {
+  return caches.open(cacheName).then(function (cache) {
+    return cache.match(request).then(function (savedCopy) {
+      if (savedCopy) return savedCopy;
+      return fetch(request).then(function (networkResponse) {
+        if (networkResponse.ok && (networkResponse.headers.get("content-type") || "").indexOf(contentType) === 0) cache.put(request, networkResponse.clone());
+        return networkResponse;
+      });
+    });
+  });
+}
 
 /*
   Network first, with the saved copy as the fallback when the network fails, answers with something that is not

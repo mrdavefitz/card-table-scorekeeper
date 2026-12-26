@@ -849,16 +849,29 @@
   .lookup-name b { display: block; font-size: 16px; }
   .lookup-name span { font-size: 14px; color: var(--text-secondary); }
   .lookup-card[open] summary .chev { transform: rotate(90deg); }
-  .card-art { flex: none; width: 48px; height: auto; display: block; border-radius: 6px; outline: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent); }
-  .card-art.is-big { width: 104px; border-radius: 12px; }
-  .is-many .card-art.is-big { width: 56px; border-radius: 6px; }
+  .card-art { position: relative; container-type: inline-size; flex: none; width: 56px; aspect-ratio: 5 / 7; display: block; overflow: hidden; border-radius: 8.8%; }
+  .card-art.is-big { width: 216px; border-radius: 6.8%; }
+  .card-art.is-one-of { width: 72px; }
+  .tint-red { background: #47060c; } .tint-orange { background: #4a2003; } .tint-gold { background: #4a2f02; }
+  .tint-green { background: #04301a; } .tint-sky { background: #06304a; } .tint-blue { background: #061b45; }
+  .tint-purple { background: #1f0547; } .tint-pink { background: #470420; } .tint-ink { background: #0b0d14; }
+  .art-scene, .art-frame, .art-plain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .art-plain { display: none; }
+  .card-art.is-plain { background: none; }
+  .is-plain .art-plain { display: block; }
+  .is-plain .art-scene, .is-plain .art-frame, .is-plain .art-name, .is-plain .art-line { display: none; }
+  .art-name { position: absolute; left: 12%; right: 12%; top: 77.6%; height: 10.9%; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 9.4cqw/1 var(--font-display); color: #fff8e6; text-shadow: 0 1px 2px #000b; }
+  .art-name.is-long { font-size: 6.4cqw; text-wrap: balance; }
+  .art-line { position: absolute; left: 9%; right: 9%; top: 90%; text-align: center; font: 500 5.1cqw/1.1 var(--font-display); color: #fff3d6; text-shadow: 0 1px 2px #000b; }
+  .art-line.is-long { font-size: 4.5cqw; }
   .art-text { fill: #fff; font-family: var(--font-display); font-weight: 700; text-anchor: middle; }
   .art-corner { fill: #fff; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
   .lookup-text { display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 16px; font-size: 16px; line-height: 1.5; }
   .lookup-text p { margin: 0; }
   .lookup-top { display: flex; align-items: center; gap: 16px; }
   .lookup-top:has(.is-many) { flex-direction: column; align-items: flex-start; }
-  .lookup-pictures { display: flex; flex-wrap: wrap; gap: 4px; flex: none; max-width: 100%; }
+  .lookup-pictures { display: flex; flex-wrap: wrap; gap: 8px; flex: none; max-width: 100%; }
+  @media (max-width: 519px) { .lookup-top { flex-direction: column; } .lookup-top .lookup-does { align-self: stretch; } }
   .lookup-does { font-weight: 600; font-size: 17px; }
   .lookup-show { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--surface-muted); }
   .lookup-show-row { display: flex; align-items: center; gap: 8px; }
@@ -29454,6 +29467,7 @@ function specialCardsHtml(specialCards) {
     worth   what it does to the round's score
     show    one worked picture: rows of cards and what comes of it
   Only what the publisher's rulebook or FAQ settles, or follows from it. Where they are silent, the answer says so.
+  Every picture is a file in card-art/, painted by scripts/card-art/ (see its README). scripts/card-art-check.mjs fails if one is missing.
   A game listed here shows "Look up a card" while playing, and the same list as "Cards to know" in its rules.
   Flip 7 With a Vengeance and Flip 7: The Op's rulebooks and FAQ pages.
   Uno, Phase 10 and Skip-Bo: Mattel's instruction sheets (42003, GKD74, 42050). Love Letter: Z-Man's 2019 rulebook.
@@ -30622,13 +30636,51 @@ const CARD_ART_ICONS = {
   limit10: '<path d="M30 52h40l8 48H22z" fill="#fff"/><path d="M38 54q0-20 12-20t12 20" fill="none" stroke="#fff" stroke-width="7"/><text x="50" y="88" text-anchor="middle" font-size="26" font-weight="700" fill="#23262d">10</text>',
   double: '<text x="50" y="84" class="art-text" font-size="52">×2</text>'
 };
-/** One bold card. The big picture has its name along the bottom; the small one on a row leaves it out. */
-function cardArtHtml(art, name, isBig) {
+/** The file that holds a card's painted picture. Marks that can't be in a file name are written as their code. */
+function cardPictureFile(art, face) {
+  const faceName = Array.from(face).map(function (mark) { return /[A-Za-z0-9]/.test(mark) ? mark : mark.codePointAt(0).toString(16); }).join("-");
+  return "card-art/" + (art.icon || "number") + "_" + art.color + "_" + faceName + ".webp";
+}
+/**
+  One card: a painted picture in a gold frame. The big one carries its name and one line; the small one on a row
+  leaves them out, because they are right beside it. If the picture can't load (offline, never opened before), the
+  plain drawing underneath shows instead.
+*/
+function cardArtHtml(art, card, isBig) {
   const face = (art.faces && !isBig ? art.faces[art.faces.length - 1] : art.face);
   const middle = CARD_ART_ICONS[art.icon] || '<text x="50" y="84" class="art-text" font-size="' + (face.length > 2 ? 42 : 52) + '">' + escapeHtml(face) + "</text>";
   const corner = '<text x="12" y="24" class="art-corner">' + escapeHtml(face) + "</text>";
-  return '<svg class="card-art' + (isBig ? " is-big" : "") + '" viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" rx="10" fill="#fff"/>' +
+  const plain = '<svg class="art-plain" viewBox="0 0 100 140"><rect width="100" height="140" rx="10" fill="#fff"/>' +
     '<rect x="5" y="5" width="90" height="130" rx="7" fill="' + CARD_ART_COLORS[art.color] + '"/>' + corner + '<g transform="rotate(180 50 70)">' + corner + "</g>" + middle + "</svg>";
+  const hasWords = isBig && card;
+  /* A line too long for the card is left off it; it is in the row right above either way. */
+  const line = hasWords && card.short.length <= 34 ? '<span class="art-line' + (card.short.length > 25 ? " is-long" : "") + '"><span>' + escapeHtml(card.short) + "</span></span>" : "";
+  const words = hasWords ? '<b class="art-name' + (card.name.length > 15 ? " is-long" : "") + '"><span>' + escapeHtml(card.name) + '</span></b>' + line : "";
+  return '<span class="card-art tint-' + art.color + (hasWords ? " is-big" : isBig ? " is-one-of" : "") + '" aria-hidden="true">' +
+    '<img class="art-scene" src="' + cardPictureFile(art, face) + '" alt="" width="400" height="560" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'is-plain\')">' +
+    '<img class="art-frame" src="card-art/' + (hasWords ? "frame" : "edge") + "-" + art.color + '.webp" alt="" loading="lazy" decoding="async">' + words + plain + "</span>";
+}
+/** Every picture a game's cards use, so they can be saved while there is internet. */
+function cardPictureFiles(gameKey) {
+  const files = new Set();
+  GAME_CARD_LOOKUP[gameKey].forEach(function (group) {
+    group.cards.forEach(function (card) {
+      const faces = card.art.faces;
+      files.add(cardPictureFile(card.art, faces ? faces[faces.length - 1] : card.art.face));
+      (faces || []).forEach(function (face) { files.add(cardPictureFile({ color: card.art.color }, face)); });
+      files.add("card-art/edge-" + card.art.color + ".webp");
+      if (!card.art.faces) files.add("card-art/frame-" + card.art.color + ".webp");
+    });
+  });
+  return Array.from(files);
+}
+/** Saves the pictures of the game being played, once, so "Look up a card" works if the internet drops mid-game. */
+const savedCardPictures = new Set();
+function saveCardPictures(gameKey) {
+  if (!GAME_CARD_LOOKUP[gameKey] || savedCardPictures.has(gameKey) || !navigator.serviceWorker || !navigator.serviceWorker.controller || navigator.onLine === false) return;
+  savedCardPictures.add(gameKey);
+  const start = window.requestIdleCallback || function (work) { setTimeout(work, 1500); };
+  start(function () { cardPictureFiles(gameKey).forEach(function (file) { fetch(file).catch(function () { savedCardPictures.delete(gameKey); }); }); });
 }
 /** A number card or modifier inside a worked picture. */
 function lookupMiniHtml(face) {
@@ -30640,9 +30692,9 @@ function lookupMiniHtml(face) {
 function cardLookupHtml(gameKey, place) {
   return '<div class="card-lookup">' + GAME_CARD_LOOKUP[gameKey].map(function (group) {
     return '<section class="lookup-group"><h4 class="section-label">' + escapeHtml(group.group) + "</h4>" + group.cards.map(function (card) {
-      const pictures = (card.art.faces || [""]).map(function (face) { return cardArtHtml(face ? { face: face, color: card.art.color } : card.art, card.name, true); }).join("");
+      const pictures = (card.art.faces || [""]).map(function (face) { return cardArtHtml(face ? { face: face, color: card.art.color } : card.art, card.art.faces ? null : card, true); }).join("");
       const situation = function (label, text) { return text ? "<div><dt>" + escapeHtml(label) + "</dt><dd>" + escapeHtml(text) + "</dd></div>" : ""; };
-      return '<details class="lookup-card" name="lookup-' + place + '"><summary>' + cardArtHtml(card.art, card.name, false) +
+      return '<details class="lookup-card" name="lookup-' + place + '"><summary>' + cardArtHtml(card.art, card, false) +
         '<span class="lookup-name"><b>' + escapeHtml(card.name) + "</b><span>" + escapeHtml(card.short) + '</span></span><span class="chev" aria-hidden="true">›</span></summary>' +
         '<div class="lookup-text"><div class="lookup-top"><div class="lookup-pictures' + (card.art.faces ? " is-many" : "") + '">' + pictures + '</div><p class="lookup-does">' + escapeHtml(card.does) + "</p></div>" +
         (card.show ? '<div class="lookup-show">' + card.show.rows.map(function (row) {
@@ -33479,6 +33531,7 @@ function renderPlaySections(game, view) {
     ? '<button type="button" data-hint-open><span class="gr"><b>How to score</b><span>What to type for each player</span></span><span class="chev" aria-hidden="true">›</span></button>'
     : "";
   document.getElementById("play-tip-button").hidden = !howToScore || Boolean(GAME_CARD_LOOKUP[game.libraryKey]);
+  saveCardPictures(game.libraryKey);
   document.getElementById("play-sections").innerHTML = lookUpCard + howToScore + whoFirst + rows.map(function (row) {
     return '<button type="button" data-tab-index="' + row[0] + '"><span class="gr"><b>' + escapeHtml(row[1]) + "</b><span>" + escapeHtml(row[2]) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
   }).join("") + (game.libraryKey === "chess"
